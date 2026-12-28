@@ -4,6 +4,7 @@
  */
 
 import { reportError } from "@/lib/errors";
+import { noteQuota, plannerMayLookUp } from "@/lib/schedule-quota";
 
 const HOST = "aerodatabox.p.rapidapi.com";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -25,7 +26,8 @@ type Movement = {
   isCargo?: boolean;
 };
 
-export const flightScheduleConfigured = () => Boolean(process.env.AERODATABOX_API_KEY?.trim());
+/** Whether schedules can be looked up now: there is a key, and enough of the month's allowance is left. */
+export const flightScheduleAvailable = () => Boolean(process.env.AERODATABOX_API_KEY?.trim()) && plannerMayLookUp();
 
 const wallClock = (local: string | undefined) => (local ? local.slice(0, 16).replace(" ", "T") : null);
 
@@ -40,6 +42,8 @@ async function departures(from: string, start: string, end: string): Promise<Mov
       next: { revalidate: DAY_MS / 1000 },
       signal: AbortSignal.timeout(12_000),
     });
+    // A cached answer carries the headers of the day it was made, which say nothing about now.
+    if (Date.now() - Date.parse(response.headers.get("date") ?? "") < 60_000) noteQuota(response.headers);
     if (response.status === 204) return [];
     if (!response.ok) {
       reportError("aerodatabox", response.status, "Departures refused");

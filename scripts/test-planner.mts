@@ -6,6 +6,8 @@
 //   ... --only ski-toddlers,no-place     some briefs
 //   ... --all                            every brief
 //   ... --no-search                      plan from the model's own estimates, with no web searches
+//   ... --schedules                      check real flight numbers too. Off by default: it uses the month's
+//                                        AeroDataBox units, up to 24 a place, which the live site shares
 //   ... --compare planner-results/x.json show the change from an earlier run
 //
 // Plans and scores are saved in planner-results/, which git ignores. Nothing is written to the database
@@ -14,22 +16,22 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { convertAmount } from "@/lib/fx";
 import { scorePlans, type PlanScore } from "@/lib/plan-score";
-import { lineTotal, travelerCount, type PlanOption, type TripBrief } from "@/lib/planner";
+import { lineTotal, type PlanOption, type TripBrief } from "@/lib/planner";
 import { plannerConfigured, plannerModel, runPlanner, webSearchConfigured } from "@/lib/planner-agent";
 import { searchBudget } from "@/lib/search-budget";
 import { testBriefs } from "./planner-briefs";
 
 type Result = {
   id: string;
-  score: PlanScore & { seconds: number; searches: number; toolCalls: number; tokens: number };
+  score: PlanScore & { seconds: number; searches: number; toolCalls: number; tokens: number; cached: number };
   error: string | null;
   totals: number[];
   brief: TripBrief;
   options: PlanOption[];
 };
 
-/** Searches one place may take: the agent's 14 and a Booking.com lookup for each stay. */
-const PER_PLACE = 24;
+/** Searches one place may take: the agent's 12 and a Booking.com lookup for each stay. */
+const PER_PLACE = 22;
 const AT_ONCE = 4;
 
 const { values: args } = parseArgs({
@@ -37,6 +39,7 @@ const { values: args } = parseArgs({
     only: { type: "string" },
     all: { type: "boolean", default: false },
     "no-search": { type: "boolean", default: false },
+    schedules: { type: "boolean", default: false },
     compare: { type: "string" },
   },
 });
@@ -64,14 +67,13 @@ console.log(`${chosen.length} briefs with ${plannerModel()}, ${search ? `at most
 async function run({ id, brief, locale }: (typeof every)[number]): Promise<Result> {
   const started = Date.now();
   const budget = searchBudget(search ? Math.max(1, brief.places.length) * PER_PLACE : 0);
-  const made = await runPlanner(brief, locale ?? "en", budget);
+  const made = await runPlanner(brief, locale ?? "en", budget, () => {}, args.schedules);
   const seconds = Math.round((Date.now() - started) / 1000);
-  const travelers = travelerCount(brief);
   const totals: number[] = [];
   for (const option of made.options) {
     let total = 0;
     for (const line of option.lines) {
-      const amount = lineTotal(line, travelers);
+      const amount = lineTotal(line, brief);
       if (amount !== null && line.price) total += (await convertAmount(amount, line.price.currency, brief.budget.currency)) ?? 0;
     }
     totals.push(Math.round(total));
@@ -85,6 +87,7 @@ async function run({ id, brief, locale }: (typeof every)[number]): Promise<Resul
       searches: budget.used(),
       toolCalls: made.toolCalls,
       tokens: made.inputTokens + made.outputTokens,
+      cached: made.cachedTokens,
     },
     error: made.error,
     totals,
@@ -108,8 +111,10 @@ console.table(Object.fromEntries(results.map((one) => [one.id, one.score])));
 if (args.compare) {
   const earlier = JSON.parse(readFileSync(args.compare, "utf8")) as { results: Result[] };
   const change = results.flatMap((now) => {
-    const before = earlier.results.find((one) => one.id === now.id);
-    if (!before) return [];
+    const saved = earlier.results.find((one) => one.id === now.id);
+    if (!saved) return [];
+    // Scored again from its plans, so a check added since then counts for both.
+    const before = { score: { ...saved.score, ...scorePlans(saved.options, saved.brief, saved.totals) } };
     const keys = Object.keys(now.score) as (keyof Result["score"])[];
     return [[now.id, Object.fromEntries(keys.map((key) => [key, Math.round((now.score[key] - (before.score[key] ?? 0)) * 100) / 100]))]];
   });

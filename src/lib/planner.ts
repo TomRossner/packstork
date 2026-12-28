@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isAirlineSite } from "./airline-sites.ts";
+import { usualWants, WANT_IDS, wantMeaning, type WantId } from "./plan-wants.ts";
 
 /*
  * The trip planner's data: the brief a traveler fills in, the plan options the agent returns, the checks
@@ -47,6 +49,8 @@ export const TripBrief = z
     stay: z.enum(["any", "hotel", "apartment", "hostel", "chalet"]),
     car: z.enum(["yes", "no", "maybe"]),
     maxStops: z.number().int().min(0).max(2).optional(),
+    /** Extras and facilities ticked in the form. Missing from briefs made before there were any: see wantsOf. */
+    wants: z.array(z.enum(WANT_IDS)).max(30).optional(),
     note: z.string().trim().max(500).optional(),
   })
   .superRefine((brief, ctx) => {
@@ -59,6 +63,12 @@ export const TripBrief = z
   });
 export type TripBrief = z.infer<typeof TripBrief>;
 
+/** Who is going, as prices need it. */
+export type Group = Pick<TripBrief, "adults" | "childAges">;
+
+/** What the traveler asked for, or what that kind of trip usually needs for a brief from before the options. */
+export const wantsOf = (brief: Pick<TripBrief, "wants" | "purpose">): WantId[] => brief.wants ?? usualWants(brief.purpose);
+
 export const PlanLine = z.object({
   category: z.enum(LINE_CATEGORIES),
   title: z.string().trim().min(2).max(120).describe('What it is: "Wizz Air TLV → SOF", "Hotel Strazhite, 3 nights".'),
@@ -67,11 +77,18 @@ export const PlanLine = z.object({
   /** Null when there is no price, e.g. a link-only line from the plan without the agent. */
   price: z
     .object({
-      amount: z.number().nonnegative().max(1_000_000).describe("For the whole group unless per says otherwise."),
+      amount: z.number().nonnegative().max(1_000_000).describe("For the whole group unless per says otherwise. With per person, what one adult pays."),
       currency,
       per: z.enum(["total", "person", "night", "day"]),
-      kind: z.enum(["found", "estimate"]).describe('"found" only when read from a page you searched; otherwise "estimate".'),
-      sourceUrl: z.string().url().optional().describe("The page the price came from, for found prices."),
+      children: z
+        .array(z.number().nonnegative().max(1_000_000))
+        .max(10)
+        .optional()
+        .describe("With per person and children in the group: what each child pays, in the order of childAges. 0 when free or not taking part."),
+      kind: z
+        .enum(["found", "typical", "estimate"])
+        .describe('"found": read on a page for this item and these dates. "typical": worked out from a page\'s price for other dates, an average or a "from" price. "estimate": from your own knowledge.'),
+      sourceUrl: z.string().url().optional().describe("The page the price came from, for found and typical prices."),
     })
     .nullable(),
   /** The line's cost is part of another line's price, like the return leg of a return fare. */
@@ -100,6 +117,7 @@ export const PlanLine = z.object({
     .max(100)
     .optional()
     .describe('For stays: the property\'s exact name as booking sites list it, "Hotel Strazhite". Required for every stay except an Airbnb-style area search.'),
+  covers: z.array(z.enum(WANT_IDS)).max(12).optional().describe("The ids from wanted that this line takes care of."),
   why: z.string().trim().min(2).max(240).describe("One sentence on why this pick, in the traveler's language."),
 });
 export type PlanLine = z.infer<typeof PlanLine>;
@@ -108,13 +126,18 @@ export const PlanOption = z.object({
   tier: z.enum(TIERS),
   title: z.string().trim().min(2).max(80),
   pitch: z.string().trim().min(2).max(240).describe("One sentence: what this option trades off against the others."),
-  startDate: isoDate,
-  endDate: isoDate,
+  startDate: isoDate.describe("The day they leave home, even when an overnight flight lands the day after."),
+  endDate: isoDate.describe("The day they get home."),
   places: z
     .array(z.object({ name: z.string().trim().min(2).max(80), startDate: isoDate, endDate: isoDate }))
     .min(1)
     .max(6),
   lines: z.array(PlanLine).min(1).max(40),
+  notCovered: z
+    .array(z.object({ want: z.enum(WANT_IDS), why: z.string().trim().min(2).max(200).describe("In the traveler's language.") }))
+    .max(30)
+    .optional()
+    .describe("Wanted ids no line covers, and why: not offered there, a child is too young, or you couldn't confirm it."),
   /** Which of the brief's places this option was planned for. Set by the app, not the agent. */
   forPlace: z.string().max(80).optional().describe("Leave out: the app fills this in."),
 });
@@ -148,12 +171,46 @@ const KNOWN_HOSTS = [
   "ticketmaster.com",
   "getyourguide.com",
   "viator.com",
+  // Price comparison and booking sites the price searches read.
+  "trip.com",
+  "cheapflights.com",
+  "tripadvisor.com",
+  "kayak.co.uk",
+  "expedia.co.uk",
+  "aegeanair.com",
+  // Trains, buses and rides.
+  "thetrainline.com",
+  "eurostar.com",
+  "bahn.de",
+  "sncf-connect.com",
+  "renfe.com",
+  "trenitalia.com",
+  "italotreno.com",
+  "oebb.at",
+  "sbb.ch",
+  "nationalrail.co.uk",
+  "amtrak.com",
+  "smart-ex.jp",
+  "jreast.co.jp",
+  "limousinebus.co.jp",
+  "nationalexpress.com",
+  "uber.com",
+  "bolt.eu",
+  "welcomepickups.com",
+  // City transport.
+  "tfl.gov.uk",
+  "ratp.fr",
+  "bvg.de",
+  "metrolisboa.pt",
+  "tokyometro.jp",
+  "tmb.cat",
+  "atac.roma.it",
 ];
 
 export function isKnownHost(url: string) {
   try {
     const host = new URL(url).hostname.replace(/^www\./, "");
-    return KNOWN_HOSTS.some((known) => host === known || host.endsWith(`.${known}`)) || /(^|\.)(wizzair|ryanair|easyjet|elal|lufthansa|airfrance|britishairways|klm|turkishairlines|aegeanair|israir|arkia)\./.test(`.${host}`);
+    return KNOWN_HOSTS.some((known) => host === known || host.endsWith(`.${known}`)) || isAirlineSite(host);
   } catch {
     return false;
   }
@@ -174,12 +231,38 @@ export function briefWindow(brief: TripBrief) {
     : { from: brief.dates.earliest, to: brief.dates.latest };
 }
 
+/** From this age a child takes a seat and a bed, so shares the cost of stays, cars and rides. */
+const SHARES_FROM_AGE = 2;
+
+/** How many people shared costs are split between: adults, and children old enough to need a seat and a bed. */
+export const sharerCount = (group: Group) => group.adults + group.childAges.filter((age) => age >= SHARES_FROM_AGE).length;
+
+/**
+ * What a line comes to for one adult and for each child, in the order of their ages. A price per person has the
+ * children's own fares; anything else is split between everyone aged 2 and over. They add up to lineTotal.
+ */
+export function lineShares(line: PlanLine, group: Group): { adult: number; children: number[] } | null {
+  const total = lineTotal(line, group);
+  if (total == null || !line.price) return null;
+  const { amount, per, children } = line.price;
+  if (per === "person") return { adult: amount, children: group.childAges.map((_, index) => children?.[index] ?? amount) };
+  const share = total / sharerCount(group);
+  return { adult: share, children: group.childAges.map((age) => (age >= SHARES_FROM_AGE ? share : 0)) };
+}
+
+/** The most a plan may cost for the group, in the budget's currency, or null when the brief sets none. */
+export function budgetLimit(brief: TripBrief) {
+  if (brief.budget.kind === "tiers") return null;
+  return brief.budget.kind === "perPerson" ? brief.budget.amount * sharerCount(brief) : brief.budget.amount;
+}
+
 /** A line's price for the whole trip and group, in its own currency. Null when it has none. */
-export function lineTotal(line: PlanLine, travelers: number) {
+export function lineTotal(line: PlanLine, group: Group) {
   if (!line.price) return null;
-  const { amount, per } = line.price;
+  const { amount, per, children } = line.price;
   if (per === "total") return amount;
-  if (per === "person") return amount * travelers;
+  // Plans from before children had their own prices charge them like adults.
+  if (per === "person") return group.childAges.reduce((sum, _, index) => sum + (children?.[index] ?? amount), amount * group.adults);
   // Per night or per day: the line's own dates say how many.
   if (!line.start || !line.end) return amount;
   const count = Math.max(1, nightsBetween(line.start, line.end) + (per === "day" ? 1 : 0));
@@ -209,6 +292,8 @@ export function optionProblems(option: PlanOption, brief: TripBrief): string[] {
 
   // Every night of the trip needs a stay.
   const stays = option.lines.filter((line) => line.category === "stay");
+  // The links-only plan has no real flights or prices, only searches to start from.
+  const linksOnly = option.tier === "custom";
   if (nights > 0) {
     if (stays.length === 0) problems.push("Add where to stay.");
     else {
@@ -219,6 +304,11 @@ export function optionProblems(option: PlanOption, brief: TripBrief): string[] {
           continue;
         }
         for (let night = dayNumber(stay.start); night < dayNumber(stay.end); night++) covered.add(night);
+      }
+      // A night on a plane, train or bus needs no bed.
+      for (const ride of option.lines) {
+        if (!["flight", "train", "transfer"].includes(ride.category) || !ride.start || !ride.end) continue;
+        for (let night = dayNumber(ride.start); night < dayNumber(ride.end); night++) covered.add(night);
       }
       const first = dayNumber(option.startDate);
       const missing = Array.from({ length: nights }, (_, index) => first + index).filter((night) => !covered.has(night));
@@ -232,15 +322,73 @@ export function optionProblems(option: PlanOption, brief: TripBrief): string[] {
       problems.push(`"${line.title}" has dates outside the trip window.`);
     }
     if (line.start && line.end && line.end < line.start) problems.push(`"${line.title}" ends before it starts.`);
-    if (line.price?.kind === "found" && !line.price.sourceUrl) problems.push(`"${line.title}" says found but has no sourceUrl.`);
+    if (!linksOnly) problems.push(...dateProblems(line, option, window.to), ...bookingProblems(line), ...childPriceProblems(line, brief));
+    if (line.price && line.price.kind !== "estimate" && !line.price.sourceUrl) problems.push(`"${line.title}" says ${line.price.kind} but has no sourceUrl.`);
     if (line.category === "stay" && line.price && !line.property && !/airbnb/i.test(line.provider)) {
       problems.push(`Stay "${line.title}" needs property: the hotel's or apartment's own name, so the traveler can find it.`);
     }
-    if (line.category === "flight" && line.flightNumber && (!line.fromAirport || !line.toAirport || !line.start || !line.end)) {
-      problems.push(`Flight "${line.title}" has a flight number, so it also needs fromAirport, toAirport, start and end.`);
+  }
+  for (const place of option.places) {
+    if (place.startDate < option.startDate || place.endDate > option.endDate) problems.push(`The dates of ${place.name} in places fall outside startDate–endDate.`);
+  }
+  // Everything ticked is either in a line or explained.
+  if (brief.wants && !linksOnly) {
+    const answered = new Set([...option.lines.flatMap((line) => line.covers ?? []), ...(option.notCovered ?? []).map((item) => item.want)]);
+    for (const want of brief.wants) {
+      if (!answered.has(want)) problems.push(`The traveler wants ${want} (${wantMeaning(want)}): put it in the covers of the line that has it, or in notCovered with the reason.`);
     }
   }
   return problems;
+}
+
+const RIDES: LineCategory[] = ["flight", "train", "transfer"];
+
+/** The trip runs from leaving home to getting home, so every part must be inside it, or it would be off the schedule. */
+function dateProblems(line: PlanLine, option: PlanOption, latest: string): string[] {
+  const problems: string[] = [];
+  const starts = line.start?.slice(0, 10);
+  const ends = line.end?.slice(0, 10);
+  if (starts && starts < option.startDate) {
+    problems.push(`"${line.title}" starts on ${starts}, before startDate ${option.startDate}. startDate is the day they leave home: set it to that day.`);
+  }
+  if (starts && starts > option.endDate) problems.push(`"${line.title}" starts on ${starts}, after endDate ${option.endDate}.`);
+  // Only a night flight home on the last day the traveler has may land the day after.
+  const lastDay = RIDES.includes(line.category) && option.endDate === latest ? addDays(option.endDate, 1) : option.endDate;
+  if (ends && ends > lastDay) problems.push(`"${line.title}" ends on ${ends}, after endDate ${option.endDate}. endDate is the day they get home.`);
+  return problems;
+}
+
+/** What a flight, ride or car needs to become a booking in the trip, instead of only a link. */
+function bookingProblems(line: PlanLine): string[] {
+  if (line.category === "flight") {
+    if (line.fromAirport && line.toAirport && line.start && line.end) return [];
+    return [`Flight "${line.title}" needs fromAirport, toAirport, start and end. Without a checked flight, leave flightNumber out and give the likely times.`];
+  }
+  if (["car", "train", "transfer"].includes(line.category) && !line.start) return [`"${line.title}" needs start, the time it would leave or be picked up.`];
+  return [];
+}
+
+/** Children rarely pay what adults do, so a price per person says what each child pays. */
+function childPriceProblems(line: PlanLine, group: Group): string[] {
+  const ages = group.childAges;
+  if (ages.length === 0 || !line.price) return [];
+  if (line.price.per === "person") {
+    if (line.price.children?.length === ages.length) return [];
+    return [`"${line.title}" is priced per person, so it needs children: ${ages.length} price(s), for ages ${ages.join(", ")} in that order, 0 when free.`];
+  }
+  if (line.category === "flight" && line.price.per === "total") return [`"${line.title}" is a flight: price it per person, with each child's fare in children.`];
+  return [];
+}
+
+/** The parts that would only be a link in the trip, not a flight, stay or ride on its schedule. */
+export function lostParts(option: PlanOption) {
+  return option.lines.filter((line) => line.category !== "extra" && line.category !== "other" && !isBookable(line));
+}
+
+function isBookable(line: PlanLine) {
+  if (line.category === "flight") return Boolean(line.fromAirport && line.toAirport && line.start && line.end);
+  if (line.category === "stay") return Boolean(line.start && line.end);
+  return ["car", "train", "transfer"].includes(line.category) && Boolean(line.start);
 }
 
 export function addDays(iso: string, days: number) {
@@ -426,10 +574,11 @@ const AIRLINE_NAMES: Record<string, string> = {
   LX: "Swiss", AZ: "ITA Airways", VY: "Vueling", FB: "Bulgaria Air", PC: "Pegasus", UA: "United", DL: "Delta", AA: "American",
 };
 
+const FARE_SEARCH = /google|skyscanner|kayak|momondo|expedia|trip\.com|cheapflights|kiwi/i;
+
 export function optionToTrip(option: PlanOption, brief: TripBrief): TripDraft {
-  const travelers = travelerCount(brief);
   const priceOf = (line: PlanLine): PriceEstimate | null => {
-    const total = lineTotal(line, travelers);
+    const total = lineTotal(line, brief);
     return total == null || !line.price ? null : { amount: Math.round(total * 100) / 100, currency: line.price.currency };
   };
   const draft: TripDraft = {
@@ -446,10 +595,12 @@ export function optionToTrip(option: PlanOption, brief: TripBrief): TripDraft {
   };
   for (const line of option.lines) {
     const price = priceOf(line);
-    if (line.category === "flight" && line.flightNumber && line.fromAirport && line.toAirport && line.start && line.end) {
-      const number = line.flightNumber.replace(/\s+/g, "");
+    if (line.category === "flight" && line.fromAirport && line.toAirport && line.start && line.end) {
+      // Empty until the traveler picks a flight, when the planner couldn't check that day's.
+      const number = line.flightNumber?.replace(/\s+/g, "") ?? "";
       draft.flights.push({
-        airline: AIRLINE_NAMES[number.slice(0, 2)] ?? line.provider,
+        // With no airline picked, the provider is the site to search on, so the route names the flight.
+        airline: AIRLINE_NAMES[number.slice(0, 2)] ?? (FARE_SEARCH.test(line.provider) ? `${line.fromAirport} → ${line.toAirport}` : line.provider),
         flightNumber: number,
         fromAirport: line.fromAirport,
         toAirport: line.toAirport,
@@ -498,7 +649,7 @@ export function optionToTrip(option: PlanOption, brief: TripBrief): TripDraft {
         label: `${line.title} · ${line.provider}`,
         amount: price.amount,
         currency: price.currency,
-        note: line.price?.kind === "found" ? "Price found online" : "Estimate",
+        note: line.price?.kind === "found" ? "Price found online" : line.price?.kind === "typical" ? "Typical price online" : "Estimate",
         startDate: line.start?.slice(0, 10) ?? null,
         endDate: line.end?.slice(0, 10) ?? null,
       });
@@ -546,6 +697,13 @@ export function bookingPropertyUrl(pageUrl: string, checkIn: string, checkOut: s
   return `https://www.booking.com/hotel/${match[1].toLowerCase()}/${match[2].toLowerCase()}.html?${search.toString()}`;
 }
 
+/** Whether a page's text names a property: most of the distinctive words in its name are there. */
+export function mentionsProperty(text: string, property: string) {
+  const wanted = nameWords(property);
+  const seen = new Set(nameWords(text));
+  return wanted.length === 0 || wanted.filter((word) => seen.has(word)).length >= Math.ceil(wanted.length * 0.6);
+}
+
 const nameWords = (text: string) =>
   text
     .toLowerCase()
@@ -560,20 +718,19 @@ const nameWords = (text: string) =>
  * hotel in the same town isn't taken for it.
  */
 export function pickBookingPage(results: { url?: string; title?: string }[], property: string) {
-  const wanted = nameWords(property);
-  if (wanted.length === 0) return null;
+  if (nameWords(property).length === 0) return null;
   for (const result of results) {
     if (!result.url) continue;
+    // A property's reviews are at /reviews/<country>/hotel/<name>.html, with the same name as its own page.
+    const url = result.url.replace(/^(https:\/\/www\.booking\.com)\/reviews\/([a-z]{2})\/hotel\//i, "$1/hotel/$2/");
     let page: boolean;
     try {
-      page = isBookingPropertyPage(result.url);
+      page = isBookingPropertyPage(url);
     } catch {
       continue;
     }
     if (!page) continue;
-    const seen = new Set(nameWords(`${result.title ?? ""} ${new URL(result.url).pathname.replace(/[-/.]/g, " ")}`));
-    const matched = wanted.filter((word) => seen.has(word)).length;
-    if (matched >= Math.ceil(wanted.length * 0.6)) return result.url;
+    if (mentionsProperty(`${result.title ?? ""} ${new URL(url).pathname.replace(/[-/.]/g, " ")}`, property)) return url;
   }
   return null;
 }

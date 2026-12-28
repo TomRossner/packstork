@@ -15,9 +15,9 @@ const links = [
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-/** Inside a trip, phones get the trip's own bottom bar instead of the app's. */
+/** Inside a trip, phones get the trip's own bottom bar instead of the app's. The planner isn't in a trip yet. */
 export function inTrip(pathname: string) {
-  return /^\/trips\/(?!new(?:\/|$))[^/]+/.test(pathname);
+  return /^\/trips\/(?!(?:new|plan)(?:\/|$))[^/]+/.test(pathname);
 }
 
 /** The header links on tablets and desktops. */

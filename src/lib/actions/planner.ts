@@ -9,6 +9,7 @@ import { runLimit } from "@/lib/allowances";
 import { CURRENCIES } from "@/lib/constants";
 import { parseDate, parseDateTime } from "@/lib/dates";
 import { recordEvent } from "@/lib/events";
+import { cleanWants } from "@/lib/plan-wants";
 import { convertToBase } from "@/lib/fx";
 import { geocodeAddress } from "@/lib/places";
 import {
@@ -41,6 +42,8 @@ const planDetails = (brief: TripBrief, again: boolean) => ({
   children: brief.childAges.length,
   dates: brief.dates.kind,
   budget: brief.budget.kind,
+  // Not step-free access, which can say something about a person's health.
+  wants: (brief.wants ?? []).filter((id) => id !== "stepFree"),
   again,
 });
 
@@ -57,7 +60,8 @@ function readBrief(formData: FormData) {
   const end = text(formData, "endDate");
   const budgetMode = text(formData, "budgetMode");
   const budgetCurrency = text(formData, "currency").toUpperCase() || "USD";
-  const purpose = text(formData, "purpose");
+  const chosen = text(formData, "purpose");
+  const purpose = PURPOSES.find((one) => one === chosen) ?? "other";
   const eventName = text(formData, "eventName");
   const eventDate = text(formData, "eventDate");
   const maxStops = text(formData, "maxStops");
@@ -76,7 +80,7 @@ function readBrief(formData: FormData) {
       .map((place) => place.trim())
       .filter(Boolean),
     placeHints: text(formData, "placeHints") || undefined,
-    purpose: (PURPOSES as readonly string[]).includes(purpose) ? purpose : "other",
+    purpose,
     event: purpose === "event" && eventName && eventDate ? { name: eventName, date: eventDate } : undefined,
     budget:
       budgetMode === "tiers"
@@ -85,6 +89,7 @@ function readBrief(formData: FormData) {
     stay: text(formData, "stay") || "any",
     car: text(formData, "car") || "maybe",
     maxStops: maxStops === "" ? undefined : Number(maxStops),
+    wants: cleanWants(formData.getAll("wants").map(String), purpose, text(formData, "childAges") !== ""),
     note: text(formData, "note") || undefined,
   });
 }

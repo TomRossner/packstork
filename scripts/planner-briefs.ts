@@ -33,7 +33,7 @@ export function testBriefs(today: string): TestBrief[] {
     {
       id: "ski-toddlers",
       about: "Ski week with children aged 1 and 3: fares, cots and lift distance",
-      brief: { origin: "Tel Aviv", adults: 2, childAges: [1, 3], dates: exact(2, 7, 7), places: ["Bansko"], purpose: "ski", budget: { kind: "tiers", currency: "EUR" }, ...any },
+      brief: { origin: "Tel Aviv", adults: 2, childAges: [1, 3], dates: exact(2, 7, 7), places: ["Bansko"], purpose: "ski", budget: { kind: "tiers", currency: "EUR" }, ...any, wants: ["skiPass", "gearRental", "kidsLessons", "childcare", "sledging", "babyGear"] },
     },
     {
       id: "ski-lessons",
@@ -43,7 +43,7 @@ export function testBriefs(today: string): TestBrief[] {
     {
       id: "city-weekend",
       about: "Short nonstop city break with a budget per person",
-      brief: { origin: "London", adults: 2, childAges: [], dates: exact(3, 12, 3), places: ["Lisbon"], purpose: "city", budget: { kind: "perPerson", amount: 500, currency: "GBP" }, stay: "hotel", car: "no", maxStops: 0 },
+      brief: { origin: "London", adults: 2, childAges: [], dates: exact(3, 12, 3), places: ["Lisbon"], purpose: "city", budget: { kind: "perPerson", amount: 500, currency: "GBP" }, stay: "hotel", car: "no", maxStops: 0, wants: ["transitPass", "foodTour", "breakfast"] },
     },
     {
       id: "beach-flexible",

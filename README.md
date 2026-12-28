@@ -15,7 +15,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### ✨ Plan a trip
 
-- **Start your way.** Fill in a trip yourself, or let Packstork plan it from your dates, budget, travelers and a few places to compare.
+- **Start your way.** Fill in a trip yourself, or let Packstork plan it from your dates, budget, travelers and a few places to compare. Tick what you'd like, such as ski lessons, childcare or a pool, and each plan prices it, with children's fares by age.
 - **Compare plans.** AI agents put together Budget, Balanced and Comfort plans for each place, with flights or trains, stays, transfers and what the trip's purpose needs.
 - **See where prices come from.** Each price is marked as found online or as an estimate (`~`), and each line has a link to book it. Room availability isn't checked, and nothing is booked for you.
 - **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
@@ -109,7 +109,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `GOOGLE_MAPS_API_KEY` | The trip map in the browser (Maps JavaScript API). Also used for place search when no server key is set |
 | `GOOGLE_MAPS_MAP_ID` | Optional. Map ID for the trip map, which Google's advanced markers require. Create one under Map Management in Google Cloud. Unset, the map uses Google's `DEMO_MAP_ID` |
 | `GOOGLE_MAPS_SERVER_KEY` | Optional. Place search and address lookup from the server (Places API (New), Geocoding API). In production, restrict it by server IP, since a key restricted to websites is rejected on the server |
-| `AERODATABOX_API_KEY` | Optional. RapidAPI key for AeroDataBox, used by the flight form's Look up button. Lookups are cached for 6 hours and limited to 30 per traveler per hour. The same key checks saved flights in the next 60 days for schedule changes, at most 4 per page view. Unset, flights are filled in by hand and never rechecked |
+| `AERODATABOX_API_KEY` | Optional. RapidAPI key for AeroDataBox, used by the flight form's Look up button. Lookups are cached for 6 hours and limited to 30 per traveler per hour. The same key checks saved flights in the next 60 days for schedule changes, at most 4 per page view. The planner and Ask Packstork look up flights with it as well, and stop when 100 of the month's units are left. Unset, flights are filled in by hand and never rechecked |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Confirmation and password-reset email. Unset locally, the link is printed in the server log |
 | `UPLOADS_DIR` | Upload directory when `S3_*` is unset. On a server, put this outside the app directory |
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |
@@ -125,7 +125,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `PLANNER_DAILY_SEARCHES`, `SEARCH_MONTHLY_LIMIT` | Optional. Web searches one person's plans and questions may make in a day, and everyone's in a calendar month. Default to 150 and 1,000. Past them, plans use estimates |
 | `AI_DAILY_READS` | Optional. Files, closet photos, Excel imports and clothing suggestions AI handles for one person in a day. Defaults to 60 |
 | `REPORTS_EMAIL` | Optional. Where problem reports are sent. Defaults to the contact email in `src/lib/legal.ts` |
-| `TAVILY_API_KEY` | Optional. Lets the trip planner search the web for real prices and booking pages ([tavily.com](https://tavily.com), free plan of 1,000 searches a month). Without it, prices are the model's estimates, each marked as one |
+| `TAVILY_API_KEY` | Optional. Lets the trip planner search the web for booking pages and prices, read from fare comparison and booking sites ([tavily.com](https://tavily.com), free plan of 1,000 searches a month). Each price is marked as found, typical (for other dates) or an estimate. Without a key, all are the model's estimates |
 
 `npm run build` generates the Prisma client, applies pending migrations, and then builds the app. `npm run start` serves that build.
 
@@ -136,7 +136,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run typecheck` | TypeScript check without emitting |
 | `npm test` | Unit tests in `src/lib/*.test.ts` |
 | `node --env-file=.env scripts/activity-report.mjs 30` | Prints the last 30 days: sign-ups, actions, parts of the app opened, AI runs, errors and problem reports |
-| `npx tsx --env-file=.env scripts/test-planner.mts` | Lists the planner's test briefs. Add `--only <id>` or `--all` to run them and score the plans, `--no-search` to use no web searches, and `--compare <file>` to compare with an earlier run. Uses the AI gateway, and all twelve can use a few hundred searches |
+| `npx tsx --env-file=.env scripts/test-planner.mts` | Lists the planner's test briefs. Add `--only <id>` or `--all` to run them and score the plans, `--no-search` to use no web searches, `--schedules` to check real flight numbers (this uses AeroDataBox's monthly units, which the live site shares), and `--compare <file>` to compare with an earlier run. Uses the AI gateway, and all twelve can use a few hundred searches |
 | `npx tsx --env-file=.env.local scripts/seed-demo.mjs` | Demo users (`alex@example.com`, `sam@example.com`, `jordan@example.com`, password `password123`), a past trip, and an upcoming trip with a pending invite |
 | `node scripts/build-flight-data.mjs` | Regenerates the airport and airline data behind flight autocomplete |
 | `node scripts/build-visa-data.mjs` | Regenerates the entry requirements behind a trip's visa notes, from the Passport Index CSV |

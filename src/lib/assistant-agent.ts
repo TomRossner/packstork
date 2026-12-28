@@ -4,7 +4,7 @@ import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { AssistantProposal, operationProblems, tripGaps, type TripSnapshot } from "@/lib/assistant";
 import { reportError } from "@/lib/errors";
-import { flightScheduleConfigured, nonstopFlights } from "@/lib/flight-schedule";
+import { flightScheduleAvailable, nonstopFlights } from "@/lib/flight-schedule";
 import { plannerConfigured, plannerModel, tavilySearch, webSearchConfigured } from "@/lib/planner-agent";
 import type { SearchBudget } from "@/lib/search-budget";
 
@@ -52,7 +52,7 @@ export async function runAssistant(
     onProgress({ ...progress, searches: [...progress.searches] });
   };
   const canSearch = webSearchConfigured() && budget.left() > 0;
-  const canCheckSchedules = flightScheduleConfigured();
+  const canCheckSchedules = flightScheduleAvailable();
   let searches = 0;
   let scheduleLookups = 0;
 

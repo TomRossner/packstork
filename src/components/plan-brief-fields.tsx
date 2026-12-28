@@ -1,15 +1,16 @@
 "use client";
 
-import { CalendarRange, Compass, SlidersHorizontal, Users, Wallet } from "lucide-react";
+import { CalendarRange, Compass, ListChecks, SlidersHorizontal, Users, Wallet } from "lucide-react";
 import { useState } from "react";
-import { CurrencySelect, Field, Select } from "@/components/fields";
+import { CheckList, CurrencySelect, Field, FieldGroup, Select } from "@/components/fields";
 import { AirportInput } from "@/components/flight-autocomplete";
 import { TripDatesFields } from "@/components/trip-dates-fields";
 import { NumberStepper } from "@/components/number-stepper";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
-import { PURPOSES, type TripBrief } from "@/lib/planner";
+import { extrasFor, facilitiesFor, usualWants, type WantId } from "@/lib/plan-wants";
+import { PURPOSES, wantsOf, type Purpose, type TripBrief } from "@/lib/planner";
 
 function Section({
   id,
@@ -48,9 +49,14 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
   const dates = brief?.dates;
   const flexible = dates?.kind === "flexible" ? dates : null;
   const [dateMode, setDateMode] = useState<"exact" | "flexible">(dates?.kind ?? "exact");
-  const [purpose, setPurpose] = useState<string>(brief?.purpose ?? "ski");
+  const [purpose, setPurpose] = useState<Purpose>(brief?.purpose ?? "ski");
   const [budgetMode, setBudgetMode] = useState<"perPerson" | "total" | "tiers">(brief?.budget.kind ?? "perPerson");
   const [children, setChildren] = useState(brief?.childAges.length ?? 0);
+
+  // Changing a brief keeps what was ticked; another kind of trip starts from what that kind usually needs.
+  const ticked: WantId[] = brief && brief.purpose === purpose ? wantsOf(brief) : usualWants(purpose);
+  const facilitiesTicked: WantId[] = brief ? wantsOf(brief) : [];
+  const asOptions = (ids: WantId[]) => ids.map((id) => ({ id, label: t(`wants.${id}`) }));
 
   return (
     <>
@@ -109,7 +115,7 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
 
       <Section id="plan-where" icon={Compass} title={t("form.where")} hint={t("form.whereHint")}>
         <Field label={t("form.purpose")}>
-          <Select name="purpose" value={purpose} onChange={(event) => setPurpose(event.target.value)}>
+          <Select name="purpose" value={purpose} onChange={(event) => setPurpose(event.target.value as Purpose)}>
             {PURPOSES.map((value) => (
               <option key={value} value={value}>
                 {t(`form.purposes.${value === "other" ? "somethingElse" : value}`)}
@@ -133,6 +139,15 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
         <Field label={t("form.placeHints")}>
           <Input name="placeHints" defaultValue={brief?.placeHints} placeholder={t("form.placeHintsPlaceholder")} maxLength={300} autoComplete="off" />
         </Field>
+      </Section>
+
+      <Section id="plan-wants" icon={ListChecks} title={t("form.wants")} hint={t("form.wantsHint")}>
+        <FieldGroup label={t("form.extras")}>
+          <CheckList key={purpose} name="wants" options={asOptions(extrasFor(purpose, children > 0))} checkedIds={ticked} />
+        </FieldGroup>
+        <FieldGroup label={t("form.facilities")}>
+          <CheckList name="wants" options={asOptions(facilitiesFor(children > 0))} checkedIds={facilitiesTicked} />
+        </FieldGroup>
       </Section>
 
       <Section id="plan-budget" icon={Wallet} title={t("form.budget")} hint={t("form.budgetHint")}>

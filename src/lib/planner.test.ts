@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   bookingSearchUrl,
+  budgetLimit,
+  lineShares,
+  lostParts,
   planSummary,
   isKnownHost,
   lineTotal,
@@ -37,6 +40,8 @@ const flight = (start: string, end: string, extra: Partial<PlanLine> = {}): Plan
   price: { amount: 120, currency: "EUR", per: "person", kind: "estimate" },
   start,
   end,
+  fromAirport: "TLV",
+  toAirport: "SOF",
   why: "Cheapest direct flight.",
   ...extra,
 });
@@ -72,9 +77,9 @@ test("the brief rejects an end before the start and an event trip without an eve
 });
 
 test("line totals scale per person and per night", () => {
-  assert.equal(lineTotal(flight("2027-01-10T07:00", "2027-01-10T09:30"), 4), 480);
-  assert.equal(lineTotal(stay("2027-01-10T15:00", "2027-01-17T11:00"), 4), 630);
-  assert.equal(lineTotal({ ...stay("2027-01-10T15:00", "2027-01-17T11:00"), price: null }, 4), null);
+  assert.equal(lineTotal(flight("2027-01-10T07:00", "2027-01-10T09:30"), brief), 480);
+  assert.equal(lineTotal(stay("2027-01-10T15:00", "2027-01-17T11:00"), brief), 630);
+  assert.equal(lineTotal({ ...stay("2027-01-10T15:00", "2027-01-17T11:00"), price: null }, brief), null);
   assert.equal(nightsBetween("2027-01-10", "2027-01-17"), 7);
 });
 
@@ -103,7 +108,9 @@ test("a flexible brief checks the number of nights", () => {
 test("known hosts include airlines and booking sites, not look-alikes", () => {
   assert.ok(isKnownHost("https://www.booking.com/hotel/bg/x.html"));
   assert.ok(isKnownHost("https://wizzair.com/en-gb"));
+  assert.ok(isKnownHost("https://www.aa.com/booking") && isKnownHost("https://en.aegeanair.com/"));
   assert.ok(!isKnownHost("https://booking.com.example.net/"));
+  assert.ok(!isKnownHost("https://wizzair.example.com/"));
   assert.ok(!isKnownHost("not a url"));
 });
 
@@ -127,20 +134,25 @@ test("an option becomes flights, stays, budget rows and extras", () => {
   const draft = optionToTrip(
     option([
       flight("2027-01-10T07:00", "2027-01-10T09:30", { flightNumber: "W6 4327", fromAirport: "TLV", toAirport: "SOF" }),
-      flight("2027-01-17T10:00", "2027-01-17T13:00"),
+      flight("2027-01-17T10:00", "2027-01-17T13:00", { fromAirport: "SOF", toAirport: "TLV" }),
+      { category: "transfer", title: "Shuttle", provider: "Shuttle", url: "https://example.com", price: null, why: "No time given." },
       stay("2027-01-10T15:00", "2027-01-17T11:00"),
       { ...stay("2027-01-10T15:00", "2027-01-17T11:00"), provider: "Airbnb", url: "https://www.airbnb.com/s/Bansko/homes", price: null },
       { category: "extra", title: "Ski pass, 6 days", provider: "Bansko ski area", url: "https://www.banskoski.com", price: { amount: 280, currency: "EUR", per: "person", kind: "estimate" }, why: "Six days of skiing." },
     ]),
     brief,
   );
-  assert.equal(draft.flights.length, 1);
+  assert.equal(draft.flights.length, 2);
   assert.equal(draft.flights[0].airline, "Wizz Air");
   assert.equal(draft.flights[0].flightNumber, "W64327");
   assert.equal(draft.stays.length, 1);
   assert.equal(draft.stays[0].links.length, 2);
-  // The return flight without a number stays a budget row and an extra link.
-  assert.equal(draft.extras.length, 2);
+  // The return flight has no number yet, but is still a flight to book.
+  assert.deepEqual([draft.flights[1].flightNumber, draft.flights[1].fromAirport, draft.flights[1].airline], ["", "SOF", "Wizz Air"]);
+  const unpicked = option([flight("2027-01-10T07:00", "2027-01-10T09:30", { provider: "Google Flights" })]);
+  assert.equal(optionToTrip(unpicked, brief).flights[0].airline, "TLV → SOF");
+  // A ride with no time can't go on the schedule, so it is kept as a link, like the ski pass.
+  assert.deepEqual(draft.extras.map((item) => item.title), ["Shuttle", "Ski pass, 6 days"]);
   assert.deepEqual(
     draft.budget.map((row) => [row.kind, row.amount]),
     [
@@ -184,6 +196,11 @@ test("a stay's Booking.com page is only taken from a result that names the prope
   ];
   assert.equal(pickBookingPage(results, "Hôtel Fitz Roy"), "https://www.booking.com/hotel/fr/fitz-roy.en-gb.html");
   assert.equal(pickBookingPage(results, "Hotel Le Sherpa"), null);
+  // Its reviews page gives away its own page's address.
+  assert.equal(
+    pickBookingPage([{ url: "https://www.booking.com/reviews/pt/hotel/lumen-lisboa.html", title: "Lumen Hotel & The Lisbon Light Show" }], "Lumen Hotel & The Lisbon Light Show"),
+    "https://www.booking.com/hotel/pt/lumen-lisboa.html",
+  );
   assert.equal(pickBookingPage([{ url: "https://www.booking.com/hotel/fr/fitz-roy-evil.html.example.com/x" }], "Fitz Roy"), null);
 });
 
@@ -202,4 +219,54 @@ test("flights in the first half of the trip go there, the rest come back", () =>
   const untimed = { ...trip, lines: trip.lines.map((line) => ({ ...line, start: undefined })) };
   assert.deepEqual(legDirections(untimed), ["outbound", "return"]);
   assert.deepEqual(legDirections(trip, "transfer"), []);
+});
+
+const family = TripBrief.parse({ ...brief, adults: 2, childAges: [1, 3] });
+
+test("children pay their own fares, and shared costs are split between everyone aged 2 and over", () => {
+  const fare = flight("2027-01-10T07:00", "2027-01-10T09:30");
+  const priced = { ...fare, price: { ...fare.price!, amount: 200, children: [20, 180] } };
+  assert.equal(lineTotal(priced, family), 600);
+  assert.deepEqual(lineShares(priced, family), { adult: 200, children: [20, 180] });
+  // 7 nights at 90 is 630: three people share it, and the baby doesn't.
+  assert.deepEqual(lineShares(stay("2027-01-10T15:00", "2027-01-17T11:00"), family), { adult: 210, children: [0, 210] });
+  // A plan from before children had prices still adds up as it did.
+  assert.equal(lineTotal(fare, family), 480);
+  assert.deepEqual(lineShares(fare, family), { adult: 120, children: [120, 120] });
+  assert.equal(budgetLimit(family), 4500);
+});
+
+test("a price per person must say what each child pays", () => {
+  const lines = [flight("2027-01-10T07:00", "2027-01-10T09:30"), stay("2027-01-10T15:00", "2027-01-17T11:00")];
+  assert.match(optionProblems(option(lines), family).join(" "), /needs children: 2 price\(s\), for ages 1, 3/);
+  const total = { ...lines[0], price: { ...lines[0].price!, per: "total" as const } };
+  assert.match(optionProblems(option([total, lines[1]]), family).join(" "), /price it per person/);
+  const good = { ...lines[0], price: { ...lines[0].price!, children: [0, 120] } };
+  assert.deepEqual(optionProblems(option([good, lines[1]]), family), []);
+});
+
+test("the trip starts the day they leave home, and a night in the air needs no bed", () => {
+  const overnight = flight("2027-01-10T22:00", "2027-01-11T14:00");
+  const lands = stay("2027-01-11T15:00", "2027-01-17T11:00");
+  assert.deepEqual(optionProblems(option([overnight, lands]), brief), []);
+  const late = { ...option([overnight, lands]), startDate: "2027-01-11", places: [{ name: "Bansko", startDate: "2027-01-11", endDate: "2027-01-17" }] };
+  assert.match(optionProblems(late, brief).join(" "), /before startDate 2027-01-11/);
+  // Leaving on the last day and landing the next morning is fine when there is no later day to end on.
+  assert.deepEqual(optionProblems(option([overnight, lands, flight("2027-01-17T23:00", "2027-01-18T06:00")]), brief), []);
+});
+
+test("flights and rides need what puts them on the schedule", () => {
+  const bare = option([flight("2027-01-10T07:00", "2027-01-10T09:30", { fromAirport: undefined }), stay("2027-01-10T15:00", "2027-01-17T11:00")]);
+  assert.match(optionProblems(bare, brief).join(" "), /needs fromAirport/);
+  assert.equal(lostParts(bare).length, 1);
+  const ride: PlanLine = { category: "transfer", title: "Shuttle", provider: "Shuttle", url: "https://example.com", price: null, why: "To the hotel." };
+  assert.match(optionProblems(option([...bare.lines, ride]), brief).join(" "), /"Shuttle" needs start/);
+});
+
+test("everything ticked is covered by a line or explained", () => {
+  const wanting = TripBrief.parse({ ...brief, wants: ["skiPass", "pool"] });
+  const lines = [flight("2027-01-10T07:00", "2027-01-10T09:30"), stay("2027-01-10T15:00", "2027-01-17T11:00")];
+  assert.equal(optionProblems(option(lines), wanting).length, 2);
+  const pass: PlanLine = { category: "extra", title: "Ski pass", provider: "Bansko", url: "https://www.banskoski.com", price: null, covers: ["skiPass"], why: "Six days." };
+  assert.deepEqual(optionProblems({ ...option([...lines, pass]), notCovered: [{ want: "pool", why: "No pool that week." }] }, wanting), []);
 });

@@ -11,6 +11,7 @@
  * and follows each onto the legs that continue it, so the form can add one leg or all of them.
  */
 
+import { noteQuota } from "./schedule-quota.ts";
 import type { Locale } from "@/i18n/config";
 
 export type FlightMatch = {
@@ -193,6 +194,7 @@ export async function fetchFlights(flightNumber: string, date: string, { fresh =
     return { error: "lookupUnreachable" as const };
   }
 
+  noteQuota(response.headers);
   // 204 is AeroDataBox's "nothing found". Treat 404 the same.
   if (response.status === 204 || response.status === 404) {
     cache.set(cacheKey, { legs: [], expiresAt: Date.now() + CACHE_MS });

@@ -12,7 +12,7 @@ export type EventDetails = {
   tripCreated: { how: "manual" | "plan" | "copy"; purpose?: string; tier?: string };
   tripJoined: { how: "invite" | "link" };
   inviteSent: Record<string, never>;
-  planStarted: { purpose: string; places: number; adults: number; children: number; dates: string; budget: string; again: boolean };
+  planStarted: { purpose: string; places: number; adults: number; children: number; dates: string; budget: string; wants: string[]; again: boolean };
   planFinished: { purpose: string; plans: number; seconds: number; failed: boolean };
   assistantAsked: Record<string, never>;
   assistantAnswered: { changes: number; seconds: number; failed: boolean };

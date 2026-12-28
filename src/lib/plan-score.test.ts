@@ -22,7 +22,8 @@ const option: PlanOption = {
 
 test("scorePlans counts prices, flights and links", () => {
   assert.deepEqual(scorePlans([option], brief, [500]), {
-    plans: 1, expected: 3, problems: 0, overBudget: 0, foundPrices: 0.5, noPrice: 0.25, checkedFlights: 0.5, stayPages: 0, unknownLinks: 1,
+    // The way back has no airports and the metro no time, so each is a problem, and would be only a link.
+    plans: 1, expected: 3, problems: 2, overBudget: 0, foundPrices: 0.5, pagePrices: 0.5, noPrice: 0.25, checkedFlights: 0.5, stayPages: 0, outsideDates: 0, lostParts: 2, unknownLinks: 1,
   });
 });
 

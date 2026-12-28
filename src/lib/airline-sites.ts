@@ -54,6 +54,11 @@ const AIRLINES: [code: string, host: string, ...names: string[]][] = [
   ["AI", "airindia.com", "Air India"],
 ];
 
+const HOSTS = AIRLINES.map(([, host]) => host);
+
+/** Whether a host is an airline's own site, or part of one ("book.elal.com"). */
+export const isAirlineSite = (host: string) => HOSTS.some((known) => host === known || host.endsWith(`.${known}`));
+
 const byCode = new Map(AIRLINES.map(([code, host]) => [code, host]));
 const words = (text: string) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
 

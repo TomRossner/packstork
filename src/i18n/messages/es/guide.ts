@@ -72,7 +72,7 @@ const guide: Translation<Messages["guide"]> = {
     steps: {
       create: {
         title: "Crea un viaje",
-        body: "Ponle nombre, fechas, los países que visitarás y la moneda en la que presupuesta el grupo. O deja que Packstork lo planifique: describe el viaje, compara tres planes con precios para cada destino y convierte uno en el viaje.",
+        body: "Ponle nombre, fechas, los países que visitarás y la moneda en la que presupuesta el grupo. O deja que Packstork lo planifique: describe el viaje, marca extras como clases, guardería o piscina, compara tres planes con precios para cada destino y convierte uno en el viaje. Si dejas el destino vacío, verás tres distintos. Las tarifas de los niños van según su edad.",
       },
       group: {
         title: "Suma al grupo",
