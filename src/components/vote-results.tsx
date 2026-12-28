@@ -1,5 +1,6 @@
-import { Star, Trophy } from "lucide-react";
+import { Check, Star, Trophy } from "lucide-react";
 import { InlineAction } from "@/components/action-form";
+import { Avatar } from "@/components/avatar";
 import type { Translator } from "@/i18n/translate";
 import { removeVote } from "@/lib/actions/plan-votes";
 import { leadingPlan, tallyVotes, type Vote } from "@/lib/plan-votes";
@@ -23,7 +24,8 @@ export function VoteResults({
   const leading = leadingPlan(tallies);
   const list = new Intl.ListFormat(t.locale, { type: "conjunction" });
   // The owner can remove any vote; everyone else only needs to see the ones that say something.
-  const said = votes.filter((vote) => planId || vote.comment);
+  // Comments first, since they need reading; the sort keeps the rest in order.
+  const said = votes.filter((vote) => planId || vote.comment).sort((a, b) => Number(Boolean(b.comment)) - Number(Boolean(a.comment)));
   return (
     <div className="grid gap-4">
       <ul className="grid gap-3">
@@ -64,24 +66,52 @@ export function VoteResults({
         })}
       </ul>
       {said.length > 0 ? (
-        <ul className="grid gap-2">
-          {said.map((vote) => (
-            <li key={vote.id} className="flex items-start justify-between gap-3 text-sm">
-              <div className="grid min-w-0 gap-0.5">
-                <span className="font-medium">
-                  <bdi>{vote.name}</bdi>
-                  {vote.works.length === 0 ? <span className="font-normal text-muted-foreground"> · {t("results.noneWork")}</span> : null}
-                </span>
-                {vote.comment ? (
-                  <p className="break-words whitespace-pre-line text-muted-foreground" dir="auto">
-                    {vote.comment}
-                  </p>
+        <section aria-labelledby="vote-comments" className="grid gap-2.5">
+          <h3 id="vote-comments" className="font-heading font-semibold">
+            {t(planId ? "results.people" : "results.comments")}
+          </h3>
+          <ul className="grid gap-2.5">
+            {said.map((vote) => (
+              <li key={vote.id} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
+                <Avatar name={vote.name} userId={vote.id} size="md" />
+                <div className="grid min-w-0 flex-1 gap-1.5">
+                  <span className="pt-1 font-medium break-words">
+                    <bdi>{vote.name}</bdi>
+                  </span>
+                  {vote.comment ? (
+                    <p className="text-sm leading-relaxed break-words whitespace-pre-line" dir="auto">
+                      {vote.comment}
+                    </p>
+                  ) : null}
+                  {vote.works.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">{t("results.noneWork")}</p>
+                  ) : (
+                    <ul className="flex flex-wrap gap-1.5">
+                      {vote.works.map((index) => (
+                        <li key={index} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+                          {vote.favorite === index ? (
+                            <>
+                              <Star className="size-3 fill-current text-warning" aria-hidden />
+                              <span className="sr-only">{t("results.favorite")}: </span>
+                            </>
+                          ) : (
+                            <Check className="size-3 text-primary" aria-hidden />
+                          )}
+                          <bdi>{names[index]}</bdi>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                {planId ? (
+                  <div className="-my-1 sm:my-0">
+                    <InlineAction iconOnly action={removeVote.bind(null, planId, vote.id)} label={t("results.remove")} confirmMessage={t("results.removeConfirm", { name: vote.name })} />
+                  </div>
                 ) : null}
-              </div>
-              {planId ? <InlineAction action={removeVote.bind(null, planId, vote.id)} label={t("results.remove")} confirmMessage={t("results.removeConfirm", { name: vote.name })} /> : null}
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
     </div>
   );

@@ -157,6 +157,7 @@ export function InlineAction({
   confirmMessage,
   fullWidthOnMobile = false,
   fullWidth = false,
+  iconOnly = false,
 }: {
   action: () => Promise<{ error?: string } | void>;
   label: string;
@@ -164,6 +165,8 @@ export function InlineAction({
   confirmMessage?: string;
   fullWidthOnMobile?: boolean;
   fullWidth?: boolean;
+  /** Just a bin icon, with the label for screen readers and on hover. For a quiet button in a list. */
+  iconOnly?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
     async () => {
@@ -179,7 +182,7 @@ export function InlineAction({
   // Destructive actions always ask first and carry a bin icon.
   const destructive = variant === "destructive";
   const needsConfirm = Boolean(confirmMessage) || destructive;
-  const Icon = destructive ? Trash2 : null;
+  const Icon = destructive || iconOnly ? Trash2 : null;
 
   return (
     <>
@@ -188,8 +191,10 @@ export function InlineAction({
         <Button
           type="button"
           variant={variant}
-          size={fullWidth ? "default" : "sm"}
-          className={fullWidth ? "w-full" : fullWidthOnMobile ? "w-full sm:w-auto" : undefined}
+          size={iconOnly ? "icon-sm" : fullWidth ? "default" : "sm"}
+          aria-label={iconOnly ? label : undefined}
+          title={iconOnly ? label : undefined}
+          className={iconOnly ? "text-muted-foreground hover:text-destructive" : fullWidth ? "w-full" : fullWidthOnMobile ? "w-full sm:w-auto" : undefined}
           disabled={pending}
           onClick={() => {
             if (needsConfirm) setConfirming(true);
@@ -197,7 +202,7 @@ export function InlineAction({
           }}
         >
           {Icon ? <Icon /> : null}
-          {label}
+          {iconOnly ? null : label}
         </Button>
         {state?.error ? <span className="ms-2 text-xs text-destructive">{state.error}</span> : null}
       </form>
