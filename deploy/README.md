@@ -139,6 +139,14 @@ If the new release fails its health check, the script switches back to the previ
 
 ## Checking on it
 
+What people do in the app, AI runs, errors and problem reports:
+
+```bash
+cd /srv/duffle/current && sudo -u duffle node --env-file=.env scripts/activity-report.mjs 7
+```
+
+The service, its log and the health check:
+
 ```bash
 systemctl status duffle
 journalctl -u duffle -f

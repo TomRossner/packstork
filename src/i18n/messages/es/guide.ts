@@ -206,6 +206,7 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Elige un tema claro, oscuro o del sistema. Cada dispositivo recuerda su propia elección.",
         p3: "Activa el calendario para ver tus viajes, vuelos y planes en Google, Apple u Outlook Calendar.",
         p4: "Añade tus pasaportes para las normas de entrada de cada viaje, y tu PayPal.me, Bit o PayBox para que te devuelvan el dinero.",
+        p5: "¿Algo no funciona? Abre el menú de tu foto y toca Informar de un problema.",
       },
     },
     readingTitle: "Leemos los archivos por ti.",

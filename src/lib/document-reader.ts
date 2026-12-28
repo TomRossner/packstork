@@ -3,6 +3,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { PERSONAL_DOCUMENT_KINDS } from "@/lib/constants";
 import { formatDate, parseDate } from "@/lib/dates";
+import { reportError } from "@/lib/errors";
 
 type PersonalDocumentKind = (typeof PERSONAL_DOCUMENT_KINDS)[number];
 
@@ -46,7 +47,7 @@ export async function readFileWithModel<Schema extends z.ZodType>({
     });
     return output as z.infer<Schema>;
   } catch (error) {
-    console.error("Document reader failed.", error instanceof Error ? error.message : error);
+    reportError("ai-reader", error, "Document failed");
     return null;
   }
 }

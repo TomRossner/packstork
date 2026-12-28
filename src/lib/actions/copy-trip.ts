@@ -4,6 +4,7 @@ import { randomBytes, randomUUID } from "crypto";
 import { redirect } from "next/navigation";
 import { getT } from "@/i18n/server";
 import { parseDate } from "@/lib/dates";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
 
@@ -259,5 +260,6 @@ export async function copyTrip(tripId: string, _: unknown, formData: FormData) {
     return created;
   });
 
+  recordEvent("tripCreated", { userId: user.id, tripId: copy.id }, { how: "copy" });
   redirect(`/trips/${copy.id}`);
 }

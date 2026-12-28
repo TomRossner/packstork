@@ -65,6 +65,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Six languages.** English, Hebrew, Spanish, French, German and Russian.
 - **Install it** as an app on a phone or computer.
 - **Offline trips.** Read trips that are on or start within two weeks without a connection. Signing out deletes the offline copy.
+- **Report a problem** from the account menu or an error page. Reports are saved and emailed to whoever runs the app.
 - **Privacy and terms** are public at [`/privacy`](https://packstork.com/privacy) and [`/terms`](https://packstork.com/terms).
 
 Some features need optional API keys, listed under [Run it locally](#-run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset).
@@ -120,7 +121,10 @@ Open [http://localhost:3000](http://localhost:3000).
 | `CLOSET_AGENT_MODEL` | Optional model for reading closet photos. Must accept images. Defaults to `gemini-3-flash` |
 | `BUDGET_IMPORT_AGENT_MODEL` | Optional model for turning an uploaded Excel workbook into budget tables. Defaults to `gemini-3-flash` |
 | `PLANNER_AGENT_MODEL` | Optional model for the trip planner. It must call tools over several steps, so it defaults to `claude-sonnet-5-5` (the gateway's Gemini models can't) |
-| `PLANNER_DAILY_RUNS` | Optional. Plans and Ask Packstork questions one person may start in a day. Defaults to 10 |
+| `PLANNER_DAILY_RUNS`, `PLANNER_DAILY_RUNS_ALL` | Optional. Plans and Ask Packstork questions one person, and everyone together, may start in a day. Default to 10 and 100 |
+| `PLANNER_DAILY_SEARCHES`, `SEARCH_MONTHLY_LIMIT` | Optional. Web searches one person's plans and questions may make in a day, and everyone's in a calendar month. Default to 150 and 1,000. Past them, plans use estimates |
+| `AI_DAILY_READS` | Optional. Files, closet photos, Excel imports and clothing suggestions AI handles for one person in a day. Defaults to 60 |
+| `REPORTS_EMAIL` | Optional. Where problem reports are sent. Defaults to the contact email in `src/lib/legal.ts` |
 | `TAVILY_API_KEY` | Optional. Lets the trip planner search the web for real prices and booking pages ([tavily.com](https://tavily.com), free plan of 1,000 searches a month). Without it, prices are the model's estimates, each marked as one |
 
 `npm run build` generates the Prisma client, applies pending migrations, and then builds the app. `npm run start` serves that build.
@@ -131,9 +135,17 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check without emitting |
 | `npm test` | Unit tests in `src/lib/*.test.ts` |
+| `node --env-file=.env scripts/activity-report.mjs 30` | Prints the last 30 days: sign-ups, actions, parts of the app opened, AI runs, errors and problem reports |
+| `npx tsx --env-file=.env scripts/test-planner.mts` | Lists the planner's test briefs. Add `--only <id>` or `--all` to run them and score the plans, `--no-search` to use no web searches, and `--compare <file>` to compare with an earlier run. Uses the AI gateway, and all twelve can use a few hundred searches |
 | `npx tsx --env-file=.env.local scripts/seed-demo.mjs` | Demo users (`alex@example.com`, `sam@example.com`, `jordan@example.com`, password `password123`), a past trip, and an upcoming trip with a pending invite |
 | `node scripts/build-flight-data.mjs` | Regenerates the airport and airline data behind flight autocomplete |
 | `node scripts/build-visa-data.mjs` | Regenerates the entry requirements behind a trip's visa notes, from the Passport Index CSV |
+
+### Usage records and errors
+
+The app keeps its own records, with no outside service. `AppEvent` counts actions listed in `src/lib/events.ts`, with fixed details and never text someone typed. `AppError` counts each kind of error once, with emails, links and codes taken out. Both are deleted after a while (`src/lib/record-cleanup.ts`), by the same cron job that sends to-do reminders. All limits on AI and web searches are in `src/lib/allowances.ts`.
+
+A plan or question that a restart cuts off starts again when the server is back.
 
 ## 🚀 Production
 
@@ -143,7 +155,7 @@ Password sign-up and password reset send email, so set the `SMTP_*` variables be
 
 Leave `S3_*` unset to store files on disk. Set `UPLOADS_DIR` to a folder outside the release directory, and back it up with the database. Bind Postgres to localhost and use a password other than the local Compose default. The Compose file publishes `5432` on `127.0.0.1` only. Point the reverse proxy at the app and send `X-Real-IP` so sign-in rate limits see the visitor address. `GET /api/health` checks the database.
 
-To send to-do reminders, have a cron job call `POST /api/cron/reminders` every 15 minutes with your `CRON_SECRET`.
+To send to-do reminders and delete old usage records, have a cron job call `POST /api/cron/reminders` every 15 minutes with your `CRON_SECRET`.
 
 If you run your own copy, put your name, contact email and country in `src/lib/legal.ts`, and change the policy text in `src/legal` to match the services you use.
 

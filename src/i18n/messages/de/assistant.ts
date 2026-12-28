@@ -70,6 +70,7 @@ const assistant: Translation<Messages["assistant"]> = {
   errors: {
     empty: "Schreib zuerst, was du brauchst.",
     limit: "Du hast die {count} Durchläufe von Planer und Assistent für heute aufgebraucht. Versuch es morgen wieder.",
+    busyDay: "Der Assistent hat sein Limit für heute erreicht. Versuch es morgen wieder.",
     busy: "Packstork beantwortet noch die letzte Frage zu dieser Reise. Versuch es in einer Minute noch einmal.",
     notFound: "Diesen Vorschlag gibt es nicht mehr.",
     notReady: "Dieser Vorschlag ist noch nicht fertig.",

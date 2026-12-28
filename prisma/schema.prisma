@@ -214,6 +214,8 @@ model User {
   tripPlans           TripPlan[]
   planRuns            PlanRun[]
   assistantRequests   AssistantRequest[]
+  events              AppEvent[]
+  problemReports      ProblemReport[]
 }
 
 model AuthToken {
@@ -267,6 +269,7 @@ model Trip {
   tasks                 TripTask[]
   plan                  TripPlan?
   assistantRequests     AssistantRequest[]
+  events                AppEvent[]
 }
 
 model Notification {
@@ -914,12 +917,17 @@ model PlanRun {
   kind         String
   model        String
   toolCalls    Int       @default(0)
+  /// Web searches it made, counted in the person's daily allowance (src/lib/allowances.ts).
+  searches     Int       @default(0)
   inputTokens  Int       @default(0)
   outputTokens Int       @default(0)
   ms           Int       @default(0)
   error        String?
   /// What the agent is doing now, for the waiting screen (PlanProgress). Null once finished.
   progress     Json?
+  /// When this try began, and how many there have been: a run cut off by a server restart starts again once.
+  startedAt    DateTime  @default(now())
+  attempts     Int       @default(1)
   createdAt    DateTime  @default(now())
   plan         TripPlan? @relation(fields: [planId], references: [id], onDelete: Cascade)
   request      AssistantRequest?
@@ -952,4 +960,73 @@ model AssistantRequest {
   run        PlanRun?        @relation(fields: [runId], references: [id], onDelete: SetNull)
 
   @@index([tripId, createdAt])
+}
+
+/// Something a person did, such as starting a plan (the names and details are listed in src/lib/events.ts).
+/// Never holds text they wrote. Deleted with their account, or after a year (src/lib/record-cleanup.ts).
+model AppEvent {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String?
+  tripId    String?
+  /// A few fixed details, such as the plan's purpose.
+  props     Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip      Trip?    @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([name, createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+/// One kind of error and how often it happened. It isn't linked to anyone, and the message has emails,
+/// links and codes taken out (src/lib/error-text.ts).
+model AppError {
+  id          String   @id @default(cuid())
+  /// The same source, route and message make the same error.
+  fingerprint String   @unique
+  /// "server", "browser", or the feature or service that failed ("planner", "tavily", "mail").
+  source      String
+  message     String
+  stack       String?
+  /// The page's route, "/trips/[id]/packing".
+  route       String?
+  /// The code Next.js shows for a server error, to match it with a problem report.
+  digest      String?
+  count       Int      @default(1)
+  /// The deploy it last happened on.
+  release     String?
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  @@index([lastSeenAt])
+}
+
+/// What someone sent with "Report a problem".
+model ProblemReport {
+  id        String    @id @default(cuid())
+  userId    String?
+  message   String
+  /// The page they were on, without ids or codes.
+  route     String?
+  digest    String?
+  userAgent String?
+  locale    String
+  release   String?
+  fixedAt   DateTime?
+  createdAt DateTime  @default(now())
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}
+
+/// How much of a shared allowance is used, such as this month's web searches (src/lib/allowances.ts).
+model UsageCounter {
+  key    String
+  /// The month or day it counts, "2027-01" or "2027-01-10".
+  period String
+  count  Int    @default(0)
+
+  @@id([key, period])
 }

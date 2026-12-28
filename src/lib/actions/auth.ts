@@ -12,6 +12,7 @@ import { isOldEnough, MINIMUM_AGE } from "@/lib/age";
 import { consumeAuthToken, issueAuthToken } from "@/lib/auth-tokens";
 import { signIn, signOut } from "@/lib/auth";
 import { appOrigin, deliverAuthMail, mailConfigured } from "@/lib/mail";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { limitAuth } from "@/lib/request-address";
 import { safePath } from "@/lib/safe-path";
@@ -118,6 +119,7 @@ export async function register(_: unknown, formData: FormData) {
       : await prisma.user.create({
           data: { name, email, passwordHash, emailVerified: null, locale, ...details.data },
         });
+    if (!existing) recordEvent("accountCreated", { userId: user.id }, { how: "email" });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { ok: true, message: accountMail };

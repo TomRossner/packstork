@@ -3,76 +3,18 @@
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getLocale, getT } from "@/i18n/server";
-import type { Locale } from "@/i18n/config";
 import { Prisma } from "@/generated/prisma/client";
-import { AssistantOperation, type TripSnapshot } from "@/lib/assistant";
-import { runAssistant, type AssistantProgress } from "@/lib/assistant-agent";
+import { runLimit } from "@/lib/allowances";
+import { AssistantOperation } from "@/lib/assistant";
 import { parseDateTime } from "@/lib/dates";
+import { reportError } from "@/lib/errors";
+import { recordEvent } from "@/lib/events";
 import { convertToBase } from "@/lib/fx";
 import { notifyTrip } from "@/lib/notify";
+import { finishAssistantRun } from "@/lib/plan-runs";
 import { plannerModel } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
-
-/** Planner and assistant runs one person may start a day: they share PLANNER_DAILY_RUNS. */
-function dailyRuns() {
-  const value = Number(process.env.PLANNER_DAILY_RUNS);
-  return Number.isInteger(value) && value > 0 ? value : 10;
-}
-
-const wallClock = (date: Date) => date.toISOString().slice(0, 16);
-const dateOnly = (date: Date) => date.toISOString().slice(0, 10);
-
-/** The trip as the assistant reads it. Counts of travelers only: no names or emails go to the model. */
-export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null> {
-  const trip = await prisma.trip.findUnique({
-    where: { id: tripId },
-    include: {
-      destinations: { orderBy: [{ startDate: "asc" }, { sortOrder: "asc" }], include: { activities: true } },
-      flights: { orderBy: { departAt: "asc" } },
-      stays: { orderBy: { checkIn: "asc" } },
-      transports: { orderBy: { departAt: "asc" } },
-      scheduleItems: { where: { kind: "TRANSFER" }, orderBy: { startAt: "asc" } },
-      tasks: { orderBy: { sortOrder: "asc" }, take: 60 },
-      _count: { select: { policies: true, members: { where: { status: "ACCEPTED" } } } },
-    },
-  });
-  if (!trip) return null;
-  return {
-    name: trip.name,
-    startDate: dateOnly(trip.startDate),
-    endDate: dateOnly(trip.endDate),
-    currency: trip.baseCurrency,
-    travelers: trip._count.members,
-    purpose: trip.purpose,
-    destinations: trip.destinations.map((place) => ({ name: place.name, startDate: dateOnly(place.startDate), endDate: dateOnly(place.endDate) })),
-    flights: trip.flights.map((flight) => ({
-      flightNumber: flight.flightNumber,
-      airline: flight.airline,
-      fromAirport: flight.fromAirport,
-      toAirport: flight.toAirport,
-      departAt: wallClock(flight.departAt),
-      arriveAt: wallClock(flight.arriveAt),
-      booked: flight.status === "BOOKED",
-    })),
-    stays: trip.stays.map((stay) => ({ name: stay.name, checkIn: wallClock(stay.checkIn), checkOut: wallClock(stay.checkOut), booked: stay.status === "BOOKED" })),
-    transports: trip.transports.map((ride) => ({
-      mode: ride.mode,
-      operator: ride.operator,
-      fromName: ride.fromName,
-      toName: ride.toName,
-      departAt: wallClock(ride.departAt),
-      arriveAt: wallClock(ride.arriveAt),
-      booked: ride.status === "BOOKED",
-    })),
-    transfers: trip.scheduleItems.map((item) => ({ title: item.title, startAt: wallClock(item.startAt) })),
-    activities: trip.destinations.flatMap((place) =>
-      place.activities.map((activity) => ({ title: activity.title, destination: place.name, startAt: activity.startAt ? wallClock(activity.startAt) : null })),
-    ),
-    tasks: trip.tasks.map((task) => task.title),
-    insurancePolicies: trip._count.policies,
-  };
-}
 
 /** Asks the assistant about a trip: keeps the request, runs the agent after the response. */
 export async function askAssistant(tripId: string, _: unknown, formData: FormData) {
@@ -81,56 +23,18 @@ export async function askAssistant(tripId: string, _: unknown, formData: FormDat
   const locale = await getLocale();
   const request = String(formData.get("request") ?? "").trim().slice(0, 600);
   if (request.length < 3) return { error: t("errors.empty") };
-  const since = new Date(Date.now() - 86_400_000);
-  if ((await prisma.planRun.count({ where: { userId: user.id, createdAt: { gte: since } } })) >= dailyRuns()) {
-    return { error: t("errors.limit", { count: dailyRuns() }) };
-  }
+  // Shared with the planner's runs.
+  const limit = await runLimit(user.id);
+  if (limit) return { error: limit.reason === "person" ? t("errors.limit", { count: limit.count }) : t("errors.busyDay") };
   if (await prisma.assistantRequest.findFirst({ where: { tripId, status: "RUNNING", createdAt: { gte: new Date(Date.now() - 10 * 60_000) } } })) {
     return { error: t("errors.busy") };
   }
   const run = await prisma.planRun.create({ data: { userId: user.id, kind: "assistant", model: plannerModel() } });
   const saved = await prisma.assistantRequest.create({ data: { tripId, userId: user.id, runId: run.id, request, locale } });
-  after(() => finishAssistant(saved.id, run.id, tripId, request, locale));
+  recordEvent("assistantAsked", { userId: user.id, tripId }, {});
+  after(() => finishAssistantRun({ requestId: saved.id, runId: run.id, userId: user.id, tripId, request, locale }));
   revalidatePath(`/trips/${tripId}/assistant`);
   return { ok: true as const, id: saved.id };
-}
-
-async function finishAssistant(requestId: string, runId: string, tripId: string, request: string, locale: Locale) {
-  const started = Date.now();
-  const snapshot = await tripSnapshot(tripId);
-  let latest: AssistantProgress | null = null;
-  let saved: AssistantProgress | null = null;
-  let saving: Promise<unknown> = Promise.resolve();
-  const timer = setInterval(() => {
-    if (!latest || latest === saved) return;
-    saved = latest;
-    const progress = latest;
-    saving = saving.then(() => prisma.planRun.update({ where: { id: runId }, data: { progress } }).catch(() => null));
-  }, 1500);
-  const result = snapshot
-    ? await runAssistant(snapshot, request, locale, (progress) => (latest = progress)).finally(() => clearInterval(timer))
-    : { proposal: null, toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "Trip not found" };
-  clearInterval(timer);
-  await saving;
-  await prisma.$transaction([
-    prisma.planRun.update({
-      where: { id: runId },
-      data: {
-        toolCalls: result.toolCalls,
-        inputTokens: result.inputTokens,
-        outputTokens: result.outputTokens,
-        ms: Math.max(1, Date.now() - started),
-        error: result.error,
-        progress: Prisma.DbNull,
-      },
-    }),
-    prisma.assistantRequest.update({
-      where: { id: requestId },
-      data: result.proposal
-        ? { status: "READY", summary: result.proposal.summary, operations: result.proposal.operations }
-        : { status: "FAILED", summary: null },
-    }),
-  ]);
 }
 
 const BUDGET_TITLES = { FLIGHT: "flights", LODGING: "stays", CAR: "car", CUSTOM: "extras" } as const;
@@ -295,10 +199,11 @@ export async function applyAssistantChanges(requestId: string, indexes: number[]
       await tx.assistantRequest.update({ where: { id: saved.id }, data: { applied, status: "APPLIED" } });
     });
   } catch (error) {
-    console.error("[assistant] apply failed:", error instanceof Error ? error.message : error);
+    reportError("assistant", error, "Could not add changes");
     return { error: t("errors.applyFailed") };
   }
 
+  recordEvent("assistantApplied", { userId: user.id, tripId: trip.id }, { changes: chosen.map((index) => operations.data[index].op) });
   revalidatePath(`/trips/${trip.id}`, "layout");
   await notifyTrip(trip.id, user.id, {
     kind: "ASSISTANT",

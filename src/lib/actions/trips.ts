@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { readTripCountries } from "@/lib/account-details";
 import { CURRENCIES } from "@/lib/constants";
 import { parseDate } from "@/lib/dates";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { isSeason } from "@/lib/season";
 import { claimPendingInvites } from "@/lib/invites";
@@ -51,6 +52,7 @@ export async function createTrip(_: unknown, formData: FormData) {
     },
   });
 
+  recordEvent("tripCreated", { userId: user.id, tripId: trip.id }, { how: "manual" });
   redirect(`/trips/${trip.id}`);
 }
 
@@ -121,7 +123,7 @@ export async function deleteTrip(tripId: string) {
 
 export async function createInvite(tripId: string, _: unknown, formData: FormData) {
   const t = await getT("trips");
-  const { membership } = await requireTrip(tripId);
+  const { user, membership } = await requireTrip(tripId);
   if (membership.role !== "ADMIN") return { error: t("errors.adminInvite") };
 
   const email = String(formData.get("email") ?? "").toLowerCase().trim();
@@ -147,6 +149,7 @@ export async function createInvite(tripId: string, _: unknown, formData: FormDat
   });
 
   if (existingUser) await claimPendingInvites(existingUser.id);
+  recordEvent("inviteSent", { userId: user.id, tripId }, {});
 
   revalidatePath(`/trips/${tripId}`);
   return { token: invite.token };
@@ -182,6 +185,7 @@ export async function acceptInvite(token: string) {
     }),
     href: `/trips/${invite.tripId}`,
   });
+  recordEvent("tripJoined", { userId: user.id, tripId: invite.tripId }, { how: "invite" });
   redirect(`/trips/${invite.tripId}`);
 }
 
@@ -208,6 +212,7 @@ export async function acceptJoin(token: string) {
     values: { name: user.name ?? "", trip: trip.name },
     href: `/trips/${trip.id}`,
   });
+  recordEvent("tripJoined", { userId: user.id, tripId: trip.id }, { how: "link" });
   redirect(`/trips/${trip.id}`);
 }
 

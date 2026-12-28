@@ -68,6 +68,7 @@ const assistant = {
   errors: {
     empty: "Write what you need first.",
     limit: "You've used today's {count} planner and assistant runs. Try again tomorrow.",
+    busyDay: "The assistant has reached its limit for today. Try again tomorrow.",
     busy: "Packstork is still answering the last question on this trip. Try again in a minute.",
     notFound: "That suggestion is gone.",
     notReady: "This suggestion isn't ready yet.",

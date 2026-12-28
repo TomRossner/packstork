@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { ChevronRight, CircleHelp, LogOut, UserRound, type LucideIcon } from "lucide-react";
+import { ChevronRight, CircleHelp, Flag, LogOut, UserRound, type LucideIcon } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { ReportProblemDialog } from "@/components/report-problem";
 import { useT } from "@/i18n/client";
 import { signOutAction } from "@/lib/actions/auth";
 
@@ -29,23 +30,28 @@ function TriggerFace({ user }: { user: User }) {
 }
 
 /**
- * The avatar in the header: profile, help and signing out. A dropdown on larger screens; on phones a
+ * The avatar in the header: profile, help, reporting a problem and signing out. A dropdown on larger screens; on phones a
  * bottom sheet like the app's other panels, within thumb reach and dragged down to close.
  */
 export function UserMenu({ user }: { user: User }) {
+  // Kept here, outside the menus, since each closes when an item is chosen.
+  const [reporting, setReporting] = useState(false);
+  const onReport = () => setReporting(true);
   return (
     <>
       <div className="sm:hidden">
-        <AccountSheet user={user} />
+        <AccountSheet user={user} onReport={onReport} />
       </div>
       <div className="hidden sm:block">
-        <AccountDropdown user={user} />
+        <AccountDropdown user={user} onReport={onReport} />
       </div>
+      <ReportProblemDialog open={reporting} onOpenChange={setReporting} />
     </>
   );
 }
 
-function AccountDropdown({ user }: { user: User }) {
+function AccountDropdown({ user, onReport }: { user: User; onReport: () => void }) {
+  const tr = useT("report");
   const t = useT("nav");
   const tc = useT("common");
   return (
@@ -69,6 +75,10 @@ function AccountDropdown({ user }: { user: User }) {
               <CircleHelp />
               {t("howItWorks")}
             </Menu.Item>
+            <Menu.Item className="menu-item" onClick={onReport}>
+              <Flag />
+              {tr("title")}
+            </Menu.Item>
             <div className="my-1 h-px bg-border" />
             <form action={signOutAction}>
               <Menu.Item className="menu-item w-full text-destructive" nativeButton render={<button type="submit" />} closeOnClick={false}>
@@ -83,7 +93,8 @@ function AccountDropdown({ user }: { user: User }) {
   );
 }
 
-function AccountSheet({ user }: { user: User }) {
+function AccountSheet({ user, onReport }: { user: User; onReport: () => void }) {
+  const tr = useT("report");
   const t = useT("nav");
   const tc = useT("common");
   const [open, setOpen] = useState(false);
@@ -127,6 +138,21 @@ function AccountSheet({ user }: { user: User }) {
                   <ChevronRight className="size-4 text-muted-foreground rtl:rotate-180" aria-hidden />
                 </Link>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onReport();
+                }}
+                style={{ "--i": links.length } as React.CSSProperties}
+                className="stagger flex animate-fade-up items-center gap-3 rounded-2xl bg-surface p-3 text-start font-medium transition-colors hover:bg-secondary/70"
+              >
+                <span className="tone-amber grid size-10 shrink-0 place-items-center rounded-xl">
+                  <Flag className="size-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">{tr("title")}</span>
+                <ChevronRight className="size-4 text-muted-foreground rtl:rotate-180" aria-hidden />
+              </button>
             </div>
             <form action={signOutAction} className="mt-4">
               <button

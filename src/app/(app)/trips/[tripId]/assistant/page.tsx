@@ -3,10 +3,10 @@ import { PageHeader } from "@/components/page-header";
 import { AskAssistantForm, AssistantPoller, DismissButton, PrefillButton, ProposalChanges } from "@/components/trip-assistant";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
-import { tripSnapshot } from "@/lib/actions/assistant";
 import type { AssistantProgress } from "@/lib/assistant-agent";
 import { AssistantOperation, tripGaps, type TripGap } from "@/lib/assistant";
 import { formatDateLong, formatDateRange, formatDateTimeRange, parseDate, parseDateTime } from "@/lib/dates";
+import { tripSnapshot } from "@/lib/plan-runs";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { runIsStale } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
@@ -34,13 +34,13 @@ export default async function AssistantPage({ params }: { params: Promise<{ trip
       where: { tripId },
       orderBy: { createdAt: "desc" },
       take: 20,
-      include: { run: { select: { progress: true } }, user: { select: { name: true } } },
+      include: { run: { select: { progress: true, startedAt: true } }, user: { select: { name: true } } },
     }),
   ]);
   const today = new Date().toISOString().slice(0, 10);
   const gaps = snapshot ? tripGaps(snapshot, today) : [];
   const configured = plannerConfigured();
-  const running = requests.some((request) => request.status === "RUNNING" && !runIsStale(request.createdAt));
+  const running = requests.some((request) => request.status === "RUNNING" && !runIsStale(request.run?.startedAt ?? request.createdAt));
 
   return (
     <div className="grid gap-6">
@@ -88,7 +88,7 @@ export default async function AssistantPage({ params }: { params: Promise<{ trip
           {requests.map((request) => {
             const operations = AssistantOperation.array().safeParse(request.operations);
             const ops = operations.success ? operations.data : [];
-            const stale = request.status === "RUNNING" && runIsStale(request.createdAt);
+            const stale = request.status === "RUNNING" && runIsStale(request.run?.startedAt ?? request.createdAt);
             return (
               <article key={request.id} className={cn("grid gap-3 rounded-xl border bg-card p-4 shadow-xs", request.status === "DISCARDED" && "opacity-60")}>
                 <header className="grid gap-0.5">

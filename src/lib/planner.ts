@@ -517,8 +517,8 @@ export const PLAN_TASKS = {
 } as const;
 
 /** A run that never finished (the server restarted mid-run) counts as failed after a few minutes. */
-export function runIsStale(createdAt: Date, now = Date.now()) {
-  return now - createdAt.getTime() > 6 * 60_000;
+export function runIsStale(startedAt: Date, now = Date.now()) {
+  return now - startedAt.getTime() > 6 * 60_000;
 }
 
 function isBookingUrl(url: string) {

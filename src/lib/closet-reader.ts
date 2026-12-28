@@ -2,6 +2,7 @@ import { neon } from "@neon/ai-sdk-provider";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
+import { reportError } from "@/lib/errors";
 import {
   CLOSET_ACTIVITY_TAGS,
   CLOTHING_SLOT_LABELS,
@@ -110,7 +111,7 @@ export async function readClosetItem(
       driFit: output.driFit,
     };
   } catch (error) {
-    console.error("Closet reader failed.", error instanceof Error ? error.message : error);
+    reportError("ai-reader", error, "Closet photo failed");
     return null;
   }
 }

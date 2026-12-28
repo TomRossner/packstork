@@ -3,6 +3,8 @@
  * published schedules, about a year ahead). Lets the planner name flights that run, not guess them.
  */
 
+import { reportError } from "@/lib/errors";
+
 const HOST = "aerodatabox.p.rapidapi.com";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -40,13 +42,13 @@ async function departures(from: string, start: string, end: string): Promise<Mov
     });
     if (response.status === 204) return [];
     if (!response.ok) {
-      console.error(`[aerodatabox] departures ${response.status}`);
+      reportError("aerodatabox", response.status, "Departures refused");
       return null;
     }
     const data = (await response.json()) as { departures?: Movement[] };
     return data.departures ?? [];
   } catch (error) {
-    console.error("[aerodatabox] departures failed:", error instanceof Error ? error.message : error);
+    reportError("aerodatabox", error, "Departures failed");
     return null;
   }
 }

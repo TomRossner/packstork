@@ -9,7 +9,7 @@ const fr: LegalText = {
     title: "Politique de confidentialité",
     description: "Ce que Packstork conserve sur vous, qui d’autre y a accès et comment le faire effacer.",
     intro:
-      "Packstork conserve ce que vous et votre groupe y saisissez pour organiser votre voyage. Il n’y a ni publicité ni outil d’analyse ou de suivi, et nous ne vendons pas vos données.",
+      "Packstork conserve ce que vous et votre groupe y saisissez pour organiser votre voyage. Il n’y a ni publicité ni outil externe d’analyse ou de suivi, et nous ne vendons pas vos données. Nous tenons en revanche notre propre relevé, simple, de l’utilisation de l’application, décrit plus bas.",
     sections: [
       {
         title: "Qui est responsable",
@@ -26,6 +26,8 @@ const fr: LegalText = {
             "<b>Vos voyages :</b> lieux, dates, vols, hébergements, transports, activités, dépenses et qui doit quoi à qui, choses à faire, listes de bagages et adresses e-mail des personnes que vous invitez.",
             "<b>Les fichiers que vous importez :</b> passeports, pièces d’identité, visas et autres documents, contrats d’assurance, reçus et photos de la garde-robe, avec des informations comme les numéros de document et les dates d’expiration.",
             "<b>Ce que vous demandez au planificateur et à l’assistant,</b> et leurs réponses.",
+            "<b>Votre utilisation de l’application :</b> les parties que vous ouvrez et ce que vous y faites, comme lancer un plan ou ajouter une dépense, avec des détails simples comme le type de voyage ou le nombre de voyageurs. Ce relevé ne contient jamais ce que vous avez saisi.",
+            "<b>Erreurs et problèmes signalés :</b> quand quelque chose ne fonctionne pas, ce qui a échoué et sur quel type de page, sans indiquer à qui c’est arrivé. Si vous signalez un problème, nous conservons votre message, le type de page où vous étiez, votre navigateur et votre langue, ainsi que votre compte si vous êtes connecté.",
             "<b>Données techniques :</b> votre langue et votre fuseau horaire, l’adresse que votre navigateur nous donne pour les notifications si vous les activez, et des journaux du serveur contenant votre adresse IP, votre navigateur et les pages demandées.",
           ],
           "Certaines de ces données peuvent être sensibles. Un contrat ou un reçu peut par exemple mentionner votre santé. N’importez que ce que vous voulez conserver ici.",
@@ -43,6 +45,7 @@ const fr: LegalText = {
           [
             "<b>Pour fournir l’application à laquelle vous vous êtes inscrit :</b> votre compte, vos voyages, les rappels et le partage avec votre groupe.",
             "<b>Pour qu’elle reste sûre et fonctionne :</b> journaux, sauvegardes et limites sur les tentatives de connexion répétées. C’est notre intérêt légitime.",
+            "<b>Pour l’améliorer :</b> nous regardons quelles parties sont utilisées, ce qui échoue et ce qui est signalé. C’est notre intérêt légitime. Vous pouvez vous y opposer en écrivant à {email}.",
             "<b>Parce que vous l’avez choisi :</b> les notifications et les informations facultatives ci-dessus. Vous pouvez désactiver les notifications et effacer ces informations à tout moment.",
           ],
         ],
@@ -55,7 +58,7 @@ const fr: LegalText = {
             "<b>Vos propres documents et votre garde-robe</b> sont privés. Un document que vous ajoutez à un voyage peut être ouvert par toutes les personnes de ce voyage.",
             "<b>Toute personne ayant le lien famille d’un voyage</b> peut voir une page en lecture seule avec les prénoms, les lieux, les vols et hébergements réservés et le programme de chaque jour. Les dépenses, documents, notes et numéros de confirmation n’y figurent pas. Un administrateur du voyage peut le désactiver.",
             "<b>Toute personne ayant le lien de votre agenda</b> peut voir les événements qu’il contient : gardez-le pour vous.",
-            "<b>La personne qui gère le serveur</b> a techniquement accès aux données conservées, et n’y accède que pour résoudre des problèmes, répondre à vos demandes ou respecter une obligation légale.",
+            "<b>La personne qui gère le serveur</b> a techniquement accès aux données conservées, et n’y accède que pour résoudre des problèmes, voir comment l’application est utilisée, répondre à vos demandes ou respecter une obligation légale.",
           ],
         ],
       },
@@ -65,7 +68,7 @@ const fr: LegalText = {
           "Nous n’envoyons à chacun que ce dont il a besoin :",
           [
             "<b>Hostinger</b> héberge en France le serveur, la base de données, les fichiers importés et les sauvegardes.",
-            "<b>Resend</b> envoie les e-mails liés à votre compte, comme le lien qui confirme votre adresse.",
+            "<b>Resend</b> envoie les e-mails liés à votre compte, comme le lien qui confirme votre adresse, et les problèmes que vous nous signalez.",
             "<b>Neon</b> nous relie à des modèles d’IA de Google et d’Anthropic, décrits dans la partie suivante.",
             "<b>Google</b> fournit la connexion, les cartes, la recherche de lieux et les logos des compagnies aériennes. Votre navigateur charge directement les cartes et les logos : Google reçoit donc votre adresse IP. Les <googlePrivacy>règles de confidentialité de Google</googlePrivacy> s’y appliquent.",
             "<b>Tavily</b> reçoit les recherches web du planificateur et de l’assistant.",
@@ -100,6 +103,7 @@ const fr: LegalText = {
             "<b>Les fichiers importés :</b> jusqu’à ce que vous les supprimiez ou les remplaciez, ou que vous supprimiez le voyage ou le compte auquel ils appartiennent.",
             "<b>Les sauvegardes :</b> environ deux semaines. Les données et fichiers supprimés y restent donc pendant cette durée.",
             "<b>Les journaux du serveur web :</b> environ deux semaines.",
+            "<b>Les relevés d’utilisation et les problèmes signalés :</b> un an. <b>Les relevés d’erreurs :</b> 90 jours après la dernière apparition de l’erreur. Les signalements nous parviennent aussi par e-mail : une copie peut donc rester dans notre boîte de réception.",
           ],
         ],
       },
@@ -107,7 +111,7 @@ const fr: LegalText = {
         title: "Supprimer votre compte",
         body: [
           "Vous pouvez supprimer votre compte depuis le menu de votre profil. Les voyages qui vous appartiennent passent à un autre voyageur, avec les documents et contrats que vous y avez ajoutés. Si personne d’autre ne participe à un voyage, il est supprimé.",
-          "Votre profil, vos documents, votre garde-robe, vos listes de bagages, vos projets de voyage enregistrés et vos questions à l’assistant sont effacés, avec leurs fichiers. Si vous avez partagé des dépenses, elles sont conservées pour que les soldes restent justes, sous le nom « Deleted traveler » (voyageur supprimé) et sans aucune information de votre profil.",
+          "Votre profil, vos documents, votre garde-robe, vos listes de bagages, vos projets de voyage enregistrés, vos questions à l’assistant, les relevés d’utilisation et vos signalements de problèmes sont effacés, avec leurs fichiers. Si vous avez partagé des dépenses, elles sont conservées pour que les soldes restent justes, sous le nom « Deleted traveler » (voyageur supprimé) et sans aucune information de votre profil.",
         ],
       },
       {

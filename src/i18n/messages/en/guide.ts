@@ -203,6 +203,7 @@ const guide = {
         p2: "Choose a light, dark or system theme. Each device remembers its own choice.",
         p3: "Turn on the calendar feed to see your trips, flights and plans in Google, Apple or Outlook Calendar.",
         p4: "Add your passports for each trip's entry rules, and your PayPal.me, Bit or PayBox so others can pay you back.",
+        p5: "Something not working? Open the menu under your photo and tap Report a problem.",
       },
     },
     readingTitle: "Reading files for you.",

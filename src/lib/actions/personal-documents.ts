@@ -6,9 +6,11 @@ import type { Translator } from "@/i18n/translate";
 import { parseDate } from "@/lib/dates";
 import { notifyTrip } from "@/lib/notify";
 import { isPersonalDocumentKind } from "@/lib/personal-documents";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
 import { requireTrip, requireUser } from "@/lib/trip-access";
+import { takeAiRead } from "@/lib/allowances";
 import { documentReaderConfigured, readDocumentFacts, type DocumentFacts } from "@/lib/document-reader";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
 
@@ -51,14 +53,19 @@ function readDetails(formData: FormData, t: Translator<"documents">) {
 export async function scanPersonalDocument(
   formData: FormData,
 ): Promise<{ status: "read"; facts: DocumentFacts } | { status: "unavailable" } | { status: "error"; error: string }> {
-  await requireUser();
+  const user = await requireUser();
   const t = await getT("documents");
   const checked = checkUpload(formData.get("file"), { allowPdf: true });
   if (checked.status === "empty") return { status: "error", error: t("errors.chooseFile") };
   if (checked.status === "invalid") return { status: "error", error: await uploadErrorText(checked.error) };
   if (!documentReaderConfigured()) return { status: "unavailable" };
+  if (!takeAiRead(user.id)) {
+    recordEvent("fileRead", { userId: user.id }, { kind: "document", outcome: "limit" });
+    return { status: "error", error: (await getT("common"))("aiLimit") };
+  }
 
   const facts = await readDocumentFacts(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type);
+  recordEvent("fileRead", { userId: user.id }, { kind: "document", outcome: facts ? "read" : "failed" });
   if (!facts) return { status: "error", error: t("file.readFailed") };
   return { status: "read", facts };
 }

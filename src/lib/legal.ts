@@ -12,6 +12,6 @@ export const LEGAL: { operator: string | null; email: string | null; country: st
 };
 
 /** When the text of either page last changed. */
-export const LEGAL_UPDATED = new Date("2026-12-21T00:00:00Z");
+export const LEGAL_UPDATED = new Date("2026-12-28T00:00:00Z");
 
 export const legalIsDraft = Object.values(LEGAL).some((value) => value === null);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Heebo, Rubik } from "next/font/google";
 import { CookieNotice } from "@/components/cookie-notice";
+import { ErrorListener } from "@/components/error-listener";
 import { ServiceWorker } from "@/components/service-worker";
 import { OfflineCopyGuard } from "@/components/offline-saver";
 import { SheetDrag } from "@/components/sheet-drag";
@@ -91,6 +92,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider locale={locale}>
           {children}
           <CookieNotice />
+          <ErrorListener />
           <SheetDrag />
           <ServiceWorker />
           <OfflineCopyGuard signedIn={signedIn} />

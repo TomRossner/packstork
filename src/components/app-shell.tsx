@@ -7,7 +7,9 @@ import { OfflineSaver } from "@/components/offline-saver";
 import { SiteFooter } from "@/components/site-footer";
 import { TimeZoneSync } from "@/components/time-zone-sync";
 import { UserMenu } from "@/components/user-menu";
+import { VisitCounter } from "@/components/visit-counter";
 import { Wordmark } from "@/components/wordmark";
+import { reportError } from "@/lib/errors";
 import { refreshUpcomingFlights } from "@/lib/flight-refresh";
 import { prisma } from "@/lib/prisma";
 import { seasonToday } from "@/lib/season";
@@ -22,7 +24,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   if (!user) return null;
   // Once the page is sent, check the traveler's upcoming flights for airline changes (throttled inside).
   after(() =>
-    refreshUpcomingFlights(user.id).catch((error) => console.error("[flight-refresh] Failed:", error)),
+    refreshUpcomingFlights(user.id).catch((error) => reportError("flight-refresh", error)),
   );
 
   return (
@@ -47,6 +49,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       <BottomNav />
       <TimeZoneSync saved={user.timeZone} />
       <OfflineSaver userId={user.id} />
+      <VisitCounter />
     </div>
   );
 }

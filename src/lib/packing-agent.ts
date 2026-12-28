@@ -3,6 +3,7 @@ import { ToolLoopAgent, tool } from "ai";
 import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { slotLabel } from "@/lib/constants";
+import { reportError } from "@/lib/errors";
 import {
   applyPackingPicks,
   closetForPrompt,
@@ -56,10 +57,7 @@ export async function suggestPackingWithAgent(
     const suggestions = await runPackingAgent(closet, days, ruleSuggestions, locale);
     return suggestions.length > 0 ? suggestions : null;
   } catch (error) {
-    console.error(
-      "Packing agent failed, using the scored list.",
-      error instanceof Error ? error.message : error,
-    );
+    reportError("packing", error, "Agent failed, using the scored list");
     return null;
   }
 }

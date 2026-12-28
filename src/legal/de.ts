@@ -9,7 +9,7 @@ const de: LegalText = {
     title: "Datenschutzerklärung",
     description: "Was Packstork über dich speichert, wer sonst damit zu tun hat und wie du es löschen lässt.",
     intro:
-      "Packstork speichert, was du und deine Gruppe eingeben, um eure Reise zu planen. Es gibt keine Werbung und keine Analyse- oder Tracking-Tools, und wir verkaufen deine Daten nicht.",
+      "Packstork speichert, was du und deine Gruppe eingeben, um eure Reise zu planen. Es gibt keine Werbung und keine externen Analyse- oder Tracking-Tools, und wir verkaufen deine Daten nicht. Wir führen aber selbst einfache Aufzeichnungen darüber, wie die App genutzt wird. Mehr dazu weiter unten.",
     sections: [
       {
         title: "Wer verantwortlich ist",
@@ -26,6 +26,8 @@ const de: LegalText = {
             "<b>Deine Reisen:</b> Orte, Daten, Flüge, Unterkünfte, Transport, Aktivitäten, Kosten und wer wem etwas schuldet, To-dos, Packlisten und die E-Mail-Adressen, die du einlädst.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",
             "<b>Was du den Reiseplaner und den Assistenten fragst</b> und was sie antworten.",
+            "<b>Wie du die App nutzt:</b> welche Bereiche du öffnest und was du dort tust, etwa einen Plan starten oder Kosten hinzufügen, mit einfachen Angaben wie der Art der Reise oder der Zahl der Reisenden. Was du eintippst, steht nie in diesen Aufzeichnungen.",
+            "<b>Fehler und gemeldete Probleme:</b> wenn etwas nicht funktioniert, was fehlgeschlagen ist und auf welcher Art von Seite, ohne festzuhalten, bei wem. Wenn du ein Problem meldest, speichern wir deine Nachricht, die Art der Seite, auf der du warst, deinen Browser und deine Sprache, und dein Konto, wenn du angemeldet bist.",
             "<b>Technische Daten:</b> deine Sprache und Zeitzone, die Adresse, die uns dein Browser für Benachrichtigungen gibt, wenn du sie einschaltest, und Serverprotokolle mit deiner IP-Adresse, deinem Browser und den aufgerufenen Seiten.",
           ],
           "Einiges davon kann sensibel sein. Eine Police oder ein Beleg kann zum Beispiel etwas über deine Gesundheit verraten. Lade nur hoch, was hier gespeichert werden soll.",
@@ -43,6 +45,7 @@ const de: LegalText = {
           [
             "<b>Um dir die App bereitzustellen, für die du dich registriert hast:</b> dein Konto, deine Reisen, Erinnerungen und das Teilen mit deiner Gruppe.",
             "<b>Damit alles sicher ist und funktioniert:</b> Protokolle, Backups und Grenzen für wiederholte Anmeldeversuche. Das ist unser berechtigtes Interesse.",
+            "<b>Um sie zu verbessern:</b> Wir sehen uns an, welche Bereiche genutzt werden, was fehlschlägt und was gemeldet wird. Das ist unser berechtigtes Interesse. Du kannst widersprechen, indem du an {email} schreibst.",
             "<b>Weil du dich dafür entschieden hast:</b> Benachrichtigungen und die freiwilligen Angaben oben. Du kannst Benachrichtigungen jederzeit ausschalten und diese Angaben jederzeit löschen.",
           ],
         ],
@@ -55,7 +58,7 @@ const de: LegalText = {
             "<b>Deine eigenen Dokumente und dein Kleiderschrank</b> sind privat. Ein Dokument, das du zu einer Reise hinzufügst, können alle auf dieser Reise öffnen.",
             "<b>Alle mit dem Familienlink einer Reise</b> sehen eine Seite nur zum Lesen, mit Vornamen, Orten, gebuchten Flügen und Unterkünften und den Tagesplänen. Kosten, Dokumente, Notizen und Buchungsnummern fehlen dort. Admins der Reise können den Link abschalten.",
             "<b>Alle mit deinem Kalenderlink</b> sehen die Termine darin. Behalte ihn also für dich.",
-            "<b>Wer den Server betreibt,</b> hat technisch Zugriff auf gespeicherte Daten und nutzt ihn nur, um Probleme zu beheben, deine Anliegen zu bearbeiten oder gesetzliche Pflichten zu erfüllen.",
+            "<b>Wer den Server betreibt,</b> hat technisch Zugriff auf gespeicherte Daten und nutzt ihn nur, um Probleme zu beheben, zu sehen, wie die App genutzt wird, deine Anliegen zu bearbeiten oder gesetzliche Pflichten zu erfüllen.",
           ],
         ],
       },
@@ -65,7 +68,7 @@ const de: LegalText = {
           "Jeder Dienst erhält nur, was er braucht:",
           [
             "<b>Hostinger</b> betreibt den Server mit Datenbank, hochgeladenen Dateien und Backups in Frankreich.",
-            "<b>Resend</b> verschickt E-Mails zu deinem Konto, etwa den Link zur Bestätigung deiner Adresse.",
+            "<b>Resend</b> verschickt E-Mails zu deinem Konto, etwa den Link zur Bestätigung deiner Adresse, und die Probleme, die du uns meldest.",
             "<b>Neon</b> verbindet uns mit KI-Modellen von Google und Anthropic. Mehr dazu im nächsten Abschnitt.",
             "<b>Google</b> liefert Anmeldung, Karten, Ortssuche und Airline-Logos. Karten und Logos lädt dein Browser direkt, deshalb erhält Google deine IP-Adresse. Dafür gilt die <googlePrivacy>Datenschutzerklärung von Google</googlePrivacy>.",
             "<b>Tavily</b> erhält die Websuchen, die Reiseplaner und Assistent ausführen.",
@@ -100,6 +103,7 @@ const de: LegalText = {
             "<b>Hochgeladene Dateien:</b> bis du sie löschst oder ersetzt oder die Reise oder das Konto löschst, zu dem sie gehören.",
             "<b>Backups:</b> etwa zwei Wochen. So lange bleiben gelöschte Daten und Dateien dort noch erhalten.",
             "<b>Protokolle des Webservers:</b> etwa zwei Wochen.",
+            "<b>Aufzeichnungen zur Nutzung und gemeldete Probleme:</b> ein Jahr. <b>Aufzeichnungen zu Fehlern:</b> 90 Tage, nachdem der Fehler zuletzt auftrat. Meldungen erreichen uns auch per E-Mail, daher kann eine Kopie in unserem Postfach bleiben.",
           ],
         ],
       },
@@ -107,7 +111,7 @@ const de: LegalText = {
         title: "Dein Konto löschen",
         body: [
           "Du kannst dein Konto über das Menü in deinem Profil löschen. Reisen, die dir gehören, gehen an eine andere Person auf der Reise über, zusammen mit den Dokumenten und Policen, die du dort hinzugefügt hast. Ist sonst niemand auf einer Reise, wird sie gelöscht.",
-          "Dein Profil, deine Dokumente, dein Kleiderschrank, deine Packlisten, gespeicherte Reisepläne und Fragen an den Assistenten werden samt ihren Dateien gelöscht. Hast du Kosten mit anderen geteilt, bleiben diese Kosten erhalten, damit die Salden stimmen, unter dem Namen „Deleted traveler“ (gelöschte Person) und ohne deine Profilangaben.",
+          "Dein Profil, deine Dokumente, dein Kleiderschrank, deine Packlisten, gespeicherte Reisepläne, Fragen an den Assistenten, Aufzeichnungen zur Nutzung und gemeldete Probleme werden samt ihren Dateien gelöscht. Hast du Kosten mit anderen geteilt, bleiben diese Kosten erhalten, damit die Salden stimmen, unter dem Namen „Deleted traveler“ (gelöschte Person) und ohne deine Profilangaben.",
         ],
       },
       {

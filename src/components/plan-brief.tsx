@@ -4,6 +4,7 @@ import { PlanBriefFields } from "@/components/plan-brief-fields";
 import { getT } from "@/i18n/server";
 import { startPlan } from "@/lib/actions/planner";
 import { TripBrief } from "@/lib/planner";
+import { monthlySearchesLeft } from "@/lib/allowances";
 import { plannerConfigured, webSearchConfigured } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
@@ -25,7 +26,7 @@ export async function PlanBrief({ fromPlanId }: { fromPlanId?: string }) {
     ? await prisma.tripPlan.findFirst({ where: { id: fromPlanId, ownerId: user.id }, select: { brief: true } })
     : null;
   const brief = from ? TripBrief.safeParse(from.brief).data : undefined;
-  const notice = !plannerConfigured() ? t("form.aiOff") : !webSearchConfigured() ? t("form.searchOff") : null;
+  const notice = !plannerConfigured() ? t("form.aiOff") : !webSearchConfigured() ? t("form.searchOff") : (await monthlySearchesLeft()) === 0 ? t("form.searchUsedUp") : null;
   return (
     <div className="grid gap-4">
       {notice ? (

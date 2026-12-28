@@ -3,6 +3,7 @@ import path from "node:path";
 import nodemailer from "nodemailer";
 import { dirOf, type Locale } from "@/i18n/config";
 import { translatorFor } from "@/i18n/server";
+import { reportError } from "@/lib/errors";
 
 export function appOrigin() {
   const configured = process.env.AUTH_URL?.trim();
@@ -169,6 +170,38 @@ function loadLogo() {
   return logoCache;
 }
 
+function mailTransport() {
+  const port = Number(process.env.SMTP_PORT || 587);
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure: process.env.SMTP_SECURE === "true" || port === 465,
+    auth: process.env.SMTP_USER
+      ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
+      : undefined,
+  });
+}
+
+/** Sends a problem report, as plain text, to whoever runs the app. The report is already saved if this fails. */
+export async function deliverReportMail(to: string, replyTo: string | null, lines: string[]) {
+  const text = lines.join("\n");
+  if (!mailConfigured()) {
+    if (process.env.NODE_ENV !== "production") console.info(`[mail] Problem report\n${text}`);
+    return;
+  }
+  try {
+    await mailTransport().sendMail({
+      from: process.env.SMTP_FROM,
+      to,
+      replyTo: replyTo ?? undefined,
+      subject: "Packstork: problem report",
+      text,
+    });
+  } catch (error) {
+    reportError("mail", error, "Could not send a problem report");
+  }
+}
+
 export async function deliverAuthMail(mail: AuthMail) {
   const text = renderText(mail);
   const t = translatorFor(mail.locale, "mail");
@@ -183,16 +216,7 @@ export async function deliverAuthMail(mail: AuthMail) {
 
   try {
     const logo = await loadLogo();
-    const port = Number(process.env.SMTP_PORT || 587);
-    const transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: process.env.SMTP_SECURE === "true" || port === 465,
-      auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
-        : undefined,
-    });
-    await transport.sendMail({
+    await mailTransport().sendMail({
       from: process.env.SMTP_FROM,
       to: mail.to,
       subject: mail.subject,
@@ -204,7 +228,7 @@ export async function deliverAuthMail(mail: AuthMail) {
     });
     return { ok: true as const };
   } catch (error) {
-    console.error("Mail send failed.", error instanceof Error ? error.message : error);
+    reportError("mail", error, "Could not send");
     return { error: t("sendFailed") } as const;
   }
 }

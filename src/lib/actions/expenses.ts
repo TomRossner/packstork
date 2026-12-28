@@ -4,11 +4,13 @@ import { getT, translatorFor } from "@/i18n/server";
 import { revalidatePath } from "next/cache";
 import { parseDate } from "@/lib/dates";
 import { createExpenseRecord, readExpenseForm, updateExpenseRecord } from "@/lib/expenses";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { CURRENCIES } from "@/lib/constants";
 import { convertToBase } from "@/lib/fx";
+import { takeAiRead } from "@/lib/allowances";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { readReceiptFacts } from "@/lib/receipt-reader";
 import { deleteObject } from "@/lib/storage";
@@ -16,13 +18,18 @@ import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
 
 /** Read a receipt photo or PDF so the expense form can be filled in before saving. */
 export async function scanReceipt(tripId: string, formData: FormData) {
-  await requireTrip(tripId);
+  const { user } = await requireTrip(tripId);
   const t = await getT("receipts");
   const checked = checkUpload(formData.get("file"), { allowPdf: true });
   if (checked.status === "empty") return { status: "error" as const, error: t("errors.chooseFile") };
   if (checked.status === "invalid") return { status: "error" as const, error: await uploadErrorText(checked.error) };
   if (!documentReaderConfigured()) return { status: "unavailable" as const };
+  if (!takeAiRead(user.id)) {
+    recordEvent("fileRead", { userId: user.id }, { kind: "receipt", outcome: "limit" });
+    return { status: "error" as const, error: (await getT("common"))("aiLimit") };
+  }
   const facts = await readReceiptFacts(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, t.locale);
+  recordEvent("fileRead", { userId: user.id }, { kind: "receipt", outcome: facts ? "read" : "failed" });
   if (!facts) return { status: "error" as const, error: t("errors.readFailed") };
   return { status: "read" as const, facts };
 }
@@ -59,6 +66,7 @@ export async function createExpense(tripId: string, phase: "PLANNED" | "ACTUAL",
     return created;
   }
   if (receipt.receipt) await prisma.expense.update({ where: { id: created.expense.id }, data: receipt.receipt });
+  recordEvent("expenseAdded", { userId: user.id, tripId }, { phase, receipt: Boolean(receipt.receipt?.receiptKey) });
   revalidatePath(`/trips/${tripId}`);
   await notifyTrip(tripId, user.id, {
     kind: "EXPENSE",

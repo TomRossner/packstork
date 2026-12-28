@@ -1,5 +1,6 @@
 import { getT } from "@/i18n/server";
 import { addSuggestedClothes } from "@/lib/actions/packing-list";
+import { reportError } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -28,7 +29,7 @@ export async function POST(request: Request, context: { params: Promise<{ tripId
       else if (result && "ok" in result && result.ok) await send({ ok: true, count: result.count ?? 0 });
       else await send({ error: t("suggest.failed") });
     } catch (error) {
-      console.error("Suggest clothes failed.", error instanceof Error ? error.message : error);
+      reportError("packing", error, "Suggest clothes failed");
       await send({ error: t("suggest.failed") });
     } finally {
       await writer.close();

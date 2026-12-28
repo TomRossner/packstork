@@ -65,6 +65,7 @@ const planner = {
     submit: "Find plans",
     searchOff: "Live search isn't set up, so prices are the AI's estimates, each marked as one.",
     aiOff: "The AI planner isn't set up, so you'll get search links with your dates filled in.",
+    searchUsedUp: "This month's web searches are used up, so prices will be estimates.",
   },
   plan: {
     title: "Your plans",
@@ -150,6 +151,7 @@ const planner = {
     event: "Add the event's name and date.",
     budget: "Add a budget amount, or choose Show me price levels.",
     limit: "You've started {count} plans today. Try again tomorrow.",
+    busyDay: "Lots of people are planning today, and the planner has reached its daily limit. Try again tomorrow.",
     notFound: "That plan is gone.",
     used: "This plan already made a trip.",
   },

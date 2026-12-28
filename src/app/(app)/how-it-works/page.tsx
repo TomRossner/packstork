@@ -60,7 +60,7 @@ const accountSections: Feature[] = [
   { id: "documents", icon: IdCard, points: 2, tone: "tone-orange" },
   { id: "notifications", icon: Bell, points: 1, tone: "tone-sky" },
   { id: "app", icon: Smartphone, points: 2, tone: "tone-teal" },
-  { id: "profile", icon: UserRound, points: 4, tone: "tone-emerald" },
+  { id: "profile", icon: UserRound, points: 5, tone: "tone-emerald" },
 ];
 
 function FeatureCard({

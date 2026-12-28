@@ -3,8 +3,10 @@ import { ToolLoopAgent, tool } from "ai";
 import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { AssistantProposal, operationProblems, tripGaps, type TripSnapshot } from "@/lib/assistant";
+import { reportError } from "@/lib/errors";
 import { flightScheduleConfigured, nonstopFlights } from "@/lib/flight-schedule";
 import { plannerConfigured, plannerModel, tavilySearch, webSearchConfigured } from "@/lib/planner-agent";
+import type { SearchBudget } from "@/lib/search-budget";
 
 /*
  * The trip assistant ("Ask Packstork"): reads one trip and a traveler's request, and proposes changes.
@@ -39,6 +41,7 @@ export async function runAssistant(
   trip: TripSnapshot,
   request: string,
   locale: Locale,
+  budget: SearchBudget,
   onProgress: (progress: AssistantProgress) => void,
 ): Promise<AssistantRun> {
   const run: AssistantRun = { proposal: null, toolCalls: 0, inputTokens: 0, outputTokens: 0, error: null };
@@ -48,7 +51,7 @@ export async function runAssistant(
     Object.assign(progress, change);
     onProgress({ ...progress, searches: [...progress.searches] });
   };
-  const canSearch = webSearchConfigured();
+  const canSearch = webSearchConfigured() && budget.left() > 0;
   const canCheckSchedules = flightScheduleConfigured();
   let searches = 0;
   let scheduleLookups = 0;
@@ -81,7 +84,7 @@ export async function runAssistant(
             inputSchema: z.object({ query: z.string().min(3).max(200) }),
             execute: async ({ query }) => {
               run.toolCalls += 1;
-              if (searches >= MAX_SEARCHES) return { error: "No searches left. Use what you found and estimates." };
+              if (searches >= MAX_SEARCHES || !(await budget.take())) return { error: "No searches left. Use what you found and estimates." };
               searches += 1;
               report({ stage: "searching", searches: [...progress.searches, query].slice(-5) });
               return tavilySearch(query);
@@ -138,7 +141,7 @@ export async function runAssistant(
     if (!run.proposal) run.error = "The assistant finished without an answer";
   } catch (error) {
     run.error = error instanceof Error ? error.message.slice(0, 500) : "Assistant failed";
-    console.error("[assistant] run failed:", run.error);
+    reportError("assistant", error, "Run failed");
   }
   return run;
 }

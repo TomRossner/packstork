@@ -9,7 +9,7 @@ const es: LegalText = {
     title: "Política de privacidad",
     description: "Qué guarda Packstork sobre ti, quién más lo trata y cómo pedir que se borre.",
     intro:
-      "Packstork guarda lo que tú y tu grupo escribís para poder planificar el viaje. No hay anuncios ni herramientas de análisis o seguimiento, y no vendemos tus datos.",
+      "Packstork guarda lo que tú y tu grupo escribís para poder planificar el viaje. No hay anuncios ni herramientas externas de análisis o seguimiento, y no vendemos tus datos. Sí llevamos un registro propio y sencillo de cómo se usa la app, que se explica más abajo.",
     sections: [
       {
         title: "Quién es el responsable",
@@ -26,6 +26,8 @@ const es: LegalText = {
             "<b>Tus viajes:</b> lugares, fechas, vuelos, alojamientos, transporte, actividades, gastos y quién debe a quién, pendientes, listas de equipaje y los correos de las personas a las que invitas.",
             "<b>Los archivos que subes:</b> pasaportes, documentos de identidad, visados y otros documentos, pólizas de seguro, recibos y fotos del armario, junto con datos como números de documento y fechas de caducidad.",
             "<b>Lo que preguntas al planificador y al asistente,</b> y lo que responden.",
+            "<b>Cómo usas la app:</b> qué partes abres y qué haces en ellas, como empezar un plan o añadir un gasto, con detalles sencillos como el tipo de viaje o el número de viajeros. Este registro nunca contiene nada que hayas escrito.",
+            "<b>Errores y avisos de problemas:</b> cuando algo falla, qué ha fallado y en qué tipo de página, sin indicar a quién le pasó. Si informas de un problema, guardamos tu mensaje, el tipo de página en la que estabas, tu navegador y tu idioma, y tu cuenta si has iniciado sesión.",
             "<b>Datos técnicos:</b> tu idioma y zona horaria, la dirección que tu navegador nos da para las notificaciones si las activas, y registros del servidor con tu dirección IP, tu navegador y las páginas solicitadas.",
           ],
           "Algunos de estos datos pueden ser delicados. Una póliza o un recibo, por ejemplo, puede mencionar tu salud. Sube solo lo que quieras guardar aquí.",
@@ -43,6 +45,7 @@ const es: LegalText = {
           [
             "<b>Para ofrecerte la app en la que te registraste:</b> tu cuenta, tus viajes, los recordatorios y lo que compartes con tu grupo.",
             "<b>Para que sea segura y funcione:</b> registros, copias de seguridad y límites a los intentos repetidos de inicio de sesión. Es nuestro interés legítimo.",
+            "<b>Para mejorarla:</b> miramos qué partes se usan, qué falla y de qué se informa. Es nuestro interés legítimo. Puedes oponerte escribiendo a {email}.",
             "<b>Porque tú lo elegiste:</b> las notificaciones y los datos opcionales de arriba. Puedes desactivar las notificaciones y borrar esos datos cuando quieras.",
           ],
         ],
@@ -55,7 +58,7 @@ const es: LegalText = {
             "<b>Tus propios documentos y tu armario</b> son privados. Un documento que añades a un viaje lo pueden abrir todas las personas de ese viaje.",
             "<b>Quien tenga el enlace familiar de un viaje</b> puede ver una página de solo lectura con nombres de pila, lugares, vuelos y alojamientos reservados y los planes de cada día. No incluye gastos, documentos, notas ni números de confirmación. Un administrador del viaje puede desactivarlo.",
             "<b>Quien tenga tu enlace de calendario</b> puede ver sus eventos, así que no lo compartas.",
-            "<b>Quien administra el servidor</b> tiene acceso técnico a los datos guardados, y solo lo usa para resolver problemas, atender tus solicitudes o cumplir una obligación legal.",
+            "<b>Quien administra el servidor</b> tiene acceso técnico a los datos guardados, y solo lo usa para resolver problemas, ver cómo se usa la app, atender tus solicitudes o cumplir una obligación legal.",
           ],
         ],
       },
@@ -65,7 +68,7 @@ const es: LegalText = {
           "A cada uno le enviamos solo lo que necesita:",
           [
             "<b>Hostinger</b> aloja en Francia el servidor, la base de datos, los archivos subidos y las copias de seguridad.",
-            "<b>Resend</b> envía los correos de tu cuenta, como el enlace para confirmar tu dirección.",
+            "<b>Resend</b> envía los correos de tu cuenta, como el enlace para confirmar tu dirección, y los avisos de problemas que nos mandas.",
             "<b>Neon</b> nos conecta con modelos de IA de Google y Anthropic, que explicamos en el apartado siguiente.",
             "<b>Google</b> ofrece el inicio de sesión, los mapas, la búsqueda de lugares y los logotipos de aerolíneas. Tu navegador carga los mapas y logotipos directamente, por lo que Google recibe tu dirección IP. Se les aplica la <googlePrivacy>Política de privacidad de Google</googlePrivacy>.",
             "<b>Tavily</b> recibe las búsquedas web que hacen el planificador y el asistente.",
@@ -100,6 +103,7 @@ const es: LegalText = {
             "<b>Los archivos subidos:</b> hasta que los elimines o los sustituyas, o elimines el viaje o la cuenta a la que pertenecen.",
             "<b>Las copias de seguridad:</b> unas dos semanas, así que los datos y archivos eliminados siguen en ellas durante ese tiempo.",
             "<b>Los registros del servidor web:</b> unas dos semanas.",
+            "<b>Los registros de uso y los avisos de problemas:</b> un año. <b>Los registros de errores:</b> 90 días desde la última vez que ocurrió el error. Los avisos también nos llegan por correo, así que puede quedar una copia en nuestro buzón.",
           ],
         ],
       },
@@ -107,7 +111,7 @@ const es: LegalText = {
         title: "Eliminar tu cuenta",
         body: [
           "Puedes eliminar tu cuenta desde el menú de tu perfil. Los viajes que son tuyos pasan a otro viajero, junto con los documentos y pólizas que añadiste a ellos. Si no hay nadie más en un viaje, se elimina.",
-          "Se borran tu perfil, tus documentos, tu armario, tus listas de equipaje, los planes de viaje guardados y tus preguntas al asistente, junto con sus archivos. Si compartiste gastos con otras personas, esos gastos se conservan para que los saldos cuadren, con el nombre «Deleted traveler» (viajero eliminado) y sin ningún dato de tu perfil.",
+          "Se borran tu perfil, tus documentos, tu armario, tus listas de equipaje, los planes de viaje guardados, tus preguntas al asistente, los registros de uso y tus avisos de problemas, junto con sus archivos. Si compartiste gastos con otras personas, esos gastos se conservan para que los saldos cuadren, con el nombre «Deleted traveler» (viajero eliminado) y sin ningún dato de tu perfil.",
         ],
       },
       {

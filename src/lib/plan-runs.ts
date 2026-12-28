@@ -1,0 +1,208 @@
+import { Prisma } from "@/generated/prisma/client";
+import type { Locale } from "@/i18n/config";
+import { searchBudgetFor } from "@/lib/allowances";
+import type { TripSnapshot } from "@/lib/assistant";
+import { runAssistant, type AssistantProgress } from "@/lib/assistant-agent";
+import { reportError } from "@/lib/errors";
+import { recordEvent } from "@/lib/events";
+import { linksOnlyOptions, TripBrief, type PlanProgress } from "@/lib/planner";
+import { plannerConfigured, runPlanner } from "@/lib/planner-agent";
+import { prisma } from "@/lib/prisma";
+import type { SearchBudget } from "@/lib/search-budget";
+
+/*
+ * The part of a planner or assistant run that goes on after the page has answered. The actions start it with
+ * after(); resumeRuns starts it again when the server stopped partway, such as for a deploy. It can't use
+ * anything from a request (cookies, the visitor's language), since a resumed run has none.
+ */
+
+/** Saves a run's progress for the waiting screen, at most every 1.5s, with the searches made so far. */
+function saveProgress<Progress extends PlanProgress | AssistantProgress>(runId: string, budget: SearchBudget) {
+  let latest: Progress | null = null;
+  let saved: Progress | null = null;
+  let saving: Promise<unknown> = Promise.resolve();
+  const timer = setInterval(() => {
+    if (!latest || latest === saved) return;
+    saved = latest;
+    const progress = latest;
+    saving = saving.then(() =>
+      prisma.planRun.update({ where: { id: runId }, data: { progress, searches: budget.used() } }).catch(() => null),
+    );
+  }, 1500);
+  return {
+    report: (progress: Progress) => {
+      latest = progress;
+    },
+    /** Stops saving, once the last save is through. */
+    stop: async () => {
+      clearInterval(timer);
+      await saving;
+    },
+  };
+}
+
+type Outcome = { toolCalls: number; inputTokens: number; outputTokens: number; error: string | null };
+
+/** What a finished run records about itself. */
+const finished = (outcome: Outcome, budget: SearchBudget, started: number) => ({
+  toolCalls: outcome.toolCalls,
+  inputTokens: outcome.inputTokens,
+  outputTokens: outcome.outputTokens,
+  searches: budget.used(),
+  // ms > 0 marks the run finished, even when it took under a millisecond.
+  ms: Math.max(1, Date.now() - started),
+  error: outcome.error,
+  progress: Prisma.DbNull,
+});
+
+const seconds = (started: number) => Math.round((Date.now() - started) / 1000);
+
+export type PlanRunJob = { planId: string; runId: string; userId: string; brief: TripBrief; locale: Locale };
+
+/** Runs the agent, or the links-only plan without a gateway or when the agent fails, and saves the result. */
+export async function finishPlanRun({ planId, runId, userId, brief, locale }: PlanRunJob) {
+  const started = Date.now();
+  const budget = await searchBudgetFor(userId);
+  const progress = saveProgress<PlanProgress>(runId, budget);
+  const result = plannerConfigured()
+    ? await runPlanner(brief, locale, budget, progress.report).finally(progress.stop)
+    : { options: [], toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "AI gateway not configured" };
+  await progress.stop();
+  const options = result.options.length > 0 ? result.options : linksOnlyOptions(brief, locale);
+  await prisma.tripPlan.update({ where: { id: planId }, data: { options } });
+  await prisma.planRun.update({ where: { id: runId }, data: finished(result, budget, started) });
+  recordEvent("planFinished", { userId }, {
+    purpose: brief.purpose,
+    plans: result.options.length,
+    seconds: seconds(started),
+    failed: result.options.length === 0,
+  });
+}
+
+export type AssistantRunJob = { requestId: string; runId: string; userId: string; tripId: string; request: string; locale: Locale };
+
+export async function finishAssistantRun({ requestId, runId, userId, tripId, request, locale }: AssistantRunJob) {
+  const started = Date.now();
+  const [snapshot, budget] = await Promise.all([tripSnapshot(tripId), searchBudgetFor(userId)]);
+  const progress = saveProgress<AssistantProgress>(runId, budget);
+  const result = snapshot
+    ? await runAssistant(snapshot, request, locale, budget, progress.report).finally(progress.stop)
+    : { proposal: null, toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "Trip not found" };
+  await progress.stop();
+  await prisma.$transaction([
+    prisma.planRun.update({ where: { id: runId }, data: finished(result, budget, started) }),
+    prisma.assistantRequest.update({
+      where: { id: requestId },
+      data: result.proposal
+        ? { status: "READY", summary: result.proposal.summary, operations: result.proposal.operations }
+        : { status: "FAILED", summary: null },
+    }),
+  ]);
+  recordEvent("assistantAnswered", { userId, tripId }, {
+    changes: result.proposal?.operations.length ?? 0,
+    seconds: seconds(started),
+    failed: !result.proposal,
+  });
+}
+
+/** A run cut off longer ago than this is closed, not restarted: whoever asked has seen it fail by now. */
+const RESUME_WITHIN_MS = 10 * 60_000;
+/** One restart each, so a run that brings the server down can't do it again and again. */
+const MAX_ATTEMPTS = 2;
+
+/**
+ * Starts again the runs the last server left unfinished, and closes the ones too old for that. Called once
+ * when the server starts (src/instrumentation.ts), after the old one has stopped.
+ */
+export async function resumeRuns() {
+  const open = await prisma.planRun.findMany({
+    where: { ms: 0 },
+    include: { plan: { select: { brief: true, locale: true, options: true } }, request: true },
+  });
+  for (const run of open) {
+    const recent = Date.now() - run.startedAt.getTime() < RESUME_WITHIN_MS;
+    const brief = run.plan ? TripBrief.safeParse(run.plan.brief).data : undefined;
+    const job =
+      run.planId && run.plan && brief
+        ? () => finishPlanRun({ planId: run.planId!, runId: run.id, userId: run.userId, brief, locale: run.plan!.locale as Locale })
+        : run.request
+          ? () =>
+              finishAssistantRun({
+                requestId: run.request!.id,
+                runId: run.id,
+                userId: run.userId,
+                tripId: run.request!.tripId,
+                request: run.request!.request,
+                locale: run.request!.locale as Locale,
+              })
+          : null;
+    if (job && recent && run.attempts < MAX_ATTEMPTS) {
+      // Only one server gets to take it.
+      const { count } = await prisma.planRun.updateMany({
+        where: { id: run.id, ms: 0, attempts: run.attempts },
+        data: { attempts: { increment: 1 }, startedAt: new Date(), progress: Prisma.DbNull },
+      });
+      if (count === 1) void job().catch((error) => reportError("runs", error, "A restarted run failed"));
+      continue;
+    }
+    await prisma.planRun.updateMany({ where: { id: run.id, ms: 0 }, data: { ms: 1, error: "Cut off by a server restart", progress: Prisma.DbNull } });
+    if (run.request?.status === "RUNNING") await prisma.assistantRequest.update({ where: { id: run.request.id }, data: { status: "FAILED" } });
+    if (run.planId && brief && Array.isArray(run.plan?.options) && run.plan.options.length === 0) {
+      await prisma.tripPlan.update({ where: { id: run.planId }, data: { options: linksOnlyOptions(brief, run.plan.locale) } });
+    }
+  }
+}
+
+const wallClock = (date: Date) => date.toISOString().slice(0, 16);
+const dateOnly = (date: Date) => date.toISOString().slice(0, 10);
+
+/** The trip as the assistant reads it. Counts of travelers only: no names or emails go to the model. */
+export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null> {
+  const trip = await prisma.trip.findUnique({
+    where: { id: tripId },
+    include: {
+      destinations: { orderBy: [{ startDate: "asc" }, { sortOrder: "asc" }], include: { activities: true } },
+      flights: { orderBy: { departAt: "asc" } },
+      stays: { orderBy: { checkIn: "asc" } },
+      transports: { orderBy: { departAt: "asc" } },
+      scheduleItems: { where: { kind: "TRANSFER" }, orderBy: { startAt: "asc" } },
+      tasks: { orderBy: { sortOrder: "asc" }, take: 60 },
+      _count: { select: { policies: true, members: { where: { status: "ACCEPTED" } } } },
+    },
+  });
+  if (!trip) return null;
+  return {
+    name: trip.name,
+    startDate: dateOnly(trip.startDate),
+    endDate: dateOnly(trip.endDate),
+    currency: trip.baseCurrency,
+    travelers: trip._count.members,
+    purpose: trip.purpose,
+    destinations: trip.destinations.map((place) => ({ name: place.name, startDate: dateOnly(place.startDate), endDate: dateOnly(place.endDate) })),
+    flights: trip.flights.map((flight) => ({
+      flightNumber: flight.flightNumber,
+      airline: flight.airline,
+      fromAirport: flight.fromAirport,
+      toAirport: flight.toAirport,
+      departAt: wallClock(flight.departAt),
+      arriveAt: wallClock(flight.arriveAt),
+      booked: flight.status === "BOOKED",
+    })),
+    stays: trip.stays.map((stay) => ({ name: stay.name, checkIn: wallClock(stay.checkIn), checkOut: wallClock(stay.checkOut), booked: stay.status === "BOOKED" })),
+    transports: trip.transports.map((ride) => ({
+      mode: ride.mode,
+      operator: ride.operator,
+      fromName: ride.fromName,
+      toName: ride.toName,
+      departAt: wallClock(ride.departAt),
+      arriveAt: wallClock(ride.arriveAt),
+      booked: ride.status === "BOOKED",
+    })),
+    transfers: trip.scheduleItems.map((item) => ({ title: item.title, startAt: wallClock(item.startAt) })),
+    activities: trip.destinations.flatMap((place) =>
+      place.activities.map((activity) => ({ title: activity.title, destination: place.name, startAt: activity.startAt ? wallClock(activity.startAt) : null })),
+    ),
+    tasks: trip.tasks.map((task) => task.title),
+    insurancePolicies: trip._count.policies,
+  };
+}

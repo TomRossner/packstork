@@ -1,5 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { reportError } from "@/lib/errors";
+import { deleteOldRecords } from "@/lib/record-cleanup";
 import { sendDueTaskReminders } from "@/lib/task-reminders";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +20,10 @@ export async function POST(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const result = await sendDueTaskReminders();
+    await deleteOldRecords().catch((error) => reportError("cleanup", error, "Could not delete old records"));
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
-    console.error("[reminders] Failed:", error);
+    reportError("reminders", error);
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

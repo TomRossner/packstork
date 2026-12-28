@@ -1,4 +1,5 @@
 import { getT } from "@/i18n/server";
+import { reportError } from "@/lib/errors";
 export type PlaceResult = {
   placeId: string;
   name: string;
@@ -15,7 +16,7 @@ function serverKey() {
 
 async function logGoogleError(api: string, response: Response) {
   const body = await response.text().catch(() => "");
-  console.error(`[google] ${api} failed with ${response.status}: ${body.slice(0, 500)}`);
+  reportError("google", `${response.status}: ${body.slice(0, 500)}`, `${api} failed`);
 }
 
 export async function searchPlaces(query: string): Promise<
@@ -88,7 +89,7 @@ export async function geocodeAddress(address: string) {
   };
   // Geocoding reports key problems as HTTP 200 with a status field.
   if (data.status && data.status !== "OK" && data.status !== "ZERO_RESULTS") {
-    console.error(`[google] Geocoding returned ${data.status}: ${data.error_message ?? ""}`);
+    reportError("google", `${data.status}: ${data.error_message ?? ""}`, "Geocoding refused");
   }
   const location = data.results?.[0]?.geometry?.location;
   if (!location) return null;

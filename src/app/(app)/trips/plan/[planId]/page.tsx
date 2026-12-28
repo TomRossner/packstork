@@ -86,7 +86,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
   if (!brief.success) notFound();
   const run = plan.runs[0];
   // A run that never finished (the server restarted mid-run) counts as failed after a few minutes.
-  const stale = Boolean(run && run.ms === 0 && runIsStale(run.createdAt));
+  const stale = Boolean(run && run.ms === 0 && runIsStale(run.startedAt));
   const running = Boolean(run && run.ms === 0 && !stale);
   const failed = !running && Boolean(run?.error || stale);
   const options = (Array.isArray(plan.options) ? plan.options : [])

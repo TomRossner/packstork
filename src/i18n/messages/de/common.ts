@@ -15,6 +15,7 @@ const common: Translation<Messages["common"]> = {
   back: "Zurück",
   tryAgain: "Erneut versuchen",
   goHome: "Zur Startseite",
+  aiLimit: "Die KI hat heute schon viele deiner Dateien gelesen. Füll die Felder selbst aus oder versuch es morgen wieder.",
   gotIt: "Verstanden",
   notAdded: "Nicht angegeben",
   copy: "Kopieren",

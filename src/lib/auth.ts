@@ -4,6 +4,7 @@ import Google from "next-auth/providers/google";
 import { Prisma } from "@/generated/prisma/client";
 import { compare } from "bcryptjs";
 import { needsBirthDate } from "@/lib/age";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 
 async function userFromGoogle(email: string, name?: string | null) {
@@ -23,9 +24,11 @@ async function userFromGoogle(email: string, name?: string | null) {
   }
 
   try {
-    return await prisma.user.create({
+    const user = await prisma.user.create({
       data: { email: normalized, name: displayName, emailVerified: new Date() },
     });
+    recordEvent("accountCreated", { userId: user.id }, { how: "google" });
+    return user;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const created = await prisma.user.findUnique({ where: { email: normalized } });

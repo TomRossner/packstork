@@ -3,7 +3,8 @@ import { ToolLoopAgent, tool } from "ai";
 import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { flightScheduleConfigured, nonstopFlights } from "@/lib/flight-schedule";
-import { convertToBase } from "@/lib/fx";
+import { reportError } from "@/lib/errors";
+import { convertAmount } from "@/lib/fx";
 import {
   bookingPropertyUrl,
   briefWindow,
@@ -21,6 +22,7 @@ import {
   type Purpose,
   type TripBrief,
 } from "@/lib/planner";
+import type { SearchBudget } from "@/lib/search-budget";
 
 /** The default planner model: it needs multi-step tool calls, which the gateway's Gemini models can't do. */
 export const DEFAULT_PLANNER_MODEL = "claude-sonnet-5-5";
@@ -87,11 +89,12 @@ const saveInput = z.object({
  * Runs the planner for a brief: Budget, Balanced and Comfort options for each place it names, one agent
  * per place, side by side, so two places take about as long as one. With no places, one agent picks
  * them. Returns the options saved, in the brief's order of places; never throws. Without a search key
- * it still plans, from the model's own estimates.
+ * it still plans, from the model's own estimates. `budget` is the web searches the whole run may make.
  */
 export async function runPlanner(
   brief: TripBrief,
   locale: Locale,
+  budget: SearchBudget,
   onProgress: (progress: PlanProgress) => void = () => {},
 ): Promise<PlannerRun> {
   const places = brief.places.length > 0 ? brief.places : [null];
@@ -106,7 +109,7 @@ export async function runPlanner(
   });
   const runs = await Promise.all(
     places.map((place, index) =>
-      runForPlace(brief, place, locale, (progress) => {
+      runForPlace(brief, place, locale, budget, (progress) => {
         each[index] = progress;
         onProgress(combine());
       }),
@@ -128,12 +131,13 @@ async function runForPlace(
   brief: TripBrief,
   place: string | null,
   locale: Locale,
+  budget: SearchBudget,
   onProgress: (progress: PlanProgress) => void,
 ): Promise<PlannerRun> {
   const run: PlannerRun = { options: [], toolCalls: 0, inputTokens: 0, outputTokens: 0, error: null };
   if (!plannerConfigured()) return { ...run, error: "AI gateway not configured" };
   let searches = 0;
-  const canSearch = webSearchConfigured();
+  const canSearch = webSearchConfigured() && budget.left() > 0;
   let done = false;
   // Each stay's Booking.com page, looked up once per run.
   const pages = new Map<string, Promise<string | null>>();
@@ -174,7 +178,7 @@ async function runForPlace(
             inputSchema: z.object({ query: z.string().min(3).max(200) }),
             execute: async ({ query }) => {
               run.toolCalls += 1;
-              if (searches >= MAX_SEARCHES) return { error: "No searches left. Use what you found and estimates." };
+              if (searches >= MAX_SEARCHES || !(await budget.take())) return { error: "No searches left. Use what you found and estimates." };
               searches += 1;
               return tavilySearch(query);
             },
@@ -195,7 +199,7 @@ async function runForPlace(
         }
         // A re-saved tier replaces the earlier one.
         const linked = withPropertyLinks(option, brief);
-        const saved = { ...(canSearch ? await withBookingPages(linked, brief, pages) : linked), ...(place ? { forPlace: place } : {}) };
+        const saved = { ...(canSearch ? await withBookingPages(linked, brief, pages, budget) : linked), ...(place ? { forPlace: place } : {}) };
         const at = run.options.findIndex((existing) => existing.tier === option.tier && option.tier !== "custom");
         if (at >= 0) run.options[at] = saved;
         else if (run.options.length < 3) run.options.push(saved);
@@ -257,7 +261,7 @@ async function runForPlace(
     if (run.options.length === 0) run.error = "The agent finished without valid options";
   } catch (error) {
     run.error = error instanceof Error ? error.message.slice(0, 500) : "Planner failed";
-    console.error(`[planner] run for ${place ?? "any place"} failed:`, run.error);
+    reportError("planner", error, "Run failed");
   }
   return run;
 }
@@ -270,8 +274,7 @@ async function overBudget(option: PlanOption, brief: TripBrief) {
   for (const line of option.lines) {
     const amount = lineTotal(line, travelers);
     if (amount == null || !line.price) continue;
-    const converted = await convertToBase(amount, line.price.currency, brief.budget.currency);
-    if ("amountInBase" in converted) total += converted.amountInBase;
+    total += (await convertAmount(amount, line.price.currency, brief.budget.currency)) ?? 0;
   }
   const limit = brief.budget.kind === "perPerson" ? brief.budget.amount * travelers : brief.budget.amount;
   if (total <= limit * 1.1) return null;
@@ -285,7 +288,12 @@ type TavilyResult = { title?: string; url?: string; content?: string };
  * group filled in. The app does this lookup itself, not the agent, so the link is a page that exists,
  * never a guessed address. A stay it can't find keeps its search link.
  */
-async function withBookingPages(option: PlanOption, brief: TripBrief, pages: Map<string, Promise<string | null>>): Promise<PlanOption> {
+async function withBookingPages(
+  option: PlanOption,
+  brief: TripBrief,
+  pages: Map<string, Promise<string | null>>,
+  budget: SearchBudget,
+): Promise<PlanOption> {
   const lines = await Promise.all(
     option.lines.map(async (line) => {
       if (line.category !== "stay" || !line.property || !line.start || !line.end) return line;
@@ -297,7 +305,7 @@ async function withBookingPages(option: PlanOption, brief: TripBrief, pages: Map
       }
       if (!current.hostname.endsWith("booking.com") || isBookingPropertyPage(line.url)) return line;
       const key = `${line.property}|${line.place ?? ""}`.toLowerCase();
-      if (!pages.has(key)) pages.set(key, findBookingPage(line.property, line.place));
+      if (!pages.has(key)) pages.set(key, findBookingPage(line.property, line.place, budget));
       const page = await pages.get(key)!;
       if (!page) return line;
       return { ...line, url: bookingPropertyUrl(page, line.start.slice(0, 10), line.end.slice(0, 10), brief.adults, brief.childAges) };
@@ -307,8 +315,9 @@ async function withBookingPages(option: PlanOption, brief: TripBrief, pages: Map
 }
 
 /** The property's own Booking.com page, from a search limited to booking.com, or null. */
-async function findBookingPage(property: string, place: string | undefined) {
+async function findBookingPage(property: string, place: string | undefined, budget: SearchBudget) {
   try {
+    if (!(await budget.take())) return null;
     const response = await fetch("https://api.tavily.com/search", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.TAVILY_API_KEY?.trim()}` },
@@ -335,7 +344,7 @@ export async function tavilySearch(query: string) {
       cache: "no-store",
     });
     if (!response.ok) {
-      console.error(`[planner] Tavily returned ${response.status}`);
+      reportError("tavily", response.status, "Search refused");
       return { error: `Search failed (${response.status}). Use estimates.` };
     }
     const data = (await response.json()) as { results?: TavilyResult[] };
@@ -348,7 +357,7 @@ export async function tavilySearch(query: string) {
       })),
     };
   } catch (error) {
-    console.error("[planner] Tavily failed:", error instanceof Error ? error.message : error);
+    reportError("tavily", error, "Search failed");
     return { error: "Search failed. Use estimates." };
   }
 }

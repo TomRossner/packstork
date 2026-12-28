@@ -67,6 +67,7 @@ const planner: Translation<Messages["planner"]> = {
     submit: "Trouver des plans",
     searchOff: "La recherche en direct n'est pas configurée : les prix sont des estimations de l'IA, chacune signalée comme telle.",
     aiOff: "Le planificateur IA n'est pas configuré : vous recevrez des liens de recherche avec vos dates déjà remplies.",
+    searchUsedUp: "Les recherches web de ce mois sont épuisées : les prix seront des estimations.",
   },
   plan: {
     title: "Vos plans",
@@ -152,6 +153,7 @@ const planner: Translation<Messages["planner"]> = {
     event: "Ajoutez le nom et la date de l'événement.",
     budget: "Ajoutez un montant de budget, ou choisissez « Montrez-moi des niveaux de prix ».",
     limit: "Vous avez lancé {count} plans aujourd'hui. Réessayez demain.",
+    busyDay: "Beaucoup de monde prépare un voyage aujourd'hui et le planificateur a atteint sa limite. Réessayez demain.",
     notFound: "Ce plan n'existe plus.",
     used: "Ce plan a déjà servi à créer un voyage.",
   },

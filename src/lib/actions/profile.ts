@@ -7,6 +7,8 @@ import { deleteOrAnonymizeUser } from "@/lib/account-deletion";
 import { readAccountDetails, readTripCountries } from "@/lib/account-details";
 import { signOut } from "@/lib/auth";
 import { getT } from "@/i18n/server";
+import { reportError } from "@/lib/errors";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
 import { requireSignedIn, requireUser } from "@/lib/trip-access";
@@ -101,7 +103,7 @@ export async function deleteAccount() {
   try {
     files = await prisma.$transaction((tx) => deleteOrAnonymizeUser(tx, userId));
   } catch (error) {
-    console.error("Account deletion failed.", error);
+    reportError("account", error, "Deletion failed");
     return { error: (await getT("auth"))("errors.deleteFailed") };
   }
 
@@ -116,6 +118,7 @@ export async function resetCalendarFeed() {
     where: { id: sessionUser.id },
     data: { calendarToken: randomBytes(24).toString("base64url") },
   });
+  recordEvent("calendarFeedOn", { userId: sessionUser.id }, {});
   revalidatePath("/profile");
 }
 

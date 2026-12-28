@@ -1,12 +1,17 @@
 "use client";
 
+import { useEffect } from "react";
 import "./globals.css";
 import { SeasonArt } from "@/components/season-art";
 import { seasonToday } from "@/lib/season";
+import { sendError } from "@/lib/send-error";
 
 // Shown when the root layout itself fails, so it can't rely on the app's translations or fonts.
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const season = seasonToday();
+  useEffect(() => {
+    if (!error.digest) sendError(error);
+  }, [error]);
   return (
     <html lang="en">
       <body data-season={season} className="atmo-wash flex min-h-svh w-full flex-col items-center justify-center px-4 py-12 font-sans">

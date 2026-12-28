@@ -30,9 +30,11 @@ import entry from "./entry";
 import booking from "./booking";
 import planner from "./planner";
 import assistant from "./assistant";
+import report from "./report";
 
 export const messages = {
   assistant,
+  report,
   booking,
   planner,
   entry,

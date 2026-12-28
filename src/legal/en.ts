@@ -3,8 +3,8 @@ import type { LegalText } from "./types";
 /**
  * The original text: change it here first, then in every other language (legal.test.ts checks they match).
  * Keep it in step with the code: what's stored (prisma/schema.prisma), who it's sent to (the services called
- * from src/lib), what deleting removes (src/lib/account-deletion.ts, deleteFiles) and how long backups last
- * (deploy/backup.sh).
+ * from src/lib), what's recorded about use (src/lib/events.ts), what deleting removes (src/lib/account-deletion.ts,
+ * deleteFiles), and how long backups (deploy/backup.sh) and records (src/lib/record-cleanup.ts) last.
  */
 const en: LegalText = {
   updated: "Last updated {date}",
@@ -15,7 +15,7 @@ const en: LegalText = {
     title: "Privacy Policy",
     description: "What Packstork stores about you, who else handles it, and how to have it erased.",
     intro:
-      "Packstork keeps what you and your group put into it so it can plan your trip. There are no ads and no analytics or tracking tools, and we don’t sell your data.",
+      "Packstork keeps what you and your group put into it so it can plan your trip. There are no ads and no outside analytics or tracking tools, and we don’t sell your data. We do keep our own simple record of how the app is used, described below.",
     sections: [
       {
         title: "Who is responsible",
@@ -32,6 +32,8 @@ const en: LegalText = {
             "<b>Your trips:</b> places, dates, flights, stays, transport, activities, costs and who owes whom, to-dos, packing lists, and the email addresses you invite.",
             "<b>Files you upload:</b> passports, IDs, visas and other documents, insurance policies, receipts and closet photos, along with details such as document numbers and expiry dates.",
             "<b>What you ask the trip planner and assistant,</b> and what they answer.",
+            "<b>How you use the app:</b> which parts you open and what you do there, such as starting a plan or adding a cost, with simple details like the kind of trip or the number of travelers. This record never holds anything you typed.",
+            "<b>Errors and problem reports:</b> when something breaks, what failed and on which kind of page, without who it happened to. If you report a problem, we keep your message, the kind of page you were on, your browser and language, and your account if you’re signed in.",
             "<b>Technical data:</b> your language and time zone, the address your browser gives us for notifications if you turn them on, and server logs with your IP address, browser and the pages requested.",
           ],
           "A few of these can be sensitive. A policy or receipt might mention your health, for example. Upload only what you want kept here.",
@@ -49,6 +51,7 @@ const en: LegalText = {
           [
             "<b>To provide the app you signed up for:</b> your account, your trips, reminders and sharing with your group.",
             "<b>To keep it safe and working:</b> logs, backups and limits on repeated sign-in attempts. This is our legitimate interest.",
+            "<b>To improve it:</b> we look at which parts are used, what fails and what people report. This is our legitimate interest. You can object by writing to {email}.",
             "<b>Because you chose to:</b> notifications and the optional details above. You can turn notifications off and clear those details at any time.",
           ],
         ],
@@ -61,7 +64,7 @@ const en: LegalText = {
             "<b>Your own documents and closet</b> are private to you. A document you add to a trip can be opened by everyone on that trip.",
             "<b>Anyone with a trip’s family link</b> can see a read-only page with first names, places, booked flights and stays, and daily plans. It leaves out costs, documents, notes and confirmation numbers. A trip admin can turn it off.",
             "<b>Anyone with your calendar link</b> can see the events in it, so keep it to yourself.",
-            "<b>Whoever runs the server</b> can technically reach stored data, and does so only to fix problems, answer your requests or meet a legal duty.",
+            "<b>Whoever runs the server</b> can technically reach stored data, and does so only to fix problems, see how the app is used, answer your requests or meet a legal duty.",
           ],
         ],
       },
@@ -71,7 +74,7 @@ const en: LegalText = {
           "We send each one only what it needs:",
           [
             "<b>Hostinger</b> hosts the server, database, uploaded files and backups, in France.",
-            "<b>Resend</b> delivers account emails, such as the link that confirms your address.",
+            "<b>Resend</b> delivers account emails, such as the link that confirms your address, and the problem reports you send us.",
             "<b>Neon</b> connects us to AI models made by Google and Anthropic, described in the next section.",
             "<b>Google</b> provides sign-in, maps, place search and airline logos. Your browser loads the maps and logos directly, so Google receives your IP address. <googlePrivacy>Google’s Privacy Policy</googlePrivacy> applies to them.",
             "<b>Tavily</b> receives the web searches the planner and assistant make.",
@@ -106,6 +109,7 @@ const en: LegalText = {
             "<b>Uploaded files:</b> until you delete or replace them, or delete the trip or account they belong to.",
             "<b>Backups:</b> about two weeks, so deleted data and files stay in them for that long.",
             "<b>Web server logs:</b> about two weeks.",
+            "<b>Usage records and problem reports:</b> one year. <b>Error records:</b> 90 days after the error last happened. Reports also reach us by email, so a copy can stay in our inbox.",
           ],
         ],
       },
@@ -113,7 +117,7 @@ const en: LegalText = {
         title: "Deleting your account",
         body: [
           "You can delete your account from the menu on your profile. Trips you own pass to another traveler, along with the documents and policies you added to them. If nobody else is on a trip, it’s deleted.",
-          "Your profile, documents, closet, packing lists, saved trip plans and questions to the assistant are erased, along with their files. If you shared costs with others, those costs stay so their balances still add up, under the name “Deleted traveler” and without any of your profile details.",
+          "Your profile, documents, closet, packing lists, saved trip plans, questions to the assistant, usage records and problem reports are erased, along with their files. If you shared costs with others, those costs stay so their balances still add up, under the name “Deleted traveler” and without any of your profile details.",
         ],
       },
       {

@@ -9,6 +9,7 @@ import {
   type ImportSheet,
 } from "@/lib/budget-import";
 import { CURRENCIES } from "@/lib/constants";
+import { reportError } from "@/lib/errors";
 
 const IMPORT_INSTRUCTIONS = `You turn a traveler's Excel workbook into budget tables for their trip.
 
@@ -99,10 +100,7 @@ export async function importBudgetWithAgent(sheets: ImportSheet[], context: Impo
       const tables = await runImportAgent(workbook, context, totalMs);
       if (tables && tables.length > 0) return tables;
     } catch (error) {
-      console.error(
-        `Budget import agent attempt ${attempt + 1} failed.`,
-        error instanceof Error ? error.message : error,
-      );
+      reportError("budget-import", error, `Attempt ${attempt + 1} failed`);
     }
   }
   console.error("Budget import agent gave no tables, using the box reader.");

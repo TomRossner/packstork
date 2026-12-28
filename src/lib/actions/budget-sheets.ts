@@ -9,12 +9,14 @@ import {
 } from "@/lib/budget-sheet";
 import { readWorkbook, type CheckedSplit, type CheckedTable, type ImportSheet } from "@/lib/budget-import";
 import { checkSplit, effectiveSplit, splitRow, storedSplit, type BudgetSplit, type SplitProblem } from "@/lib/budget-split";
+import { takeAiRead } from "@/lib/allowances";
 import { importBudgetWithAgent } from "@/lib/budget-import-agent";
 import { CURRENCIES } from "@/lib/constants";
 import { formatDate, parseDate } from "@/lib/dates";
 import { createExpenseRecord } from "@/lib/expenses";
 import { convertToBase } from "@/lib/fx";
 import { notifyTrip } from "@/lib/notify";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 
@@ -338,14 +340,18 @@ export async function importBudgetWorkbook(tripId: string, _: unknown, formData:
     return { error: t("errors.fileUnreadable") };
   }
 
-  // The agent reads the workbook first; the box reader covers a gateway that is off or fails.
+  // The agent reads the workbook first; the box reader covers a gateway that is off or fails, and a day's limit.
   const members = await acceptedMembers(tripId);
-  const fromAgent = await importBudgetWithAgent(matrices, {
-    baseCurrency: trip.baseCurrency,
-    tripStart: formatDate(trip.startDate),
-    tripEnd: formatDate(trip.endDate),
-    travelers: members.map((member) => ({ id: member.userId, name: member.user.name ?? member.user.email })),
-  });
+  const allowed = takeAiRead(user.id);
+  const fromAgent = allowed
+    ? await importBudgetWithAgent(matrices, {
+        baseCurrency: trip.baseCurrency,
+        tripStart: formatDate(trip.startDate),
+        tripEnd: formatDate(trip.endDate),
+        travelers: members.map((member) => ({ id: member.userId, name: member.user.name ?? member.user.email })),
+      })
+    : null;
+  recordEvent("fileRead", { userId: user.id, tripId }, { kind: "budget", outcome: fromAgent ? "read" : allowed ? "failed" : "limit" });
 
   const year = trip.startDate.getUTCFullYear();
   const imported: CheckedTable[] =

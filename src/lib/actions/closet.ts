@@ -6,9 +6,11 @@ import type { Translator } from "@/i18n/translate";
 import type { ClothingSlot } from "@/generated/prisma/client";
 import { CLOSET_ACTIVITY_TAGS, CLOTHING_SLOTS, CONDITION_TAGS } from "@/lib/constants";
 import { readQuantity } from "@/lib/packing-list";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
 import { requireUser } from "@/lib/trip-access";
+import { takeAiRead } from "@/lib/allowances";
 import { closetReaderConfigured, readClosetItem, type ClosetFacts } from "@/lib/closet-reader";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
 
@@ -68,18 +70,23 @@ function readClosetInput(formData: FormData, t: Translator<"closet">) {
 export async function scanClosetItem(
   formData: FormData,
 ): Promise<{ status: "read"; facts: ClosetFacts } | { status: "unavailable" } | { status: "error"; error: string }> {
-  await requireUser();
+  const user = await requireUser();
   const t = await getT("closet");
   const checked = checkUpload(formData.get("file"));
   if (checked.status === "empty") return { status: "error", error: t("errors.chooseImage") };
   if (checked.status === "invalid") return { status: "error", error: await uploadErrorText(checked.error) };
   if (!closetReaderConfigured()) return { status: "unavailable" };
+  if (!takeAiRead(user.id)) {
+    recordEvent("fileRead", { userId: user.id }, { kind: "clothing", outcome: "limit" });
+    return { status: "error", error: (await getT("common"))("aiLimit") };
+  }
 
   const facts = await readClosetItem(
     new Uint8Array(await checked.file.arrayBuffer()),
     checked.file.type,
     await getLocale(),
   );
+  recordEvent("fileRead", { userId: user.id }, { kind: "clothing", outcome: facts && facts !== "not-clothing" ? "read" : "failed" });
   if (facts === "not-clothing") {
     return { status: "error", error: t("errors.notClothing") };
   }

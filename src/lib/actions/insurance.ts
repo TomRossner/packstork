@@ -6,11 +6,13 @@ import type { Translator } from "@/i18n/translate";
 import { INSURANCE_TYPES } from "@/lib/constants";
 import { parseDate } from "@/lib/dates";
 import { createSimplePlannedExpense, deleteExpenseById, updateExpenseRecord } from "@/lib/expenses";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
+import { takeAiRead } from "@/lib/allowances";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { readPolicyFacts } from "@/lib/policy-reader";
 
@@ -46,14 +48,19 @@ export async function scanPolicy(
   | { status: "unavailable" }
   | { status: "error"; error: string }
 > {
-  await requireTrip(tripId);
+  const { user } = await requireTrip(tripId);
   const t = await getT("insurance");
   const checked = checkUpload(formData.get("file"), { allowPdf: true });
   if (checked.status === "empty") return { status: "error", error: t("errors.chooseFile") };
   if (checked.status === "invalid") return { status: "error", error: await uploadErrorText(checked.error) };
   if (!documentReaderConfigured()) return { status: "unavailable" };
+  if (!takeAiRead(user.id)) {
+    recordEvent("fileRead", { userId: user.id }, { kind: "policy", outcome: "limit" });
+    return { status: "error", error: (await getT("common"))("aiLimit") };
+  }
 
   const facts = await readPolicyFacts(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type);
+  recordEvent("fileRead", { userId: user.id }, { kind: "policy", outcome: facts ? "read" : "failed" });
   if (!facts) return { status: "error", error: t("errors.readFailed") };
 
   const userId = facts.insuredName ? matchTraveler(facts.insuredName, await acceptedMembers(tripId)) : null;

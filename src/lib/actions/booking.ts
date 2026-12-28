@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
+import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
 
@@ -13,7 +14,7 @@ export type BookableKind = "flight" | "stay" | "transport";
  */
 export async function markBooked(tripId: string, kind: BookableKind, id: string) {
   const t = await getT("booking");
-  await requireTrip(tripId);
+  const { user } = await requireTrip(tripId);
   const where = { id, tripId, status: "IDEA" as const };
   const data = { status: "BOOKED" as const };
   const { count } =
@@ -23,6 +24,7 @@ export async function markBooked(tripId: string, kind: BookableKind, id: string)
         ? await prisma.stay.updateMany({ where, data })
         : await prisma.transport.updateMany({ where, data });
   if (count === 0) return { error: t("notFound") };
+  recordEvent("booked", { userId: user.id, tripId }, { kind });
   revalidatePath(`/trips/${tripId}`);
   revalidatePath(`/trips/${tripId}/schedule`);
   revalidatePath(`/trips/${tripId}/stays`);

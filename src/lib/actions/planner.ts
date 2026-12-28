@@ -5,31 +5,44 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { getLocale, getT } from "@/i18n/server";
 import type { Locale } from "@/i18n/config";
+import { runLimit } from "@/lib/allowances";
 import { CURRENCIES } from "@/lib/constants";
 import { parseDate, parseDateTime } from "@/lib/dates";
+import { recordEvent } from "@/lib/events";
 import { convertToBase } from "@/lib/fx";
 import { geocodeAddress } from "@/lib/places";
 import {
-  linksOnlyOptions,
   nightsBetween,
   optionToTrip,
   PLAN_TASKS,
   PlanOption,
   PURPOSES,
   TripBrief,
-  type PlanProgress,
   type PriceEstimate,
 } from "@/lib/planner";
-import { plannerConfigured, plannerModel, runPlanner } from "@/lib/planner-agent";
-import { Prisma } from "@/generated/prisma/client";
+import { plannerModel } from "@/lib/planner-agent";
+import { finishPlanRun } from "@/lib/plan-runs";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 
-/** Planner runs one person may start a day; each run is a dozen searches and a few model calls. */
-function dailyRuns() {
-  const value = Number(process.env.PLANNER_DAILY_RUNS);
-  return Number.isInteger(value) && value > 0 ? value : 10;
+/** Why this person can't start a plan now, in their language, or null when they can. */
+async function limitError(userId: string) {
+  const limit = await runLimit(userId);
+  if (!limit) return null;
+  const t = await getT("planner");
+  return { error: limit.reason === "person" ? t("errors.limit", { count: limit.count }) : t("errors.busyDay") };
 }
+
+/** What's counted about a plan being started. */
+const planDetails = (brief: TripBrief, again: boolean) => ({
+  purpose: brief.purpose,
+  places: brief.places.length,
+  adults: brief.adults,
+  children: brief.childAges.length,
+  dates: brief.dates.kind,
+  budget: brief.budget.kind,
+  again,
+});
 
 const text = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
 const number = (formData: FormData, name: string) => {
@@ -90,49 +103,14 @@ export async function startPlan(_: unknown, formData: FormData) {
   const children = Number(text(formData, "children") || 0);
   if (!Number.isInteger(children) || children < 0 || children > 10) return { error: t("errors.childAges") };
   if (parsed.data.childAges.length !== children) return { error: t("errors.childAgesCount", { count: String(children) }) };
-  const since = new Date(Date.now() - 86_400_000);
-  const runsToday = await prisma.planRun.count({ where: { userId: user.id, createdAt: { gte: since } } });
-  if (runsToday >= dailyRuns()) return { error: t("errors.limit", { count: dailyRuns() }) };
+  const limited = await limitError(user.id);
+  if (limited) return limited;
 
   const plan = await prisma.tripPlan.create({ data: { ownerId: user.id, brief: parsed.data, locale } });
   const run = await prisma.planRun.create({ data: { planId: plan.id, userId: user.id, kind: "plan", model: plannerModel() } });
-  after(() => finishRun(plan.id, run.id, parsed.data, locale));
+  recordEvent("planStarted", { userId: user.id }, planDetails(parsed.data, false));
+  after(() => finishPlanRun({ planId: plan.id, runId: run.id, userId: user.id, brief: parsed.data, locale }));
   redirect(`/trips/plan/${plan.id}`);
-}
-
-/** Runs the agent, or the links-only plan without a gateway or when the agent fails, and saves the result. */
-async function finishRun(planId: string, runId: string, brief: TripBrief, locale: Locale) {
-  const started = Date.now();
-  // Progress for the waiting screen: saved at most every 1.5s, and the last one once the run ends.
-  let latest: PlanProgress | null = null;
-  let saved: PlanProgress | null = null;
-  let saving: Promise<unknown> = Promise.resolve();
-  const save = () => {
-    if (!latest || latest === saved) return;
-    saved = latest;
-    const progress = latest;
-    saving = saving.then(() => prisma.planRun.update({ where: { id: runId }, data: { progress } }).catch(() => null));
-  };
-  const timer = setInterval(save, 1500);
-  const result = plannerConfigured()
-    ? await runPlanner(brief, locale, (progress) => (latest = progress)).finally(() => clearInterval(timer))
-    : { options: [], toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "AI gateway not configured" };
-  clearInterval(timer);
-  await saving;
-  const options = result.options.length > 0 ? result.options : linksOnlyOptions(brief, locale);
-  await prisma.tripPlan.update({ where: { id: planId }, data: { options } });
-  await prisma.planRun.update({
-    where: { id: runId },
-    data: {
-      toolCalls: result.toolCalls,
-      inputTokens: result.inputTokens,
-      outputTokens: result.outputTokens,
-      // ms > 0 marks the run finished, even when it took under a millisecond.
-      ms: Math.max(1, Date.now() - started),
-      error: result.error,
-      progress: Prisma.DbNull,
-    },
-  });
 }
 
 /** Lets the plan page start again with the same brief after a failed or unhelpful run. */
@@ -144,13 +122,12 @@ export async function retryPlan(planId: string) {
   if (plan.tripId) return { error: t("errors.used") };
   const brief = TripBrief.safeParse(plan.brief);
   if (!brief.success) return { error: t("errors.generic") };
-  const since = new Date(Date.now() - 86_400_000);
-  if ((await prisma.planRun.count({ where: { userId: user.id, createdAt: { gte: since } } })) >= dailyRuns()) {
-    return { error: t("errors.limit", { count: dailyRuns() }) };
-  }
+  const limited = await limitError(user.id);
+  if (limited) return limited;
   await prisma.tripPlan.update({ where: { id: planId }, data: { options: [] } });
   const run = await prisma.planRun.create({ data: { planId, userId: user.id, kind: "refine", model: plannerModel() } });
-  after(() => finishRun(planId, run.id, brief.data, plan.locale as Locale));
+  recordEvent("planStarted", { userId: user.id }, planDetails(brief.data, true));
+  after(() => finishPlanRun({ planId, runId: run.id, userId: user.id, brief: brief.data, locale: plan.locale as Locale }));
   return { ok: true as const };
 }
 
@@ -322,5 +299,6 @@ export async function createTripFromPlan(planId: string, index: number) {
     await tx.tripPlan.update({ where: { id: planId }, data: { tripId: trip.id, chosen: index, status: "USED" } });
     return trip.id;
   });
+  recordEvent("tripCreated", { userId: user.id, tripId }, { how: "plan", purpose: brief.data.purpose, tier: option.data.tier });
   redirect(`/trips/${tripId}`);
 }

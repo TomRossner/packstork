@@ -12,6 +12,7 @@ const common = {
   back: "Back",
   tryAgain: "Try again",
   goHome: "Go home",
+  aiLimit: "You've had a lot of files read by AI today. Fill this in yourself, or try again tomorrow.",
   gotIt: "Got it",
   notAdded: "Not added",
   copy: "Copy",
