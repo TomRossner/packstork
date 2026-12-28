@@ -35,16 +35,64 @@ const storbert: Translation<Messages["storbert"]> = {
     fixing: "Ein Detail passt noch nicht. Ich korrigiere es.",
   },
   found: "Das habe ich gefunden. Vergleiche die Pläne und nimm den, der dir gefällt.",
-  added: "Zu deiner Reise hinzugefügt!",
+  added: "Deine Reise ist aktualisiert!",
   next: {
     title: "Noch eine Reise geplant?",
     body: "Nenn mir deine Daten und dein Budget, und ich schlage dir Pläne zum Vergleichen vor.",
   },
   empty: {
     button: "Storbert nach Ideen fragen",
-    stays: "Finde eine Unterkunft für die Nächte, für die wir noch keine haben.",
-    schedule: "Schlag ein paar Unternehmungen für diese Reise vor.",
-    todos: "Was sollten wir vor dieser Reise erledigen?",
+  },
+  panel: {
+    title: "Storbert zu diesem Bereich fragen",
+    all: "Alle Fragen und Antworten",
+    ready: "Storbert hat eine Antwort",
+    working: "Storbert arbeitet daran",
+    askedIn: "Gefragt unter {section}",
+  },
+  sections: {
+    stays: {
+      hint: "Ich kann Unterkünfte finden oder eine Idee gegen eine bessere tauschen.",
+      ask1: "Finde eine Unterkunft für die Nächte, für die wir noch keine haben.",
+      ask2: "Tausche die noch nicht gebuchten Unterkünfte gegen günstigere.",
+      ask3: "Liegen unsere Unterkünfte nah an dem, was wir vorhaben?",
+    },
+    schedule: {
+      hint: "Ich kann einen freien Tag füllen oder tauschen, was nicht mehr passt.",
+      ask1: "Schlag ein paar Unternehmungen für diese Reise vor.",
+      ask2: "Es könnte regnen: Tausche einen Plan im Freien gegen etwas drinnen.",
+      ask3: "Wie kommen wir vom Flughafen zur Unterkunft?",
+    },
+    map: {
+      hint: "Ich kann Orte vorschlagen und was man dort machen kann.",
+      ask1: "Schlag einen Ort vor, der sich für diese Reise lohnt.",
+      ask2: "Was lohnt sich in der Nähe unserer Unterkünfte?",
+      ask3: "Liegen manche Stopps zu weit auseinander?",
+    },
+    packing: {
+      hint: "Ich kann die gemeinsame Liste ergänzen oder streichen, was ihr nicht braucht. Die Taschen Einzelner sehe ich nicht.",
+      ask1: "Was gehört auf die gemeinsame Packliste?",
+      ask2: "Was brauchen wir für das Wetter dort?",
+      ask3: "Streiche, was wir nicht brauchen.",
+    },
+    money: {
+      hint: "Ich kann das Budget ergänzen und nach Einsparungen suchen. Ich sehe Summen, nicht, wer bezahlt hat.",
+      ask1: "Was fehlt in unserem Budget?",
+      ask2: "Wo können wir sparen?",
+      ask3: "Wie viel sollten wir für Essen einplanen?",
+    },
+    insurance: {
+      hint: "Ich kann erklären, worauf ihr beim Schutz achten solltet. Eure Policen kann ich nicht lesen, also klärt Details mit dem Versicherer.",
+      ask1: "Was sollte unsere Versicherung auf dieser Reise abdecken?",
+      ask2: "Decken unsere Policen alle Reisetage ab?",
+      ask3: "Was würde eine Versicherung ungefähr kosten?",
+    },
+    todos: {
+      hint: "Ich kann vorschlagen, was vor der Abreise zu erledigen ist, und streichen, was nicht mehr nötig ist.",
+      ask1: "Was sollten wir vor dieser Reise erledigen?",
+      ask2: "Was müssen wir früh buchen?",
+      ask3: "Streiche To-dos, die wir nicht mehr brauchen.",
+    },
   },
 };
 

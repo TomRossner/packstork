@@ -1,6 +1,8 @@
 import { BedDouble, CalendarX2, CircleCheck } from "lucide-react";
 import { bookingIdeaOf } from "@/lib/booking";
-import { AskStorbertLink } from "@/components/ask-storbert-link";
+import { SectionStorbert } from "@/components/section-storbert";
+import { AskStorbertButton } from "@/components/storbert-panel";
+import { plannerConfigured } from "@/lib/planner-agent";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { StayCard, StayFormToggle, type StayStatus } from "@/components/stay-form";
@@ -104,11 +106,12 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
         as="h2"
         title={t("staysPage.title")}
         description={t("staysPage.intro")}
+        storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="stays" /> : null}
         actions={<StayFormToggle tripId={tripId} destinations={destinationOptions} currency={trip.baseCurrency} />}
       />
 
       {stays.length === 0 ? (
-        <EmptyState storbert icon={BedDouble} title={t("stays.emptyTitle")} action={<AskStorbertLink tripId={tripId} topic="stays" />}>
+        <EmptyState storbert icon={BedDouble} title={t("stays.emptyTitle")} action={plannerConfigured() ? <AskStorbertButton section="stays" /> : undefined}>
           {t("stays.emptyBody")}
         </EmptyState>
       ) : (

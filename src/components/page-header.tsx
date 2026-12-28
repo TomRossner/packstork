@@ -9,6 +9,7 @@ export function PageHeader({
   description,
   icon,
   actions,
+  storbert,
   as: Heading = "h1",
   className,
 }: {
@@ -16,12 +17,14 @@ export function PageHeader({
   description?: React.ReactNode;
   icon?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Storbert's button for this section (SectionStorbert), beside the title. */
+  storbert?: React.ReactNode;
   as?: "h1" | "h2";
   className?: string;
 }) {
   return (
     <header className={cn("flex flex-wrap items-end justify-between gap-x-4 gap-y-3", className)}>
-      <div className="flex min-w-0 items-center gap-3">
+      <div className={cn("flex min-w-0 items-center gap-3", storbert && "w-full justify-between gap-4 sm:w-auto sm:flex-1 sm:basis-96 sm:items-end")}>
         {icon ? (
           <span className="atmo-chip grid size-11 shrink-0 place-items-center rounded-2xl [&_svg]:size-5 [&_svg]:text-atmo-tint">
             {icon}
@@ -38,6 +41,7 @@ export function PageHeader({
           </Heading>
           {description ? <p className="mt-0.5 text-sm text-pretty text-muted-foreground sm:text-base">{description}</p> : null}
         </div>
+        {storbert}
       </div>
       {actions ? <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">{actions}</div> : null}
     </header>

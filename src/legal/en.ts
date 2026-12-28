@@ -91,7 +91,7 @@ const en: LegalText = {
         body: [
           [
             "<b>Reading files:</b> when you add an identity document, insurance policy, receipt or clothing photo, the whole file may be sent to an AI model to fill in the form for you. That includes passport scans. The same goes for a budget spreadsheet you import.",
-            "<b>Planning:</b> when Storbert plans a trip, the AI gets the trip you describe. When you ask Storbert about a trip, it gets your question and the trip’s plans, with the number of travelers but not their names or emails.",
+            "<b>Planning:</b> when Storbert plans a trip, the AI gets the trip you describe. When you ask Storbert about a trip, it gets your question and the trip’s places, dates, plans, bookings and prices, weather, to-dos, shared packing list, budget plan, spending totals by category, and the types and dates of insurance. It gets the number of travelers but not their names or emails, unless someone typed one into a title. It doesn’t get anyone’s own bags, documents or policy details.",
             "<b>Packing:</b> clothing suggestions use your closet list, the weather and your plans.",
           ],
           "AI only fills in forms and makes suggestions. You decide what to save, and it makes no decisions about you.",

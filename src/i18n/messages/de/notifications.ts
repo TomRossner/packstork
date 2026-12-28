@@ -158,6 +158,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Reise aktualisiert",
     body: "{name} hat {item} über Frag Storbert hinzugefügt.",
   },
+  assistantRemoved: {
+    title: "Reise aktualisiert",
+    body: "{name} hat mit Storbert {removed} entfernt.",
+  },
+  assistantSwapped: {
+    title: "Reise aktualisiert",
+    body: "{name} hat mit Storbert {item} hinzugefügt und {removed} entfernt.",
+  },
   taskAdded: {
     title: "To-do hinzugefügt",
     body: "{name} hat {item} hinzugefügt.",

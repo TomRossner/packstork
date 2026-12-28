@@ -85,7 +85,7 @@ const de: LegalText = {
         body: [
           [
             "<b>Dateien lesen:</b> Wenn du ein Ausweisdokument, eine Versicherungspolice, einen Beleg oder ein Kleidungsfoto hinzufügst, kann die ganze Datei an ein KI-Modell gehen, das das Formular für dich ausfüllt. Das gilt auch für Scans von Reisepässen und für Budget-Tabellen, die du importierst.",
-            "<b>Planen:</b> Wenn Storbert eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn du Storbert zu einer Reise fragst, erhält sie deine Frage und die Pläne der Reise, dazu die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen.",
+            "<b>Planen:</b> Wenn Storbert eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn du Storbert zu einer Reise fragst, erhält sie deine Frage sowie Orte, Daten, Pläne, Buchungen und Preise der Reise, das Wetter, die To-dos, die gemeinsame Packliste, das Budget, die Ausgabensummen nach Kategorie und die Arten und Daten der Versicherungen. Sie erhält die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen, außer jemand hat sie in einen Titel geschrieben. Sie erhält weder die eigenen Taschen noch Dokumente oder Policendetails von irgendwem.",
             "<b>Packen:</b> Kleidungsvorschläge nutzen die Liste deines Kleiderschranks, das Wetter und deine Pläne.",
           ],
           "Die KI füllt nur Formulare aus und macht Vorschläge. Du entscheidest, was gespeichert wird, und sie trifft keine Entscheidungen über dich.",

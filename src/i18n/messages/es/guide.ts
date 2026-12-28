@@ -133,8 +133,10 @@ const guide: Translation<Messages["guide"]> = {
         title: "Pregunta a Storbert",
         body: "Un asistente para el viaje: pide un alojamiento más barato, una excursión de un día o un traslado al aeropuerto, y añade los cambios que te gusten.",
         p1: "Qué falta muestra noches sin alojamiento, vuelos sin forma de llegar o salir del aeropuerto, ideas sin reservar con el viaje cerca y la falta de seguro. No necesita IA.",
-        p2: "Pregunta con tus palabras. Storbert lee los lugares, fechas y reservas del viaje (nunca nombres ni correos), busca cuando puede y sugiere cambios con precios y enlaces.",
-        p3: "Nada cambia hasta que alguien del viaje marca los cambios y los añade. Llegan como Sin reservar, y todos reciben un aviso.",
+        p2: "Pregunta con tus palabras. Storbert lee los planes, las reservas, el presupuesto, los pendientes y la lista de equipaje compartida del viaje (nunca los nombres ni los correos de los viajeros), busca cuando puede y sugiere cambios con precios y enlaces.",
+        p3: "Nada cambia hasta que alguien del viaje marca los cambios y los aprueba. Las reservas nuevas llegan como Sin reservar, y todos reciben un aviso.",
+        p4: "Las secciones principales tienen un botón de Storbert junto al título: Alojamiento, Agenda, Mapa, Equipaje, Dinero, Seguro y Pendientes. Sabe en cuál estás y responde ahí mismo.",
+        p5: "También puede sugerir sustituir o quitar algo. Nunca toca lo que está reservado o tiene un coste, y ves qué se quitará antes de aprobarlo. Las maletas de cada uno siguen siendo privadas: solo ve la lista compartida.",
       },
       money: {
         title: "Dinero",

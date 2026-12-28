@@ -21,7 +21,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Let the group vote.** Share the plans with a link that needs no account. Everyone marks what works for them, stars a favorite and comments, and you make the final choice. You get a notification for each vote and comment, and the votes stay linked from the trip. Then let the people who voted join the trip. The link leaves out your budget and your note.
 - **Keep plans for later.** Plans that aren't a trip yet stay on the Trips page.
 - **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
-- **Ask Storbert.** Storbert, the stork from the logo, is on every trip. He finds what's missing and suggests changes. Nothing is added until a traveler approves it.
+- **Ask Storbert.** Storbert, the stork from the logo, is on every trip. He finds what's missing and suggests changes. In Stays, Schedule, Map, Packing, Money, Insurance and To-dos, a button by the title asks him about that section. He can also suggest replacing or removing items, but never booked ones or ones with a cost. Nothing changes until a traveler approves it.
 - **Copy a trip.** Reuse an earlier trip on new dates and choose what comes along.
 
 ### 👥 Travel together

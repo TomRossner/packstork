@@ -973,6 +973,8 @@ model AssistantRequest {
   /// The planner run that answered it: progress while running, and the usage counted in the daily limit.
   runId      String?         @unique
   request    String
+  /// The trip section it was asked from ("stays", "packing", ...), or null on the Ask Storbert page.
+  section    String?
   /// The assistant's answer in a few sentences.
   summary    String?
   /// AssistantOperation[], validated.

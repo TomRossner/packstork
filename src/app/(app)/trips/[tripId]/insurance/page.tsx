@@ -1,4 +1,6 @@
 import { InsuranceBoard } from "@/components/insurance-board";
+import { SectionStorbert } from "@/components/section-storbert";
+import { plannerConfigured } from "@/lib/planner-agent";
 import { getLocale } from "@/i18n/server";
 import { dateKey, formatDate, formatDateLong } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
@@ -20,6 +22,7 @@ export default async function InsurancePage({ params }: { params: Promise<{ trip
   return (
     <InsuranceBoard
       tripId={tripId}
+      storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="insurance" /> : null}
       currency={trip.baseCurrency}
       defaultTravelerId={user.id}
       defaultStart={formatDate(trip.startDate)}

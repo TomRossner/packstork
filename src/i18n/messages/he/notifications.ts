@@ -158,6 +158,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "הטיול עודכן",
     body: "{name} הוסיף/ה את {item} מההצעות של Storbert.",
   },
+  assistantRemoved: {
+    title: "הטיול עודכן",
+    body: "{name}: הוסר מהטיול בעזרת Storbert: {removed}.",
+  },
+  assistantSwapped: {
+    title: "הטיול עודכן",
+    body: "{name}: בעזרת Storbert נוסף {item} והוסר {removed}.",
+  },
   taskAdded: {
     title: "נוספה משימה",
     body: "{name} הוסיף/ה את {item}.",

@@ -85,7 +85,7 @@ const fr: LegalText = {
         body: [
           [
             "<b>Lire des fichiers :</b> quand vous ajoutez une pièce d’identité, un contrat d’assurance, un reçu ou une photo de vêtement, le fichier entier peut être envoyé à un modèle d’IA qui remplit le formulaire pour vous. Cela comprend les passeports numérisés. Il en va de même pour un tableau de budget que vous importez.",
-            "<b>Organiser :</b> quand Storbert planifie un voyage, l’IA reçoit le voyage que vous décrivez. Quand vous interrogez Storbert sur un voyage, elle reçoit votre question et le programme du voyage, avec le nombre de voyageurs mais ni leurs noms ni leurs e-mails.",
+            "<b>Organiser :</b> quand Storbert planifie un voyage, l’IA reçoit le voyage que vous décrivez. Quand vous interrogez Storbert sur un voyage, elle reçoit votre question ainsi que les lieux, dates, programme, réservations et prix du voyage, la météo, les tâches, la liste de bagages partagée, le budget, les totaux dépensés par catégorie, et les types et dates d’assurance. Elle reçoit le nombre de voyageurs mais ni leurs noms ni leurs e-mails, sauf si quelqu’un les a écrits dans un titre. Elle ne reçoit ni les bagages, ni les documents, ni les détails des contrats de qui que ce soit.",
             "<b>Faire les bagages :</b> les suggestions de vêtements utilisent la liste de votre garde-robe, la météo et votre programme.",
           ],
           "L’IA ne fait que remplir des formulaires et proposer des idées. Vous choisissez ce qui est enregistré, et elle ne prend aucune décision à votre sujet.",

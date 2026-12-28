@@ -1,6 +1,7 @@
 import type { AppSection } from "@/lib/app-sections";
 import { reportError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
+import type { StorbertSection } from "@/lib/storbert-sections";
 
 /**
  * Every action that's counted, and all that's kept about it. Only fixed choices and numbers belong here:
@@ -14,7 +15,8 @@ export type EventDetails = {
   inviteSent: Record<string, never>;
   planStarted: { purpose: string; places: number; adults: number; children: number; dates: string; budget: string; wants: string[]; again: boolean };
   planFinished: { purpose: string; plans: number; seconds: number; failed: boolean };
-  assistantAsked: Record<string, never>;
+  /** `section` is where it was asked: a trip section, or "all" on the Ask Storbert page. */
+  assistantAsked: { section: StorbertSection | "all" };
   assistantAnswered: { changes: number; seconds: number; failed: boolean };
   assistantApplied: { changes: string[] };
   booked: { kind: string };

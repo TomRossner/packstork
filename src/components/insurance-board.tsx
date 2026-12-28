@@ -13,6 +13,7 @@ import { DateRangePicker } from "@/components/date-range-picker";
 import { CopyButton } from "@/components/copy-button";
 import { MemberTag } from "@/components/member-tag";
 import { PageHeader } from "@/components/page-header";
+import { AskStorbertButton } from "@/components/storbert-panel";
 import { StoredImage } from "@/components/stored-image";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -272,6 +273,7 @@ export function InsuranceBoard({
   today,
   members,
   policies,
+  storbert,
 }: {
   tripId: string;
   currency: string;
@@ -282,6 +284,8 @@ export function InsuranceBoard({
   today: string;
   members: Member[];
   policies: InsurancePolicyItem[];
+  /** Storbert's button for this section, or null when the AI isn't set up. */
+  storbert: React.ReactNode;
 }) {
   const t = useT("insurance");
   const [adding, setAdding] = useState(false);
@@ -292,6 +296,7 @@ export function InsuranceBoard({
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
+        storbert={storbert}
         actions={
           <Button type="button" variant="cta" className="w-full sm:w-fit" onClick={() => setAdding(true)}>
             <Plus />
@@ -312,7 +317,12 @@ export function InsuranceBoard({
         defaults={{ userId: defaultTravelerId, startDate: defaultStart, endDate: defaultEnd }}
       />
       {policies.length === 0 ? (
-        <EmptyState icon={Shield} title={t("emptyTitle")}>
+        <EmptyState
+          icon={Shield}
+          storbert={Boolean(storbert)}
+          title={t("emptyTitle")}
+          action={storbert ? <AskStorbertButton section="insurance" /> : undefined}
+        >
           {t("emptyBody")}
         </EmptyState>
       ) : (

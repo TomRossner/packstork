@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    {
+      "name": "dev-test",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set DATABASE_URL=postgresql://trip:trip@localhost:5432/duffle_test&& set AUTH_URL=http://localhost:3001&& npx next dev -p 3001"],
+      "port": 3001
+    }
+  ]
+}

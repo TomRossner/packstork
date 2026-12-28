@@ -1,7 +1,7 @@
 /** The trip assistant ("Ask Storbert"): what's missing, asking for changes, and the suggested changes. */
 const assistant = {
   title: "Ask Storbert",
-  description: "Ask for changes to this trip. Storbert suggests them, and nothing changes until you add them.",
+  description: "Ask for changes to this trip. Storbert suggests them, and nothing changes until you approve them.",
   missing: {
     title: "What's missing",
     none: "Nothing obvious is missing.",
@@ -27,7 +27,7 @@ const assistant = {
     submit: "Ask",
     sending: "Asking…",
     notConfigured: "Storbert needs the AI connection, and it isn't set up on this server.",
-    privacy: "Packstork sends the trip's places, dates and bookings to the AI, without anyone's name or email.",
+    privacy: "Packstork sends the trip's plans, bookings, budget, to-dos and shared packing list to the AI, without travelers' names or emails.",
   },
   requests: {
     title: "Suggestions",
@@ -47,8 +47,12 @@ const assistant = {
     addActivity: "Activity",
     addTask: "To-do",
     addBudgetRow: "Budget",
-    added: "Added",
-    notBooked: "Added as not booked yet",
+    addDestination: "Place",
+    addPackingItem: "Shared packing list",
+    removeItem: "Remove",
+    replaces: "Replaces {item}",
+    quantity: "{count} each",
+    added: "Done",
     due: {
       one: "Due {count} day before the trip",
       other: "Due {count} days before the trip",
@@ -59,11 +63,12 @@ const assistant = {
   },
   actions: {
     add: {
-      one: "Add {count} change to the trip",
-      other: "Add {count} changes to the trip",
+      one: "Make {count} change",
+      other: "Make {count} changes",
     },
+    removes: "This takes out: {items}.",
     dismiss: "Dismiss",
-    adviceOnly: "No changes to add: this answer is advice only.",
+    adviceOnly: "Nothing to change: this answer is advice only.",
   },
   errors: {
     empty: "Write what you need first.",
@@ -72,8 +77,10 @@ const assistant = {
     busy: "Storbert is still answering the last question on this trip. Try again in a minute.",
     notFound: "That suggestion is gone.",
     notReady: "This suggestion isn't ready yet.",
-    nothingChosen: "Pick at least one change to add.",
-    applyFailed: "Couldn't add those changes. Nothing was changed.",
+    nothingChosen: "Pick at least one change.",
+    applyFailed: "Couldn't make those changes. Nothing was changed.",
+    changed: "“{item}” was booked or given a cost since Storbert suggested this, so nothing was changed. Take it out by hand if you still want to.",
+    place: "Couldn't find {item} on the map. Add it by hand under Map.",
     generic: "Something went wrong. Try again.",
   },
 };

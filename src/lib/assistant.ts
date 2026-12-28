@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PackingCategory } from "@/lib/packing-list";
 
 /*
  * The trip assistant ("Ask Storbert"): what it may propose, the checks a proposal must pass, and the
@@ -16,6 +17,15 @@ const Why = z.string().trim().min(3).max(400).describe("one or two sentences: wh
 export const TRANSPORT_MODES = ["TRAIN", "BUS", "FERRY", "CAR", "OTHER"] as const;
 export const BUDGET_KINDS = ["FLIGHT", "LODGING", "CAR", "CUSTOM"] as const;
 
+/** The packing list's categories, written out so this file runs without the app (the type keeps them in step). */
+const PACKING_CATEGORIES = ["CLOTHES", "TOILETRIES", "ELECTRONICS", "DOCUMENTS", "HEALTH", "ACCESSORIES", "OTHER"] as const satisfies readonly PackingCategory[];
+
+/** What a proposal may take out of a trip. Never a booking, a place, an insurance policy or an expense. */
+export const REMOVABLE_KINDS = ["stay", "flight", "transport", "plan", "activity", "task", "budgetRow", "packingItem"] as const;
+export type RemovableKind = (typeof REMOVABLE_KINDS)[number];
+
+const Replaces = z.string().max(40).optional().describe("the id of the trip item this takes the place of; leave out when it only adds");
+
 /** One change the assistant may propose. Everything it adds is an idea ("Not booked yet") until someone books it. */
 export const AssistantOperation = z.discriminatedUnion("op", [
   z.object({
@@ -27,6 +37,7 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     url: Url,
     price: Price.nullable(),
     why: Why,
+    replaces: Replaces,
   }),
   z.object({
     op: z.literal("addFlight"),
@@ -39,6 +50,7 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     url: Url,
     price: Price.nullable(),
     why: Why,
+    replaces: Replaces,
   }),
   z.object({
     op: z.literal("addTransport"),
@@ -51,6 +63,7 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     url: Url.optional(),
     price: Price.nullable(),
     why: Why,
+    replaces: Replaces,
   }),
   z.object({
     op: z.literal("addActivity"),
@@ -61,6 +74,15 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     url: Url.optional(),
     price: Price.nullable(),
     why: Why,
+    replaces: Replaces,
+  }),
+  z.object({
+    op: z.literal("addDestination"),
+    name: z.string().trim().min(2).max(120).describe("a town or area to stop in, as a map would find it"),
+    country: z.string().trim().min(2).max(80),
+    startDate: LocalDate,
+    endDate: LocalDate,
+    why: Why,
   }),
   z.object({
     op: z.literal("addTask"),
@@ -68,6 +90,7 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     note: z.string().trim().max(400).optional(),
     daysBefore: z.number().int().min(0).max(365).describe("due this many days before the trip starts"),
     forEveryone: z.boolean().describe("true when every traveler must do it (insurance), false for one person"),
+    replaces: Replaces,
   }),
   z.object({
     op: z.literal("addBudgetRow"),
@@ -76,17 +99,43 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     amount: z.number().positive().max(1_000_000),
     currency: z.string().regex(/^[A-Z]{3}$/),
     note: z.string().trim().max(300).optional(),
+    replaces: Replaces,
+  }),
+  z.object({
+    op: z.literal("addPackingItem"),
+    name: z.string().trim().min(2).max(80),
+    category: z.enum(PACKING_CATEGORIES),
+    quantity: z.number().int().min(1).max(99).describe("for each traveler: everyone ticks off their own"),
+    replaces: Replaces,
+  }),
+  z.object({
+    op: z.literal("removeItem"),
+    item: z.string().max(40).describe("the id of the trip item to take out"),
+    why: Why,
   }),
 ]);
 export type AssistantOperation = z.infer<typeof AssistantOperation>;
 
 export const AssistantProposal = z.object({
   summary: z.string().trim().min(3).max(1200).describe("the answer to the traveler, a few sentences"),
-  operations: z.array(AssistantOperation).max(8),
+  operations: z.array(AssistantOperation).max(20),
 });
 export type AssistantProposal = z.infer<typeof AssistantProposal>;
 
-/** What the assistant reads: the trip, with times as local wall-clock strings. */
+/** What a change takes out of the trip, with the name it had when it was suggested. */
+const Target = z.object({ kind: z.enum(REMOVABLE_KINDS), id: z.string(), name: z.string() });
+export type Target = z.infer<typeof Target>;
+
+/** A change as it's kept: `target` is filled in from the trip, never by the model. */
+export const SavedOperation = AssistantOperation.and(z.object({ target: Target.optional() }));
+export type SavedOperation = z.infer<typeof SavedOperation>;
+
+type SnapshotPrice = { amount: number; currency: string } | null;
+
+/**
+ * What the assistant reads: the trip, with times as local wall-clock strings. An `id` marks something a
+ * proposal may replace or remove; it's null for what's booked or has a cost in Money.
+ */
 export type TripSnapshot = {
   name: string;
   startDate: string;
@@ -95,15 +144,79 @@ export type TripSnapshot = {
   travelers: number;
   purpose: string | null;
   destinations: { name: string; startDate: string; endDate: string }[];
-  flights: { flightNumber: string; airline: string; fromAirport: string; toAirport: string; departAt: string; arriveAt: string; booked: boolean }[];
-  stays: { name: string; checkIn: string; checkOut: string; booked: boolean }[];
-  transports: { mode: string; operator: string | null; fromName: string; toName: string | null; departAt: string; arriveAt: string; booked: boolean }[];
-  /** Schedule items of the transfer kind: a ride someone planned by hand. */
-  transfers: { title: string; startAt: string }[];
-  activities: { title: string; destination: string; startAt: string | null }[];
-  tasks: string[];
-  insurancePolicies: number;
+  flights: { id: string | null; flightNumber: string; airline: string; fromAirport: string; toAirport: string; departAt: string; arriveAt: string; booked: boolean; price: SnapshotPrice }[];
+  stays: { id: string | null; name: string; checkIn: string; checkOut: string; booked: boolean; price: SnapshotPrice }[];
+  transports: { id: string | null; mode: string; operator: string | null; fromName: string; toName: string | null; departAt: string; arriveAt: string; booked: boolean; price: SnapshotPrice }[];
+  /** Plans added to the schedule by hand: a dinner, a meetup, a ride ("TRANSFER"). */
+  plans: { id: string | null; kind: string; title: string; startAt: string }[];
+  activities: { id: string | null; title: string; destination: string; startAt: string | null }[];
+  tasks: { id: string; title: string; daysBefore: number | null; forEveryone: boolean }[];
+  /** The packing list everyone shares. Nobody's own bags are read: answers are seen by the whole trip. */
+  sharedPacking: { id: string; name: string; category: string; quantity: number }[];
+  budget: { id: string | null; kind: string; label: string; amount: number; currency: string }[];
+  /** Expenses so far, added up by category in the trip's currency: no titles, and not who paid. */
+  spent: { category: string; amount: number }[];
+  insurance: { type: string; startDate: string; endDate: string }[];
+  travelersInsured: number;
+  weather: { place: string; date: string; minC: number; maxC: number; rainMm: number; condition: string }[];
 };
+
+/** What each kind of change may take the place of. */
+const REPLACES: Partial<Record<AssistantOperation["op"], RemovableKind[]>> = {
+  addStay: ["stay"],
+  addFlight: ["flight", "transport", "plan"],
+  addTransport: ["transport", "flight", "plan"],
+  addActivity: ["activity", "plan"],
+  addTask: ["task"],
+  addBudgetRow: ["budgetRow"],
+  addPackingItem: ["packingItem"],
+};
+
+/** Everything in the trip that a proposal may replace or remove. */
+export function removableItems(trip: TripSnapshot): Target[] {
+  const items: { kind: RemovableKind; id: string | null; name: string }[] = [
+    ...trip.stays.map(({ id, name }) => ({ kind: "stay" as const, id, name })),
+    ...trip.flights.map((flight) => ({ kind: "flight" as const, id: flight.id, name: `${flight.flightNumber} ${flight.fromAirport} → ${flight.toAirport}`.trim() })),
+    ...trip.transports.map((ride) => ({ kind: "transport" as const, id: ride.id, name: ride.toName ? `${ride.fromName} → ${ride.toName}` : ride.fromName })),
+    ...trip.plans.map(({ id, title }) => ({ kind: "plan" as const, id, name: title })),
+    ...trip.activities.map(({ id, title }) => ({ kind: "activity" as const, id, name: title })),
+    ...trip.tasks.map(({ id, title }) => ({ kind: "task" as const, id, name: title })),
+    ...trip.budget.map(({ id, label }) => ({ kind: "budgetRow" as const, id, name: label })),
+    ...trip.sharedPacking.map(({ id, name }) => ({ kind: "packingItem" as const, id, name })),
+  ];
+  return items.filter((item): item is Target => item.id !== null);
+}
+
+/** The id of the item an operation takes out of the trip, if any. */
+const targetId = (op: AssistantOperation) => (op.op === "removeItem" ? op.item : "replaces" in op ? op.replaces : undefined);
+
+/** The operations as they're kept, each with what it takes out. Only for a proposal without problems. */
+export function savedOperations(operations: AssistantOperation[], trip: TripSnapshot): SavedOperation[] {
+  const items = removableItems(trip);
+  return operations.map((op) => {
+    const target = items.find((item) => item.id === targetId(op));
+    return target ? { ...op, target } : op;
+  });
+}
+
+/** Everything wrong with a proposal for this trip, change by change. Empty when it's fine. */
+export function proposalProblems(operations: AssistantOperation[], trip: TripSnapshot): string[] {
+  const items = removableItems(trip);
+  const taken = new Set<string>();
+  return operations.flatMap((op, index) => {
+    const problems = operationProblems(op, trip);
+    const id = targetId(op);
+    if (id !== undefined) {
+      const item = items.find((candidate) => candidate.id === id);
+      const allowed = REPLACES[op.op];
+      if (!item) problems.push(`"${id}" isn't the id of something that can be replaced or removed. What has no id is booked or has a cost: leave it, and say so in the summary.`);
+      else if (allowed && !allowed.includes(item.kind)) problems.push(`${op.op} can't replace a ${item.kind}.`);
+      if (taken.has(id)) problems.push(`"${id}" is already replaced or removed by another change.`);
+      taken.add(id);
+    }
+    return problems.map((problem) => `Change ${index + 1} (${op.op}): ${problem}`);
+  });
+}
 
 const day = (value: string) => value.slice(0, 10);
 const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
@@ -140,8 +253,20 @@ export function operationProblems(op: AssistantOperation, trip: TripSnapshot): s
       if (op.time && !op.date) problems.push("An activity with a time needs a date.");
       break;
     }
+    case "addDestination":
+      inTrip(op.startDate, "The first day");
+      inTrip(op.endDate, "The last day");
+      if (op.endDate < op.startDate) problems.push("The last day is before the first.");
+      if (trip.destinations.some((place) => place.name.toLowerCase() === op.name.toLowerCase())) problems.push(`"${op.name}" is already on the trip.`);
+      break;
+    case "addPackingItem":
+      if (trip.sharedPacking.some((item) => item.id !== op.replaces && item.name.toLowerCase() === op.name.toLowerCase())) {
+        problems.push(`"${op.name}" is already on the shared packing list.`);
+      }
+      break;
     case "addTask":
     case "addBudgetRow":
+    case "removeItem":
       break;
   }
   return problems;
@@ -186,9 +311,10 @@ export function tripGaps(trip: TripSnapshot, today: string): TripGap[] {
 
   // Airports: a flight into the trip with no ride on from the airport that day, and the same for leaving.
   const middle = (Date.parse(trip.startDate) + Date.parse(trip.endDate)) / 2;
+  const transfers = trip.plans.filter((plan) => plan.kind === "TRANSFER");
   const rideOn = (date: string, after?: string, before?: string) =>
     trip.transports.some((ride) => day(ride.departAt) === date && (!after || ride.departAt >= after) && (!before || ride.departAt <= before)) ||
-    trip.transfers.some((ride) => day(ride.startAt) === date && (!after || ride.startAt >= after) && (!before || ride.startAt <= before));
+    transfers.some((ride) => day(ride.startAt) === date && (!after || ride.startAt >= after) && (!before || ride.startAt <= before));
   for (const flight of trip.flights) {
     const outbound = Date.parse(day(flight.departAt)) <= middle;
     const label = `${flight.flightNumber}`.trim() || `${flight.fromAirport} → ${flight.toAirport}`;
@@ -205,6 +331,6 @@ export function tripGaps(trip: TripSnapshot, today: string): TripGap[] {
   const ideas = [...trip.flights, ...trip.stays, ...trip.transports].filter((item) => !item.booked).length;
   if (ideas > 0 && daysAway <= SOON_DAYS && daysAway >= 0) gaps.push({ kind: "unbooked", count: ideas, days: daysAway });
 
-  if (trip.insurancePolicies === 0 && today <= trip.startDate) gaps.push({ kind: "insurance" });
+  if (trip.insurance.length === 0 && today <= trip.startDate) gaps.push({ kind: "insurance" });
   return gaps;
 }

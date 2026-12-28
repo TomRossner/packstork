@@ -5,6 +5,8 @@ import { BudgetSheets } from "@/components/budget-sheets";
 import { ExpenseCategoryIcon } from "@/components/expense-category";
 import { IconTile } from "@/components/icon-tile";
 import { PageHeader, SectionHeading } from "@/components/page-header";
+import { SectionStorbert } from "@/components/section-storbert";
+import { plannerConfigured } from "@/lib/planner-agent";
 import { ExpenseRowMenu } from "@/components/expense-editor";
 import { ExpenseSearch } from "@/components/expense-search";
 import { ExpenseFormToggle, SettlementFormToggle } from "@/components/money-panel";
@@ -139,6 +141,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
+        storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="money" /> : null}
         actions={
           <TabsList className="w-full sm:w-fit">
             <TabsTrigger value="actual">

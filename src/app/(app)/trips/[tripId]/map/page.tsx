@@ -10,6 +10,9 @@ import { CheckList, CostFields, Field, FieldGroup } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { MapView } from "@/components/map-view";
 import { PageHeader, SectionHeading } from "@/components/page-header";
+import { SectionStorbert } from "@/components/section-storbert";
+import { AskStorbertButton } from "@/components/storbert-panel";
+import { plannerConfigured } from "@/lib/planner-agent";
 import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -95,6 +98,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
+        storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="map" /> : null}
         actions={
           <FormDialog
             title={t("page.addTitle")}
@@ -125,7 +129,12 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
       <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 xl:order-1">
         <SectionHeading title={t("page.heading")} description={t("page.sub")} />
         {destinations.length === 0 ? (
-          <EmptyState icon={MapPin} title={t("page.emptyTitle")}>
+          <EmptyState
+            icon={MapPin}
+            storbert={plannerConfigured()}
+            title={t("page.emptyTitle")}
+            action={plannerConfigured() ? <AskStorbertButton section="map" /> : undefined}
+          >
             {t("page.emptyBody")}
           </EmptyState>
         ) : (

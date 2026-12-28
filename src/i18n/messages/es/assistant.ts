@@ -3,7 +3,7 @@ import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
   title: "Pregunta a Storbert",
-  description: "Pide cambios para este viaje. Storbert te los sugiere y nada cambia hasta que los añades.",
+  description: "Pide cambios para este viaje. Storbert los sugiere, y nada cambia hasta que los apruebes.",
   missing: {
     title: "Lo que falta",
     none: "No falta nada evidente.",
@@ -29,7 +29,7 @@ const assistant: Translation<Messages["assistant"]> = {
     submit: "Preguntar",
     sending: "Preguntando…",
     notConfigured: "Storbert necesita la conexión con la IA, y no está configurada en este servidor.",
-    privacy: "Packstork envía a la IA los lugares, las fechas y las reservas del viaje, sin el nombre ni el correo de nadie.",
+    privacy: "Packstork envía a la IA los planes, las reservas, el presupuesto, los pendientes y la lista de equipaje compartida del viaje, sin los nombres ni los correos de los viajeros.",
   },
   requests: {
     title: "Sugerencias",
@@ -49,8 +49,12 @@ const assistant: Translation<Messages["assistant"]> = {
     addActivity: "Actividad",
     addTask: "Pendiente",
     addBudgetRow: "Presupuesto",
-    added: "Añadido",
-    notBooked: "Añadido como aún sin reservar",
+    addDestination: "Lugar",
+    addPackingItem: "Lista de equipaje compartida",
+    removeItem: "Quitar",
+    replaces: "Sustituye a {item}",
+    quantity: "{count} por persona",
+    added: "Hecho",
     due: {
       one: "Para {count} día antes del viaje",
       other: "Para {count} días antes del viaje",
@@ -61,11 +65,12 @@ const assistant: Translation<Messages["assistant"]> = {
   },
   actions: {
     add: {
-      one: "Añadir {count} cambio al viaje",
-      other: "Añadir {count} cambios al viaje",
+      one: "Hacer {count} cambio",
+      other: "Hacer {count} cambios",
     },
+    removes: "Se quitará del viaje: {items}.",
     dismiss: "Descartar",
-    adviceOnly: "No hay cambios que añadir: esta respuesta es solo un consejo.",
+    adviceOnly: "No hay nada que cambiar: esta respuesta es solo un consejo.",
   },
   errors: {
     empty: "Primero escribe lo que necesitas.",
@@ -74,8 +79,10 @@ const assistant: Translation<Messages["assistant"]> = {
     busy: "Storbert aún está respondiendo la última pregunta de este viaje. Vuelve a intentarlo en un minuto.",
     notFound: "Esa sugerencia ya no existe.",
     notReady: "Esta sugerencia aún no está lista.",
-    nothingChosen: "Elige al menos un cambio para añadir.",
-    applyFailed: "No se pudieron añadir esos cambios. No se cambió nada.",
+    nothingChosen: "Elige al menos un cambio.",
+    applyFailed: "No se pudieron hacer esos cambios. No se cambió nada.",
+    changed: "«{item}» se reservó o recibió un coste desde que Storbert lo sugirió, así que no se cambió nada. Quítalo a mano si aún quieres.",
+    place: "No encontramos {item} en el mapa. Añádelo a mano en Mapa.",
     generic: "Algo salió mal. Vuelve a intentarlo.",
   },
 };

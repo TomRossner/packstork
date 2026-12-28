@@ -4,7 +4,6 @@ import { Menu } from "@base-ui/react/menu";
 import { BellRing, CalendarClock, EllipsisVertical, ListChecks, Pencil, Plus, Trash2, User, Users } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 import { ActionForm } from "@/components/action-form";
-import { AskStorbertLink } from "@/components/ask-storbert-link";
 import { CheckBox } from "@/components/checkbox";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { EmptyState } from "@/components/empty-state";
@@ -12,6 +11,7 @@ import { Field, FieldGroup, Select } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { ProgressRing } from "@/components/progress-ring";
+import { AskStorbertButton } from "@/components/storbert-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,11 +27,14 @@ export function TodoBoard({
   userId,
   tasks,
   members,
+  storbert,
 }: {
   tripId: string;
   userId: string;
   tasks: TaskView[];
   members: TaskMember[];
+  /** Storbert's button for this section, or null when the AI isn't set up. */
+  storbert: React.ReactNode;
 }) {
   const t = useT("todos");
   const [adding, setAdding] = useState(false);
@@ -46,6 +49,7 @@ export function TodoBoard({
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
+        storbert={storbert}
         actions={
           <div className="flex w-full items-center gap-3 sm:w-auto">
             {mine.length > 0 ? (
@@ -81,7 +85,7 @@ export function TodoBoard({
         }
       />
       {tasks.length === 0 ? (
-        <EmptyState storbert icon={ListChecks} title={t("empty.title")} action={<AskStorbertLink tripId={tripId} topic="todos" />}>
+        <EmptyState storbert icon={ListChecks} title={t("empty.title")} action={storbert ? <AskStorbertButton section="todos" /> : undefined}>
           {t("empty.body")}
         </EmptyState>
       ) : (

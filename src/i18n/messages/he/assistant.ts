@@ -3,7 +3,7 @@ import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
   title: "שאלו את Storbert",
-  description: "בקשו שינויים בטיול. Storbert מציע אותם, ושום דבר לא משתנה עד שתוסיפו אותם.",
+  description: "בקשו שינויים בטיול הזה. Storbert מציע אותם, ושום דבר לא משתנה עד שתאשרו.",
   missing: {
     title: "מה חסר",
     none: "לא חסר שום דבר בולט.",
@@ -30,7 +30,7 @@ const assistant: Translation<Messages["assistant"]> = {
     submit: "שאלו",
     sending: "שואלים…",
     notConfigured: "Storbert צריך חיבור ל-AI, והוא לא מוגדר בשרת הזה.",
-    privacy: "Packstork שולח ל-AI את המקומות, התאריכים וההזמנות של הטיול, בלי שמות או כתובות אימייל.",
+    privacy: "Packstork שולח ל-AI את התוכניות, ההזמנות, התקציב, המשימות ורשימת האריזה המשותפת של הטיול, בלי שמות או כתובות אימייל של המטיילים.",
   },
   requests: {
     title: "הצעות",
@@ -50,8 +50,12 @@ const assistant: Translation<Messages["assistant"]> = {
     addActivity: "פעילות",
     addTask: "משימה",
     addBudgetRow: "תקציב",
-    added: "נוסף",
-    notBooked: "נוסף כעוד לא מוזמן",
+    addDestination: "מקום",
+    addPackingItem: "רשימת אריזה משותפת",
+    removeItem: "הסרה",
+    replaces: "במקום {item}",
+    quantity: "{count} לכל אחד",
+    added: "בוצע",
     due: {
       one: "תאריך יעד: יום לפני הטיול",
       two: "תאריך יעד: יומיים לפני הטיול",
@@ -63,12 +67,13 @@ const assistant: Translation<Messages["assistant"]> = {
   },
   actions: {
     add: {
-      one: "הוספת שינוי אחד לטיול",
-      two: "הוספת שני שינויים לטיול",
-      other: "הוספת {count} שינויים לטיול",
+      one: "ביצוע שינוי אחד",
+      two: "ביצוע שני שינויים",
+      other: "ביצוע {count} שינויים",
     },
+    removes: "יוסרו מהטיול: {items}.",
     dismiss: "דחייה",
-    adviceOnly: "אין שינויים להוסיף: התשובה הזו היא עצה בלבד.",
+    adviceOnly: "אין מה לשנות: התשובה הזו היא עצה בלבד.",
   },
   errors: {
     empty: "כתבו קודם מה אתם צריכים.",
@@ -77,8 +82,10 @@ const assistant: Translation<Messages["assistant"]> = {
     busy: "Storbert עדיין עונה על השאלה הקודמת בטיול הזה. נסו שוב בעוד דקה.",
     notFound: "ההצעה הזו כבר לא קיימת.",
     notReady: "ההצעה הזו עוד לא מוכנה.",
-    nothingChosen: "בחרו לפחות שינוי אחד להוספה.",
-    applyFailed: "לא הצלחנו להוסיף את השינויים. שום דבר לא השתנה.",
+    nothingChosen: "בחרו לפחות שינוי אחד.",
+    applyFailed: "לא הצלחנו לבצע את השינויים. שום דבר לא השתנה.",
+    changed: "״{item}״ הוזמן או קיבל עלות מאז ש-Storbert הציע את זה, ולכן שום דבר לא השתנה. אם עדיין רוצים, אפשר להסיר ידנית.",
+    place: "לא מצאנו את {item} במפה. אפשר להוסיף ידנית במפה.",
     generic: "משהו השתבש. נסו שוב.",
   },
 };
