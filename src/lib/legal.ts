@@ -6,7 +6,7 @@ export const LEGAL: { operator: string | null; email: string | null; country: st
   /** The person or company responsible for Packstork, by legal name. */
   operator: "Tom Rossner",
   /** An inbox someone reads, for privacy requests and questions. */
-  email: "tomrossner2@gmail.com",
+  email: "hello@packstork.com",
   /** The country whose law applies to the terms, as a two-letter code ("FR"), named in the reader's language. */
   country: "IL",
 };
