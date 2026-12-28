@@ -24,6 +24,7 @@ import {
 import { plannerModel } from "@/lib/planner-agent";
 import { finishPlanRun } from "@/lib/plan-runs";
 import { prisma } from "@/lib/prisma";
+import { planVoteNotices } from "@/lib/vote-notices";
 import { requireUser } from "@/lib/trip-access";
 
 /** Why this person can't start a plan now, in their language, or null when they can. */
@@ -130,9 +131,10 @@ export async function retryPlan(planId: string) {
   const limited = await limitError(user.id);
   if (limited) return limited;
   // The votes were for the plans being replaced, so they go with them.
-  const [, , run] = await prisma.$transaction([
+  const [, , , run] = await prisma.$transaction([
     prisma.tripPlan.update({ where: { id: planId }, data: { options: [] } }),
     prisma.planVote.deleteMany({ where: { planId } }),
+    prisma.notification.deleteMany({ where: planVoteNotices(planId) }),
     prisma.planRun.create({ data: { planId, userId: user.id, kind: "refine", model: plannerModel() } }),
   ]);
   recordEvent("planStarted", { userId: user.id }, planDetails(brief.data, true));

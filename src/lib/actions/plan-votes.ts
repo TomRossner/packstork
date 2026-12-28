@@ -8,12 +8,13 @@ import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
 import { notifyUsers } from "@/lib/notify";
 import { readOptions } from "@/lib/plan-prices";
-import { cleanVote, VOTE_LIMITS, VOTE_TOKEN } from "@/lib/plan-votes";
+import { cleanVote, commentPreview, VOTE_LIMITS, VOTE_TOKEN } from "@/lib/plan-votes";
 import { runIsStale } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { clientAddress } from "@/lib/request-address";
 import { currentUser, requireUser } from "@/lib/trip-access";
+import { forgetVotes, planVoteNotices, voteNoticeHref } from "@/lib/vote-notices";
 import { ensureVoterKey, voterKey } from "@/lib/voter";
 
 const newToken = () => randomBytes(24).toString("base64url");
@@ -76,19 +77,33 @@ export async function saveVote(token: string, round: string, _: unknown, formDat
     });
     // Someone who voted as a guest and then signed in keeps one vote, now under their account.
     const [kept, ...extra] = mine;
-    if (extra.length > 0) await tx.planVote.deleteMany({ where: { id: { in: extra.map((one) => one.id) } } });
-    const who = user ? { userId: user.id, voterKey: null } : { voterKey: guestKey };
-    if (kept) await tx.planVote.update({ where: { id: kept.id }, data: { ...vote, ...who } });
-    else {
-      if ((await tx.planVote.count({ where: { planId: found.id } })) >= VOTE_LIMITS.perPlan) return { error: t("errors.full") };
-      await tx.planVote.create({ data: { ...vote, ...who, planId: found.id } });
+    if (extra.length > 0) {
+      await forgetVotes(tx, extra);
+      await tx.planVote.deleteMany({ where: { id: { in: extra.map((one) => one.id) } } });
     }
-    return { first: !kept, ownerId: plan.ownerId, name: vote.name };
+    const who = user ? { userId: user.id, voterKey: null } : { voterKey: guestKey };
+    const newComment = vote.comment !== (kept?.comment ?? null);
+    let voteId = kept?.id;
+    if (kept) {
+      await tx.planVote.update({ where: { id: kept.id }, data: { ...vote, ...who } });
+      // The notice quotes the old comment.
+      if (newComment) await forgetVotes(tx, [kept]);
+    } else {
+      if ((await tx.planVote.count({ where: { planId: found.id } })) >= VOTE_LIMITS.perPlan) return { error: t("errors.full") };
+      voteId = (await tx.planVote.create({ data: { ...vote, ...who, planId: found.id }, select: { id: true } })).id;
+    }
+    return { first: !kept, voteId: voteId!, ownerId: plan.ownerId, name: vote.name, comment: newComment ? vote.comment : null };
   });
   if ("error" in saved) return saved;
 
-  if (saved.first && saved.ownerId !== user?.id) {
-    await notifyUsers(null, [saved.ownerId], { kind: "PLAN_VOTE", message: "planVoted", values: { name: saved.name }, href: `/trips/plan/${found.id}` })
+  // The owner hears about each new vote, and later about a new or changed comment, but not about changed picks.
+  if ((saved.first || saved.comment) && saved.ownerId !== user?.id) {
+    await notifyUsers(null, [saved.ownerId], {
+      kind: "PLAN_VOTE",
+      message: !saved.comment ? "planVoted" : saved.first ? "planVotedComment" : "planCommented",
+      values: { name: saved.name, ...(saved.comment ? { comment: commentPreview(saved.comment) } : {}) },
+      href: voteNoticeHref(found.id, saved.voteId),
+    })
       // The vote is in; a notice that fails must not tell the voter otherwise.
       .catch((error) => reportError("notify", error, "Could not announce a vote"));
   }
@@ -107,8 +122,13 @@ export async function removeOwnVote(token: string) {
   const user = await currentUser();
   const key = await voterKey(plan.id);
   if (!user && !key) return;
-  await prisma.planVote.deleteMany({
-    where: { planId: plan.id, OR: [...(user ? [{ userId: user.id }] : []), ...(key ? [{ voterKey: key }] : [])] },
+  await prisma.$transaction(async (tx) => {
+    const mine = await tx.planVote.findMany({
+      where: { planId: plan.id, OR: [...(user ? [{ userId: user.id }] : []), ...(key ? [{ voterKey: key }] : [])] },
+      select: { id: true, planId: true },
+    });
+    await forgetVotes(tx, mine);
+    await tx.planVote.deleteMany({ where: { id: { in: mine.map((vote) => vote.id) } } });
   });
   revalidatePath(`/vote/${token}`);
   revalidatePath(`/trips/plan/${plan.id}`);
@@ -117,7 +137,10 @@ export async function removeOwnVote(token: string) {
 /** Lets a plan's owner remove any vote on it. */
 export async function removeVote(planId: string, voteId: string) {
   const user = await requireUser();
-  await prisma.planVote.deleteMany({ where: { id: voteId, planId, plan: { ownerId: user.id } } });
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.planVote.deleteMany({ where: { id: voteId, planId, plan: { ownerId: user.id } } });
+    if (count > 0) await forgetVotes(tx, [{ id: voteId, planId }]);
+  });
   revalidatePath(`/trips/plan/${planId}`);
 }
 
@@ -164,6 +187,7 @@ export async function deletePlan(planId: string) {
     // The runs stay, without the plan, so deleting plans doesn't refill the day's allowance.
     prisma.planRun.updateMany({ where: { planId, ms: 0 }, data: { ms: 1, error: "Plan deleted", progress: Prisma.DbNull } }),
     prisma.planRun.updateMany({ where: { planId }, data: { planId: null } }),
+    prisma.notification.deleteMany({ where: planVoteNotices(planId) }),
     prisma.tripPlan.deleteMany({ where: { id: planId, ownerId: user.id, tripId: null } }),
   ]);
   revalidatePath("/trips");

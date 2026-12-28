@@ -14,6 +14,14 @@ const notifications = {
     title: "New vote on your plans",
     body: "{name} voted.",
   },
+  planVotedComment: {
+    title: "New vote on your plans",
+    body: "{name} voted: “{comment}”",
+  },
+  planCommented: {
+    title: "New comment on your plans",
+    body: "{name}: “{comment}”",
+  },
   votersInvited: {
     title: "A plan was picked",
     body: "{name} picked a plan. You can join {trip}.",

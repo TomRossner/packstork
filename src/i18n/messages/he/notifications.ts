@@ -17,6 +17,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "הצבעה חדשה על התוכניות שלכם",
     body: "{name} הצביע/ה.",
   },
+  planVotedComment: {
+    title: "הצבעה חדשה על התוכניות שלכם",
+    body: "{name} הצביע/ה: ״{comment}״",
+  },
+  planCommented: {
+    title: "תגובה חדשה על התוכניות שלכם",
+    body: "{name}: ״{comment}״",
+  },
   votersInvited: {
     title: "נבחרה תוכנית",
     body: "{name} בחר/ה תוכנית. אפשר להצטרף ל{trip}.",

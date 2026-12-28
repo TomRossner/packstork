@@ -140,13 +140,15 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         select: { items: { select: { packed: true } } },
       }),
       loadTaskViews(tripId, membership.userId, locale),
-      // The plan this trip came from, until its owner decides whether the people who voted may join.
-      isAdmin
-        ? prisma.tripPlan.findFirst({
-            where: { tripId, ownerId: membership.userId, votersMayJoin: null },
-            select: { id: true, votes: { where: { OR: [{ userId: null }, { userId: { not: membership.userId } }] }, select: { id: true } } },
-          })
-        : null,
+      // The plan this trip came from, so its owner can always get back to the votes.
+      prisma.tripPlan.findFirst({
+        where: { tripId, ownerId: membership.userId },
+        select: {
+          id: true,
+          votersMayJoin: true,
+          votes: { where: { OR: [{ userId: null }, { userId: { not: membership.userId } }] }, orderBy: { createdAt: "asc" }, select: { name: true } },
+        },
+      }),
     ]);
 
   // The next few things on the calendar, whatever kind they are.
@@ -235,18 +237,31 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
     end: formatDateLong(trip.endDate, locale),
   });
   const base = `/trips/${tripId}`;
+  const voted = votedPlan && votedPlan.votes.length > 0 ? votedPlan : null;
+  // Whether the people who voted may join is asked at the top. Once that's settled, the votes stay at the end of the page.
+  const askVoters = isAdmin && voted?.votersMayJoin === null;
+  const votesCard = voted ? (
+    <HomeCard
+      icon={<Vote />}
+      tone="tone-cyan"
+      title={tVotes("invite.title", { count: voted.votes.length })}
+      href={`/trips/plan/${voted.id}#votes`}
+      linkLabel={tVotes("results.final")}
+      className="lg:col-span-6"
+    >
+      <p className="text-sm text-pretty text-muted-foreground">
+        {askVoters ? tVotes("invite.body") : <bdi>{new Intl.ListFormat(locale, { type: "conjunction" }).format(voted.votes.map((vote) => vote.name))}</bdi>}
+      </p>
+      {askVoters ? <LetVotersJoin planId={voted.id} allowed={null} /> : null}
+    </HomeCard>
+  ) : null;
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
       {timing.state === "now" ? (
         <TodayCard tripId={tripId} userId={membership.userId} day={timing.day} totalDays={timing.totalDays} />
       ) : null}
-      {votedPlan && votedPlan.votes.length > 0 ? (
-        <HomeCard icon={<Vote />} tone="tone-cyan" title={tVotes("invite.title", { count: votedPlan.votes.length })} href={`/trips/plan/${votedPlan.id}`} linkLabel={tVotes("results.final")} className="lg:col-span-6">
-          <p className="text-sm text-pretty text-muted-foreground">{tVotes("invite.body")}</p>
-          <LetVotersJoin planId={votedPlan.id} allowed={null} />
-        </HomeCard>
-      ) : null}
+      {askVoters ? votesCard : null}
       <HomeCard
         icon={<CalendarClock />}
         tone="tone-sky"
@@ -537,6 +552,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           </ol>
         )}
       </HomeCard>
+      {askVoters ? null : votesCard}
     </div>
   );
 }

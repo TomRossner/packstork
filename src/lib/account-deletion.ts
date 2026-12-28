@@ -1,6 +1,7 @@
 import type { Prisma, User } from "@/generated/prisma/client";
 import { pickSuccessor } from "@/lib/account-departure";
 import { tripFileKeys } from "@/lib/trip-files";
+import { forgetVotes } from "@/lib/vote-notices";
 
 /**
  * What a deleted account that shared costs keeps: nothing personal. Every column of User has to be here (or
@@ -104,6 +105,7 @@ async function wipePrivateRows(tx: Prisma.TransactionClient, userId: string) {
   // Notices they caused say their name in other travelers' bells, so those go too.
   await tx.notification.deleteMany({ where: { OR: [{ userId }, { actorId: userId }] } });
   await tx.assistantRequest.deleteMany({ where: { userId } });
+  await forgetVotes(tx, await tx.planVote.findMany({ where: { userId }, select: { id: true, planId: true } }));
   await tx.planVote.deleteMany({ where: { userId } });
   await tx.tripPlan.deleteMany({ where: { ownerId: userId } });
   await tx.planRun.deleteMany({ where: { userId } });

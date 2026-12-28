@@ -32,6 +32,13 @@ export function cleanVote(
   return { name, works, favorite, comment };
 }
 
+/** A comment short enough for a notification, on one line. */
+export function commentPreview(comment: string, max = 140): string {
+  const line = comment.replace(/\s+/g, " ").trim();
+  const letters = [...line];
+  return letters.length > max ? `${letters.slice(0, max - 1).join("").trimEnd()}…` : line;
+}
+
 export type Tally = { works: string[]; favorites: number };
 
 /** For each plan, who it works for and how many like it best. */

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanVote, forSharing, leadingPlan, planNames, tallyVotes, VOTE_TOKEN } from "./plan-votes.ts";
+import { cleanVote, commentPreview, forSharing, leadingPlan, planNames, tallyVotes, VOTE_TOKEN } from "./plan-votes.ts";
 import type { PlanOption } from "./planner.ts";
 
 const sent = (input: Partial<Parameters<typeof cleanVote>[0]>) => cleanVote({ name: "Maya", works: [], favorite: "", comment: "", ...input }, 3);
@@ -60,6 +60,12 @@ test("only a full link code is looked up", () => {
   assert.match("a".repeat(30) + "-_", VOTE_TOKEN);
   assert.doesNotMatch("short", VOTE_TOKEN);
   assert.doesNotMatch("a".repeat(32) + "/..", VOTE_TOKEN);
+});
+
+test("commentPreview fits a notification without splitting an emoji", () => {
+  assert.equal(commentPreview("I can't ski,\n\n sorry!"), "I can't ski, sorry!");
+  assert.equal(commentPreview("a".repeat(140)).length, 140);
+  assert.equal(commentPreview("🎿".repeat(200), 5), "🎿🎿🎿🎿…");
 });
 
 test("planNames adds the place only when plans are for several places", () => {

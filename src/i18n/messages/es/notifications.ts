@@ -17,6 +17,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Nuevo voto en tus planes",
     body: "{name} ha votado.",
   },
+  planVotedComment: {
+    title: "Nuevo voto en tus planes",
+    body: "{name} ha votado: «{comment}»",
+  },
+  planCommented: {
+    title: "Nuevo comentario en tus planes",
+    body: "{name}: «{comment}»",
+  },
   votersInvited: {
     title: "Ya hay plan elegido",
     body: "{name} eligió un plan. Puedes unirte a {trip}.",

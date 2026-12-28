@@ -119,7 +119,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
       {options.length > 0 && !running && (!plan.tripId || plan.votes.length > 0) ? (
         <section aria-labelledby="votes" className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:p-6">
           <div className="grid gap-0.5">
-            <h2 id="votes" className="font-heading text-xl font-semibold tracking-tight">
+            <h2 id="votes" className="scroll-mt-24 font-heading text-xl font-semibold tracking-tight">
               {plan.tripId ? tVotes("results.final") : tVotes("link.title")}
             </h2>
             <p className="text-sm text-pretty text-muted-foreground">{plan.votes.length > 0 ? tVotes("results.voters", { count: plan.votes.length }) : tVotes("link.body")}</p>
