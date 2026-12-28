@@ -25,7 +25,7 @@ const de: LegalText = {
             "<b>Freiwillige Angaben:</b> ein Profilfoto, die Länder deiner Reisepässe und deine Angaben zu PayPal, Bit oder PayBox, damit andere dir Geld zurückzahlen können.",
             "<b>Deine Reisen:</b> Orte, Daten, Flüge, Unterkünfte, Transport, Aktivitäten, Kosten und wer wem etwas schuldet, To-dos, Packlisten und die E-Mail-Adressen, die du einlädst.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",
-            "<b>Was du Pax fragst,</b> unseren KI-Reiseplaner und Assistenten, und was er antwortet.",
+            "<b>Was du Storbert fragst,</b> unseren KI-Reiseplaner und Assistenten, und was er antwortet.",
             "<b>Wie du die App nutzt:</b> welche Bereiche du öffnest und was du dort tust, etwa einen Plan starten oder Kosten hinzufügen, mit einfachen Angaben wie der Art der Reise oder der Zahl der Reisenden. Was du eintippst, steht nie in diesen Aufzeichnungen.",
             "<b>Fehler und gemeldete Probleme:</b> wenn etwas nicht funktioniert, was fehlgeschlagen ist und auf welcher Art von Seite, ohne festzuhalten, bei wem. Wenn du ein Problem meldest, speichern wir deine Nachricht, die Art der Seite, auf der du warst, deinen Browser und deine Sprache, und dein Konto, wenn du angemeldet bist.",
             "<b>Technische Daten:</b> deine Sprache und Zeitzone, die Adresse, die uns dein Browser für Benachrichtigungen gibt, wenn du sie einschaltest, und Serverprotokolle mit deiner IP-Adresse, deinem Browser und den aufgerufenen Seiten.",
@@ -71,7 +71,7 @@ const de: LegalText = {
             "<b>Resend</b> verschickt E-Mails zu deinem Konto, etwa den Link zur Bestätigung deiner Adresse, und die Probleme, die du uns meldest.",
             "<b>Neon</b> verbindet uns mit KI-Modellen von Google und Anthropic. Mehr dazu im nächsten Abschnitt.",
             "<b>Google</b> liefert Anmeldung, Karten, Ortssuche und Airline-Logos. Karten und Logos lädt dein Browser direkt, deshalb erhält Google deine IP-Adresse. Dafür gilt die <googlePrivacy>Datenschutzerklärung von Google</googlePrivacy>.",
-            "<b>Tavily</b> erhält die Websuchen, die Pax ausführt.",
+            "<b>Tavily</b> erhält die Websuchen, die Storbert ausführt.",
             "<b>AeroDataBox (über RapidAPI)</b> erhält Flugnummern, Flughäfen und Daten. <b>Open-Meteo</b> erhält die Koordinaten eines Ortes und Daten. <b>Frankfurter</b> erhält Währungscodes. <b>DuckDuckGo</b> erhält den Namen einer Website, die du verlinkst, um ihr Symbol zu finden. Keiner dieser Dienste erfährt, wer du bist.",
             "<b>Der Hersteller deines Browsers,</b> etwa Google, Apple oder Mozilla, stellt Benachrichtigungen zu, wenn du sie einschaltest.",
           ],
@@ -83,7 +83,7 @@ const de: LegalText = {
         body: [
           [
             "<b>Dateien lesen:</b> Wenn du ein Ausweisdokument, eine Versicherungspolice, einen Beleg oder ein Kleidungsfoto hinzufügst, kann die ganze Datei an ein KI-Modell gehen, das das Formular für dich ausfüllt. Das gilt auch für Scans von Reisepässen und für Budget-Tabellen, die du importierst.",
-            "<b>Planen:</b> Wenn Pax eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn du Pax zu einer Reise fragst, erhält sie deine Frage und die Pläne der Reise, dazu die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen.",
+            "<b>Planen:</b> Wenn Storbert eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn du Storbert zu einer Reise fragst, erhält sie deine Frage und die Pläne der Reise, dazu die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen.",
             "<b>Packen:</b> Kleidungsvorschläge nutzen die Liste deines Kleiderschranks, das Wetter und deine Pläne.",
           ],
           "Die KI füllt nur Formulare aus und macht Vorschläge. Du entscheidest, was gespeichert wird, und sie trifft keine Entscheidungen über dich.",

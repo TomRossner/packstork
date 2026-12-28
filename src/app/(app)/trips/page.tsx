@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { PaxIcon } from "@/components/pax";
-import { PaxSays } from "@/components/pax-says";
+import { StorbertIcon } from "@/components/storbert";
+import { StorbertSays } from "@/components/storbert-says";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { PendingInvites } from "@/components/pending-invites";
 import { ScanQrButton } from "@/components/scan-qr-button";
@@ -20,7 +20,7 @@ import { tripTiming } from "@/lib/trip-timing";
 export default async function TripsPage() {
   const user = await requireUser();
   const t = await getT("trips");
-  const tPax = await getT("pax");
+  const tStorbert = await getT("storbert");
   const locale = t.locale;
   const memberships = await prisma.tripMember.findMany({
     where: { userId: user.id, status: "ACCEPTED" },
@@ -97,16 +97,16 @@ export default async function TripsPage() {
         )
       )}
       {memberships.length === 0 ? null : (
-        <section aria-labelledby="pax-next" className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:flex sm:items-end sm:justify-between sm:p-6">
+        <section aria-labelledby="storbert-next" className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:flex sm:items-end sm:justify-between sm:p-6">
           <div className="grid min-w-0 flex-1 gap-3">
-            <h2 id="pax-next" className="font-heading text-lg font-semibold tracking-tight">
-              {tPax("next.title")}
+            <h2 id="storbert-next" className="font-heading text-lg font-semibold tracking-tight">
+              {tStorbert("next.title")}
             </h2>
-            <PaxSays lines={[tPax("next.body"), tPax("planner.places"), tPax("planner.children"), tPax("planner.booking")]} className="max-w-xl" />
+            <StorbertSays lines={[tStorbert("next.body"), tStorbert("planner.places"), tStorbert("planner.children"), tStorbert("planner.booking")]} className="max-w-xl" />
           </div>
           <Button nativeButton={false} variant="outline" render={<Link href="/trips/plan" />}>
-            <PaxIcon className="size-6" />
-            {tPax("plan")}
+            <StorbertIcon className="size-6" />
+            {tStorbert("plan")}
           </Button>
         </section>
       )}

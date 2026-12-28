@@ -1,5 +1,5 @@
 import { MessageCircleQuestion, Route, SearchCheck } from "lucide-react";
-import { Pax } from "@/components/pax";
+import { Storbert } from "@/components/storbert";
 import { getT } from "@/i18n/server";
 
 const skills = [
@@ -8,23 +8,23 @@ const skills = [
   { icon: MessageCircleQuestion, id: "ask" },
 ] as const;
 
-/** Who Pax is and what he does, for the landing page and How it works. */
-export async function MeetPax({ action }: { action?: React.ReactNode }) {
-  const t = await getT("pax");
+/** Who Storbert is and what he does, for the landing page and How it works. */
+export async function MeetStorbert({ action }: { action?: React.ReactNode }) {
+  const t = await getT("storbert");
   return (
     <section
-      aria-labelledby="meet-pax"
+      aria-labelledby="meet-storbert"
       className="grid overflow-hidden rounded-[2rem] bg-card shadow-soft ring-1 ring-foreground/[0.05] md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]"
     >
       {/* The logo's sky, in light and dark alike: his navy feathers need it. */}
       <div className="relative grid place-items-end justify-items-center overflow-hidden bg-[#c4e2f6] px-6 pt-6">
         <span className="absolute -start-8 bottom-10 h-10 w-32 rounded-full bg-white/70" aria-hidden />
         <span className="absolute -end-6 top-10 h-8 w-24 rounded-full bg-white/70" aria-hidden />
-        <Pax className="relative h-52 w-auto md:h-72" />
+        <Storbert className="relative h-52 w-auto md:h-72" />
       </div>
       <div className="grid content-center gap-5 p-6 sm:p-8">
         <div className="grid gap-2">
-          <h2 id="meet-pax" className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h2 id="meet-storbert" className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
             {t("meet.title")}
           </h2>
           <p className="text-pretty text-muted-foreground sm:text-lg">{t("meet.body")}</p>

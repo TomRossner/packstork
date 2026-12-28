@@ -1,6 +1,6 @@
 import { BedDouble, CalendarX2, CircleCheck } from "lucide-react";
 import { bookingIdeaOf } from "@/lib/booking";
-import { AskPaxLink } from "@/components/ask-pax-link";
+import { AskStorbertLink } from "@/components/ask-storbert-link";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { StayCard, StayFormToggle, type StayStatus } from "@/components/stay-form";
@@ -108,7 +108,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
       />
 
       {stays.length === 0 ? (
-        <EmptyState pax icon={BedDouble} title={t("stays.emptyTitle")} action={<AskPaxLink tripId={tripId} topic="stays" />}>
+        <EmptyState storbert icon={BedDouble} title={t("stays.emptyTitle")} action={<AskStorbertLink tripId={tripId} topic="stays" />}>
           {t("stays.emptyBody")}
         </EmptyState>
       ) : (

@@ -1,14 +1,14 @@
 import { BedDouble, Car, ExternalLink, ListChecks, Plane, Ticket, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { Pax, PaxIcon, type PaxMood } from "@/components/pax";
-import { PaxSays } from "@/components/pax-says";
+import { Storbert, StorbertIcon, type StorbertMood } from "@/components/storbert";
+import { StorbertSays } from "@/components/storbert-says";
 import { AskAssistantForm, AssistantPoller, DismissButton, PrefillButton, ProposalChanges } from "@/components/trip-assistant";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import type { AssistantProgress } from "@/lib/assistant-agent";
 import { AssistantOperation, tripGaps, type TripGap } from "@/lib/assistant";
 import { formatDateLong, formatDateRange, formatDateTimeRange, parseDate, parseDateTime } from "@/lib/dates";
-import { paxTopic } from "@/lib/pax-topics";
+import { storbertTopic } from "@/lib/storbert-topics";
 import { tripSnapshot } from "@/lib/plan-runs";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { runIsStale } from "@/lib/planner";
@@ -26,7 +26,7 @@ const OP_LOOK: Record<AssistantOperation["op"], { icon: typeof Plane; tone: stri
   addBudgetRow: { icon: Wallet, tone: "tone-lime" },
 };
 
-/** Ask Pax. `?ask=<topic>` starts the question box with that topic's question (from an empty section). */
+/** Ask Storbert. `?ask=<topic>` starts the question box with that topic's question (from an empty section). */
 export default async function AssistantPage({
   params,
   searchParams,
@@ -37,8 +37,8 @@ export default async function AssistantPage({
   const { tripId } = await params;
   await requireTrip(tripId);
   const t = await getT("assistant");
-  const tPax = await getT("pax");
-  const topic = paxTopic((await searchParams).ask);
+  const tStorbert = await getT("storbert");
+  const topic = storbertTopic((await searchParams).ask);
   const locale = t.locale;
   const [snapshot, requests] = await Promise.all([
     tripSnapshot(tripId),
@@ -58,7 +58,7 @@ export default async function AssistantPage({
     <div className="grid gap-6">
       {running ? <AssistantPoller /> : null}
       <PageHeader title={t("title")} description={t("description")} />
-      <PaxSays lines={[tPax("ask.hello"), tPax("ask.detail"), tPax("ask.change"), tPax("ask.check")]} />
+      <StorbertSays lines={[tStorbert("ask.hello"), tStorbert("ask.detail"), tStorbert("ask.change"), tStorbert("ask.check")]} />
 
       <section aria-labelledby="missing-title" className="rounded-xl border bg-card p-4 shadow-xs">
         <h2 id="missing-title" className="mb-3 text-sm font-semibold">
@@ -79,7 +79,7 @@ export default async function AssistantPage({
             {configured ? (
               <div>
                 <PrefillButton text={t("missing.askText")}>
-                  <PaxIcon className="size-5" />
+                  <StorbertIcon className="size-5" />
                   {t("missing.ask")}
                 </PrefillButton>
               </div>
@@ -90,7 +90,7 @@ export default async function AssistantPage({
 
       <section className="rounded-xl border bg-card p-4 shadow-xs">
         {configured ? null : <p className="mb-3 text-sm text-muted-foreground">{t("ask.notConfigured")}</p>}
-        <AskAssistantForm tripId={tripId} disabled={!configured} initialText={topic && configured ? tPax(`empty.${topic}`) : ""} />
+        <AskAssistantForm tripId={tripId} disabled={!configured} initialText={topic && configured ? tStorbert(`empty.${topic}`) : ""} />
       </section>
 
       {requests.length > 0 ? (
@@ -112,7 +112,7 @@ export default async function AssistantPage({
                 </header>
                 {request.status === "RUNNING" && !stale ? (
                   <p className="flex items-center gap-3 text-sm text-muted-foreground" aria-live="polite">
-                    <Pax face mood={progressMood(request.run?.progress as AssistantProgress | null)} className="size-14" />
+                    <Storbert face mood={progressMood(request.run?.progress as AssistantProgress | null)} className="size-14" />
                     {progressText(request.run?.progress as AssistantProgress | null, t)}
                   </p>
                 ) : null}
@@ -140,7 +140,7 @@ export default async function AssistantPage({
 /** The answer without markdown marks the model may still add: **bold**, __bold__, # headings. */
 const plainText = (text: string) => text.replace(/\*\*|__/g, "").replace(/^#+\s*/gm, "");
 
-function progressMood(progress: AssistantProgress | null): PaxMood {
+function progressMood(progress: AssistantProgress | null): StorbertMood {
   if (progress?.stage === "writing") return "found";
   return progress?.stage === "searching" ? "searching" : "thinking";
 }

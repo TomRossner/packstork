@@ -2,8 +2,8 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
-  title: "Спросить Pax",
-  description: "Попросите изменить поездку. Pax предложит изменения, и ничего не поменяется, пока вы их не добавите.",
+  title: "Спросить Storbert",
+  description: "Попросите изменить поездку. Storbert предложит изменения, и ничего не поменяется, пока вы их не добавите.",
   missing: {
     title: "Чего не хватает",
     none: "Явных пробелов нет.",
@@ -17,7 +17,7 @@ const assistant: Translation<Messages["assistant"]> = {
       other: "{count} идеи ещё не забронировано, а до поездки осталось дней: {days}.",
     },
     insurance: "Страховки для поездки пока нет.",
-    ask: "Попросить Pax заполнить пробелы",
+    ask: "Попросить Storbert заполнить пробелы",
     askText: "Чего нам не хватает? Как закрыть эти пробелы?",
   },
   ask: {
@@ -30,7 +30,7 @@ const assistant: Translation<Messages["assistant"]> = {
     example4: "В четверг дождь: чем заняться под крышей?",
     submit: "Спросить",
     sending: "Спрашиваем…",
-    notConfigured: "Pax нужно подключение к ИИ, а на этом сервере оно не настроено.",
+    notConfigured: "Storbert нужно подключение к ИИ, а на этом сервере оно не настроено.",
     privacy: "Packstork отправляет ИИ места, даты и брони поездки, без имён и email участников.",
   },
   requests: {
@@ -40,7 +40,7 @@ const assistant: Translation<Messages["assistant"]> = {
     thinking: "Изучаем поездку…",
     searching: "Ищем: {query}",
     writing: "Пишем предложения…",
-    failed: "Pax не смог ответить в этот раз. Спросите ещё раз.",
+    failed: "Storbert не смог ответить в этот раз. Спросите ещё раз.",
     stale: "Ответ занял слишком много времени и был остановлен. Спросите ещё раз.",
     discarded: "Отклонено",
   },
@@ -76,8 +76,8 @@ const assistant: Translation<Messages["assistant"]> = {
   errors: {
     empty: "Сначала напишите, что вам нужно.",
     limit: "Сегодня вы уже использовали все планы и вопросы: {count}. Попробуйте завтра.",
-    busyDay: "Pax достиг лимита на сегодня. Попробуйте завтра.",
-    busy: "Pax ещё отвечает на предыдущий вопрос по этой поездке. Попробуйте через минуту.",
+    busyDay: "Storbert достиг лимита на сегодня. Попробуйте завтра.",
+    busy: "Storbert ещё отвечает на предыдущий вопрос по этой поездке. Попробуйте через минуту.",
     notFound: "Этого предложения больше нет.",
     notReady: "Это предложение ещё не готово.",
     nothingChosen: "Выберите хотя бы одно изменение.",

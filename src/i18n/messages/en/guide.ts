@@ -69,7 +69,7 @@ const guide = {
     steps: {
       create: {
         title: "Create a trip",
-        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Pax plan it: describe the trip, tick extras like lessons, childcare or a pool, compare three priced plans for each place, and turn one into the trip. Name a region, or no place at all, to get three different ones. Children's fares go by their ages.",
+        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Storbert plan it: describe the trip, tick extras like lessons, childcare or a pool, compare three priced plans for each place, and turn one into the trip. Name a region, or no place at all, to get three different ones. Children's fares go by their ages.",
       },
       group: {
         title: "Bring the group",
@@ -127,10 +127,10 @@ const guide = {
         p2: "Save links with a stay, like its booking page. A stay whose dates fall outside the trip is flagged so you can fix it.",
       },
       assistant: {
-        title: "Ask Pax",
+        title: "Ask Storbert",
         body: "An assistant for the trip: ask for a cheaper stay, a day trip or a ride to the airport, and add the changes you like.",
         p1: "What's missing lists nights with no stay, flights with no way to or from the airport, ideas still not booked close to the trip, and no insurance. It needs no AI.",
-        p2: "Ask in your own words. Pax reads the trip's places, dates and bookings (never names or emails), searches when he can, and suggests changes with prices and links.",
+        p2: "Ask in your own words. Storbert reads the trip's places, dates and bookings (never names or emails), searches when he can, and suggests changes with prices and links.",
         p3: "Nothing changes until someone on the trip ticks the changes and adds them. They arrive as Not booked yet, and everyone gets a notice.",
       },
       money: {

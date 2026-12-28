@@ -1325,126 +1325,126 @@
   }
 }
 
-/* Pax, the stork (pax.tsx). Origins are in the drawing's own coordinates. */
-.pax {
+/* Storbert, the stork (storbert.tsx). Origins are in the drawing's own coordinates. */
+.storbert {
   overflow: hidden;
 }
 /* In menus he holds still until the pointer is on his link. */
-.pax-still:not(:is(a, button):hover *) * {
+.storbert-still:not(:is(a, button):hover *) * {
   animation: none !important;
 }
-.pax :is(.pax-body, .pax-head, .pax-wing, .pax-scarf, .pax-tuft, .pax-gaze, .pax-pupil, .pax-glass, .pax-question) {
+.storbert :is(.storbert-body, .storbert-head, .storbert-wing, .storbert-scarf, .storbert-tuft, .storbert-gaze, .storbert-pupil, .storbert-glass, .storbert-question) {
   transform-box: view-box;
 }
-.pax-head {
+.storbert-head {
   transform-origin: 231px 130px;
-  animation: pax-look 9s ease-in-out infinite;
+  animation: storbert-look 9s ease-in-out infinite;
 }
-.pax-body {
+.storbert-body {
   transform-origin: 160px 366px;
-  animation: pax-breathe 4s ease-in-out infinite;
+  animation: storbert-breathe 4s ease-in-out infinite;
 }
-.pax-wing {
+.storbert-wing {
   transform-origin: 196px 268px;
 }
-.pax-tuft {
+.storbert-tuft {
   transform-origin: 202px 72px;
-  animation: pax-ruffle 5s ease-in-out infinite;
+  animation: storbert-ruffle 5s ease-in-out infinite;
 }
-.pax-scarf {
+.storbert-scarf {
   transform-origin: 212px 185px;
-  animation: pax-flutter 3.2s ease-in-out infinite;
+  animation: storbert-flutter 3.2s ease-in-out infinite;
 }
-/* Where he is looking: set from the pointer by pax-says.tsx. */
-.pax-gaze {
+/* Where he is looking: set from the pointer by storbert-says.tsx. */
+.storbert-gaze {
   transform: translate(calc(var(--look-x, 0) * 6px), calc(var(--look-y, 0) * 6px));
   transition: transform 180ms ease-out;
 }
-.pax-lid {
+.storbert-lid {
   transform-box: fill-box;
   transform-origin: 50% 0;
   transform: scaleY(0);
-  animation: pax-blink 5.2s linear infinite;
+  animation: storbert-blink 5.2s linear infinite;
 }
 
-.pax[data-mood="thinking"] .pax-head {
-  animation: pax-ponder 3.6s ease-in-out infinite;
+.storbert[data-mood="thinking"] .storbert-head {
+  animation: storbert-ponder 3.6s ease-in-out infinite;
 }
-.pax[data-mood="thinking"] .pax-pupil {
+.storbert[data-mood="thinking"] .storbert-pupil {
   transform: translate(2px, -7px);
 }
-.pax-dot {
+.storbert-dot {
   transform-box: fill-box;
   transform-origin: center;
-  animation: pax-dot 1.8s ease-in-out infinite;
+  animation: storbert-dot 1.8s ease-in-out infinite;
 }
-.pax-dot:nth-child(2) {
+.storbert-dot:nth-child(2) {
   animation-delay: 0.25s;
 }
-.pax-dot:nth-child(3) {
+.storbert-dot:nth-child(3) {
   animation-delay: 0.5s;
 }
 
-.pax[data-mood="searching"] .pax-head {
-  animation: pax-scan 3.2s ease-in-out infinite;
+.storbert[data-mood="searching"] .storbert-head {
+  animation: storbert-scan 3.2s ease-in-out infinite;
 }
-.pax[data-mood="searching"] .pax-pupil {
-  animation: pax-scan-eye 3.2s ease-in-out infinite;
+.storbert[data-mood="searching"] .storbert-pupil {
+  animation: storbert-scan-eye 3.2s ease-in-out infinite;
 }
-.pax-glass {
+.storbert-glass {
   transform-origin: 350px 194px;
-  animation: pax-glass 3.2s ease-in-out infinite;
+  animation: storbert-glass 3.2s ease-in-out infinite;
 }
 
-.pax[data-mood="found"] .pax-head {
-  animation: pax-nod 1.6s ease-in-out infinite;
+.storbert[data-mood="found"] .storbert-head {
+  animation: storbert-nod 1.6s ease-in-out infinite;
 }
-.pax-spark {
+.storbert-spark {
   transform-box: fill-box;
   transform-origin: center;
-  animation: pax-spark 1.6s ease-in-out infinite;
+  animation: storbert-spark 1.6s ease-in-out infinite;
 }
-.pax-spark:nth-child(2) {
+.storbert-spark:nth-child(2) {
   animation-delay: 0.35s;
 }
-.pax-spark:nth-child(3) {
+.storbert-spark:nth-child(3) {
   animation-delay: 0.7s;
 }
 
-.pax[data-mood="celebrating"] .pax-body {
-  animation: pax-hop 0.7s ease-in-out infinite;
+.storbert[data-mood="celebrating"] .storbert-body {
+  animation: storbert-hop 0.7s ease-in-out infinite;
 }
-.pax[data-mood="celebrating"] .pax-wing {
-  animation: pax-flap 0.35s ease-in-out infinite alternate;
+.storbert[data-mood="celebrating"] .storbert-wing {
+  animation: storbert-flap 0.35s ease-in-out infinite alternate;
 }
-.pax[data-mood="celebrating"] .pax-head {
-  animation: pax-nod 0.7s ease-in-out infinite;
+.storbert[data-mood="celebrating"] .storbert-head {
+  animation: storbert-nod 0.7s ease-in-out infinite;
 }
-.pax-confetti {
+.storbert-confetti {
   transform-box: fill-box;
   transform-origin: center;
-  animation: pax-confetti 1.6s linear infinite;
+  animation: storbert-confetti 1.6s linear infinite;
   animation-delay: calc(var(--i) * -0.2s);
 }
 
-.pax[data-mood="lost"] .pax-head {
-  animation: pax-puzzled 4.5s ease-in-out infinite;
+.storbert[data-mood="lost"] .storbert-head {
+  animation: storbert-puzzled 4.5s ease-in-out infinite;
 }
-.pax[data-mood="lost"] .pax-tuft {
+.storbert[data-mood="lost"] .storbert-tuft {
   animation: none;
   transform: rotate(-16deg);
 }
-.pax-question {
+.storbert-question {
   transform-origin: 368px 60px;
-  animation: pax-question 3s ease-in-out infinite;
+  animation: storbert-question 3s ease-in-out infinite;
 }
 
-@keyframes pax-breathe {
+@keyframes storbert-breathe {
   50% {
     transform: scaleY(1.012);
   }
 }
-@keyframes pax-look {
+@keyframes storbert-look {
   0%,
   42%,
   70%,
@@ -1456,7 +1456,7 @@
     transform: rotate(-5deg);
   }
 }
-@keyframes pax-ruffle {
+@keyframes storbert-ruffle {
   0%,
   80%,
   100% {
@@ -1469,12 +1469,12 @@
     transform: rotate(-5deg);
   }
 }
-@keyframes pax-flutter {
+@keyframes storbert-flutter {
   50% {
     transform: rotate(5deg) scaleX(0.96);
   }
 }
-@keyframes pax-blink {
+@keyframes storbert-blink {
   0%,
   94%,
   100% {
@@ -1485,7 +1485,7 @@
     transform: scaleY(1);
   }
 }
-@keyframes pax-ponder {
+@keyframes storbert-ponder {
   0%,
   100% {
     transform: rotate(-7deg);
@@ -1494,7 +1494,7 @@
     transform: rotate(-11deg);
   }
 }
-@keyframes pax-dot {
+@keyframes storbert-dot {
   0%,
   100% {
     opacity: 0.25;
@@ -1505,7 +1505,7 @@
     transform: scale(1);
   }
 }
-@keyframes pax-scan {
+@keyframes storbert-scan {
   0%,
   100% {
     transform: rotate(-4deg);
@@ -1514,7 +1514,7 @@
     transform: rotate(7deg);
   }
 }
-@keyframes pax-scan-eye {
+@keyframes storbert-scan-eye {
   0%,
   100% {
     transform: translate(-5px, 2px);
@@ -1523,7 +1523,7 @@
     transform: translate(3px, 5px);
   }
 }
-@keyframes pax-glass {
+@keyframes storbert-glass {
   0%,
   100% {
     transform: translate(-22px, 4px) rotate(-6deg);
@@ -1532,7 +1532,7 @@
     transform: translate(26px, -6px) rotate(6deg);
   }
 }
-@keyframes pax-nod {
+@keyframes storbert-nod {
   0%,
   100% {
     transform: rotate(-3deg);
@@ -1541,7 +1541,7 @@
     transform: rotate(5deg);
   }
 }
-@keyframes pax-spark {
+@keyframes storbert-spark {
   0%,
   100% {
     opacity: 0.2;
@@ -1552,7 +1552,7 @@
     transform: scale(1) rotate(0deg);
   }
 }
-@keyframes pax-hop {
+@keyframes storbert-hop {
   0%,
   100% {
     transform: translateY(0);
@@ -1561,7 +1561,7 @@
     transform: translateY(-16px);
   }
 }
-@keyframes pax-flap {
+@keyframes storbert-flap {
   from {
     transform: rotate(0deg);
   }
@@ -1569,7 +1569,7 @@
     transform: rotate(38deg);
   }
 }
-@keyframes pax-confetti {
+@keyframes storbert-confetti {
   0% {
     opacity: 0;
     transform: translateY(-40px) rotate(0deg);
@@ -1583,7 +1583,7 @@
     transform: translateY(150px) rotate(300deg);
   }
 }
-@keyframes pax-puzzled {
+@keyframes storbert-puzzled {
   0%,
   100% {
     transform: rotate(6deg);
@@ -1595,7 +1595,7 @@
     transform: rotate(8deg);
   }
 }
-@keyframes pax-question {
+@keyframes storbert-question {
   50% {
     transform: translateY(-6px) rotate(6deg);
   }
@@ -1603,18 +1603,18 @@
 
 /* Without motion he holds the mood's pose, with its props fully drawn. */
 @media (prefers-reduced-motion: reduce) {
-  .pax,
-  .pax * {
+  .storbert,
+  .storbert * {
     animation: none !important;
     transition: none !important;
   }
-  .pax[data-mood="thinking"] .pax-head {
+  .storbert[data-mood="thinking"] .storbert-head {
     transform: rotate(-9deg);
   }
-  .pax[data-mood="lost"] .pax-head {
+  .storbert[data-mood="lost"] .storbert-head {
     transform: rotate(6deg);
   }
-  .pax[data-mood="celebrating"] .pax-wing {
+  .storbert[data-mood="celebrating"] .storbert-wing {
     transform: rotate(30deg);
   }
 }

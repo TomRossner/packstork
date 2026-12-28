@@ -2,8 +2,8 @@ import { ArrowLeft, ArrowRight, BedDouble, Check, Info, CalendarSearch, Car, Ext
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
-import { Pax, type PaxMood } from "@/components/pax";
-import { PaxSays } from "@/components/pax-says";
+import { Storbert, type StorbertMood } from "@/components/storbert";
+import { StorbertSays } from "@/components/storbert-says";
 import { CreateTripFromPlanButton, PlanPoller, RetryPlanButton } from "@/components/plan-actions";
 import { Approx, PlanCarousel } from "@/components/plan-carousel";
 import { PlanProgressSteps } from "@/components/plan-progress";
@@ -49,8 +49,8 @@ function siteHost(url: string) {
   }
 }
 
-/** How Pax looks at each stage of the planning. What he says is `pax.work.<stage>`. */
-const PAX_AT_WORK: Record<PlanProgress["stage"], PaxMood> = { thinking: "thinking", searching: "searching", writing: "found", fixing: "thinking" };
+/** How Storbert looks at each stage of the planning. What he says is `storbert.work.<stage>`. */
+const STORBERT_AT_WORK: Record<PlanProgress["stage"], StorbertMood> = { thinking: "thinking", searching: "searching", writing: "found", fixing: "thinking" };
 
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
 
@@ -99,7 +99,7 @@ function optionTotal(option: PlanOption, brief: TripBrief, rates: Rates) {
 export default async function PlanPage({ params }: { params: Promise<{ planId: string }> }) {
   const { planId } = await params;
   const t = await getT("planner");
-  const tPax = await getT("pax");
+  const tStorbert = await getT("storbert");
   const user = await requireUser();
   const plan = await prisma.tripPlan.findFirst({
     where: { id: planId, ownerId: user.id },
@@ -144,9 +144,9 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
       {running ? (
         <div role="status" className="grid justify-items-center gap-3 rounded-3xl bg-card p-8 text-center shadow-soft ring-1 ring-foreground/[0.05]">
           <PlanPoller />
-          <Pax face mood={PAX_AT_WORK[progress?.stage ?? "thinking"]} className="size-28 shadow-soft" />
+          <Storbert face mood={STORBERT_AT_WORK[progress?.stage ?? "thinking"]} className="size-28 shadow-soft" />
           <p className="font-heading text-lg font-semibold">{t("plan.planning")}</p>
-          <p className="text-pretty">{tPax(`work.${progress?.stage ?? "thinking"}`)}</p>
+          <p className="text-pretty">{tStorbert(`work.${progress?.stage ?? "thinking"}`)}</p>
           <p className="max-w-md text-sm text-muted-foreground">{t("plan.planningHint")}</p>
           <PlanProgressSteps
             progress={progress}
@@ -159,7 +159,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
 
       {failed ? (
         <div className="flex items-center gap-4 rounded-2xl bg-secondary/60 p-4 text-sm">
-          <Pax face mood="lost" className="size-16" />
+          <Storbert face mood="lost" className="size-16" />
           <div className="grid gap-3">
             <p>{t("plan.failed")}</p>
             {plan.tripId ? null : <RetryPlanButton planId={plan.id} />}
@@ -167,7 +167,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
         </div>
       ) : null}
 
-      {!running && !failed && options.length > 1 && !plan.tripId ? <PaxSays mood="found" settle lines={[tPax("found")]} /> : null}
+      {!running && !failed && options.length > 1 && !plan.tripId ? <StorbertSays mood="found" settle lines={[tStorbert("found")]} /> : null}
 
       {!running && options.length === 0 ? <p className="text-muted-foreground">{t("plan.empty")}</p> : null}
 

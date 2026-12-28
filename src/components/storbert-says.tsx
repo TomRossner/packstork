@@ -1,26 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pax, type PaxMood } from "@/components/pax";
+import { Storbert, type StorbertMood } from "@/components/storbert";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
 /**
- * Pax with a speech bubble. His eye follows the pointer, and with more than one line, tapping him makes him
+ * Storbert with a speech bubble. His eye follows the pointer, and with more than one line, tapping him makes him
  * flap and say the next. With `settle`, the mood he starts in calms down to idle after a few seconds.
  */
-export function PaxSays({
+export function StorbertSays({
   lines,
   mood = "idle",
   settle = false,
   className,
 }: {
   lines: string[];
-  mood?: PaxMood;
+  mood?: StorbertMood;
   settle?: boolean;
   className?: string;
 }) {
-  const t = useT("pax");
+  const t = useT("storbert");
   const [line, setLine] = useState(0);
   const [happy, setHappy] = useState(0);
   const [settled, setSettled] = useState(false);
@@ -61,7 +61,7 @@ export function PaxSays({
     };
   }, []);
 
-  const face = <Pax face mood={happy > 0 ? "celebrating" : settled ? "idle" : mood} className="size-16 shadow-soft sm:size-20" />;
+  const face = <Storbert face mood={happy > 0 ? "celebrating" : settled ? "idle" : mood} className="size-16 shadow-soft sm:size-20" />;
   return (
     <div ref={spot} className={cn("flex items-center gap-4", className)}>
       {lines.length > 1 ? (

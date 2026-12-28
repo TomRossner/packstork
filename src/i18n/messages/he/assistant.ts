@@ -2,8 +2,8 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
-  title: "שאלו את Pax",
-  description: "בקשו שינויים בטיול. Pax מציע אותם, ושום דבר לא משתנה עד שתוסיפו אותם.",
+  title: "שאלו את Storbert",
+  description: "בקשו שינויים בטיול. Storbert מציע אותם, ושום דבר לא משתנה עד שתוסיפו אותם.",
   missing: {
     title: "מה חסר",
     none: "לא חסר שום דבר בולט.",
@@ -16,7 +16,7 @@ const assistant: Translation<Messages["assistant"]> = {
       other: "{count} רעיונות עוד לא הוזמנו, והטיול בעוד {days} ימים.",
     },
     insurance: "עדיין אין ביטוח נסיעות לטיול.",
-    ask: "בקשו מ-Pax להשלים",
+    ask: "בקשו מ-Storbert להשלים",
     askText: "מה חסר לנו? איך אפשר להשלים את החסר?",
   },
   ask: {
@@ -29,7 +29,7 @@ const assistant: Translation<Messages["assistant"]> = {
     example4: "גשם ביום חמישי: מה אפשר לעשות בפנים?",
     submit: "שאלו",
     sending: "שואלים…",
-    notConfigured: "Pax צריך חיבור ל-AI, והוא לא מוגדר בשרת הזה.",
+    notConfigured: "Storbert צריך חיבור ל-AI, והוא לא מוגדר בשרת הזה.",
     privacy: "Packstork שולח ל-AI את המקומות, התאריכים וההזמנות של הטיול, בלי שמות או כתובות אימייל.",
   },
   requests: {
@@ -39,7 +39,7 @@ const assistant: Translation<Messages["assistant"]> = {
     thinking: "קוראים את הטיול…",
     searching: "מחפשים: {query}",
     writing: "כותבים את ההצעות…",
-    failed: "Pax לא הצליח לענות הפעם. נסו לשאול שוב.",
+    failed: "Storbert לא הצליח לענות הפעם. נסו לשאול שוב.",
     stale: "זה לקח יותר מדי זמן ונעצר. נסו לשאול שוב.",
     discarded: "נדחתה",
   },
@@ -73,8 +73,8 @@ const assistant: Translation<Messages["assistant"]> = {
   errors: {
     empty: "כתבו קודם מה אתם צריכים.",
     limit: "ניצלתם היום את כל {count} התכנונים והשאלות. נסו שוב מחר.",
-    busyDay: "Pax הגיע למגבלה של היום. נסו שוב מחר.",
-    busy: "Pax עדיין עונה על השאלה הקודמת בטיול הזה. נסו שוב בעוד דקה.",
+    busyDay: "Storbert הגיע למגבלה של היום. נסו שוב מחר.",
+    busy: "Storbert עדיין עונה על השאלה הקודמת בטיול הזה. נסו שוב בעוד דקה.",
     notFound: "ההצעה הזו כבר לא קיימת.",
     notReady: "ההצעה הזו עוד לא מוכנה.",
     nothingChosen: "בחרו לפחות שינוי אחד להוספה.",

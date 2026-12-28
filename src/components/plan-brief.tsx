@@ -1,7 +1,7 @@
 import { Info, Sparkles } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { PlanBriefFields } from "@/components/plan-brief-fields";
-import { PaxSays } from "@/components/pax-says";
+import { StorbertSays } from "@/components/storbert-says";
 import { getT } from "@/i18n/server";
 import { startPlan } from "@/lib/actions/planner";
 import { TripBrief } from "@/lib/planner";
@@ -16,7 +16,7 @@ import { requireUser } from "@/lib/trip-access";
  */
 export async function PlanBrief({ fromPlanId }: { fromPlanId?: string }) {
   const t = await getT("planner");
-  const tPax = await getT("pax");
+  const tStorbert = await getT("storbert");
   const user = await requireUser();
   // Start in the currency of the traveler's latest trip.
   const latest = await prisma.trip.findFirst({
@@ -31,7 +31,7 @@ export async function PlanBrief({ fromPlanId }: { fromPlanId?: string }) {
   const notice = !plannerConfigured() ? t("form.aiOff") : !webSearchConfigured() ? t("form.searchOff") : (await monthlySearchesLeft()) === 0 ? t("form.searchUsedUp") : null;
   return (
     <div className="grid gap-4">
-      <PaxSays lines={[tPax("planner.hello"), tPax("planner.places"), tPax("planner.children"), tPax("planner.booking")]} />
+      <StorbertSays lines={[tStorbert("planner.hello"), tStorbert("planner.places"), tStorbert("planner.children"), tStorbert("planner.booking")]} />
       {notice ? (
         <p className="flex items-start gap-2 rounded-2xl bg-secondary/60 p-3 text-sm text-muted-foreground">
           <Info className="mt-0.5 size-4 shrink-0" />

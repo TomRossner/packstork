@@ -10,7 +10,7 @@ const nav = {
   overview: "Trip home",
   map: "Map",
   weather: "Weather",
-  assistant: "Ask Pax",
+  assistant: "Ask Storbert",
   assistantHint: "Your AI travel guide",
   schedule: "Schedule",
   stays: "Stays",

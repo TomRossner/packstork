@@ -72,7 +72,7 @@ const guide: Translation<Messages["guide"]> = {
     steps: {
       create: {
         title: "Reise erstellen",
-        body: "Gib ihr einen Namen, Daten, die Länder, die ihr besucht, und die Währung, in der die Gruppe plant. Oder lass Pax planen: beschreibe die Reise, hake Extras wie Kurse, Kinderbetreuung oder einen Pool an, vergleiche für jeden Ort drei Pläne mit Preisen und mach einen davon zur Reise. Mit einer Region oder ganz ohne Ort bekommst du drei verschiedene. Kinderpreise richten sich nach dem Alter.",
+        body: "Gib ihr einen Namen, Daten, die Länder, die ihr besucht, und die Währung, in der die Gruppe plant. Oder lass Storbert planen: beschreibe die Reise, hake Extras wie Kurse, Kinderbetreuung oder einen Pool an, vergleiche für jeden Ort drei Pläne mit Preisen und mach einen davon zur Reise. Mit einer Region oder ganz ohne Ort bekommst du drei verschiedene. Kinderpreise richten sich nach dem Alter.",
       },
       group: {
         title: "Hol die Gruppe dazu",
@@ -130,10 +130,10 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Speichere Links zu einer Unterkunft, etwa ihre Buchungsseite. Liegen ihre Daten außerhalb der Reise, wird sie markiert, damit du sie korrigieren kannst.",
       },
       assistant: {
-        title: "Frag Pax",
+        title: "Frag Storbert",
         body: "Ein Assistent für die Reise: Frag nach einer günstigeren Unterkunft, einem Tagesausflug oder einer Fahrt zum Flughafen, und füge die Änderungen hinzu, die dir gefallen.",
         p1: "Was fehlt zeigt Nächte ohne Unterkunft, Flüge ohne Weg zum oder vom Flughafen, Ideen, die kurz vor der Reise noch nicht gebucht sind, und fehlende Versicherung. Dafür braucht es keine KI.",
-        p2: "Frag in deinen eigenen Worten. Pax liest Orte, Daten und Buchungen der Reise (nie Namen oder E-Mails), sucht, wenn er kann, und schlägt Änderungen mit Preisen und Links vor.",
+        p2: "Frag in deinen eigenen Worten. Storbert liest Orte, Daten und Buchungen der Reise (nie Namen oder E-Mails), sucht, wenn er kann, und schlägt Änderungen mit Preisen und Links vor.",
         p3: "Nichts ändert sich, bis jemand von der Reise die Änderungen ankreuzt und hinzufügt. Sie kommen als Noch nicht gebucht an, und alle bekommen eine Benachrichtigung.",
       },
       money: {

@@ -13,7 +13,7 @@ const nav: Translation<Messages["nav"]> = {
   overview: "Inicio del viaje",
   map: "Mapa",
   weather: "Tiempo",
-  assistant: "Pregunta a Pax",
+  assistant: "Pregunta a Storbert",
   assistantHint: "Tu guía de viaje con IA",
   schedule: "Agenda",
   stays: "Alojamiento",

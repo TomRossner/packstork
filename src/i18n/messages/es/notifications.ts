@@ -140,7 +140,7 @@ const notifications: Translation<Messages["notifications"]> = {
   },
   assistantApplied: {
     title: "Viaje actualizado",
-    body: "{name} añadió {item} desde Pregunta a Pax.",
+    body: "{name} añadió {item} desde Pregunta a Storbert.",
   },
   taskAdded: {
     title: "Pendiente añadido",

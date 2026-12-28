@@ -4,7 +4,7 @@ import { AppNav, BottomNav } from "@/components/app-nav";
 import { BackButton } from "@/components/back-button";
 import { NotificationBell } from "@/components/notification-bell";
 import { OfflineSaver } from "@/components/offline-saver";
-import { PaxWaiting } from "@/components/pax-waiting";
+import { StorbertWaiting } from "@/components/storbert-waiting";
 import { SiteFooter } from "@/components/site-footer";
 import { TimeZoneSync } from "@/components/time-zone-sync";
 import { UserMenu } from "@/components/user-menu";
@@ -51,7 +51,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
       <TimeZoneSync saved={user.timeZone} />
       <OfflineSaver userId={user.id} />
       <VisitCounter />
-      <PaxWaiting />
+      <StorbertWaiting />
     </div>
   );
 }

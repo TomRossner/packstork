@@ -13,7 +13,7 @@ import {
   Utensils,
   Wallet,
 } from "lucide-react";
-import { MeetPax } from "@/components/meet-pax";
+import { MeetStorbert } from "@/components/meet-storbert";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { IconTile } from "@/components/icon-tile";
@@ -87,7 +87,7 @@ export default async function HomePage() {
         </section>
 
         <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
-          <MeetPax />
+          <MeetStorbert />
         </div>
 
         {/* Features */}

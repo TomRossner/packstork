@@ -2,19 +2,19 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Pax } from "@/components/pax";
+import { Storbert } from "@/components/storbert";
 import { useT } from "@/i18n/client";
 
-/** How long a page may take before Pax shows up, and when to give up waiting for one that never opens. */
+/** How long a page may take before Storbert shows up, and when to give up waiting for one that never opens. */
 const SHOW_AFTER = 500;
 const GIVE_UP_AFTER = 15_000;
 
 /**
- * Pax, searching, while a page someone opened takes a while. The page they were on stays until the new one is
+ * Storbert, searching, while a page someone opened takes a while. The page they were on stays until the new one is
  * ready. A loading.tsx would blank it and hold even quick pages back, so there is none.
  */
-export function PaxWaiting() {
-  const t = useT("pax");
+export function StorbertWaiting() {
+  const t = useT("storbert");
   const pathname = usePathname();
   // The page that was left: once the address differs from it, the wait is over.
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export function PaxWaiting() {
     <div role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 grid justify-items-center sm:bottom-8">
       {waiting ? (
         <p className="flex animate-fade-in items-center gap-3 rounded-3xl bg-card py-2 ps-2 pe-5 text-sm font-medium shadow-lift ring-1 ring-foreground/[0.06]">
-          <Pax face mood="searching" className="size-14" />
+          <Storbert face mood="searching" className="size-14" />
           {t("loading")}
         </p>
       ) : null}

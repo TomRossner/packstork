@@ -137,7 +137,7 @@ const notifications = {
   },
   assistantApplied: {
     title: "Trip updated",
-    body: "{name} added {item} from Ask Pax.",
+    body: "{name} added {item} from Ask Storbert.",
   },
   taskAdded: {
     title: "To-do added",

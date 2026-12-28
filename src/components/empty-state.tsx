@@ -1,15 +1,15 @@
 import type { LucideIcon } from "lucide-react";
-import { Pax } from "@/components/pax";
+import { Storbert } from "@/components/storbert";
 import { cn } from "@/lib/utils";
 
-/** What goes in an empty section, and the next step to fill it. With `pax`, he shows in place of the icon. */
+/** What goes in an empty section, and the next step to fill it. With `storbert`, he shows in place of the icon. */
 export function EmptyState({
   icon: Icon,
   title,
   children,
   action,
   compact,
-  pax,
+  storbert,
   className,
 }: {
   icon: LucideIcon;
@@ -17,7 +17,7 @@ export function EmptyState({
   children?: React.ReactNode;
   action?: React.ReactNode;
   compact?: boolean;
-  pax?: boolean;
+  storbert?: boolean;
   className?: string;
 }) {
   return (
@@ -32,8 +32,8 @@ export function EmptyState({
         className="atmo-hero pointer-events-none absolute inset-x-0 top-0 h-28 opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent)]"
         aria-hidden
       />
-      {pax ? (
-        <Pax face className="relative mb-1 size-20 shadow-soft" />
+      {storbert ? (
+        <Storbert face className="relative mb-1 size-20 shadow-soft" />
       ) : (
         <span className="relative mb-1 grid size-14 place-items-center rounded-2xl bg-card text-atmo-tint shadow-soft">
           <Icon className="size-6" aria-hidden />

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Send } from "lucide-react";
-import { Pax } from "@/components/pax";
+import { Storbert } from "@/components/storbert";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import { applyAssistantChanges, askAssistant, discardAssistantRequest } from "@/lib/actions/assistant";
@@ -18,7 +18,7 @@ export function AssistantPoller() {
   return null;
 }
 
-/** The question box, with examples to start from. `prefill` sets the text from outside ("Ask Pax to fill these"). */
+/** The question box, with examples to start from. `prefill` sets the text from outside ("Ask Storbert to fill these"). */
 export function AskAssistantForm({ tripId, disabled, initialText = "" }: { tripId: string; disabled: boolean; initialText?: string }) {
   const t = useT("assistant");
   const [text, setText] = useState(initialText);
@@ -28,7 +28,7 @@ export function AskAssistantForm({ tripId, disabled, initialText = "" }: { tripI
     return result;
   }, null);
   const box = useRef<HTMLTextAreaElement>(null);
-  // "Ask Pax to fill these" fills the box from the What's missing card.
+  // "Ask Storbert to fill these" fills the box from the What's missing card.
   useEffect(() => {
     const fill = (event: Event) => {
       setText((event as CustomEvent<string>).detail);
@@ -92,7 +92,7 @@ export function AskAssistantForm({ tripId, disabled, initialText = "" }: { tripI
   );
 }
 
-/** Fills the question box with a request, for "Ask Pax to fill these". */
+/** Fills the question box with a request, for "Ask Storbert to fill these". */
 export function PrefillButton({ text, children }: { text: string; children: React.ReactNode }) {
   return (
     <Button
@@ -121,7 +121,7 @@ export function ProposalChanges({ requestId, items, applied }: { requestId: stri
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
-  const tPax = useT("pax");
+  const tStorbert = useT("storbert");
   const router = useRouter();
   const run = (work: () => Promise<{ error?: string } | { ok: true }>, adding = false) =>
     startTransition(async () => {
@@ -134,7 +134,7 @@ export function ProposalChanges({ requestId, items, applied }: { requestId: stri
         router.refresh();
       }
     });
-  // Pax celebrates for a moment, not for as long as the page stays open.
+  // Storbert celebrates for a moment, not for as long as the page stays open.
   useEffect(() => {
     if (!added) return;
     const timer = window.setTimeout(() => setAdded(false), 6000);
@@ -185,8 +185,8 @@ export function ProposalChanges({ requestId, items, applied }: { requestId: stri
       <div role="status">
         {added ? (
           <p className="flex animate-fade-in items-center gap-3 text-sm font-medium">
-            <Pax face mood="celebrating" className="size-14" />
-            {tPax("added")}
+            <Storbert face mood="celebrating" className="size-14" />
+            {tStorbert("added")}
           </p>
         ) : null}
       </div>
