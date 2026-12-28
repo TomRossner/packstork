@@ -24,18 +24,18 @@ export function PageHeader({
 }) {
   return (
     <header className={cn("flex flex-wrap items-end justify-between gap-x-4 gap-y-3", className)}>
-      <div className={cn("flex min-w-0 items-center gap-3", storbert && "w-full flex-wrap justify-between gap-x-4 gap-y-1 sm:w-auto sm:flex-1 sm:basis-96 sm:flex-nowrap sm:items-end")}>
+      <div className={cn("flex min-w-0 items-center gap-3", storbert && "w-full flex-wrap justify-between gap-x-4 gap-y-1 sm:w-auto sm:flex-1 sm:basis-96 sm:justify-start sm:gap-x-3")}>
         {icon ? (
           <span className="atmo-chip grid size-11 shrink-0 place-items-center rounded-2xl [&_svg]:size-5 [&_svg]:text-atmo-tint">
             {icon}
           </span>
         ) : null}
-        {/* On phones the description goes under the title and Storbert's button, across the whole width. */}
-        <div className={storbert ? "contents min-w-0 sm:block" : "min-w-0"}>
+        {/* Storbert's button shares the title's line, and the description goes under both. */}
+        <div className={storbert ? "contents" : "min-w-0"}>
           <Heading
             className={cn(
               "font-heading font-semibold tracking-tight text-balance",
-              storbert && "min-w-0 flex-1",
+              storbert && "min-w-0 flex-1 sm:flex-initial",
               Heading === "h1" ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
             )}
           >

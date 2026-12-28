@@ -89,12 +89,12 @@ export function StorbertPanel({
           setOpen(true);
         }}
         className={cn(
-          "relative inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-secondary py-1 ps-1 pe-3.5 text-sm font-medium text-secondary-foreground ring-1 ring-primary/15 transition-[box-shadow,transform] duration-200 ease-[var(--ease-spring)] outline-none",
+          "relative inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-secondary py-1 ps-1 pe-3.5 text-sm sm:pe-3 font-medium text-secondary-foreground ring-1 ring-primary/15 transition-[box-shadow,transform] duration-200 ease-[var(--ease-spring)] outline-none",
           "hover:ring-primary/40 focus-visible:ring-4 focus-visible:ring-ring/40 active:scale-95",
         )}
       >
         <span className="relative">
-          {working ? <Storbert face mood="thinking" className="size-9 rounded-full" /> : <StorbertIcon className="size-9 rounded-full" />}
+          {working ? <Storbert face mood="thinking" className="size-9 rounded-full sm:size-7" /> : <StorbertIcon className="size-9 rounded-full sm:size-7" />}
           {ready ? <span className="absolute -end-0.5 -top-0.5 size-3 rounded-full bg-primary ring-2 ring-card" aria-hidden /> : null}
         </span>
         <span className="whitespace-nowrap">{tNav("assistant")}</span>
