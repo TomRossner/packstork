@@ -164,6 +164,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Поездка обновлена",
     body: "{name}: добавлено «{item}» из «Спросить Storbert».",
   },
+  assistantRemoved: {
+    title: "Поездка обновлена",
+    body: "{name} убирает из поездки с помощью Storbert: {removed}.",
+  },
+  assistantSwapped: {
+    title: "Поездка обновлена",
+    body: "{name} меняет поездку с помощью Storbert. Добавлено: {item}. Убрано: {removed}.",
+  },
   taskAdded: {
     title: "Добавлено дело",
     body: "{name}: добавлено «{item}».",

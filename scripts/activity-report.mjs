@@ -38,6 +38,9 @@ await show("Parts of the app opened (once a day per person)", `
 await show("What plans are for", `
   SELECT props->>'purpose' AS purpose, count(*)::int AS started
   FROM "AppEvent" WHERE name = 'planStarted' AND "createdAt" > ${since} GROUP BY 1 ORDER BY 2 DESC`);
+await show("Where people ask Storbert", `
+  SELECT coalesce(props->>'section', 'all') AS section, count(*)::int AS questions, count(DISTINCT "userId")::int AS people
+  FROM "AppEvent" WHERE name = 'assistantAsked' AND "createdAt" > ${since} GROUP BY 1 ORDER BY 2 DESC`);
 await show("Votes on shared plans", `
   SELECT count(DISTINCT "planId")::int AS "plans voted on", count(*)::int AS votes, count(*) FILTER (WHERE "userId" IS NULL)::int AS "by guests"
   FROM "PlanVote" WHERE "createdAt" > ${since} HAVING count(*) > 0`);

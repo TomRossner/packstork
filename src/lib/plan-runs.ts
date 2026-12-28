@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/config";
 import { searchBudgetFor } from "@/lib/allowances";
-import type { TripSnapshot } from "@/lib/assistant";
+import { savedOperations, type TripSnapshot } from "@/lib/assistant";
 import { runAssistant, type AssistantProgress } from "@/lib/assistant-agent";
 import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
@@ -9,6 +9,7 @@ import { linksOnlyOptions, TripBrief, type PlanProgress } from "@/lib/planner";
 import { plannerConfigured, runPlanner } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
 import type { SearchBudget } from "@/lib/search-budget";
+import { storbertSection, type StorbertSection } from "@/lib/storbert-sections";
 
 /*
  * The part of a planner or assistant run that goes on after the page has answered. The actions start it with
@@ -79,22 +80,30 @@ export async function finishPlanRun({ planId, runId, userId, brief, locale }: Pl
   });
 }
 
-export type AssistantRunJob = { requestId: string; runId: string; userId: string; tripId: string; request: string; locale: Locale };
+export type AssistantRunJob = {
+  requestId: string;
+  runId: string;
+  userId: string;
+  tripId: string;
+  request: string;
+  section: StorbertSection | null;
+  locale: Locale;
+};
 
-export async function finishAssistantRun({ requestId, runId, userId, tripId, request, locale }: AssistantRunJob) {
+export async function finishAssistantRun({ requestId, runId, userId, tripId, request, section, locale }: AssistantRunJob) {
   const started = Date.now();
   const [snapshot, budget] = await Promise.all([tripSnapshot(tripId), searchBudgetFor(userId)]);
   const progress = saveProgress<AssistantProgress>(runId, budget);
   const result = snapshot
-    ? await runAssistant(snapshot, request, locale, budget, progress.report).finally(progress.stop)
+    ? await runAssistant(snapshot, request, section, locale, budget, progress.report).finally(progress.stop)
     : { proposal: null, toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "Trip not found" };
   await progress.stop();
   await prisma.$transaction([
     prisma.planRun.update({ where: { id: runId }, data: finished(result, budget, started) }),
     prisma.assistantRequest.update({
       where: { id: requestId },
-      data: result.proposal
-        ? { status: "READY", summary: result.proposal.summary, operations: result.proposal.operations }
+      data: result.proposal && snapshot
+        ? { status: "READY", summary: result.proposal.summary, operations: savedOperations(result.proposal.operations, snapshot) }
         : { status: "FAILED", summary: null },
     }),
   ]);
@@ -133,6 +142,7 @@ export async function resumeRuns() {
                 userId: run.userId,
                 tripId: run.request!.tripId,
                 request: run.request!.request,
+                section: storbertSection(run.request!.section),
                 locale: run.request!.locale as Locale,
               })
           : null;
@@ -156,21 +166,53 @@ export async function resumeRuns() {
 const wallClock = (date: Date) => date.toISOString().slice(0, 16);
 const dateOnly = (date: Date) => date.toISOString().slice(0, 10);
 
-/** The trip as the assistant reads it. Counts of travelers only: no names or emails go to the model. */
+const cost = { expense: { select: { amount: true, currency: true } } } as const;
+type Bookable = {
+  id: string;
+  status: string;
+  expenseId: string | null;
+  expense: { amount: Prisma.Decimal; currency: string } | null;
+  priceEstimate: Prisma.Decimal | null;
+  priceCurrency: string | null;
+};
+/** Only an idea without a cost may be replaced or removed, so only that gets an id. applyAssistantChanges checks again. */
+const ideaId = (item: Bookable) => (item.status === "IDEA" && !item.expenseId ? item.id : null);
+const priceOf = (item: Bookable) =>
+  item.expense
+    ? { amount: Number(item.expense.amount), currency: item.expense.currency }
+    : item.priceEstimate && item.priceCurrency
+      ? { amount: Number(item.priceEstimate), currency: item.priceCurrency }
+      : null;
+
+/**
+ * The trip as the assistant reads it. Counts of travelers only: no names or emails go to the model, and nothing
+ * only one traveler can see (their bags, documents, policy details), since the whole trip sees the answers.
+ */
 export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null> {
   const trip = await prisma.trip.findUnique({
     where: { id: tripId },
     include: {
-      destinations: { orderBy: [{ startDate: "asc" }, { sortOrder: "asc" }], include: { activities: true } },
-      flights: { orderBy: { departAt: "asc" } },
-      stays: { orderBy: { checkIn: "asc" } },
-      transports: { orderBy: { departAt: "asc" } },
-      scheduleItems: { where: { kind: "TRANSFER" }, orderBy: { startAt: "asc" } },
+      destinations: {
+        orderBy: [{ startDate: "asc" }, { sortOrder: "asc" }],
+        include: { activities: true, weatherDays: { orderBy: { date: "asc" }, take: 16 } },
+      },
+      flights: { orderBy: { departAt: "asc" }, include: cost },
+      stays: { orderBy: { checkIn: "asc" }, include: cost },
+      transports: { orderBy: { departAt: "asc" }, include: cost },
+      scheduleItems: { orderBy: { startAt: "asc" }, take: 100 },
       tasks: { orderBy: { sortOrder: "asc" }, take: 60 },
-      _count: { select: { policies: true, members: { where: { status: "ACCEPTED" } } } },
+      sharedPackingItems: { orderBy: { sortOrder: "asc" }, take: 150 },
+      budgetTables: { orderBy: { sortOrder: "asc" }, include: { rows: { orderBy: { sortOrder: "asc" }, take: 60 } } },
+      policies: { select: { type: true, startDate: true, endDate: true, userId: true } },
+      _count: { select: { members: { where: { status: "ACCEPTED" } } } },
     },
   });
   if (!trip) return null;
+  const spent = await prisma.expense.groupBy({
+    by: ["category"],
+    where: { tripId, category: { not: "SETTLEMENT" }, OR: [{ phase: "ACTUAL" }, { paid: true }] },
+    _sum: { amountInBase: true },
+  });
   return {
     name: trip.name,
     startDate: dateOnly(trip.startDate),
@@ -180,6 +222,7 @@ export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null>
     purpose: trip.purpose,
     destinations: trip.destinations.map((place) => ({ name: place.name, startDate: dateOnly(place.startDate), endDate: dateOnly(place.endDate) })),
     flights: trip.flights.map((flight) => ({
+      id: ideaId(flight),
       flightNumber: flight.flightNumber,
       airline: flight.airline,
       fromAirport: flight.fromAirport,
@@ -187,9 +230,18 @@ export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null>
       departAt: wallClock(flight.departAt),
       arriveAt: wallClock(flight.arriveAt),
       booked: flight.status === "BOOKED",
+      price: priceOf(flight),
     })),
-    stays: trip.stays.map((stay) => ({ name: stay.name, checkIn: wallClock(stay.checkIn), checkOut: wallClock(stay.checkOut), booked: stay.status === "BOOKED" })),
+    stays: trip.stays.map((stay) => ({
+      id: ideaId(stay),
+      name: stay.name,
+      checkIn: wallClock(stay.checkIn),
+      checkOut: wallClock(stay.checkOut),
+      booked: stay.status === "BOOKED",
+      price: priceOf(stay),
+    })),
     transports: trip.transports.map((ride) => ({
+      id: ideaId(ride),
       mode: ride.mode,
       operator: ride.operator,
       fromName: ride.fromName,
@@ -197,12 +249,34 @@ export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null>
       departAt: wallClock(ride.departAt),
       arriveAt: wallClock(ride.arriveAt),
       booked: ride.status === "BOOKED",
+      price: priceOf(ride),
     })),
-    transfers: trip.scheduleItems.map((item) => ({ title: item.title, startAt: wallClock(item.startAt) })),
+    plans: trip.scheduleItems.map((item) => ({ id: item.id, kind: item.kind, title: item.title, startAt: wallClock(item.startAt) })),
     activities: trip.destinations.flatMap((place) =>
-      place.activities.map((activity) => ({ title: activity.title, destination: place.name, startAt: activity.startAt ? wallClock(activity.startAt) : null })),
+      place.activities.map((activity) => ({
+        id: activity.expenseId ? null : activity.id,
+        title: activity.title,
+        destination: place.name,
+        startAt: activity.startAt ? wallClock(activity.startAt) : null,
+      })),
     ),
-    tasks: trip.tasks.map((task) => task.title),
-    insurancePolicies: trip._count.policies,
+    tasks: trip.tasks.map(({ id, title, daysBefore, forEveryone }) => ({ id, title, daysBefore, forEveryone })),
+    sharedPacking: trip.sharedPackingItems.map(({ id, name, category, quantity }) => ({ id, name, category, quantity })),
+    budget: trip.budgetTables.flatMap((table) =>
+      table.rows.map((row) => ({ id: row.expenseId ? null : row.id, kind: table.kind, label: row.label, amount: Number(row.amount), currency: table.currency })),
+    ),
+    spent: spent.map((row) => ({ category: row.category, amount: Number(row._sum.amountInBase ?? 0) })),
+    insurance: trip.policies.map((policy) => ({ type: policy.type, startDate: dateOnly(policy.startDate), endDate: dateOnly(policy.endDate) })),
+    travelersInsured: new Set(trip.policies.map((policy) => policy.userId)).size,
+    weather: trip.destinations.flatMap((place) =>
+      place.weatherDays.map((weather) => ({
+        place: place.name,
+        date: dateOnly(weather.date),
+        minC: Math.round(weather.tempMin),
+        maxC: Math.round(weather.tempMax),
+        rainMm: Math.round(weather.precipitation),
+        condition: weather.condition,
+      })),
+    ),
   };
 }

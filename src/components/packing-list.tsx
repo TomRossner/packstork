@@ -129,6 +129,7 @@ export function PackingBoard({
   closet,
   sharedItems,
   travelers,
+  storbert,
   dev = false,
 }: {
   tripId: string;
@@ -136,6 +137,8 @@ export function PackingBoard({
   closet: ClosetOption[];
   sharedItems: SharedListItem[];
   travelers: SharedTraveler[];
+  /** Storbert's button for this section, or null when the AI isn't set up. */
+  storbert: React.ReactNode;
   dev?: boolean;
 }) {
   const t = useT("packing");
@@ -165,6 +168,7 @@ export function PackingBoard({
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
+        storbert={storbert}
         actions={
           <div className="flex w-full items-center gap-3 sm:w-auto">
             {total > 0 ? (

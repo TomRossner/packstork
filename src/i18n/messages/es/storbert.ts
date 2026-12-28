@@ -35,16 +35,64 @@ const storbert: Translation<Messages["storbert"]> = {
     fixing: "Hay un detalle que no cuadra. Lo estoy corrigiendo.",
   },
   found: "Esto es lo que encontré. Compara los planes y elige el que más te guste.",
-  added: "¡Añadido a tu viaje!",
+  added: "¡Tu viaje está actualizado!",
   next: {
     title: "¿Planeas otro viaje?",
     body: "Dime tus fechas y tu presupuesto, y te sugeriré planes para comparar.",
   },
   empty: {
     button: "Pide ideas a Storbert",
-    stays: "Busca dónde dormir las noches que aún no tienen alojamiento.",
-    schedule: "Sugiere algunas cosas que hacer en este viaje.",
-    todos: "¿Qué deberíamos dejar hecho antes de este viaje?",
+  },
+  panel: {
+    title: "Pregunta a Storbert sobre esta sección",
+    all: "Todas las preguntas y respuestas",
+    ready: "Storbert tiene una respuesta",
+    working: "Storbert está en ello",
+    askedIn: "Preguntado en {section}",
+  },
+  sections: {
+    stays: {
+      hint: "Puedo buscar alojamiento o cambiar una idea por otra mejor.",
+      ask1: "Busca dónde dormir las noches que aún no tienen alojamiento.",
+      ask2: "Cambia los alojamientos sin reservar por otros más baratos.",
+      ask3: "¿Nuestros alojamientos están cerca de lo que vamos a hacer?",
+    },
+    schedule: {
+      hint: "Puedo llenar un día libre o cambiar algo que ya no encaja.",
+      ask1: "Sugiere algunas cosas que hacer en este viaje.",
+      ask2: "Puede que llueva: cambia un plan al aire libre por algo bajo techo.",
+      ask3: "¿Cómo llegamos del aeropuerto al alojamiento?",
+    },
+    map: {
+      hint: "Puedo sugerir lugares que añadir y qué hacer en cada uno.",
+      ask1: "Sugiere un lugar que merezca la pena añadir a este viaje.",
+      ask2: "¿Qué merece la pena ver cerca de nuestros alojamientos?",
+      ask3: "¿Hay paradas demasiado lejos entre sí?",
+    },
+    packing: {
+      hint: "Puedo añadir cosas a la lista compartida o quitar lo que no haga falta. No veo las maletas de nadie.",
+      ask1: "¿Qué debería haber en la lista de equipaje compartida?",
+      ask2: "¿Qué necesitamos para el tiempo que hará allí?",
+      ask3: "Quita lo que no vamos a necesitar.",
+    },
+    money: {
+      hint: "Puedo completar el presupuesto y buscar dónde ahorrar. Veo totales, no quién pagó.",
+      ask1: "¿Qué falta en nuestro presupuesto?",
+      ask2: "¿Dónde podemos ahorrar?",
+      ask3: "¿Cuánto deberíamos prever para comida?",
+    },
+    insurance: {
+      hint: "Puedo explicar qué cobertura buscar. No puedo leer tus pólizas, así que confirma los detalles con la aseguradora.",
+      ask1: "¿Qué debería cubrir nuestro seguro en este viaje?",
+      ask2: "¿Nuestras pólizas cubren todas las fechas del viaje?",
+      ask3: "¿Cuánto nos costaría más o menos un seguro?",
+    },
+    todos: {
+      hint: "Puedo sugerir qué resolver antes de salir y quitar lo que ya no haga falta.",
+      ask1: "¿Qué deberíamos dejar hecho antes de este viaje?",
+      ask2: "¿Qué hay que reservar con tiempo?",
+      ask3: "Quita los pendientes que ya no necesitamos.",
+    },
   },
 };
 

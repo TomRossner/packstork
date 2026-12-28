@@ -2,7 +2,9 @@ import { cookies } from "next/headers";
 import { CalendarDays } from "lucide-react";
 import { AddPlanButton, AddPlanProvider } from "@/components/add-plan";
 import { AirlineLogo } from "@/components/airline-logo";
-import { AskStorbertLink } from "@/components/ask-storbert-link";
+import { SectionStorbert } from "@/components/section-storbert";
+import { AskStorbertButton } from "@/components/storbert-panel";
+import { plannerConfigured } from "@/lib/planner-agent";
 import { BookingStatus } from "@/components/booking-status";
 import { bookingIdeaOf } from "@/lib/booking";
 import { EmptyState } from "@/components/empty-state";
@@ -270,6 +272,7 @@ export default async function SchedulePage({
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
+        storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="schedule" /> : null}
         actions={
           <PlanForm
             tripId={tripId}
@@ -296,7 +299,7 @@ export default async function SchedulePage({
           title={t("page.emptyTitle")}
           compact
           storbert
-          action={<AskStorbertLink tripId={tripId} topic="schedule" />}
+          action={plannerConfigured() ? <AskStorbertButton section="schedule" /> : undefined}
         >
           {t("page.emptyBody")}
         </EmptyState>

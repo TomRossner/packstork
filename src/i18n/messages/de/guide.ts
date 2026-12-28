@@ -133,8 +133,10 @@ const guide: Translation<Messages["guide"]> = {
         title: "Frag Storbert",
         body: "Ein Assistent für die Reise: Frag nach einer günstigeren Unterkunft, einem Tagesausflug oder einer Fahrt zum Flughafen, und füge die Änderungen hinzu, die dir gefallen.",
         p1: "Was fehlt zeigt Nächte ohne Unterkunft, Flüge ohne Weg zum oder vom Flughafen, Ideen, die kurz vor der Reise noch nicht gebucht sind, und fehlende Versicherung. Dafür braucht es keine KI.",
-        p2: "Frag in deinen eigenen Worten. Storbert liest Orte, Daten und Buchungen der Reise (nie Namen oder E-Mails), sucht, wenn er kann, und schlägt Änderungen mit Preisen und Links vor.",
-        p3: "Nichts ändert sich, bis jemand von der Reise die Änderungen ankreuzt und hinzufügt. Sie kommen als Noch nicht gebucht an, und alle bekommen eine Benachrichtigung.",
+        p2: "Frag in deinen eigenen Worten. Storbert liest Pläne, Buchungen, Budget, To-dos und die gemeinsame Packliste der Reise (nie Namen oder E-Mails der Reisenden), sucht, wenn er kann, und schlägt Änderungen mit Preisen und Links vor.",
+        p3: "Nichts ändert sich, bis jemand von der Reise die Änderungen ankreuzt und ihnen zustimmt. Neue Buchungen kommen als Noch nicht gebucht an, und alle bekommen eine Benachrichtigung.",
+        p4: "Die wichtigsten Bereiche haben neben dem Titel einen Storbert-Knopf: Unterkünfte, Zeitplan, Karte, Packen, Geld, Versicherung und To-dos. Er weiß, wo du gerade bist, und antwortet direkt dort.",
+        p5: "Er kann auch vorschlagen, etwas zu ersetzen oder zu entfernen. Was gebucht ist oder Kosten hat, fasst er nie an, und du siehst vor dem Zustimmen, was wegfällt. Die eigenen Taschen bleiben privat: Er sieht nur die gemeinsame Packliste.",
       },
       money: {
         title: "Geld",

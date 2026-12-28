@@ -130,8 +130,10 @@ const guide = {
         title: "Ask Storbert",
         body: "An assistant for the trip: ask for a cheaper stay, a day trip or a ride to the airport, and add the changes you like.",
         p1: "What's missing lists nights with no stay, flights with no way to or from the airport, ideas still not booked close to the trip, and no insurance. It needs no AI.",
-        p2: "Ask in your own words. Storbert reads the trip's places, dates and bookings (never names or emails), searches when he can, and suggests changes with prices and links.",
-        p3: "Nothing changes until someone on the trip ticks the changes and adds them. They arrive as Not booked yet, and everyone gets a notice.",
+        p2: "Ask in your own words. Storbert reads the trip's plans, bookings, budget, to-dos and shared packing list (never travelers' names or emails), searches when he can, and suggests changes with prices and links.",
+        p3: "Nothing changes until someone on the trip ticks the changes and approves them. New bookings arrive as Not booked yet, and everyone gets a notice.",
+        p4: "Every main section has a Storbert button next to its title: Stays, Schedule, Map, Packing, Money, Insurance and To-dos. He knows which one you're in and answers right there.",
+        p5: "He can also suggest replacing or removing something. He never touches what's booked or has a cost, and you see what goes before you approve it. Everyone's own bags stay private: he only sees the shared packing list.",
       },
       money: {
         title: "Money",

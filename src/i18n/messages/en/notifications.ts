@@ -155,6 +155,14 @@ const notifications = {
     title: "Trip updated",
     body: "{name} added {item} from Ask Storbert.",
   },
+  assistantRemoved: {
+    title: "Trip updated",
+    body: "{name} removed {removed} with Ask Storbert.",
+  },
+  assistantSwapped: {
+    title: "Trip updated",
+    body: "{name} added {item} and removed {removed} with Ask Storbert.",
+  },
   taskAdded: {
     title: "To-do added",
     body: "{name} added {item}.",

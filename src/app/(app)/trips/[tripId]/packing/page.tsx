@@ -1,4 +1,6 @@
 import { PackingBoard } from "@/components/packing-list";
+import { SectionStorbert } from "@/components/section-storbert";
+import { plannerConfigured } from "@/lib/planner-agent";
 import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
@@ -55,6 +57,7 @@ export default async function PackingPage({ params }: { params: Promise<{ tripId
   return (
     <PackingBoard
       tripId={tripId}
+      storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="packing" /> : null}
       bags={bags.map((bag) => ({
         id: bag.id,
         name: bag.name,

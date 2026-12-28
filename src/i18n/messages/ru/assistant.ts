@@ -3,7 +3,7 @@ import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
   title: "Спросить Storbert",
-  description: "Попросите изменить поездку. Storbert предложит изменения, и ничего не поменяется, пока вы их не добавите.",
+  description: "Попросите что-то изменить в этой поездке. Storbert предложит варианты, и ничего не изменится, пока вы их не одобрите.",
   missing: {
     title: "Чего не хватает",
     none: "Явных пробелов нет.",
@@ -31,7 +31,7 @@ const assistant: Translation<Messages["assistant"]> = {
     submit: "Спросить",
     sending: "Спрашиваем…",
     notConfigured: "Storbert нужно подключение к ИИ, а на этом сервере оно не настроено.",
-    privacy: "Packstork отправляет ИИ места, даты и брони поездки, без имён и email участников.",
+    privacy: "Packstork отправляет ИИ планы, брони, бюджет, дела и общий список вещей поездки, без имён и email участников.",
   },
   requests: {
     title: "Предложения",
@@ -51,8 +51,12 @@ const assistant: Translation<Messages["assistant"]> = {
     addActivity: "Занятие",
     addTask: "Дело",
     addBudgetRow: "Бюджет",
-    added: "Добавлено",
-    notBooked: "Добавлено как ещё не забронированное",
+    addDestination: "Место",
+    addPackingItem: "Общий список вещей",
+    removeItem: "Убрать",
+    replaces: "Вместо: {item}",
+    quantity: "{count} на человека",
+    added: "Готово",
     due: {
       one: "Срок: за {count} день до поездки",
       few: "Срок: за {count} дня до поездки",
@@ -65,13 +69,14 @@ const assistant: Translation<Messages["assistant"]> = {
   },
   actions: {
     add: {
-      one: "Добавить {count} изменение в поездку",
-      few: "Добавить {count} изменения в поездку",
-      many: "Добавить {count} изменений в поездку",
-      other: "Добавить {count} изменения в поездку",
+      one: "Внести {count} изменение",
+      few: "Внести {count} изменения",
+      many: "Внести {count} изменений",
+      other: "Внести {count} изменения",
     },
+    removes: "Будет убрано из поездки: {items}.",
     dismiss: "Отклонить",
-    adviceOnly: "Добавлять нечего: в этом ответе только советы.",
+    adviceOnly: "Менять нечего: в этом ответе только советы.",
   },
   errors: {
     empty: "Сначала напишите, что вам нужно.",
@@ -81,7 +86,9 @@ const assistant: Translation<Messages["assistant"]> = {
     notFound: "Этого предложения больше нет.",
     notReady: "Это предложение ещё не готово.",
     nothingChosen: "Выберите хотя бы одно изменение.",
-    applyFailed: "Не удалось добавить изменения. Ничего не изменилось.",
+    applyFailed: "Не удалось внести изменения. Ничего не изменилось.",
+    changed: "«{item}» уже забронировано или получило стоимость после предложения Storbert, поэтому ничего не изменилось. Если нужно, уберите вручную.",
+    place: "Не удалось найти на карте: {item}. Добавьте место вручную в разделе «Карта».",
     generic: "Что-то пошло не так. Попробуйте ещё раз.",
   },
 };

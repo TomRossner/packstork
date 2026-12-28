@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AssistantProposal, operationProblems, tripGaps, type TripSnapshot } from "./assistant.ts";
+import { AssistantProposal, operationProblems, proposalProblems, removableItems, SavedOperation, savedOperations, tripGaps, type TripSnapshot } from "./assistant.ts";
 
 const trip: TripSnapshot = {
   name: "Tignes week",
@@ -11,15 +11,20 @@ const trip: TripSnapshot = {
   purpose: "ski",
   destinations: [{ name: "Tignes", startDate: "2027-03-13", endDate: "2027-03-20" }],
   flights: [
-    { flightNumber: "LY345", airline: "El Al", fromAirport: "TLV", toAirport: "GVA", departAt: "2027-03-13T05:50", arriveAt: "2027-03-13T09:25", booked: true },
-    { flightNumber: "LY346", airline: "El Al", fromAirport: "GVA", toAirport: "TLV", departAt: "2027-03-20T10:25", arriveAt: "2027-03-20T15:30", booked: false },
+    { id: null, price: null, flightNumber: "LY345", airline: "El Al", fromAirport: "TLV", toAirport: "GVA", departAt: "2027-03-13T05:50", arriveAt: "2027-03-13T09:25", booked: true },
+    { id: "f2", price: null, flightNumber: "LY346", airline: "El Al", fromAirport: "GVA", toAirport: "TLV", departAt: "2027-03-20T10:25", arriveAt: "2027-03-20T15:30", booked: false },
   ],
-  stays: [{ name: "Résidence Le Lac", checkIn: "2027-03-13T16:00", checkOut: "2027-03-17T10:00", booked: true }],
-  transports: [{ mode: "BUS", operator: "Alpine Fleet", fromName: "Geneva Airport", toName: "Tignes", departAt: "2027-03-13T11:00", arriveAt: "2027-03-13T14:00", booked: true }],
-  transfers: [],
+  stays: [{ id: null, price: { amount: 900, currency: "EUR" }, name: "Résidence Le Lac", checkIn: "2027-03-13T16:00", checkOut: "2027-03-17T10:00", booked: true }],
+  transports: [{ id: null, price: null, mode: "BUS", operator: "Alpine Fleet", fromName: "Geneva Airport", toName: "Tignes", departAt: "2027-03-13T11:00", arriveAt: "2027-03-13T14:00", booked: true }],
+  plans: [],
   activities: [],
   tasks: [],
-  insurancePolicies: 0,
+  sharedPacking: [],
+  budget: [],
+  spent: [],
+  insurance: [],
+  travelersInsured: 0,
+  weather: [],
 };
 
 test("what are we missing: uncovered nights, a ride to the airport, unbooked ideas, insurance", () => {
@@ -59,4 +64,39 @@ test("a proposal's changes must fit the trip", () => {
   assert.match(operationProblems(proposal.operations[1], trip).join(" "), /isn't one of the trip's destinations/);
   assert.equal(operationProblems(proposal.operations[2], trip).length, 3);
   assert.throws(() => AssistantProposal.parse({ summary: "x".repeat(20), operations: [{ op: "addStay", name: "A", url: "javascript:alert(1)" }] }));
+});
+
+const full: TripSnapshot = {
+  ...trip,
+  stays: [...trip.stays, { id: "s2", name: "Hotel Levanna", checkIn: "2027-03-17T16:00", checkOut: "2027-03-20T10:00", booked: false, price: null }],
+  activities: [
+    { id: "a1", title: "Snowshoe walk", destination: "Tignes", startAt: "2027-03-18T10:00" },
+    { id: null, title: "Paid spa day", destination: "Tignes", startAt: null },
+  ],
+  sharedPacking: [{ id: "p1", name: "Sunscreen", category: "TOILETRIES", quantity: 1 }],
+};
+const swap = { op: "addStay", name: "Chalet Neige", checkIn: "2027-03-17T16:00", checkOut: "2027-03-20T10:00", url: "https://example.com/chalet", price: null, why: "Cheaper, same village.", replaces: "s2" } as const;
+
+test("only what isn't booked and has no cost can be replaced or removed", () => {
+  assert.deepEqual(removableItems(full).map((item) => item.id), ["s2", "f2", "a1", "p1"]);
+  assert.deepEqual(proposalProblems([swap, { op: "removeItem", item: "a1", why: "Rain is coming." }], full), []);
+  // Unknown ids, the wrong kind, and two changes taking out the same thing.
+  assert.match(proposalProblems([{ op: "removeItem", item: "nope", why: "Not needed." }], full).join(), /isn't the id/);
+  assert.match(proposalProblems([{ ...swap, replaces: "a1" }], full).join(), /can't replace a activity/);
+  assert.match(proposalProblems([swap, { op: "removeItem", item: "s2", why: "Too far." }], full).join(), /already replaced or removed/);
+});
+
+test("a kept change carries the name of what it takes out, and older ones still read", () => {
+  const saved = savedOperations([swap, { op: "addPackingItem", name: "Hand warmers", category: "ACCESSORIES", quantity: 2 }], full);
+  assert.deepEqual(saved[0].target, { kind: "stay", id: "s2", name: "Hotel Levanna" });
+  assert.equal(saved[1].target, undefined);
+  assert.deepEqual(SavedOperation.array().parse(JSON.parse(JSON.stringify(saved))), saved);
+  assert.ok(SavedOperation.safeParse({ op: "addTask", title: "Buy adapters", daysBefore: 7, forEveryone: true }).success);
+});
+
+test("new places stay inside the trip, and the shared list gets nothing twice", () => {
+  const place = { op: "addDestination", name: "Annecy", country: "France", startDate: "2027-03-19", endDate: "2027-03-20", why: "On the way back." } as const;
+  assert.deepEqual(operationProblems(place, full), []);
+  assert.equal(operationProblems({ ...place, name: "tignes", endDate: "2027-03-25" }, full).length, 2);
+  assert.match(operationProblems({ op: "addPackingItem", name: "sunscreen", category: "HEALTH", quantity: 1 }, full).join(), /already on the shared packing list/);
 });

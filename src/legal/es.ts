@@ -85,7 +85,7 @@ const es: LegalText = {
         body: [
           [
             "<b>Leer archivos:</b> cuando añades un documento de identidad, una póliza de seguro, un recibo o una foto de ropa, el archivo completo puede enviarse a un modelo de IA para rellenar el formulario por ti. Eso incluye los pasaportes escaneados. Lo mismo ocurre con una hoja de presupuesto que importes.",
-            "<b>Planificar:</b> cuando Storbert planea un viaje, la IA recibe el viaje que describes. Cuando preguntas a Storbert por un viaje, recibe tu pregunta y los planes del viaje, con el número de viajeros pero sin sus nombres ni correos.",
+            "<b>Planificar:</b> cuando Storbert planea un viaje, la IA recibe el viaje que describes. Cuando preguntas a Storbert por un viaje, recibe tu pregunta y los lugares, fechas, planes, reservas y precios del viaje, el tiempo, los pendientes, la lista de equipaje compartida, el presupuesto, los totales gastados por categoría y los tipos y fechas de los seguros. Recibe el número de viajeros pero no sus nombres ni correos, salvo que alguien los haya escrito en un título. No recibe las maletas, los documentos ni los detalles de las pólizas de nadie.",
             "<b>Hacer la maleta:</b> las sugerencias de ropa usan la lista de tu armario, el tiempo y tus planes.",
           ],
           "La IA solo rellena formularios y hace sugerencias. Tú decides qué guardar, y no toma decisiones sobre ti.",

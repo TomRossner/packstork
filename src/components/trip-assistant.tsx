@@ -5,21 +5,35 @@ import { useRouter } from "next/navigation";
 import { Check, Loader2, Send } from "lucide-react";
 import { Storbert } from "@/components/storbert";
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n/client";
+import { useLocale, useT } from "@/i18n/client";
 import { applyAssistantChanges, askAssistant, discardAssistantRequest } from "@/lib/actions/assistant";
+import { isolateName } from "@/lib/bidi";
+import type { StorbertSection } from "@/lib/storbert-sections";
 
-/** Refreshes the page while an answer is being written. */
-export function AssistantPoller() {
+/** Refreshes the page while an answer is being written, `every` so many milliseconds. */
+export function AssistantPoller({ every = 2000 }: { every?: number }) {
   const router = useRouter();
   useEffect(() => {
-    const timer = window.setInterval(() => router.refresh(), 2000);
+    const timer = window.setInterval(() => router.refresh(), every);
     return () => window.clearInterval(timer);
-  }, [router]);
+  }, [router, every]);
   return null;
 }
 
-/** The question box, with examples to start from. `prefill` sets the text from outside ("Ask Storbert to fill these"). */
-export function AskAssistantForm({ tripId, disabled, initialText = "" }: { tripId: string; disabled: boolean; initialText?: string }) {
+/** The question box, with examples to start from. `section` is the trip section it's asked from, when it's in one. */
+export function AskAssistantForm({
+  tripId,
+  section,
+  examples,
+  disabled = false,
+  initialText = "",
+}: {
+  tripId: string;
+  section?: StorbertSection;
+  examples: string[];
+  disabled?: boolean;
+  initialText?: string;
+}) {
   const t = useT("assistant");
   const [text, setText] = useState(initialText);
   const [state, action, pending] = useActionState(async (previous: unknown, formData: FormData) => {
@@ -37,9 +51,9 @@ export function AskAssistantForm({ tripId, disabled, initialText = "" }: { tripI
     window.addEventListener("assistant:prefill", fill);
     return () => window.removeEventListener("assistant:prefill", fill);
   }, []);
-  const examples = [t("ask.example1"), t("ask.example2"), t("ask.example3"), t("ask.example4")];
   return (
     <form action={action} className="grid gap-3">
+      {section ? <input type="hidden" name="section" value={section} /> : null}
       <label htmlFor="assistant-request" className="text-sm font-medium">
         {t("ask.label")}
       </label>
@@ -56,7 +70,7 @@ export function AskAssistantForm({ tripId, disabled, initialText = "" }: { tripI
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) event.currentTarget.form?.requestSubmit();
         }}
-        placeholder={t("ask.placeholder")}
+        placeholder={section ? examples[0] : t("ask.placeholder")}
         className="w-full resize-y rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
       />
       <div className="flex flex-wrap items-center gap-2">
@@ -70,7 +84,7 @@ export function AskAssistantForm({ tripId, disabled, initialText = "" }: { tripI
               setText(example);
               box.current?.focus();
             }}
-            className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+            className="rounded-full border px-2.5 py-1 text-start text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
           >
             {example}
           </button>
@@ -110,14 +124,27 @@ export function PrefillButton({ text, children }: { text: string; children: Reac
 
 /**
  * The tick boxes of a proposal's changes and its two buttons. The changes are rendered by the page
- * (`items`, in order); already added ones show as added and can't be ticked.
+ * (`items`, in order); already added ones show as added and can't be ticked. `removes` names what each change
+ * takes out of the trip, if anything, so the buttons can say it before anyone agrees.
  */
-export function ProposalChanges({ requestId, items, applied }: { requestId: string; items: React.ReactNode[]; applied: number[] }) {
+export function ProposalChanges({
+  requestId,
+  items,
+  applied,
+  removes,
+}: {
+  requestId: string;
+  items: React.ReactNode[];
+  applied: number[];
+  removes: (string | null)[];
+}) {
   const t = useT("assistant");
+  const locale = useLocale();
   const open = items.map((_, index) => index).filter((index) => !applied.includes(index));
   const [ticked, setChosen] = useState<number[]>(open);
   // Changes added since the boxes were ticked drop out of the choice.
   const chosen = ticked.filter((index) => open.includes(index));
+  const leaving = chosen.flatMap((index) => (removes[index] ? [isolateName(removes[index])] : []));
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
@@ -169,6 +196,11 @@ export function ProposalChanges({ requestId, items, applied }: { requestId: stri
           );
         })}
       </ul>
+      {leaving.length > 0 ? (
+        <p className="text-sm font-medium text-destructive">
+          {t("actions.removes", { items: new Intl.ListFormat(locale, { type: "conjunction" }).format(leaving) })}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {open.length > 0 ? (
           <Button variant="cta" disabled={pending || chosen.length === 0} onClick={() => run(() => applyAssistantChanges(requestId, chosen), true)}>
