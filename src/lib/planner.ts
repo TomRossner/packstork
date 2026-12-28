@@ -143,6 +143,15 @@ export const PlanOption = z.object({
 });
 export type PlanOption = z.infer<typeof PlanOption>;
 
+/** Where most of the plan's nights are: a first night by the airport doesn't make the trip about the airport. */
+export function mainPlace(option: Pick<PlanOption, "places">): string {
+  const nights = (place: PlanOption["places"][number]) => nightsBetween(place.startDate, place.endDate);
+  return option.places.reduce((main, place) => (nights(place) > nights(main) ? place : main)).name;
+}
+
+/** Cheapest tier first, in whatever order the agent saved them. */
+export const byTier = (a: PlanOption, b: PlanOption) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier);
+
 const linePrice = PlanLine.shape.price.unwrap();
 /**
  * A plan as the agent sends it: each child's price comes with the child's age. Saved plans list them in the

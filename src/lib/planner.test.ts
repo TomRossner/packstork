@@ -14,6 +14,8 @@ import {
   optionToTrip,
   PlanOption,
   fromPlanned,
+  mainPlace,
+  byTier,
   TripBrief,
   type PlanLine,
   withPropertyLinks,
@@ -244,6 +246,17 @@ test("a price per person must say what each child pays", () => {
   assert.match(optionProblems(option([total, lines[1]]), family).join(" "), /price it per person/);
   const good = { ...lines[0], price: { ...lines[0].price!, children: [0, 120] } };
   assert.deepEqual(optionProblems(option([good, lines[1]]), family), []);
+});
+
+test("a plan is named after where most of its nights are, and the cheapest tier comes first", () => {
+  const places = [
+    { name: "Lyon Airport", startDate: "2027-03-13", endDate: "2027-03-14" },
+    { name: "Alpe d'Huez", startDate: "2027-03-14", endDate: "2027-03-20" },
+  ];
+  assert.equal(mainPlace({ places }), "Alpe d'Huez");
+  const one = option([flight("2027-01-10T07:00", "2027-01-10T09:30")]);
+  const tiers = (["balanced", "comfort", "budget"] as const).map((tier) => ({ ...one, tier }));
+  assert.deepEqual(tiers.sort(byTier).map(({ tier }) => tier), ["budget", "balanced", "comfort"]);
 });
 
 test("each child's price follows the child's age, in whatever order the agent lists them", () => {

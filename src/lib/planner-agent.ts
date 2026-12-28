@@ -18,7 +18,9 @@ import {
   pickBookingPage,
   planSummary,
   PlannedOption,
+  byTier,
   fromPlanned,
+  mainPlace,
   type PlanOption,
   travelerCount,
   wantsOf,
@@ -34,7 +36,9 @@ import type { SearchBudget } from "@/lib/search-budget";
 /** Replies at the start of a run that may make several lookups at once. */
 const LOOKUP_STEPS = 3;
 /** The default planner model: it needs multi-step tool calls, which the gateway's Gemini models can't do. */
-export const DEFAULT_PLANNER_MODEL = "claude-sonnet-5-5";
+export const DEFAULT_PLANNER_MODEL = "claude-sonnet-5-6";
+/** How much the model thinks, for plans and Ask Packstork. Medium found as many real prices as high, and faster (test briefs, December 2026). */
+export const PLANNER_EFFORT = "medium";
 /** Searches one run may make, so a run's cost has a ceiling. */
 const MAX_SEARCHES = 12;
 /**
@@ -290,7 +294,7 @@ async function runForPlace(
         if (option.tier === "custom") problems.push('tier must be "budget", "balanced" or "comfort".');
         // With no place in the brief, three places to choose from say more than three ways to see one.
         const taken = place ? undefined : run.options.find((other) => other.tier !== option.tier && samePlace(other, option));
-        if (taken) problems.push(`${taken.places[0].name} is already the ${taken.tier} option: plan a different place.`);
+        if (taken) problems.push(`${mainPlace(taken)} is already the ${taken.tier} option: plan a different place.`);
         if (problems.length > 0) {
           report({ stage: "fixing" });
           return { ok: false as const, problems };
@@ -301,6 +305,7 @@ async function runForPlace(
         const at = run.options.findIndex((existing) => existing.tier === option.tier && option.tier !== "custom");
         if (at >= 0) run.options[at] = saved;
         else if (run.options.length < 3) run.options.push(saved);
+        run.options.sort(byTier);
         if (last || run.options.length >= 3) done = true;
         report({ stage: "writing", plans: run.options.map(planSummary) });
         return { ok: true as const, saved: run.options.length };
@@ -325,9 +330,9 @@ async function runForPlace(
     // One tool call per reply once plans are being saved, so each shows on the waiting screen as soon as it is
     // done: the gateway sends a tool call in one piece. The lookups before that run side by side, because every
     // reply sends the whole conversation again. The cache makes what is sent again cost a tenth.
-    // A lower effort is much faster, but then far fewer prices come from pages (test briefs, December 2026).
+    // Changing the effort partway through a run would lose the cache.
     prepareStep: ({ stepNumber }) => ({
-      providerOptions: { anthropic: { disableParallelToolUse: stepNumber >= LOOKUP_STEPS || run.options.length > 0, cacheControl: { type: "ephemeral" } } },
+      providerOptions: { anthropic: { disableParallelToolUse: stepNumber >= LOOKUP_STEPS || run.options.length > 0, effort: PLANNER_EFFORT, cacheControl: { type: "ephemeral" } } },
     }),
     stopWhen: ({ steps }) =>
       steps.length >= 24 || done,
@@ -379,7 +384,7 @@ async function overBudget(option: PlanOption, brief: TripBrief) {
   return `Total ${Math.round(total)} ${brief.budget.currency} is over the budget of ${Math.round(limit)} ${brief.budget.currency} for the group. Choose cheaper parts.`;
 }
 
-const samePlace = (a: PlanOption, b: PlanOption) => a.places[0].name.trim().toLowerCase() === b.places[0].name.trim().toLowerCase();
+const samePlace = (a: PlanOption, b: PlanOption) => mainPlace(a).trim().toLowerCase() === mainPlace(b).trim().toLowerCase();
 
 type TavilyResult = { title?: string; url?: string; content?: string; raw_content?: string | null };
 

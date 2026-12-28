@@ -11,7 +11,7 @@ import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { formatDateLong, formatDateRange } from "@/lib/dates";
 import { convertToBase } from "@/lib/fx";
-import { bookingSearchUrl, legDirections, isKnownHost, lineShares, lineTotal, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type Group, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
+import { bookingSearchUrl, legDirections, isKnownHost, lineShares, lineTotal, mainPlace, nightsBetween, PlanOption, runIsStale, travelerCount, TripBrief, type Group, type LineCategory, type PlanLine, type PlanProgress } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 import { airlineHost } from "@/lib/airline-sites";
@@ -114,7 +114,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
   const totals = options.map((option) => optionTotal(option, brief.data, rates));
   const travelers = travelerCount(brief.data);
   const currency = brief.data.budget.currency;
-  const placeOf = (option: PlanOption) => option.places[0].name.split(",")[0];
+  const placeOf = (option: PlanOption) => mainPlace(option).split(",")[0];
   // Plans for a region, or for no place at all, are each somewhere else, so the place names the plan.
   const namedByPlace = (option: PlanOption) => {
     const together = options.filter((other) => other.forPlace === option.forPlace);
@@ -173,7 +173,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
             tier: namedByPlace(option) ? placeOf(option) : t(`plan.tiers.${option.tier}`),
             title: option.title,
             total: totals[index].priced > 0 ? roughMoney(totals[index].total, currency, t.locale) : null,
-            place: brief.data.places.length === 0 ? undefined : (option.forPlace ?? option.places[0].name),
+            place: brief.data.places.length === 0 ? undefined : (option.forPlace ?? mainPlace(option)),
             approx: totals[index].estimated,
           }))}
           slides={options.map((option, index) => {
