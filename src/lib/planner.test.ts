@@ -13,6 +13,7 @@ import {
   optionProblems,
   optionToTrip,
   PlanOption,
+  fromPlanned,
   TripBrief,
   type PlanLine,
   withPropertyLinks,
@@ -238,11 +239,22 @@ test("children pay their own fares, and shared costs are split between everyone 
 
 test("a price per person must say what each child pays", () => {
   const lines = [flight("2027-01-10T07:00", "2027-01-10T09:30"), stay("2027-01-10T15:00", "2027-01-17T11:00")];
-  assert.match(optionProblems(option(lines), family).join(" "), /needs children: 2 price\(s\), for ages 1, 3/);
+  assert.match(optionProblems(option(lines), family).join(" "), /needs children: one \{age, amount\} for each child, ages 1, 3/);
   const total = { ...lines[0], price: { ...lines[0].price!, per: "total" as const } };
   assert.match(optionProblems(option([total, lines[1]]), family).join(" "), /price it per person/);
   const good = { ...lines[0], price: { ...lines[0].price!, children: [0, 120] } };
   assert.deepEqual(optionProblems(option([good, lines[1]]), family), []);
+});
+
+test("each child's price follows the child's age, in whatever order the agent lists them", () => {
+  const fare = flight("2027-01-10T07:00", "2027-01-10T09:30");
+  const planned = (children: { age: number; amount: number }[], ages = [1, 3]) =>
+    fromPlanned({ ...option([fare]), lines: [{ ...fare, price: { ...fare.price!, children } }] }, ages).lines[0].price?.children;
+  assert.deepEqual(planned([{ age: 3, amount: 1500 }, { age: 1, amount: 150 }]), [150, 1500]);
+  assert.deepEqual(planned([{ age: 4, amount: 80 }, { age: 4, amount: 90 }], [4, 4]), [80, 90]);
+  // A missing or unknown child leaves the prices out, so the plan goes back to the agent.
+  assert.equal(planned([{ age: 3, amount: 1500 }]), undefined);
+  assert.equal(planned([{ age: 1, amount: 0 }, { age: 5, amount: 10 }]), undefined);
 });
 
 test("the trip starts the day they leave home, and a night in the air needs no bed", () => {

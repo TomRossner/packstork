@@ -49,13 +49,28 @@ function siteHost(url: string) {
 
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
 
+/** Prices in the brief's currency: what one unit of each currency in the plans is worth in it, or null without a rate. */
+type Rates = { to: string; of: Record<string, number | null> };
+
+async function ratesFor(options: PlanOption[], to: string): Promise<Rates> {
+  const currencies = [...new Set(options.flatMap((option) => option.lines.flatMap((line) => (line.price ? [line.price.currency] : []))))];
+  const found = await Promise.all(currencies.map(async (from) => [from, await convertToBase(1, from, to)] as const));
+  return { to, of: Object.fromEntries(found.map(([from, result]) => [from, "rate" in result ? result.rate : null])) };
+}
+
+/** A price to read at a glance: whole when it isn't exact, except small ones, where the cents are much of it. */
+function roughMoney(amount: number, currency: string, locale: Translator<"planner">["locale"]) {
+  if (amount > 0 && amount < 10) return formatMoney(amount, currency, locale);
+  return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+}
+
 /** The option's total in the brief's currency, what it comes to for an adult and each child, and whether some lines had no price or couldn't convert. */
-async function optionTotal(option: PlanOption, brief: TripBrief) {
+function optionTotal(option: PlanOption, brief: TripBrief, rates: Rates) {
   let total = 0;
   const shares = { adult: 0, children: brief.childAges.map(() => 0) };
   let partial = false;
   let priced = 0;
-  // Any estimate in it makes the total an estimate too.
+  // An estimate or an exchange rate in it makes the total approximate too.
   let estimated = false;
   for (const line of option.lines) {
     const amount = lineTotal(line, brief);
@@ -64,14 +79,13 @@ async function optionTotal(option: PlanOption, brief: TripBrief) {
       if (!line.priceIncluded) partial = true;
       continue;
     }
-    const converted = await convertToBase(amount, line.price.currency, brief.budget.currency);
-    if ("amountInBase" in converted) {
-      total += converted.amountInBase;
-      const rate = amount === 0 ? 0 : converted.amountInBase / amount;
+    const rate = rates.of[line.price.currency];
+    if (rate != null) {
+      total += amount * rate;
       shares.adult += share.adult * rate;
       share.children.forEach((child, index) => (shares.children[index] += child * rate));
       priced += 1;
-      if (line.price.kind !== "found") estimated = true;
+      if (line.price.kind !== "found" || line.price.currency !== rates.to) estimated = true;
     } else partial = true;
   }
   return { total, shares, partial, priced, estimated };
@@ -96,13 +110,16 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
   const options = (Array.isArray(plan.options) ? plan.options : [])
     .map((option) => PlanOption.safeParse(option))
     .flatMap((parsed) => (parsed.success ? [parsed.data] : []));
-  const totals = await Promise.all(options.map((option) => optionTotal(option, brief.data)));
+  const rates = await ratesFor(options, brief.data.budget.currency);
+  const totals = options.map((option) => optionTotal(option, brief.data, rates));
   const travelers = travelerCount(brief.data);
   const currency = brief.data.budget.currency;
-  const placesDiffer = brief.data.places.length === 0 && new Set(options.map((option) => option.places[0].name)).size > 1;
-  const money = (amount: number) => formatMoney(amount, currency, t.locale);
-  // Whole amounts for the plan switcher, where space is tight on a phone.
-  const roundMoney = new Intl.NumberFormat(t.locale, { style: "currency", currency, maximumFractionDigits: 0 });
+  const placeOf = (option: PlanOption) => option.places[0].name.split(",")[0];
+  // Plans for a region, or for no place at all, are each somewhere else, so the place names the plan.
+  const namedByPlace = (option: PlanOption) => {
+    const together = options.filter((other) => other.forPlace === option.forPlace);
+    return together.length > 1 && new Set(together.map(placeOf)).size === together.length;
+  };
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6">
@@ -153,15 +170,15 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
       {!running && options.length > 0 ? (
         <PlanCarousel
           labels={options.map((option, index) => ({
-            // With no place in the brief each plan is somewhere else, so the place names the plan.
-            tier: placesDiffer ? option.places[0].name.split(",")[0] : t(`plan.tiers.${option.tier}`),
+            tier: namedByPlace(option) ? placeOf(option) : t(`plan.tiers.${option.tier}`),
             title: option.title,
-            total: totals[index].priced > 0 ? roundMoney.format(totals[index].total) : null,
-            place: placesDiffer ? undefined : (option.forPlace ?? option.places[0]?.name),
+            total: totals[index].priced > 0 ? roughMoney(totals[index].total, currency, t.locale) : null,
+            place: brief.data.places.length === 0 ? undefined : (option.forPlace ?? option.places[0].name),
             approx: totals[index].estimated,
           }))}
           slides={options.map((option, index) => {
             const { total, shares, partial, priced, estimated } = totals[index];
+            const money = (amount: number) => (estimated ? roughMoney : formatMoney)(amount, currency, t.locale);
             const nights = nightsBetween(option.startDate, option.endDate);
             return (
               <section key={index} aria-labelledby={`option-${index}`} className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:p-6">
@@ -198,9 +215,9 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
                 <ul className="grid gap-2">
                   {planBlocks(option).map((block, blockIndex) =>
                     block.kind === "legs" ? (
-                      <LegsCard key={blockIndex} category={block.category} legs={block.legs} group={brief.data} t={t} />
+                      <LegsCard key={blockIndex} category={block.category} legs={block.legs} group={brief.data} rates={rates} t={t} />
                     ) : (
-                      <PlanLineRow key={blockIndex} line={block.line} group={brief.data} t={t} />
+                      <PlanLineRow key={blockIndex} line={block.line} group={brief.data} rates={rates} t={t} />
                     ),
                   )}
                 </ul>
@@ -275,7 +292,7 @@ function planBlocks(option: PlanOption): PlanBlock[] {
 }
 
 /** One kind's lines there and back in one card: the way there, a divider, then the way back. */
-function LegsCard({ category, legs, group, t }: { category: LegKind; legs: Leg[]; group: Group; t: Translator<"planner"> }) {
+function LegsCard({ category, legs, group, rates, t }: { category: LegKind; legs: Leg[]; group: Group; rates: Rates; t: Translator<"planner"> }) {
   const Icon = ICONS[category];
   return (
     <li className="flex items-start gap-3 rounded-2xl bg-surface p-3">
@@ -292,7 +309,7 @@ function LegsCard({ category, legs, group, t }: { category: LegKind; legs: Leg[]
                 {t(category === "flight" ? `plan.${direction}` : `plan.${direction}Ride`)}
                 {line.start ? <span className="font-normal tracking-normal normal-case text-muted-foreground">· {formatDateLong(day(line.start), t.locale)}</span> : null}
               </span>
-              <LineDetails line={line} group={group} t={t} />
+              <LineDetails line={line} group={group} rates={rates} t={t} />
             </div>
           );
         })}
@@ -301,34 +318,43 @@ function LegsCard({ category, legs, group, t }: { category: LegKind; legs: Leg[]
   );
 }
 
-/** What a price comes to for each child, by age: "age 3: €210 · age 1: free". Nothing without children. */
-function ChildShares({ amounts, ages, money, t, className }: { amounts: number[]; ages: number[]; money: (amount: number) => string; t: Translator<"planner">; className?: string }) {
+/** What a price comes to for each child, by age: "age 3: €210 · age 1: free". Nothing without children. payingOnly leaves out those with nothing to pay, for a nursery or lessons one child goes to. */
+function ChildShares({ amounts, ages, money, t, className, payingOnly = false }: { amounts: number[]; ages: number[]; money: (amount: number) => string; t: Translator<"planner">; className?: string; payingOnly?: boolean }) {
   if (amounts.length === 0) return null;
   return (
     <span className={className}>
       {amounts
-        .map((amount, index) => (amount === 0 ? t("plan.childFree", { age: String(ages[index]) }) : t("plan.perChild", { age: String(ages[index]), amount: money(amount) })))
+        .flatMap((amount, index) => {
+          if (amount > 0) return [t("plan.perChild", { age: String(ages[index]), amount: money(amount) })];
+          return payingOnly ? [] : [t("plan.childFree", { age: String(ages[index]) })];
+        })
         .join(" · ")}
     </span>
   );
 }
 
-function PlanLineRow({ line, group, t }: { line: PlanLine; group: Group; t: Translator<"planner"> }) {
+function PlanLineRow({ line, group, rates, t }: { line: PlanLine; group: Group; rates: Rates; t: Translator<"planner"> }) {
   const Icon = ICONS[line.category];
   return (
     <li className="flex items-start gap-3 rounded-2xl bg-surface p-3">
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:text-[var(--tone-icon)]", TONES[line.category])} title={t(`plan.categories.${line.category === "other" ? "misc" : line.category}`)}>
         <Icon className="size-4" />
       </span>
-      <LineDetails line={line} group={group} t={t} />
+      <LineDetails line={line} group={group} rates={rates} t={t} />
     </li>
   );
 }
 
 /** A line's title and price, why it was picked, and its links. */
-function LineDetails({ line, group, t }: { line: PlanLine; group: Group; t: Translator<"planner"> }) {
+function LineDetails({ line, group, rates, t }: { line: PlanLine; group: Group; rates: Rates; t: Translator<"planner"> }) {
   const amount = lineTotal(line, group);
-  const lineCurrency = line.price?.currency;
+  // In the brief's currency, so prices compare, with the seller's own price under it. Without a rate, only that.
+  const priceCurrency = line.price?.currency ?? rates.to;
+  const rate = rates.of[priceCurrency] ?? null;
+  const converted = rate != null && priceCurrency !== rates.to;
+  const exact = line.price?.kind === "found";
+  const money = (value: number) =>
+    (exact && !converted ? formatMoney : roughMoney)(value * (rate ?? 1), rate == null ? priceCurrency : rates.to, t.locale);
   // Children with their own fares: shown under the line's price for everyone.
   const fares = line.price?.per === "person" && line.price.children ? lineShares(line, group) : null;
   // Nothing here checks a stay's rooms, so a stay says so and offers the place's other stays for the same nights.
@@ -346,18 +372,22 @@ function LineDetails({ line, group, t }: { line: PlanLine; group: Group; t: Tran
           </span>
           {amount != null && line.price ? (
             <span className="text-sm font-medium tabular-nums">
-              <Approx show={line.price.kind !== "found"} />
-              {formatMoney(amount, line.price.currency, t.locale)}
+              <Approx show={!exact || converted} />
+              {money(amount)}
+              {converted && amount > 0 ? (
+                <span className="ms-1.5 text-xs font-normal text-muted-foreground">
+                  <bdi>{(exact ? formatMoney : roughMoney)(amount, priceCurrency, t.locale)}</bdi>
+                </span>
+              ) : null}
             </span>
           ) : line.priceIncluded ? (
             <span className="text-xs text-muted-foreground">{t("plan.included")}</span>
           ) : null}
         </div>
-        {fares && lineCurrency && amount ? (
+        {fares && amount ? (
           <p className="text-xs text-muted-foreground tabular-nums">
-            {t("plan.perAdult", { amount: formatMoney(fares.adult, lineCurrency, t.locale) })}
-            {" · "}
-            <ChildShares amounts={fares.children} ages={group.childAges} money={(value) => formatMoney(value, lineCurrency, t.locale)} t={t} />
+            {fares.adult > 0 ? `${t("plan.perAdult", { amount: money(fares.adult) })} · ` : null}
+            <ChildShares amounts={fares.children} ages={group.childAges} money={money} t={t} payingOnly={fares.adult === 0} />
           </p>
         ) : null}
         <p className="text-sm text-muted-foreground">{line.why}</p>

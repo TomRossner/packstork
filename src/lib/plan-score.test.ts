@@ -36,8 +36,8 @@ test("scorePlans allows 10% over a budget for the whole group, and none without 
 test("every test brief is one the form would accept, in the future, all year round", () => {
   for (const today of ["2026-12-28", "2027-02-01", "2027-05-31", "2027-08-15", "2028-02-29"]) {
     const briefs = testBriefs(today);
-    assert.equal(briefs.length, 12);
-    assert.equal(new Set(briefs.map((one) => one.id)).size, 12);
+    assert.equal(briefs.length, 13);
+    assert.equal(new Set(briefs.map((one) => one.id)).size, 13);
     for (const one of briefs) {
       const parsed = TripBrief.safeParse(one.brief);
       assert.ok(parsed.success, `${one.id} on ${today}: ${parsed.error?.message}`);

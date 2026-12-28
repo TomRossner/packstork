@@ -36,6 +36,11 @@ export function testBriefs(today: string): TestBrief[] {
       brief: { origin: "Tel Aviv", adults: 2, childAges: [1, 3], dates: exact(2, 7, 7), places: ["Bansko"], purpose: "ski", budget: { kind: "tiers", currency: "EUR" }, ...any, wants: ["skiPass", "gearRental", "kidsLessons", "childcare", "sledging", "babyGear"] },
     },
     {
+      id: "ski-region",
+      about: "A region, not a town, on a budget per person with small children",
+      brief: { origin: "Tel Aviv", adults: 2, childAges: [1, 3], dates: { kind: "flexible", earliest: nextOn(3, 1, today), latest: plusDays(nextOn(3, 1, today), 30), minNights: 7, maxNights: 7 }, places: ["French Alps"], purpose: "ski", budget: { kind: "perPerson", amount: 6000, currency: "ILS" }, ...any, wants: ["skiPass", "gearRental", "kidsLessons", "childcare", "nonSkiers", "babyGear"] },
+    },
+    {
       id: "ski-lessons",
       about: "Ski week where the note asks for lessons and rental",
       brief: { origin: "London", adults: 4, childAges: [], dates: exact(1, 23, 7), places: ["Val Thorens"], purpose: "ski", budget: { kind: "total", amount: 7000, currency: "EUR" }, stay: "chalet", car: "no", note: "Two of us are beginners and need group lessons and ski rental." },

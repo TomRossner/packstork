@@ -1,6 +1,6 @@
 // Runs the test briefs (planner-briefs.ts) through the real planner and scores the plans, to compare the
 // planner before and after a change. Uses the AI gateway and, unless told not to, real web searches: all
-// twelve take about 200 of the 1,000 a month in Tavily's free plan, so it says how many it may use first.
+// thirteen take about 200 of the 1,000 a month in Tavily's free plan, so it says how many it may use first.
 //
 //   npx tsx --env-file=.env --env-file=.env.local scripts/test-planner.mts --only city-weekend
 //   ... --only ski-toddlers,no-place     some briefs

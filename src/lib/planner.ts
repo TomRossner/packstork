@@ -72,7 +72,7 @@ export const wantsOf = (brief: Pick<TripBrief, "wants" | "purpose">): WantId[] =
 export const PlanLine = z.object({
   category: z.enum(LINE_CATEGORIES),
   title: z.string().trim().min(2).max(120).describe('What it is: "Wizz Air TLV → SOF", "Hotel Strazhite, 3 nights".'),
-  provider: z.string().trim().min(1).max(60).describe('Who sells it: "Wizz Air", "Booking.com", "Hertz".'),
+  provider: z.string().trim().min(1).max(60).describe('Who sells it, or the site the link searches: "Wizz Air", "Booking.com", "Google Flights". Only the name.'),
   url: z.string().url().describe("Where to book or check it. A search page with the dates filled in is fine."),
   /** Null when there is no price, e.g. a link-only line from the plan without the agent. */
   price: z
@@ -142,6 +142,49 @@ export const PlanOption = z.object({
   forPlace: z.string().max(80).optional().describe("Leave out: the app fills this in."),
 });
 export type PlanOption = z.infer<typeof PlanOption>;
+
+const linePrice = PlanLine.shape.price.unwrap();
+/**
+ * A plan as the agent sends it: each child's price comes with the child's age. Saved plans list them in the
+ * order of childAges, and asked for that way the agent mixes the order up.
+ */
+export const PlannedOption = PlanOption.extend({
+  lines: z
+    .array(
+      PlanLine.extend({
+        price: linePrice
+          .extend({
+            children: z
+              .array(z.object({ age: z.number().int().min(0).max(17), amount: z.number().nonnegative().max(1_000_000) }))
+              .max(10)
+              .optional()
+              .describe("With per person and children in the group: each child's age and what that child pays, one entry per child. 0 when free or not taking part."),
+          })
+          .nullable(),
+      }),
+    )
+    .min(1)
+    .max(40),
+});
+export type PlannedOption = z.infer<typeof PlannedOption>;
+
+/** The agent's plan as it is saved. Prices that don't match the children's ages one to one are left out, so optionProblems asks for them. */
+export function fromPlanned(option: PlannedOption, childAges: number[]): PlanOption {
+  return {
+    ...option,
+    lines: option.lines.map((line) => {
+      if (!line.price) return { ...line, price: null };
+      const { children, ...price } = line.price;
+      const left = [...(children ?? [])];
+      const amounts = childAges.flatMap((age) => {
+        const at = left.findIndex((child) => child.age === age);
+        return at < 0 ? [] : [left.splice(at, 1)[0].amount];
+      });
+      const complete = childAges.length > 0 && amounts.length === childAges.length && left.length === 0;
+      return { ...line, price: complete ? { ...price, children: amounts } : price };
+    }),
+  };
+}
 
 /** Hosts a booking link may point at without being flagged. Others still work, marked unverified. */
 const KNOWN_HOSTS = [
@@ -374,7 +417,7 @@ function childPriceProblems(line: PlanLine, group: Group): string[] {
   if (ages.length === 0 || !line.price) return [];
   if (line.price.per === "person") {
     if (line.price.children?.length === ages.length) return [];
-    return [`"${line.title}" is priced per person, so it needs children: ${ages.length} price(s), for ages ${ages.join(", ")} in that order, 0 when free.`];
+    return [`"${line.title}" is priced per person, so it needs children: one {age, amount} for each child, ages ${ages.join(", ")}, amount 0 when free.`];
   }
   if (line.category === "flight" && line.price.per === "total") return [`"${line.title}" is a flight: price it per person, with each child's fare in children.`];
   return [];

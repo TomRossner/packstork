@@ -69,7 +69,7 @@ const guide = {
     steps: {
       create: {
         title: "Create a trip",
-        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Packstork plan it: describe the trip, tick extras like lessons, childcare or a pool, compare three priced plans for each place, and turn one into the trip. Leave the place empty to get three different ones. Children's fares go by their ages.",
+        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Packstork plan it: describe the trip, tick extras like lessons, childcare or a pool, compare three priced plans for each place, and turn one into the trip. Name a region, or no place at all, to get three different ones. Children's fares go by their ages.",
       },
       group: {
         title: "Bring the group",

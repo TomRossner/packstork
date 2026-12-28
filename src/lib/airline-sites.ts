@@ -70,11 +70,13 @@ export function airlineHost(flight: { flightNumber?: string | null; provider?: s
     if (!text) continue;
     const haystack = words(text);
     const exact = ` ${text.replace(/[^A-Za-z0-9]+/g, " ").trim()} `;
-    for (const [, host, ...names] of AIRLINES) {
+    const named = AIRLINES.filter(([, , ...names]) =>
       // A short all-caps name (TAP, LOT, SAS) counts only in capitals, so "tap to compare" isn't TAP.
-      const found = names.some((name) => (/^[A-Z]{2,4}$/.test(name) ? exact.includes(` ${name} `) : haystack.includes(words(name))));
-      if (found) return host;
-    }
+      names.some((name) => (/^[A-Z]{2,4}$/.test(name) ? exact.includes(` ${name} `) : haystack.includes(words(name)))),
+    );
+    // "Compare easyJet / Swiss / El Al" names several, so none was picked.
+    if (named.length > 1) return null;
+    if (named.length === 1) return named[0][1];
   }
   return null;
 }

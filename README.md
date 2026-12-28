@@ -15,7 +15,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### ✨ Plan a trip
 
-- **Start your way.** Fill in a trip yourself, or let Packstork plan it from your dates, budget, travelers and a few places to compare. Tick what you'd like, such as ski lessons, childcare or a pool, and each plan prices it, with children's fares by age.
+- **Start your way.** Fill in a trip yourself, or let Packstork plan it from your dates, budget, travelers and a few places to compare. Tick what you'd like, such as ski lessons, childcare or a pool, and each plan prices it, with children's fares by age. Name a region, such as the French Alps, and each plan is for a different place in it.
 - **Compare plans.** AI agents put together Budget, Balanced and Comfort plans for each place, with flights or trains, stays, transfers and what the trip's purpose needs.
 - **See where prices come from.** Each price is marked as found online or as an estimate (`~`), and each line has a link to book it. Room availability isn't checked, and nothing is booked for you.
 - **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
@@ -136,7 +136,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run typecheck` | TypeScript check without emitting |
 | `npm test` | Unit tests in `src/lib/*.test.ts` |
 | `node --env-file=.env scripts/activity-report.mjs 30` | Prints the last 30 days: sign-ups, actions, parts of the app opened, AI runs, errors and problem reports |
-| `npx tsx --env-file=.env scripts/test-planner.mts` | Lists the planner's test briefs. Add `--only <id>` or `--all` to run them and score the plans, `--no-search` to use no web searches, `--schedules` to check real flight numbers (this uses AeroDataBox's monthly units, which the live site shares), and `--compare <file>` to compare with an earlier run. Uses the AI gateway, and all twelve can use a few hundred searches |
+| `npx tsx --env-file=.env scripts/test-planner.mts` | Lists the planner's test briefs. Add `--only <id>` or `--all` to run them and score the plans, `--no-search` to use no web searches, `--schedules` to check real flight numbers (this uses AeroDataBox's monthly units, which the live site shares), and `--compare <file>` to compare with an earlier run. Uses the AI gateway, and all thirteen can use a few hundred searches |
 | `npx tsx --env-file=.env.local scripts/seed-demo.mjs` | Demo users (`alex@example.com`, `sam@example.com`, `jordan@example.com`, password `password123`), a past trip, and an upcoming trip with a pending invite |
 | `node scripts/build-flight-data.mjs` | Regenerates the airport and airline data behind flight autocomplete |
 | `node scripts/build-visa-data.mjs` | Regenerates the entry requirements behind a trip's visa notes, from the Passport Index CSV |

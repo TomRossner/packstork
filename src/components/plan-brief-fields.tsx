@@ -174,6 +174,7 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
             <CurrencySelect name="currency" defaultValue={brief?.budget.currency ?? defaultCurrency} />
           </Field>
         </div>
+        {budgetMode === "perPerson" && children > 0 ? <p className="text-sm text-muted-foreground">{t("form.perPersonNote")}</p> : null}
       </Section>
 
       <Section id="plan-prefs" icon={SlidersHorizontal} title={t("form.preferences")}>

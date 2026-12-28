@@ -47,6 +47,7 @@ const planner = {
     eventDate: "Event date",
     budget: "Budget",
     budgetHint: "Per person or for the whole group, or see three price levels.",
+    perPersonNote: "Counts everyone aged 2 and over. Younger children cost little, so they don't add to the budget.",
     budgetMode: "Budget is",
     perPerson: "Per person",
     total: "For the group",

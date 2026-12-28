@@ -49,6 +49,7 @@ const planner: Translation<Messages["planner"]> = {
     eventDate: "Fecha del evento",
     budget: "Presupuesto",
     budgetHint: "Por persona o para todo el grupo, o mira tres niveles de precio.",
+    perPersonNote: "Cuenta a todas las personas de 2 años o más. Los más pequeños cuestan poco, así que no aumentan el presupuesto.",
     budgetMode: "El presupuesto es",
     perPerson: "Por persona",
     total: "Para el grupo",

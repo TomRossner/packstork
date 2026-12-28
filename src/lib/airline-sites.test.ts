@@ -6,6 +6,8 @@ test("a planned flight finds its airline's site by flight number, then by name",
   assert.equal(airlineHost({ flightNumber: "LY 345", provider: "Google Flights" }), "elal.com");
   assert.equal(airlineHost({ provider: "easyJet", title: "Direct flight Tel Aviv → Geneva" }), "easyjet.com");
   assert.equal(airlineHost({ provider: "Google Flights", title: "Wizz Air Tel Aviv → Sofia" }), "wizzair.com");
+  // Several airlines to compare means none was picked.
+  assert.equal(airlineHost({ provider: "Google Flights (compare easyJet / Swiss / El Al)", title: "Flight Tel Aviv → Geneva" }), null);
   // A short all-caps name counts only in capitals.
   assert.equal(airlineHost({ provider: "TAP", title: "Lisbon → Tel Aviv" }), "flytap.com");
   assert.equal(airlineHost({ provider: "Google Flights", title: "Direct flight, tap to compare" }), null);
