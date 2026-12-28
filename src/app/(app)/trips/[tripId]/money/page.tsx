@@ -136,14 +136,14 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
 
   return (
     // Spent is what people come here for during a trip, so it opens first unless the budget was open last.
-    <MoneyTabs defaultValue={openTab} className="grid gap-6">
+    <MoneyTabs defaultValue={openTab} className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
         storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="money" /> : null}
         actions={
-          <TabsList className="w-full max-[359px]:[&_svg]:hidden sm:w-fit">
+          <TabsList className="w-full sm:w-fit">
             <TabsTrigger value="actual">
               <ReceiptText aria-hidden />
               {t("tabs.actual")}

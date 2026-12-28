@@ -143,7 +143,7 @@ export function ConvertCurrencyButton() {
         <Menu.Trigger
           className={cn(
             buttonVariants({ variant: "outline" }),
-            "w-full justify-between sm:w-auto",
+            "w-full justify-between max-[359px]:px-3 max-[359px]:text-sm sm:w-auto",
             converted && "border-primary/40 bg-primary/5 hover:bg-primary/10",
           )}
           disabled={pending}
