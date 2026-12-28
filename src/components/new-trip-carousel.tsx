@@ -1,19 +1,20 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, NotebookPen, WandSparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, NotebookPen } from "lucide-react";
+import { PaxIcon } from "@/components/pax";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import { useCarousel } from "@/lib/use-carousel";
 import { cn } from "@/lib/utils";
 
 /**
- * The two ways to start a trip, one at a time: let Packstork plan it, or fill it in yourself. Both forms
+ * The two ways to start a trip, one at a time: let Pax plan it, or fill it in yourself. Both forms
  * stay on the page, so switching between them keeps what was typed.
  */
 export function NewTripCarousel({ planner, manual }: { planner: React.ReactNode; manual: React.ReactNode }) {
   const t = useT("planner");
   const ways = [
-    { icon: WandSparkles, title: t("entry.title"), slide: planner },
+    { icon: PaxIcon, title: t("entry.title"), slide: planner },
     { icon: NotebookPen, title: t("entry.manual"), slide: manual },
   ];
   const { current, go, onKeyDown, swipe, slideClass } = useCarousel(ways.length, "way-tab");
@@ -40,7 +41,7 @@ export function NewTripCarousel({ planner, manual }: { planner: React.ReactNode;
                 index === current ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50",
               )}
             >
-              <Icon className={cn("size-4 shrink-0", index === current && "text-primary")} />
+              <Icon className={cn("shrink-0", Icon === PaxIcon ? "size-7" : "size-4", index === current && "text-primary")} />
               <span className="text-balance">{title}</span>
             </button>
           ))}

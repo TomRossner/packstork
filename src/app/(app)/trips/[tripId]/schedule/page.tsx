@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { CalendarDays } from "lucide-react";
 import { AddPlanButton, AddPlanProvider } from "@/components/add-plan";
 import { AirlineLogo } from "@/components/airline-logo";
+import { AskPaxLink } from "@/components/ask-pax-link";
 import { BookingStatus } from "@/components/booking-status";
 import { bookingIdeaOf } from "@/lib/booking";
 import { EmptyState } from "@/components/empty-state";
@@ -294,6 +295,8 @@ export default async function SchedulePage({
           icon={CalendarDays}
           title={t("page.emptyTitle")}
           compact
+          pax
+          action={<AskPaxLink tripId={tripId} topic="schedule" />}
         >
           {t("page.emptyBody")}
         </EmptyState>

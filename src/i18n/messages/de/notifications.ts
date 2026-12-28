@@ -140,7 +140,7 @@ const notifications: Translation<Messages["notifications"]> = {
   },
   assistantApplied: {
     title: "Reise aktualisiert",
-    body: "{name} hat {item} über Frag Packstork hinzugefügt.",
+    body: "{name} hat {item} über Frag Pax hinzugefügt.",
   },
   taskAdded: {
     title: "To-do hinzugefügt",

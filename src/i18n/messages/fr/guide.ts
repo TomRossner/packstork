@@ -72,7 +72,7 @@ const guide: Translation<Messages["guide"]> = {
     steps: {
       create: {
         title: "Créez un voyage",
-        body: "Donnez-lui un nom, des dates, les pays visités et la devise du budget du groupe. Ou laissez Packstork le planifier : décrivez le voyage, cochez des extras comme des cours, une garderie ou une piscine, comparez trois plans chiffrés par destination et transformez l'un d'eux en voyage. Avec une région, ou sans destination, vous en verrez trois différentes. Les tarifs des enfants dépendent de leur âge.",
+        body: "Donnez-lui un nom, des dates, les pays visités et la devise du budget du groupe. Ou laissez Pax le planifier : décrivez le voyage, cochez des extras comme des cours, une garderie ou une piscine, comparez trois plans chiffrés par destination et transformez l'un d'eux en voyage. Avec une région, ou sans destination, vous en verrez trois différentes. Les tarifs des enfants dépendent de leur âge.",
       },
       group: {
         title: "Réunissez le groupe",
@@ -130,10 +130,10 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Enregistrez des liens avec un hébergement, comme sa page de réservation. Un hébergement dont les dates sortent du voyage est signalé pour que vous le corrigiez.",
       },
       assistant: {
-        title: "Demander à Packstork",
+        title: "Demander à Pax",
         body: "Un assistant pour le voyage : demandez un hébergement moins cher, une excursion d'une journée ou un transfert vers l'aéroport, et ajoutez les changements qui vous plaisent.",
         p1: "Ce qui manque liste les nuits sans hébergement, les vols sans moyen d'aller à l'aéroport ou d'en partir, les idées pas encore réservées à l'approche du voyage, et l'absence d'assurance. Pas besoin d'IA.",
-        p2: "Demandez avec vos mots. Packstork lit les lieux, dates et réservations du voyage (jamais les noms ni les e-mails), cherche quand il le peut et propose des changements avec prix et liens.",
+        p2: "Demandez avec vos mots. Pax lit les lieux, dates et réservations du voyage (jamais les noms ni les e-mails), cherche quand il le peut et propose des changements avec prix et liens.",
         p3: "Rien ne change tant que quelqu'un du voyage n'a pas coché et ajouté les changements. Ils arrivent comme Pas encore réservé, et tout le monde est prévenu.",
       },
       money: {

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Send } from "lucide-react";
+import { Pax } from "@/components/pax";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import { applyAssistantChanges, askAssistant, discardAssistantRequest } from "@/lib/actions/assistant";
@@ -17,17 +18,17 @@ export function AssistantPoller() {
   return null;
 }
 
-/** The question box, with examples to start from. `prefill` sets the text from outside ("Ask Packstork to fill these"). */
-export function AskAssistantForm({ tripId, disabled }: { tripId: string; disabled: boolean }) {
+/** The question box, with examples to start from. `prefill` sets the text from outside ("Ask Pax to fill these"). */
+export function AskAssistantForm({ tripId, disabled, initialText = "" }: { tripId: string; disabled: boolean; initialText?: string }) {
   const t = useT("assistant");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [state, action, pending] = useActionState(async (previous: unknown, formData: FormData) => {
     const result = await askAssistant(tripId, previous, formData);
     if ("ok" in result) setText("");
     return result;
   }, null);
   const box = useRef<HTMLTextAreaElement>(null);
-  // "Ask Packstork to fill these" fills the box from the What's missing card.
+  // "Ask Pax to fill these" fills the box from the What's missing card.
   useEffect(() => {
     const fill = (event: Event) => {
       setText((event as CustomEvent<string>).detail);
@@ -91,7 +92,7 @@ export function AskAssistantForm({ tripId, disabled }: { tripId: string; disable
   );
 }
 
-/** Fills the question box with a request, for "Ask Packstork to fill these". */
+/** Fills the question box with a request, for "Ask Pax to fill these". */
 export function PrefillButton({ text, children }: { text: string; children: React.ReactNode }) {
   return (
     <Button
@@ -119,14 +120,26 @@ export function ProposalChanges({ requestId, items, applied }: { requestId: stri
   const chosen = ticked.filter((index) => open.includes(index));
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [added, setAdded] = useState(false);
+  const tPax = useT("pax");
   const router = useRouter();
-  const run = (work: () => Promise<{ error?: string } | { ok: true }>) =>
+  const run = (work: () => Promise<{ error?: string } | { ok: true }>, adding = false) =>
     startTransition(async () => {
       setError(null);
+      setAdded(false);
       const result = await work();
       if ("error" in result && result.error) setError(result.error);
-      else router.refresh();
+      else {
+        setAdded(adding);
+        router.refresh();
+      }
     });
+  // Pax celebrates for a moment, not for as long as the page stays open.
+  useEffect(() => {
+    if (!added) return;
+    const timer = window.setTimeout(() => setAdded(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [added]);
 
   return (
     <div className="grid gap-3">
@@ -158,7 +171,7 @@ export function ProposalChanges({ requestId, items, applied }: { requestId: stri
       </ul>
       <div className="flex flex-wrap items-center gap-2">
         {open.length > 0 ? (
-          <Button variant="cta" disabled={pending || chosen.length === 0} onClick={() => run(() => applyAssistantChanges(requestId, chosen))}>
+          <Button variant="cta" disabled={pending || chosen.length === 0} onClick={() => run(() => applyAssistantChanges(requestId, chosen), true)}>
             {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
             {t("actions.add", { count: chosen.length })}
           </Button>
@@ -167,6 +180,14 @@ export function ProposalChanges({ requestId, items, applied }: { requestId: stri
           <Button variant="ghost" disabled={pending} onClick={() => run(() => discardAssistantRequest(requestId))}>
             {t("actions.dismiss")}
           </Button>
+        ) : null}
+      </div>
+      <div role="status">
+        {added ? (
+          <p className="flex animate-fade-in items-center gap-3 text-sm font-medium">
+            <Pax face mood="celebrating" className="size-14" />
+            {tPax("added")}
+          </p>
         ) : null}
       </div>
       {error ? (

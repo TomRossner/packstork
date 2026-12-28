@@ -72,7 +72,7 @@ const guide: Translation<Messages["guide"]> = {
     steps: {
       create: {
         title: "Crea un viaje",
-        body: "Ponle nombre, fechas, los países que visitarás y la moneda en la que presupuesta el grupo. O deja que Packstork lo planifique: describe el viaje, marca extras como clases, guardería o piscina, compara tres planes con precios para cada destino y convierte uno en el viaje. Si pones una región, o dejas el destino vacío, verás tres distintos. Las tarifas de los niños van según su edad.",
+        body: "Ponle nombre, fechas, los países que visitarás y la moneda en la que presupuesta el grupo. O deja que Pax lo planifique: describe el viaje, marca extras como clases, guardería o piscina, compara tres planes con precios para cada destino y convierte uno en el viaje. Si pones una región, o dejas el destino vacío, verás tres distintos. Las tarifas de los niños van según su edad.",
       },
       group: {
         title: "Suma al grupo",
@@ -130,10 +130,10 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Guarda enlaces con un alojamiento, como su página de reserva. Si sus fechas quedan fuera del viaje, se marca para que lo corrijas.",
       },
       assistant: {
-        title: "Pregunta a Packstork",
+        title: "Pregunta a Pax",
         body: "Un asistente para el viaje: pide un alojamiento más barato, una excursión de un día o un traslado al aeropuerto, y añade los cambios que te gusten.",
         p1: "Qué falta muestra noches sin alojamiento, vuelos sin forma de llegar o salir del aeropuerto, ideas sin reservar con el viaje cerca y la falta de seguro. No necesita IA.",
-        p2: "Pregunta con tus palabras. Packstork lee los lugares, fechas y reservas del viaje (nunca nombres ni correos), busca cuando puede y sugiere cambios con precios y enlaces.",
+        p2: "Pregunta con tus palabras. Pax lee los lugares, fechas y reservas del viaje (nunca nombres ni correos), busca cuando puede y sugiere cambios con precios y enlaces.",
         p3: "Nada cambia hasta que alguien del viaje marca los cambios y los añade. Llegan como Sin reservar, y todos reciben un aviso.",
       },
       money: {

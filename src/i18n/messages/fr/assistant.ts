@@ -2,8 +2,8 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const assistant: Translation<Messages["assistant"]> = {
-  title: "Demander à Packstork",
-  description: "Demandez des changements pour ce voyage. Packstork les suggère, et rien ne change tant que vous ne les ajoutez pas.",
+  title: "Demander à Pax",
+  description: "Demandez des changements pour ce voyage. Pax les suggère, et rien ne change tant que vous ne les ajoutez pas.",
   missing: {
     title: "Ce qui manque",
     none: "Rien d'évident ne manque.",
@@ -15,7 +15,7 @@ const assistant: Translation<Messages["assistant"]> = {
       other: "{count} idées pas encore réservées, à {days} jours du départ.",
     },
     insurance: "Pas encore d'assurance voyage pour ce voyage.",
-    ask: "Demander à Packstork de compléter",
+    ask: "Demander à Pax de compléter",
     askText: "Qu'est-ce qui nous manque ? Proposez de quoi combler les manques.",
   },
   ask: {
@@ -28,7 +28,7 @@ const assistant: Translation<Messages["assistant"]> = {
     example4: "Pluie jeudi : que faire à l'intérieur ?",
     submit: "Demander",
     sending: "Demande en cours…",
-    notConfigured: "L'assistant a besoin de la connexion à l'IA, qui n'est pas configurée sur ce serveur.",
+    notConfigured: "Pax a besoin de la connexion à l'IA, qui n'est pas configurée sur ce serveur.",
     privacy: "Packstork envoie à l'IA les lieux, les dates et les réservations du voyage, sans le nom ni l'e-mail de personne.",
   },
   requests: {
@@ -38,7 +38,7 @@ const assistant: Translation<Messages["assistant"]> = {
     thinking: "Lecture du voyage…",
     searching: "Recherche : {query}",
     writing: "Rédaction des suggestions…",
-    failed: "Packstork n'a pas pu répondre cette fois. Réessayez.",
+    failed: "Pax n'a pas pu répondre cette fois. Réessayez.",
     stale: "C'était trop long, la demande s'est arrêtée. Réessayez.",
     discarded: "Ignorée",
   },
@@ -69,9 +69,9 @@ const assistant: Translation<Messages["assistant"]> = {
   },
   errors: {
     empty: "Écrivez d'abord ce dont vous avez besoin.",
-    limit: "Vous avez utilisé les {count} lancements du planificateur et de l'assistant prévus aujourd'hui. Réessayez demain.",
-    busyDay: "L'assistant a atteint sa limite pour aujourd'hui. Réessayez demain.",
-    busy: "Packstork répond encore à la dernière question sur ce voyage. Réessayez dans une minute.",
+    limit: "Vous avez utilisé vos {count} plans et questions d'aujourd'hui. Réessayez demain.",
+    busyDay: "Pax a atteint sa limite pour aujourd'hui. Réessayez demain.",
+    busy: "Pax répond encore à la dernière question sur ce voyage. Réessayez dans une minute.",
     notFound: "Cette suggestion n'existe plus.",
     notReady: "Cette suggestion n'est pas encore prête.",
     nothingChosen: "Choisissez au moins un changement à ajouter.",

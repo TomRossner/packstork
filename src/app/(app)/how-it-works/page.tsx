@@ -22,6 +22,8 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
+import { MeetPax } from "@/components/meet-pax";
+import { PaxIcon } from "@/components/pax";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
 
@@ -31,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** A card's copy lives at `<group>.<id>.title`, `.body`, and `.p1`…`.p<points>` in the guide messages. */
-type Feature = { id: string; icon: LucideIcon; points: number; tone: string };
+type Feature = { id: string; icon: LucideIcon | typeof PaxIcon; points: number; tone: string };
 
 const steps: { id: string; icon: LucideIcon; tone: string }[] = [
   { id: "create", icon: Plus, tone: "tone-orange" },
@@ -47,7 +49,7 @@ const tripSections: Feature[] = [
   { id: "weather", icon: CloudSun, points: 4, tone: "tone-sky" },
   { id: "schedule", icon: CalendarDays, points: 5, tone: "tone-indigo" },
   { id: "stays", icon: BedDouble, points: 2, tone: "tone-violet" },
-  { id: "assistant", icon: Sparkles, points: 3, tone: "tone-cyan" },
+  { id: "assistant", icon: PaxIcon, points: 3, tone: "tone-cyan" },
   { id: "money", icon: Wallet, points: 7, tone: "tone-lime" },
   { id: "documents", icon: FileText, points: 2, tone: "tone-orange" },
   { id: "insurance", icon: ShieldCheck, points: 1, tone: "tone-rose" },
@@ -73,15 +75,19 @@ function FeatureCard({
   title: string;
   body: string;
   points: string[];
-  icon: LucideIcon;
+  icon: Feature["icon"];
   tone: string;
 }) {
   return (
     <article className="flex flex-col gap-3 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] transition-transform duration-300 hover:-translate-y-0.5">
       <div className="flex items-center gap-3">
-        <span className={`${tone} grid size-10 shrink-0 place-items-center rounded-2xl`}>
-          <Icon className="size-5 text-[var(--tone-icon)]" />
-        </span>
+        {Icon === PaxIcon ? (
+          <PaxIcon className="size-10" />
+        ) : (
+          <span className={`${tone} grid size-10 shrink-0 place-items-center rounded-2xl`}>
+            <Icon className="size-5 text-[var(--tone-icon)]" />
+          </span>
+        )}
         <h3 className="font-heading text-base font-semibold">{title}</h3>
       </div>
       <p className="text-sm text-muted-foreground">{body}</p>
@@ -100,6 +106,7 @@ function FeatureCard({
 export default async function HowItWorksPage() {
   const t = await getT("guide");
   const tNav = await getT("nav");
+  const tPax = await getT("pax");
   const card = (group: "trip" | "account", feature: Feature) => {
     const base = `how.${group}.${feature.id}`;
     return (
@@ -152,6 +159,14 @@ export default async function HowItWorksPage() {
           })}
         </ol>
       </section>
+
+      <MeetPax
+        action={
+          <Button nativeButton={false} variant="cta" render={<Link href="/trips/plan" />}>
+            {tPax("plan")}
+          </Button>
+        }
+      />
 
       <section aria-labelledby="inside-a-trip" className="grid gap-4">
         <div className="grid gap-1">

@@ -4,6 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { BellRing, CalendarClock, EllipsisVertical, ListChecks, Pencil, Plus, Trash2, User, Users } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 import { ActionForm } from "@/components/action-form";
+import { AskPaxLink } from "@/components/ask-pax-link";
 import { CheckBox } from "@/components/checkbox";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { EmptyState } from "@/components/empty-state";
@@ -80,7 +81,7 @@ export function TodoBoard({
         }
       />
       {tasks.length === 0 ? (
-        <EmptyState icon={ListChecks} title={t("empty.title")}>
+        <EmptyState pax icon={ListChecks} title={t("empty.title")} action={<AskPaxLink tripId={tripId} topic="todos" />}>
           {t("empty.body")}
         </EmptyState>
       ) : (

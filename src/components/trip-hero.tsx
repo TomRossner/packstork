@@ -69,7 +69,7 @@ export function TripHero({
             {home && action ? <div className="col-start-2 row-start-1 flex items-center gap-2 sm:row-span-2">{action}</div> : null}
             <h1
               className={cn(
-                "col-span-2 col-start-1 min-w-0 font-heading font-semibold tracking-tight text-balance break-words [text-shadow:0_1px_2px_var(--atmo-from),0_0_18px_var(--atmo-from)] sm:col-span-1",
+                "col-span-2 col-start-1 min-w-0 font-heading font-semibold tracking-tight text-balance break-words [text-shadow:0_1px_2px_var(--atmo-from),0_0_18px_var(--atmo-from)] sm:col-span-1 sm:col-start-1",
                 home ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl",
               )}
             >

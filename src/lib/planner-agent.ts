@@ -37,7 +37,7 @@ import type { SearchBudget } from "@/lib/search-budget";
 const LOOKUP_STEPS = 3;
 /** The default planner model: it needs multi-step tool calls, which the gateway's Gemini models can't do. */
 export const DEFAULT_PLANNER_MODEL = "claude-sonnet-5-6";
-/** How much the model thinks, for plans and Ask Packstork. Medium found as many real prices as high, and faster (test briefs, December 2026). */
+/** How much the model thinks, for plans and Ask Pax. Medium found as many real prices as high, and faster (test briefs, December 2026). */
 export const PLANNER_EFFORT = "medium";
 /** Searches one run may make, so a run's cost has a ceiling. */
 const MAX_SEARCHES = 12;

@@ -25,7 +25,7 @@ const fr: LegalText = {
             "<b>Informations facultatives :</b> une photo de profil, les pays de vos passeports et vos coordonnées PayPal, Bit ou PayBox pour qu’on puisse vous rembourser.",
             "<b>Vos voyages :</b> lieux, dates, vols, hébergements, transports, activités, dépenses et qui doit quoi à qui, choses à faire, listes de bagages et adresses e-mail des personnes que vous invitez.",
             "<b>Les fichiers que vous importez :</b> passeports, pièces d’identité, visas et autres documents, contrats d’assurance, reçus et photos de la garde-robe, avec des informations comme les numéros de document et les dates d’expiration.",
-            "<b>Ce que vous demandez au planificateur et à l’assistant,</b> et leurs réponses.",
+            "<b>Ce que vous demandez à Pax,</b> notre planificateur et assistant de voyage par IA, et ses réponses.",
             "<b>Votre utilisation de l’application :</b> les parties que vous ouvrez et ce que vous y faites, comme lancer un plan ou ajouter une dépense, avec des détails simples comme le type de voyage ou le nombre de voyageurs. Ce relevé ne contient jamais ce que vous avez saisi.",
             "<b>Erreurs et problèmes signalés :</b> quand quelque chose ne fonctionne pas, ce qui a échoué et sur quel type de page, sans indiquer à qui c’est arrivé. Si vous signalez un problème, nous conservons votre message, le type de page où vous étiez, votre navigateur et votre langue, ainsi que votre compte si vous êtes connecté.",
             "<b>Données techniques :</b> votre langue et votre fuseau horaire, l’adresse que votre navigateur nous donne pour les notifications si vous les activez, et des journaux du serveur contenant votre adresse IP, votre navigateur et les pages demandées.",
@@ -71,7 +71,7 @@ const fr: LegalText = {
             "<b>Resend</b> envoie les e-mails liés à votre compte, comme le lien qui confirme votre adresse, et les problèmes que vous nous signalez.",
             "<b>Neon</b> nous relie à des modèles d’IA de Google et d’Anthropic, décrits dans la partie suivante.",
             "<b>Google</b> fournit la connexion, les cartes, la recherche de lieux et les logos des compagnies aériennes. Votre navigateur charge directement les cartes et les logos : Google reçoit donc votre adresse IP. Les <googlePrivacy>règles de confidentialité de Google</googlePrivacy> s’y appliquent.",
-            "<b>Tavily</b> reçoit les recherches web du planificateur et de l’assistant.",
+            "<b>Tavily</b> reçoit les recherches web de Pax.",
             "<b>AeroDataBox, via RapidAPI,</b> reçoit des numéros de vol, des aéroports et des dates. <b>Open-Meteo</b> reçoit les coordonnées d’un lieu et des dates. <b>Frankfurter</b> reçoit des codes de devises. <b>DuckDuckGo</b> reçoit le nom d’un site que vous liez, pour trouver son icône. Aucun ne sait qui vous êtes.",
             "<b>L’éditeur de votre navigateur,</b> comme Google, Apple ou Mozilla, transmet les notifications si vous les activez.",
           ],
@@ -83,7 +83,7 @@ const fr: LegalText = {
         body: [
           [
             "<b>Lire des fichiers :</b> quand vous ajoutez une pièce d’identité, un contrat d’assurance, un reçu ou une photo de vêtement, le fichier entier peut être envoyé à un modèle d’IA qui remplit le formulaire pour vous. Cela comprend les passeports numérisés. Il en va de même pour un tableau de budget que vous importez.",
-            "<b>Organiser :</b> le planificateur reçoit le voyage que vous décrivez. L’assistant reçoit votre question et le programme du voyage, avec le nombre de voyageurs mais ni leurs noms ni leurs e-mails.",
+            "<b>Organiser :</b> quand Pax planifie un voyage, l’IA reçoit le voyage que vous décrivez. Quand vous interrogez Pax sur un voyage, elle reçoit votre question et le programme du voyage, avec le nombre de voyageurs mais ni leurs noms ni leurs e-mails.",
             "<b>Faire les bagages :</b> les suggestions de vêtements utilisent la liste de votre garde-robe, la météo et votre programme.",
           ],
           "L’IA ne fait que remplir des formulaires et proposer des idées. Vous choisissez ce qui est enregistré, et elle ne prend aucune décision à votre sujet.",

@@ -1,7 +1,7 @@
-/** The trip assistant ("Ask Packstork"): what's missing, asking for changes, and the suggested changes. */
+/** The trip assistant ("Ask Pax"): what's missing, asking for changes, and the suggested changes. */
 const assistant = {
-  title: "Ask Packstork",
-  description: "Ask for changes to this trip. Packstork suggests them, and nothing changes until you add them.",
+  title: "Ask Pax",
+  description: "Ask for changes to this trip. Pax suggests them, and nothing changes until you add them.",
   missing: {
     title: "What's missing",
     none: "Nothing obvious is missing.",
@@ -13,7 +13,7 @@ const assistant = {
       other: "{count} ideas aren't booked yet, and the trip is {days} days away.",
     },
     insurance: "No travel insurance on the trip yet.",
-    ask: "Ask Packstork to fill these",
+    ask: "Ask Pax to fill these",
     askText: "What are we missing? Suggest how to fill the gaps.",
   },
   ask: {
@@ -26,7 +26,7 @@ const assistant = {
     example4: "Rain on Thursday: what can we do indoors?",
     submit: "Ask",
     sending: "Asking…",
-    notConfigured: "The assistant needs the AI connection, and it isn't set up on this server.",
+    notConfigured: "Pax needs the AI connection, and it isn't set up on this server.",
     privacy: "Packstork sends the trip's places, dates and bookings to the AI, without anyone's name or email.",
   },
   requests: {
@@ -36,7 +36,7 @@ const assistant = {
     thinking: "Reading the trip…",
     searching: "Searching: {query}",
     writing: "Writing the suggestions…",
-    failed: "Packstork couldn't answer this time. Try asking again.",
+    failed: "Pax couldn't answer this time. Try asking again.",
     stale: "This took too long and stopped. Try asking again.",
     discarded: "Dismissed",
   },
@@ -67,9 +67,9 @@ const assistant = {
   },
   errors: {
     empty: "Write what you need first.",
-    limit: "You've used today's {count} planner and assistant runs. Try again tomorrow.",
-    busyDay: "The assistant has reached its limit for today. Try again tomorrow.",
-    busy: "Packstork is still answering the last question on this trip. Try again in a minute.",
+    limit: "You've used today's {count} plans and questions. Try again tomorrow.",
+    busyDay: "Pax has reached his limit for today. Try again tomorrow.",
+    busy: "Pax is still answering the last question on this trip. Try again in a minute.",
     notFound: "That suggestion is gone.",
     notReady: "This suggestion isn't ready yet.",
     nothingChosen: "Pick at least one change to add.",

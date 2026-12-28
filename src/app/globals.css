@@ -1324,3 +1324,297 @@
     animation: none !important;
   }
 }
+
+/* Pax, the stork (pax.tsx). Origins are in the drawing's own coordinates. */
+.pax {
+  overflow: hidden;
+}
+/* In menus he holds still until the pointer is on his link. */
+.pax-still:not(:is(a, button):hover *) * {
+  animation: none !important;
+}
+.pax :is(.pax-body, .pax-head, .pax-wing, .pax-scarf, .pax-tuft, .pax-gaze, .pax-pupil, .pax-glass, .pax-question) {
+  transform-box: view-box;
+}
+.pax-head {
+  transform-origin: 231px 130px;
+  animation: pax-look 9s ease-in-out infinite;
+}
+.pax-body {
+  transform-origin: 160px 366px;
+  animation: pax-breathe 4s ease-in-out infinite;
+}
+.pax-wing {
+  transform-origin: 196px 268px;
+}
+.pax-tuft {
+  transform-origin: 202px 72px;
+  animation: pax-ruffle 5s ease-in-out infinite;
+}
+.pax-scarf {
+  transform-origin: 212px 185px;
+  animation: pax-flutter 3.2s ease-in-out infinite;
+}
+/* Where he is looking: set from the pointer by pax-says.tsx. */
+.pax-gaze {
+  transform: translate(calc(var(--look-x, 0) * 6px), calc(var(--look-y, 0) * 6px));
+  transition: transform 180ms ease-out;
+}
+.pax-lid {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  animation: pax-blink 5.2s linear infinite;
+}
+
+.pax[data-mood="thinking"] .pax-head {
+  animation: pax-ponder 3.6s ease-in-out infinite;
+}
+.pax[data-mood="thinking"] .pax-pupil {
+  transform: translate(2px, -7px);
+}
+.pax-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pax-dot 1.8s ease-in-out infinite;
+}
+.pax-dot:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.pax-dot:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+.pax[data-mood="searching"] .pax-head {
+  animation: pax-scan 3.2s ease-in-out infinite;
+}
+.pax[data-mood="searching"] .pax-pupil {
+  animation: pax-scan-eye 3.2s ease-in-out infinite;
+}
+.pax-glass {
+  transform-origin: 350px 194px;
+  animation: pax-glass 3.2s ease-in-out infinite;
+}
+
+.pax[data-mood="found"] .pax-head {
+  animation: pax-nod 1.6s ease-in-out infinite;
+}
+.pax-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pax-spark 1.6s ease-in-out infinite;
+}
+.pax-spark:nth-child(2) {
+  animation-delay: 0.35s;
+}
+.pax-spark:nth-child(3) {
+  animation-delay: 0.7s;
+}
+
+.pax[data-mood="celebrating"] .pax-body {
+  animation: pax-hop 0.7s ease-in-out infinite;
+}
+.pax[data-mood="celebrating"] .pax-wing {
+  animation: pax-flap 0.35s ease-in-out infinite alternate;
+}
+.pax[data-mood="celebrating"] .pax-head {
+  animation: pax-nod 0.7s ease-in-out infinite;
+}
+.pax-confetti {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pax-confetti 1.6s linear infinite;
+  animation-delay: calc(var(--i) * -0.2s);
+}
+
+.pax[data-mood="lost"] .pax-head {
+  animation: pax-puzzled 4.5s ease-in-out infinite;
+}
+.pax[data-mood="lost"] .pax-tuft {
+  animation: none;
+  transform: rotate(-16deg);
+}
+.pax-question {
+  transform-origin: 368px 60px;
+  animation: pax-question 3s ease-in-out infinite;
+}
+
+@keyframes pax-breathe {
+  50% {
+    transform: scaleY(1.012);
+  }
+}
+@keyframes pax-look {
+  0%,
+  42%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  48%,
+  64% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes pax-ruffle {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+  86% {
+    transform: rotate(9deg);
+  }
+  93% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes pax-flutter {
+  50% {
+    transform: rotate(5deg) scaleX(0.96);
+  }
+}
+@keyframes pax-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(0);
+  }
+  96%,
+  97.5% {
+    transform: scaleY(1);
+  }
+}
+@keyframes pax-ponder {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(-11deg);
+  }
+}
+@keyframes pax-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pax-scan {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes pax-scan-eye {
+  0%,
+  100% {
+    transform: translate(-5px, 2px);
+  }
+  50% {
+    transform: translate(3px, 5px);
+  }
+}
+@keyframes pax-glass {
+  0%,
+  100% {
+    transform: translate(-22px, 4px) rotate(-6deg);
+  }
+  50% {
+    transform: translate(26px, -6px) rotate(6deg);
+  }
+}
+@keyframes pax-nod {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes pax-spark {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.5) rotate(-20deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes pax-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-16px);
+  }
+}
+@keyframes pax-flap {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(38deg);
+  }
+}
+@keyframes pax-confetti {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) rotate(0deg);
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(150px) rotate(300deg);
+  }
+}
+@keyframes pax-puzzled {
+  0%,
+  100% {
+    transform: rotate(6deg);
+  }
+  35% {
+    transform: rotate(-6deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes pax-question {
+  50% {
+    transform: translateY(-6px) rotate(6deg);
+  }
+}
+
+/* Without motion he holds the mood's pose, with its props fully drawn. */
+@media (prefers-reduced-motion: reduce) {
+  .pax,
+  .pax * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pax[data-mood="thinking"] .pax-head {
+    transform: rotate(-9deg);
+  }
+  .pax[data-mood="lost"] .pax-head {
+    transform: rotate(6deg);
+  }
+  .pax[data-mood="celebrating"] .pax-wing {
+    transform: rotate(30deg);
+  }
+}

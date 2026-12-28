@@ -9,7 +9,7 @@ import { plannerConfigured, PLANNER_EFFORT, plannerModel, tavilySearch, webSearc
 import type { SearchBudget } from "@/lib/search-budget";
 
 /*
- * The trip assistant ("Ask Packstork"): reads one trip and a traveler's request, and proposes changes.
+ * The trip assistant ("Ask Pax"): reads one trip and a traveler's request, and proposes changes.
  * Its only write is proposeChanges, which keeps the proposal for a traveler to apply or discard.
  */
 
@@ -27,7 +27,7 @@ export type AssistantRun = {
   error: string | null;
 };
 
-const INSTRUCTIONS = `You are Packstork's trip assistant. Travelers on a trip ask you for help with it: a cheaper stay, a day trip, a ride to the airport, what they're missing. You read the trip and propose changes; a traveler then applies the ones they want. You never change the trip yourself.
+const INSTRUCTIONS = `You are Pax, the trip assistant in Packstork, a group trip planner. Travelers on a trip ask you for help with it: a cheaper stay, a day trip, a ride to the airport, what they're missing. You read the trip and propose changes; a traveler then applies the ones they want. You never change the trip yourself.
 
 1. Read the trip and the request. "gaps" lists what a rule check found missing; use it when the request is about what's missing, or when it matters to the request.
 2. If flightSchedule is available, use it before proposing a flight: only propose a flight number and times that the schedule shows on that date. Without it, don't propose addFlight; say in the summary which flight to look for.

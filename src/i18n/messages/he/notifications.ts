@@ -140,7 +140,7 @@ const notifications: Translation<Messages["notifications"]> = {
   },
   assistantApplied: {
     title: "הטיול עודכן",
-    body: "{name} הוסיף/ה את {item} מההצעות של Packstork.",
+    body: "{name} הוסיף/ה את {item} מההצעות של Pax.",
   },
   taskAdded: {
     title: "נוספה משימה",

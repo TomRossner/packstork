@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Pax } from "@/components/pax";
 import { SeasonArt } from "@/components/season-art";
 import { Wordmark } from "@/components/wordmark";
 import type { Season } from "@/lib/season";
@@ -29,7 +30,8 @@ export function LostPage({
             <p className="absolute inset-x-0 top-8 font-heading text-6xl font-semibold tracking-tight opacity-80">{eyebrow}</p>
           ) : null}
         </div>
-        <div className="grid gap-2 px-6 pt-6 pb-8 sm:px-10">
+        <div className="grid gap-2 px-6 pb-8 sm:px-10">
+          <Pax face mood="lost" className="relative -mt-12 mb-2 size-24 justify-self-center shadow-soft ring-4 ring-card" />
           <h1 className="font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{heading}</h1>
           <p className="text-balance text-muted-foreground">{body}</p>
           <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">{actions}</div>

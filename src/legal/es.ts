@@ -25,7 +25,7 @@ const es: LegalText = {
             "<b>Datos opcionales:</b> una foto de perfil, los países de tus pasaportes y tus datos de PayPal, Bit o PayBox para que puedan devolverte dinero.",
             "<b>Tus viajes:</b> lugares, fechas, vuelos, alojamientos, transporte, actividades, gastos y quién debe a quién, pendientes, listas de equipaje y los correos de las personas a las que invitas.",
             "<b>Los archivos que subes:</b> pasaportes, documentos de identidad, visados y otros documentos, pólizas de seguro, recibos y fotos del armario, junto con datos como números de documento y fechas de caducidad.",
-            "<b>Lo que preguntas al planificador y al asistente,</b> y lo que responden.",
+            "<b>Lo que preguntas a Pax,</b> nuestro planificador y asistente de viaje con IA, y lo que responde.",
             "<b>Cómo usas la app:</b> qué partes abres y qué haces en ellas, como empezar un plan o añadir un gasto, con detalles sencillos como el tipo de viaje o el número de viajeros. Este registro nunca contiene nada que hayas escrito.",
             "<b>Errores y avisos de problemas:</b> cuando algo falla, qué ha fallado y en qué tipo de página, sin indicar a quién le pasó. Si informas de un problema, guardamos tu mensaje, el tipo de página en la que estabas, tu navegador y tu idioma, y tu cuenta si has iniciado sesión.",
             "<b>Datos técnicos:</b> tu idioma y zona horaria, la dirección que tu navegador nos da para las notificaciones si las activas, y registros del servidor con tu dirección IP, tu navegador y las páginas solicitadas.",
@@ -71,7 +71,7 @@ const es: LegalText = {
             "<b>Resend</b> envía los correos de tu cuenta, como el enlace para confirmar tu dirección, y los avisos de problemas que nos mandas.",
             "<b>Neon</b> nos conecta con modelos de IA de Google y Anthropic, que explicamos en el apartado siguiente.",
             "<b>Google</b> ofrece el inicio de sesión, los mapas, la búsqueda de lugares y los logotipos de aerolíneas. Tu navegador carga los mapas y logotipos directamente, por lo que Google recibe tu dirección IP. Se les aplica la <googlePrivacy>Política de privacidad de Google</googlePrivacy>.",
-            "<b>Tavily</b> recibe las búsquedas web que hacen el planificador y el asistente.",
+            "<b>Tavily</b> recibe las búsquedas web que hace Pax.",
             "<b>AeroDataBox, a través de RapidAPI,</b> recibe números de vuelo, aeropuertos y fechas. <b>Open-Meteo</b> recibe las coordenadas de un lugar y fechas. <b>Frankfurter</b> recibe códigos de moneda. <b>DuckDuckGo</b> recibe el nombre de un sitio web que enlazas, para encontrar su icono. A ninguno le decimos quién eres.",
             "<b>El fabricante de tu navegador,</b> como Google, Apple o Mozilla, entrega las notificaciones si las activas.",
           ],
@@ -83,7 +83,7 @@ const es: LegalText = {
         body: [
           [
             "<b>Leer archivos:</b> cuando añades un documento de identidad, una póliza de seguro, un recibo o una foto de ropa, el archivo completo puede enviarse a un modelo de IA para rellenar el formulario por ti. Eso incluye los pasaportes escaneados. Lo mismo ocurre con una hoja de presupuesto que importes.",
-            "<b>Planificar:</b> el planificador recibe el viaje que describes. El asistente recibe tu pregunta y los planes del viaje, con el número de viajeros pero sin sus nombres ni correos.",
+            "<b>Planificar:</b> cuando Pax planea un viaje, la IA recibe el viaje que describes. Cuando preguntas a Pax por un viaje, recibe tu pregunta y los planes del viaje, con el número de viajeros pero sin sus nombres ni correos.",
             "<b>Hacer la maleta:</b> las sugerencias de ropa usan la lista de tu armario, el tiempo y tus planes.",
           ],
           "La IA solo rellena formularios y hace sugerencias. Tú decides qué guardar, y no toma decisiones sobre ti.",

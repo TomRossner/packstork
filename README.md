@@ -15,11 +15,11 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### ✨ Plan a trip
 
-- **Start your way.** Fill in a trip yourself, or let Packstork plan it from your dates, budget, travelers and a few places to compare. Tick what you'd like, such as ski lessons, childcare or a pool, and each plan prices it, with children's fares by age. Name a region, such as the French Alps, and each plan is for a different place in it.
+- **Start your way.** Fill in a trip yourself, or let Pax, the app's AI guide, plan it from your dates, budget, travelers and a few places to compare. Tick what you'd like, such as ski lessons, childcare or a pool, and each plan prices it, with children's fares by age. Name a region, such as the French Alps, and each plan is for a different place in it.
 - **Compare plans.** AI agents put together Budget, Balanced and Comfort plans for each place, with flights or trains, stays, transfers and what the trip's purpose needs.
 - **See where prices come from.** Each price is marked as found online or as an estimate (`~`), and each line has a link to book it. Room availability isn't checked, and nothing is booked for you.
 - **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
-- **Ask Packstork.** An assistant on every trip finds what's missing and suggests changes. Nothing is added until a traveler approves it.
+- **Ask Pax.** Pax, the stork from the logo, is on every trip. He finds what's missing and suggests changes. Nothing is added until a traveler approves it.
 - **Copy a trip.** Reuse an earlier trip on new dates and choose what comes along.
 
 ### 👥 Travel together
@@ -109,7 +109,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `GOOGLE_MAPS_API_KEY` | The trip map in the browser (Maps JavaScript API). Also used for place search when no server key is set |
 | `GOOGLE_MAPS_MAP_ID` | Optional. Map ID for the trip map, which Google's advanced markers require. Create one under Map Management in Google Cloud. Unset, the map uses Google's `DEMO_MAP_ID` |
 | `GOOGLE_MAPS_SERVER_KEY` | Optional. Place search and address lookup from the server (Places API (New), Geocoding API). In production, restrict it by server IP, since a key restricted to websites is rejected on the server |
-| `AERODATABOX_API_KEY` | Optional. RapidAPI key for AeroDataBox, used by the flight form's Look up button. Lookups are cached for 6 hours and limited to 30 per traveler per hour. The same key checks saved flights in the next 60 days for schedule changes, at most 4 per page view. The planner and Ask Packstork look up flights with it as well, and stop when 100 of the month's units are left. Unset, flights are filled in by hand and never rechecked |
+| `AERODATABOX_API_KEY` | Optional. RapidAPI key for AeroDataBox, used by the flight form's Look up button. Lookups are cached for 6 hours and limited to 30 per traveler per hour. The same key checks saved flights in the next 60 days for schedule changes, at most 4 per page view. The planner and Ask Pax look up flights with it as well, and stop when 100 of the month's units are left. Unset, flights are filled in by hand and never rechecked |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Confirmation and password-reset email. Unset locally, the link is printed in the server log |
 | `UPLOADS_DIR` | Upload directory when `S3_*` is unset. On a server, put this outside the app directory |
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |
@@ -121,7 +121,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `CLOSET_AGENT_MODEL` | Optional model for reading closet photos. Must accept images. Defaults to `gemini-3-flash` |
 | `BUDGET_IMPORT_AGENT_MODEL` | Optional model for turning an uploaded Excel workbook into budget tables. Defaults to `gemini-3-flash` |
 | `PLANNER_AGENT_MODEL` | Optional model for the trip planner. It must call tools over several steps, so it defaults to `claude-sonnet-5-6` (the gateway's Gemini models can't) |
-| `PLANNER_DAILY_RUNS`, `PLANNER_DAILY_RUNS_ALL` | Optional. Plans and Ask Packstork questions one person, and everyone together, may start in a day. Default to 10 and 100 |
+| `PLANNER_DAILY_RUNS`, `PLANNER_DAILY_RUNS_ALL` | Optional. Plans and Ask Pax questions one person, and everyone together, may start in a day. Default to 10 and 100 |
 | `PLANNER_DAILY_SEARCHES`, `SEARCH_MONTHLY_LIMIT` | Optional. Web searches one person's plans and questions may make in a day, and everyone's in a calendar month. Default to 150 and 1,000. Past them, plans use estimates |
 | `AI_DAILY_READS` | Optional. Files, closet photos, Excel imports and clothing suggestions AI handles for one person in a day. Defaults to 60 |
 | `REPORTS_EMAIL` | Optional. Where problem reports are sent. Defaults to the contact email in `src/lib/legal.ts` |

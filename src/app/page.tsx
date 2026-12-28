@@ -13,6 +13,7 @@ import {
   Utensils,
   Wallet,
 } from "lucide-react";
+import { MeetPax } from "@/components/meet-pax";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";
 import { IconTile } from "@/components/icon-tile";
@@ -84,6 +85,10 @@ export default async function HomePage() {
             <TripPreview t={t} />
           </div>
         </section>
+
+        <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
+          <MeetPax />
+        </div>
 
         {/* Features */}
         <section aria-labelledby="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">

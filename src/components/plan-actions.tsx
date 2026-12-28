@@ -3,6 +3,7 @@
 import { Loader2, PlaneTakeoff, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import { Pax } from "@/components/pax";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import { createTripFromPlan, retryPlan } from "@/lib/actions/planner";
@@ -38,6 +39,7 @@ export function CreateTripFromPlanButton({ planId, index }: { planId: string; in
         {pending ? <Loader2 className="animate-spin" /> : <PlaneTakeoff />}
         {pending ? t("plan.creating") : t("plan.create")}
       </Button>
+      {pending ? <Pax face mood="celebrating" className="size-16 animate-fade-in justify-self-center" /> : null}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}

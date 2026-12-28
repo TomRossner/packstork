@@ -15,16 +15,20 @@ import {
   Map,
   Grip,
   ShieldCheck,
-  Sparkles,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { PaxIcon } from "@/components/pax";
 import { useT } from "@/i18n/client";
 import type { Messages } from "@/i18n/messages/en";
 import { cn } from "@/lib/utils";
 
 type NavKey = keyof Messages["nav"];
-type Section = { href: string; label: NavKey; icon: LucideIcon; tone: string };
+type Icon = LucideIcon | typeof PaxIcon;
+type Section = { href: string; label: NavKey; icon: Icon; tone: string };
+
+/** Pax comes before the groups, so he is easy to find. */
+const paxSection: Section = { href: "/assistant", label: "assistant", icon: PaxIcon, tone: "tone-cyan" };
 
 const groups: { label: NavKey; sections: Section[] }[] = [
   {
@@ -34,7 +38,6 @@ const groups: { label: NavKey; sections: Section[] }[] = [
       { href: "/schedule", label: "schedule", icon: CalendarDays, tone: "tone-indigo" },
       { href: "/map", label: "map", icon: Map, tone: "tone-teal" },
       { href: "/stays", label: "stays", icon: BedDouble, tone: "tone-violet" },
-      { href: "/assistant", label: "assistant", icon: Sparkles, tone: "tone-cyan" },
     ],
   },
   {
@@ -55,9 +58,9 @@ const groups: { label: NavKey; sections: Section[] }[] = [
   },
 ];
 
-const allSections = groups.flatMap((group) => group.sections);
-/** What the phone bar shows directly; the rest sit behind "More". */
-const primary = ["", "/schedule", "/map", "/money"];
+const allSections = [paxSection, ...groups.flatMap((group) => group.sections)];
+/** What the phone bar shows directly, in order, with Pax in the middle; the rest sit behind "More". */
+const primary = ["", "/schedule", "/assistant", "/money"];
 
 function useActive(tripId: string) {
   const pathname = usePathname();
@@ -74,6 +77,20 @@ export function TripSidebar({ tripId }: { tripId: string }) {
   return (
     <nav aria-label={t("tripSections")} className="sticky top-24 hidden self-start lg:block">
       <div className="grid gap-5 rounded-3xl bg-card p-3 shadow-soft ring-1 ring-foreground/[0.05]">
+        <Link
+          href={`/trips/${tripId}${paxSection.href}`}
+          aria-current={isActive(paxSection) ? "page" : undefined}
+          className={cn(
+            "flex items-center gap-3 rounded-2xl p-2 ring-1 transition-[background-color,box-shadow] duration-200",
+            isActive(paxSection) ? "bg-secondary ring-primary/25" : "bg-surface ring-foreground/[0.05] hover:bg-secondary/60",
+          )}
+        >
+          <PaxIcon className="size-11" />
+          <span className="grid min-w-0">
+            <span className="text-sm font-semibold">{t("assistant")}</span>
+            <span className="text-xs text-muted-foreground">{t("assistantHint")}</span>
+          </span>
+        </Link>
         {groups.map((group) => (
           <div key={group.label} className="grid gap-0.5">
             <p className="px-3 pb-1 text-[0.7rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
@@ -148,7 +165,7 @@ export function TripTabs({ tripId }: { tripId: string }) {
                 active ? "bg-secondary text-foreground" : "text-foreground/65 hover:bg-secondary/60 hover:text-foreground",
               )}
             >
-              <Icon className={cn("size-4", active ? "text-primary" : "")} aria-hidden />
+              <Icon className={cn(section === paxSection ? "size-6" : "size-4", active ? "text-primary" : "")} aria-hidden />
               {t(section.label)}
             </Link>
           );
@@ -170,7 +187,7 @@ export function TripBottomBar({ tripId }: { tripId: string }) {
     setLastPathname(pathname);
     setOpen(false);
   }
-  const shown = allSections.filter((section) => primary.includes(section.href));
+  const shown = primary.flatMap((href) => allSections.filter((section) => section.href === href));
   const rest = allSections.filter((section) => !primary.includes(section.href));
   const moreActive = rest.some(isActive);
 
@@ -202,9 +219,21 @@ export function TripBottomBar({ tripId }: { tripId: string }) {
                 aria-current={active ? "page" : undefined}
                 className={tab(active)}
               >
-                <span className={pill(active)}>
-                  <Icon className="size-[1.35rem]" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
-                </span>
+                {section === paxSection ? (
+                  // Taller than the bar's other icons, so he looks out over its edge.
+                  <span className="relative h-8 w-14">
+                    <PaxIcon
+                      className={cn(
+                        "absolute bottom-0 left-1/2 size-11 -translate-x-1/2 shadow-soft ring-4 ring-card transition-transform duration-300 ease-[var(--ease-spring)]",
+                        active && "scale-110",
+                      )}
+                    />
+                  </span>
+                ) : (
+                  <span className={pill(active)}>
+                    <Icon className="size-[1.35rem]" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+                  </span>
+                )}
                 {t(section.label)}
               </Link>
             );
@@ -244,9 +273,13 @@ export function TripBottomBar({ tripId }: { tripId: string }) {
                       )}
                       onClick={() => setOpen(false)}
                     >
-                      <span className={cn("grid size-11 place-items-center rounded-2xl", section.tone)}>
-                        <Icon className="size-5" aria-hidden />
-                      </span>
+                      {section === paxSection ? (
+                        <PaxIcon className="size-11" />
+                      ) : (
+                        <span className={cn("grid size-11 place-items-center rounded-2xl", section.tone)}>
+                          <Icon className="size-5" aria-hidden />
+                        </span>
+                      )}
                       {t(section.label)}
                     </Link>
                   );

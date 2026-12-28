@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import type { Season } from "@/lib/season";
 import { CircleHelp, Luggage, MapPinned, Plus, UserPlus } from "lucide-react";
+import { PaxSays } from "@/components/pax-says";
 import { SeasonArt } from "@/components/season-art";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
@@ -16,6 +17,7 @@ const steps: { icon: LucideIcon; key: "create" | "group" | "plan" | "pack" }[] =
 /** First-run guide on the Trips page, shown until the traveler has a trip. */
 export async function WelcomeCard({ name, season }: { name?: string | null; season: Season }) {
   const t = await getT("trips");
+  const tPax = await getT("pax");
   const firstName = name?.trim().split(/\s+/)[0];
   return (
     <section className="relative grid animate-fade-up gap-6 overflow-hidden rounded-[2rem] bg-card p-6 shadow-soft ring-1 ring-foreground/[0.05] sm:p-10">
@@ -29,6 +31,7 @@ export async function WelcomeCard({ name, season }: { name?: string | null; seas
         </h2>
         <p className="text-muted-foreground">{t("welcome.intro")}</p>
       </div>
+      <PaxSays className="relative" lines={[tPax("planner.hello"), tPax("planner.places"), tPax("planner.booking")]} />
       <ol className="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, index) => {
           const Icon = step.icon;

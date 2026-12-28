@@ -31,7 +31,7 @@ const en: LegalText = {
             "<b>Optional details:</b> a profile photo, the countries of your passports, and your PayPal, Bit or PayBox details so friends can pay you back.",
             "<b>Your trips:</b> places, dates, flights, stays, transport, activities, costs and who owes whom, to-dos, packing lists, and the email addresses you invite.",
             "<b>Files you upload:</b> passports, IDs, visas and other documents, insurance policies, receipts and closet photos, along with details such as document numbers and expiry dates.",
-            "<b>What you ask the trip planner and assistant,</b> and what they answer.",
+            "<b>What you ask Pax,</b> our AI trip planner and assistant, and what he answers.",
             "<b>How you use the app:</b> which parts you open and what you do there, such as starting a plan or adding a cost, with simple details like the kind of trip or the number of travelers. This record never holds anything you typed.",
             "<b>Errors and problem reports:</b> when something breaks, what failed and on which kind of page, without who it happened to. If you report a problem, we keep your message, the kind of page you were on, your browser and language, and your account if you’re signed in.",
             "<b>Technical data:</b> your language and time zone, the address your browser gives us for notifications if you turn them on, and server logs with your IP address, browser and the pages requested.",
@@ -77,7 +77,7 @@ const en: LegalText = {
             "<b>Resend</b> delivers account emails, such as the link that confirms your address, and the problem reports you send us.",
             "<b>Neon</b> connects us to AI models made by Google and Anthropic, described in the next section.",
             "<b>Google</b> provides sign-in, maps, place search and airline logos. Your browser loads the maps and logos directly, so Google receives your IP address. <googlePrivacy>Google’s Privacy Policy</googlePrivacy> applies to them.",
-            "<b>Tavily</b> receives the web searches the planner and assistant make.",
+            "<b>Tavily</b> receives the web searches Pax makes.",
             "<b>AeroDataBox, through RapidAPI,</b> receives flight numbers, airports and dates. <b>Open-Meteo</b> receives a place’s coordinates and dates. <b>Frankfurter</b> receives currency codes. <b>DuckDuckGo</b> receives the name of a website you link, to find its icon. None of them is told who you are.",
             "<b>Your browser’s maker,</b> such as Google, Apple or Mozilla, delivers notifications if you turn them on.",
           ],
@@ -89,7 +89,7 @@ const en: LegalText = {
         body: [
           [
             "<b>Reading files:</b> when you add an identity document, insurance policy, receipt or clothing photo, the whole file may be sent to an AI model to fill in the form for you. That includes passport scans. The same goes for a budget spreadsheet you import.",
-            "<b>Planning:</b> the trip planner gets the trip you describe. The assistant gets your question and the trip’s plans, with the number of travelers but not their names or emails.",
+            "<b>Planning:</b> when Pax plans a trip, the AI gets the trip you describe. When you ask Pax about a trip, it gets your question and the trip’s plans, with the number of travelers but not their names or emails.",
             "<b>Packing:</b> clothing suggestions use your closet list, the weather and your plans.",
           ],
           "AI only fills in forms and makes suggestions. You decide what to save, and it makes no decisions about you.",
