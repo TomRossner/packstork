@@ -37,7 +37,7 @@ export function ExpenseFormToggle({
       icon={<ReceiptText />}
       triggerIcon={<Plus />}
       triggerVariant="cta"
-      triggerClassName="w-full sm:w-fit"
+      triggerClassName="w-full max-[359px]:px-3 max-[359px]:text-sm sm:w-fit"
       wide
     >
       <ExpenseForm action={action} members={members} currency={currency} submitLabel={submitLabel} scanReceipt={scanReceipt} />
