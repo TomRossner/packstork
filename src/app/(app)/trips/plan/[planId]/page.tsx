@@ -107,7 +107,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
           slides={options.map((option, index) => (
             <PlanOptionCard key={index} option={option} index={index} brief={brief.data} total={totals[index]} rates={rates} t={t}>
               {plan.tripId ? null : (
-                <div className="flex justify-end">
+                <div className="grid sm:flex sm:justify-end">
                   <CreateTripFromPlanButton planId={plan.id} index={index} />
                 </div>
               )}

@@ -53,6 +53,7 @@ export function PlanShareLink({ planId, url }: { planId: string; url: string | n
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
+          className="flex-1 sm:flex-none"
           onClick={() => {
             void navigator.clipboard.writeText(url).then(() => {
               setCopied(true);
@@ -66,16 +67,17 @@ export function PlanShareLink({ planId, url }: { planId: string; url: string | n
         <Button
           nativeButton={false}
           variant="outline"
+          className="flex-1 sm:flex-none"
           render={<a href={`https://wa.me/?text=${encodeURIComponent(t("link.message", { url }))}`} target="_blank" rel="noreferrer" />}
         >
           <img src="/whatsapp.png" alt="" className="size-5 rounded-full" />
           WhatsApp
         </Button>
-        <Button type="button" variant="ghost" disabled={pending} onClick={() => run(() => sharePlan(planId))}>
+        <Button type="button" variant="ghost" className="w-full sm:w-auto" disabled={pending} onClick={() => run(() => sharePlan(planId))}>
           <RefreshCw />
           {t("link.reset")}
         </Button>
-        <Button type="button" variant="ghost" disabled={pending} onClick={() => run(() => stopSharingPlan(planId))}>
+        <Button type="button" variant="ghost" className="w-full sm:w-auto" disabled={pending} onClick={() => run(() => stopSharingPlan(planId))}>
           {t("link.turnOff")}
         </Button>
       </div>
