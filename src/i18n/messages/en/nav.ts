@@ -4,6 +4,8 @@ const nav = {
   documents: "Documents",
   profile: "Profile",
   howItWorks: "How it works",
+  /** The private page with usage numbers, only for whoever runs the app. */
+  dashboard: "Dashboard",
   privacy: "Privacy",
   terms: "Terms",
   tripSections: "Trip sections",

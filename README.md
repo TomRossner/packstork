@@ -126,6 +126,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `PLANNER_DAILY_RUNS`, `PLANNER_DAILY_RUNS_ALL` | Optional. Plans and Ask Storbert questions one person, and everyone together, may start in a day. Default to 10 and 100 |
 | `PLANNER_DAILY_SEARCHES`, `SEARCH_MONTHLY_LIMIT` | Optional. Web searches one person's plans and questions may make in a day, and everyone's in a calendar month. Default to 150 and 1,000. Past them, plans use estimates |
 | `AI_DAILY_READS` | Optional. Files, closet photos, Excel imports and clothing suggestions AI handles for one person in a day. Defaults to 60 |
+| `ADMIN_EMAILS` | Optional. Who may open the private dashboard: the emails of their Packstork accounts, split by commas. Nobody can when it’s empty |
 | `REPORTS_EMAIL` | Optional. Where problem reports are sent. Defaults to the contact email in `src/lib/legal.ts` |
 | `TAVILY_API_KEY` | Optional. Lets the trip planner search the web for booking pages and prices, read from fare comparison and booking sites ([tavily.com](https://tavily.com), free plan of 1,000 searches a month). Each price is marked as found, typical (for other dates) or an estimate. Without a key, all are the model's estimates |
 
@@ -146,6 +147,8 @@ Open [http://localhost:3000](http://localhost:3000).
 ### Usage records and errors
 
 The app keeps its own records, with no outside service. `AppEvent` counts actions listed in `src/lib/events.ts`, with fixed details and never text someone typed. `AppError` counts each kind of error once, with emails, links and codes taken out. Both are deleted after a while (`src/lib/record-cleanup.ts`), by the same cron job that sends to-do reminders. All limits on AI and web searches are in `src/lib/allowances.ts`.
+
+`/dashboard` shows these records to the accounts in `ADMIN_EMAILS`, with a link in their account menu: active people, plans, questions, AI use, web searches, problem reports and errors. It shows counts, never who did what. Everyone else gets the "not found" page. `scripts/activity-report.mjs` prints much the same in a terminal.
 
 A plan or question that a restart cuts off starts again when the server is back.
 

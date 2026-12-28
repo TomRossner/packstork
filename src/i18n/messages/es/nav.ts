@@ -7,6 +7,8 @@ const nav: Translation<Messages["nav"]> = {
   documents: "Documentos",
   profile: "Perfil",
   howItWorks: "Cómo funciona",
+  /** The private page with usage numbers, only for whoever runs the app. */
+  dashboard: "Panel de control",
   privacy: "Privacidad",
   terms: "Términos",
   tripSections: "Secciones del viaje",

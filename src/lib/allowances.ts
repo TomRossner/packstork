@@ -52,10 +52,16 @@ async function takeMonthlySearch() {
   return taken > 0;
 }
 
+/** Web searches made this month by everyone, and how many a month allows. */
+export async function monthlySearches() {
+  const counter = await prisma.usageCounter.findUnique({ where: { key_period: { key: SEARCHES, period: month() } } });
+  return { used: counter?.count ?? 0, limit: limits.allSearches() };
+}
+
 /** Web searches left this month for everyone. */
 export async function monthlySearchesLeft() {
-  const counter = await prisma.usageCounter.findUnique({ where: { key_period: { key: SEARCHES, period: month() } } });
-  return Math.max(0, limits.allSearches() - (counter?.count ?? 0));
+  const { used, limit } = await monthlySearches();
+  return Math.max(0, limit - used);
 }
 
 /** The searches a person's next run may make: what's left of their day, and of everyone's month. */

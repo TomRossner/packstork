@@ -10,6 +10,7 @@ import { TimeZoneSync } from "@/components/time-zone-sync";
 import { UserMenu } from "@/components/user-menu";
 import { VisitCounter } from "@/components/visit-counter";
 import { Wordmark } from "@/components/wordmark";
+import { isAdminEmail } from "@/lib/admin-emails";
 import { reportError } from "@/lib/errors";
 import { refreshUpcomingFlights } from "@/lib/flight-refresh";
 import { prisma } from "@/lib/prisma";
@@ -20,7 +21,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const sessionUser = await requireUser();
   const user = await prisma.user.findUnique({
     where: { id: sessionUser.id },
-    select: { id: true, name: true, imageKey: true, country: true, timeZone: true },
+    select: { id: true, name: true, imageKey: true, email: true, emailVerified: true, country: true, timeZone: true },
   });
   if (!user) return null;
   // Once the page is sent, check the traveler's upcoming flights for airline changes (throttled inside).
@@ -38,7 +39,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
           <AppNav />
           <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
             <NotificationBell />
-            <UserMenu user={{ id: user.id, name: user.name, imageKey: user.imageKey }} />
+            <UserMenu user={{ id: user.id, name: user.name, imageKey: user.imageKey }} admin={Boolean(user.emailVerified) && isAdminEmail(user.email)} />
           </div>
         </div>
       </header>

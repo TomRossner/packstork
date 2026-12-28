@@ -139,7 +139,7 @@ If the new release fails its health check, the script switches back to the previ
 
 ## Checking on it
 
-What people do in the app, AI runs, errors and problem reports:
+What people do in the app, AI runs, errors and problem reports are at `https://packstork.com/dashboard`, for the accounts in `ADMIN_EMAILS` in `/srv/duffle/shared/.env` (restart the service after changing it). The same in a terminal:
 
 ```bash
 cd /srv/duffle/current && sudo -u duffle node --env-file=.env scripts/activity-report.mjs 7

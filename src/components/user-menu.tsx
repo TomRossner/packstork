@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { ChevronRight, CircleHelp, Flag, LogOut, UserRound, type LucideIcon } from "lucide-react";
+import { ChartColumn, ChevronRight, CircleHelp, Flag, LogOut, UserRound, type LucideIcon } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { ReportProblemDialog } from "@/components/report-problem";
 import { useT } from "@/i18n/client";
@@ -33,24 +33,24 @@ function TriggerFace({ user }: { user: User }) {
  * The avatar in the header: profile, help, reporting a problem and signing out. A dropdown on larger screens; on phones a
  * bottom sheet like the app's other panels, within thumb reach and dragged down to close.
  */
-export function UserMenu({ user }: { user: User }) {
+export function UserMenu({ user, admin = false }: { user: User; /** Shows the private dashboard, for whoever runs the app. */ admin?: boolean }) {
   // Kept here, outside the menus, since each closes when an item is chosen.
   const [reporting, setReporting] = useState(false);
   const onReport = () => setReporting(true);
   return (
     <>
       <div className="sm:hidden">
-        <AccountSheet user={user} onReport={onReport} />
+        <AccountSheet user={user} admin={admin} onReport={onReport} />
       </div>
       <div className="hidden sm:block">
-        <AccountDropdown user={user} onReport={onReport} />
+        <AccountDropdown user={user} admin={admin} onReport={onReport} />
       </div>
       <ReportProblemDialog open={reporting} onOpenChange={setReporting} />
     </>
   );
 }
 
-function AccountDropdown({ user, onReport }: { user: User; onReport: () => void }) {
+function AccountDropdown({ user, admin, onReport }: { user: User; admin: boolean; onReport: () => void }) {
   const tr = useT("report");
   const t = useT("nav");
   const tc = useT("common");
@@ -75,6 +75,12 @@ function AccountDropdown({ user, onReport }: { user: User; onReport: () => void 
               <CircleHelp />
               {t("howItWorks")}
             </Menu.Item>
+            {admin ? (
+              <Menu.Item className="menu-item" render={<Link href="/dashboard" />}>
+                <ChartColumn />
+                {t("dashboard")}
+              </Menu.Item>
+            ) : null}
             <Menu.Item className="menu-item" onClick={onReport}>
               <Flag />
               {tr("title")}
@@ -93,7 +99,7 @@ function AccountDropdown({ user, onReport }: { user: User; onReport: () => void 
   );
 }
 
-function AccountSheet({ user, onReport }: { user: User; onReport: () => void }) {
+function AccountSheet({ user, admin, onReport }: { user: User; admin: boolean; onReport: () => void }) {
   const tr = useT("report");
   const t = useT("nav");
   const tc = useT("common");
@@ -102,6 +108,7 @@ function AccountSheet({ user, onReport }: { user: User; onReport: () => void }) 
   const links: { href: string; label: string; icon: LucideIcon; tone: string }[] = [
     { href: "/profile", label: t("profile"), icon: UserRound, tone: "tone-emerald" },
     { href: "/how-it-works", label: t("howItWorks"), icon: CircleHelp, tone: "tone-sky" },
+    ...(admin ? [{ href: "/dashboard", label: t("dashboard"), icon: ChartColumn, tone: "tone-violet" }] : []),
   ];
 
   return (
