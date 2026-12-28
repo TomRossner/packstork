@@ -13,7 +13,7 @@ import { signOutAction } from "@/lib/actions/auth";
 type User = { id: string; name: string; imageKey: string | null };
 
 const triggerClass =
-  "group flex items-center gap-2 rounded-full p-0.5 pe-0.5 outline-none transition-colors hover:bg-secondary focus-visible:ring-4 focus-visible:ring-ring/30 sm:pe-3";
+  "group flex items-center gap-2 rounded-full p-0.5 pe-0.5 outline-none transition-colors hover:bg-secondary focus-visible:ring-4 focus-visible:ring-ring/30 lg:pe-3";
 
 function TriggerFace({ user }: { user: User }) {
   return (
@@ -24,7 +24,7 @@ function TriggerFace({ user }: { user: User }) {
         imageKey={user.imageKey}
         className="size-10 text-sm ring-2 ring-card sm:size-9 sm:text-xs"
       />
-      <span className="hidden max-w-36 truncate text-sm font-medium sm:inline">{user.name.split(" ")[0]}</span>
+      <span className="hidden max-w-36 truncate text-sm font-medium lg:inline">{user.name.split(" ")[0]}</span>
     </>
   );
 }

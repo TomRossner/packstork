@@ -34,11 +34,12 @@ export function AppNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-[background-color,color,box-shadow] duration-200",
+              "inline-flex items-center gap-2 rounded-full px-3 py-1.5 md:px-3.5 text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200",
               active ? "bg-card text-primary shadow-soft" : "text-foreground/70 hover:text-foreground",
             )}
           >
-            <Icon className="size-4" aria-hidden />
+            {/* The labels alone fit beside the logo on small tablets, in every language. */}
+            <Icon className="hidden size-4 md:block" aria-hidden />
             {t(label)}
           </Link>
         );
