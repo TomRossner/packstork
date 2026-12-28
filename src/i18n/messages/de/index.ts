@@ -34,11 +34,13 @@ import planner from "./planner";
 import assistant from "./assistant";
 import storbert from "./storbert";
 import report from "./report";
+import votes from "./votes";
 
 export const messages: Translation<Messages> = {
   assistant,
   storbert,
   report,
+  votes,
   booking,
   planner,
   entry,

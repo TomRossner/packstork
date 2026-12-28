@@ -62,7 +62,8 @@ export function PlanCarousel({ labels, slides }: { labels: PlanSlideLabel[]; sli
         onKeyDown={onKeyDown}
         className="flex items-center gap-2 rounded-3xl bg-card p-2 shadow-soft ring-1 ring-foreground/[0.05]"
       >
-        <Button variant="ghost" size="icon" aria-label={t("plan.previous")} disabled={current === 0} onClick={() => go(current - 1)}>
+        {/* Phones have no room for the arrows next to three prices; tapping a plan or swiping does the same. */}
+        <Button variant="ghost" size="icon" className="max-sm:hidden" aria-label={t("plan.previous")} disabled={current === 0} onClick={() => go(current - 1)}>
           <ChevronLeft className="rtl:rotate-180" />
         </Button>
         <div className="grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-1.5" role="tablist" aria-label={t("plan.title")}>
@@ -86,7 +87,7 @@ export function PlanCarousel({ labels, slides }: { labels: PlanSlideLabel[]; sli
             </button>
           ))}
         </div>
-        <Button variant="ghost" size="icon" aria-label={t("plan.next")} disabled={current === count - 1} onClick={() => go(current + 1)}>
+        <Button variant="ghost" size="icon" className="max-sm:hidden" aria-label={t("plan.next")} disabled={current === count - 1} onClick={() => go(current + 1)}>
           <ChevronRight className="rtl:rotate-180" />
         </Button>
       </div>

@@ -26,6 +26,7 @@ const es: LegalText = {
             "<b>Tus viajes:</b> lugares, fechas, vuelos, alojamientos, transporte, actividades, gastos y quién debe a quién, pendientes, listas de equipaje y los correos de las personas a las que invitas.",
             "<b>Los archivos que subes:</b> pasaportes, documentos de identidad, visados y otros documentos, pólizas de seguro, recibos y fotos del armario, junto con datos como números de documento y fechas de caducidad.",
             "<b>Lo que preguntas a Storbert,</b> nuestro planificador y asistente de viaje con IA, y lo que responde.",
+            "<b>Votos en planes compartidos:</b> el nombre que escribes, los planes que eliges y tu comentario. No hace falta cuenta para votar.",
             "<b>Cómo usas la app:</b> qué partes abres y qué haces en ellas, como empezar un plan o añadir un gasto, con detalles sencillos como el tipo de viaje o el número de viajeros. Este registro nunca contiene nada que hayas escrito.",
             "<b>Errores y avisos de problemas:</b> cuando algo falla, qué ha fallado y en qué tipo de página, sin indicar a quién le pasó. Si informas de un problema, guardamos tu mensaje, el tipo de página en la que estabas, tu navegador y tu idioma, y tu cuenta si has iniciado sesión.",
             "<b>Datos técnicos:</b> tu idioma y zona horaria, la dirección que tu navegador nos da para las notificaciones si las activas, y registros del servidor con tu dirección IP, tu navegador y las páginas solicitadas.",
@@ -57,6 +58,7 @@ const es: LegalText = {
             "<b>Las personas de tu viaje</b> ven tu nombre, tu foto, los países de tus pasaportes, los datos de pago que no hayas ocultado y todo lo que se añade al viaje, incluidos documentos, recibos y gastos. No ven tu teléfono, tu dirección ni tu fecha de nacimiento.",
             "<b>Tus propios documentos y tu armario</b> son privados. Un documento que añades a un viaje lo pueden abrir todas las personas de ese viaje.",
             "<b>Quien tenga el enlace familiar de un viaje</b> puede ver una página de solo lectura con nombres de pila, lugares, vuelos y alojamientos reservados y los planes de cada día. No incluye gastos, documentos, notas ni números de confirmación. Un administrador del viaje puede desactivarlo.",
+            "<b>Quien tenga el enlace para votar un plan</b> puede ver los planes, sus precios y fechas, el lugar de salida, las edades de los niños y tu nombre de pila. Después de votar, también ve los nombres, votos y comentarios de todos. Tu presupuesto y tu nota no se muestran, aunque un plan puede mencionar algo de la nota. Puedes desactivar el enlace.",
             "<b>Quien tenga tu enlace de calendario</b> puede ver sus eventos, así que no lo compartas.",
             "<b>Quien administra el servidor</b> tiene acceso técnico a los datos guardados, y solo lo usa para resolver problemas, ver cómo se usa la app, atender tus solicitudes o cumplir una obligación legal.",
           ],
@@ -92,7 +94,7 @@ const es: LegalText = {
       {
         title: "Cookies y almacenamiento en tu dispositivo",
         body: [
-          "Usamos cookies para mantener tu sesión iniciada y recordar tu idioma, el tema y algunas opciones de visualización. Ninguna se usa para publicidad. Tu navegador también recuerda algunas opciones y guarda una copia sin conexión de los viajes en curso o a punto de empezar, con sus documentos. Esa copia se borra al cerrar sesión, así que ciérrala si compartes el dispositivo.",
+          "Usamos cookies para mantener tu sesión iniciada y recordar tu idioma, el tema y algunas opciones de visualización. Ninguna se usa para publicidad. Tu navegador también recuerda algunas opciones y guarda una copia sin conexión de los viajes en curso o a punto de empezar, con sus documentos. Esa copia se borra al cerrar sesión, así que ciérrala si compartes el dispositivo. Si votas un plan sin tener cuenta, una cookie recuerda tu voto unos seis meses para que puedas cambiarlo.",
         ],
       },
       {
@@ -100,6 +102,7 @@ const es: LegalText = {
         body: [
           [
             "<b>Tu cuenta y tus viajes:</b> hasta que los elimines. Lo que eliminas desaparece de la app al momento.",
+            "<b>Votos:</b> hasta que quites el tuyo, o hasta que el plan se rehaga o se elimine.",
             "<b>Los archivos subidos:</b> hasta que los elimines o los sustituyas, o elimines el viaje o la cuenta a la que pertenecen.",
             "<b>Las copias de seguridad:</b> unas dos semanas, así que los datos y archivos eliminados siguen en ellas durante ese tiempo.",
             "<b>Los registros del servidor web:</b> unas dos semanas.",
@@ -111,7 +114,7 @@ const es: LegalText = {
         title: "Eliminar tu cuenta",
         body: [
           "Puedes eliminar tu cuenta desde el menú de tu perfil. Los viajes que son tuyos pasan a otro viajero, junto con los documentos y pólizas que añadiste a ellos. Si no hay nadie más en un viaje, se elimina.",
-          "Se borran tu perfil, tus documentos, tu armario, tus listas de equipaje, los planes de viaje guardados, tus preguntas al asistente, los registros de uso y tus avisos de problemas, junto con sus archivos. Si compartiste gastos con otras personas, esos gastos se conservan para que los saldos cuadren, con el nombre «Deleted traveler» (viajero eliminado) y sin ningún dato de tu perfil.",
+          "Se borran tu perfil, tus documentos, tu armario, tus listas de equipaje, los planes de viaje guardados, tus preguntas al asistente, los registros de uso y tus avisos de problemas, junto con sus archivos. Si compartiste gastos con otras personas, esos gastos se conservan para que los saldos cuadren, con el nombre «Deleted traveler» (viajero eliminado) y sin ningún dato de tu perfil. También se borran tus votos en planes de otras personas.",
         ],
       },
       {

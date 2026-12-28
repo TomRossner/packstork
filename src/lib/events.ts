@@ -21,6 +21,10 @@ export type EventDetails = {
   expenseAdded: { phase: string; receipt: boolean };
   fileRead: { kind: "document" | "policy" | "receipt" | "clothing" | "budget"; outcome: "read" | "failed" | "limit" };
   clothesSuggested: Record<string, never>;
+  planShared: Record<string, never>;
+  /** Only votes by people with an account: a guest's vote isn't counted as anyone's action. */
+  planVoted: Record<string, never>;
+  votersInvited: Record<string, never>;
   familyLinkOn: Record<string, never>;
   calendarFeedOn: Record<string, never>;
   problemReported: Record<string, never>;

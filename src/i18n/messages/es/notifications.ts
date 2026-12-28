@@ -13,6 +13,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Invitación a un viaje",
     body: "Te invitaron a {trip}.",
   },
+  planVoted: {
+    title: "Nuevo voto en tus planes",
+    body: "{name} ha votado.",
+  },
+  votersInvited: {
+    title: "Ya hay plan elegido",
+    body: "{name} eligió un plan. Puedes unirte a {trip}.",
+  },
   plannedAdded: {
     title: "Coste previsto añadido",
     body: "{name} añadió {item}.",

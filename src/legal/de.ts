@@ -26,6 +26,7 @@ const de: LegalText = {
             "<b>Deine Reisen:</b> Orte, Daten, Flüge, Unterkünfte, Transport, Aktivitäten, Kosten und wer wem etwas schuldet, To-dos, Packlisten und die E-Mail-Adressen, die du einlädst.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",
             "<b>Was du Storbert fragst,</b> unseren KI-Reiseplaner und Assistenten, und was er antwortet.",
+            "<b>Stimmen zu geteilten Plänen:</b> der Name, den du angibst, die Pläne, die du auswählst, und dein Kommentar. Zum Abstimmen brauchst du kein Konto.",
             "<b>Wie du die App nutzt:</b> welche Bereiche du öffnest und was du dort tust, etwa einen Plan starten oder Kosten hinzufügen, mit einfachen Angaben wie der Art der Reise oder der Zahl der Reisenden. Was du eintippst, steht nie in diesen Aufzeichnungen.",
             "<b>Fehler und gemeldete Probleme:</b> wenn etwas nicht funktioniert, was fehlgeschlagen ist und auf welcher Art von Seite, ohne festzuhalten, bei wem. Wenn du ein Problem meldest, speichern wir deine Nachricht, die Art der Seite, auf der du warst, deinen Browser und deine Sprache, und dein Konto, wenn du angemeldet bist.",
             "<b>Technische Daten:</b> deine Sprache und Zeitzone, die Adresse, die uns dein Browser für Benachrichtigungen gibt, wenn du sie einschaltest, und Serverprotokolle mit deiner IP-Adresse, deinem Browser und den aufgerufenen Seiten.",
@@ -57,6 +58,7 @@ const de: LegalText = {
             "<b>Alle auf deiner Reise</b> sehen deinen Namen, dein Foto, deine Passländer, die Zahlungsangaben, die du nicht ausgeblendet hast, und alles, was zur Reise hinzugefügt wurde, auch Dokumente, Belege und Kosten. Deine Telefonnummer, deine Privatadresse und dein Geburtsdatum sehen sie nicht.",
             "<b>Deine eigenen Dokumente und dein Kleiderschrank</b> sind privat. Ein Dokument, das du zu einer Reise hinzufügst, können alle auf dieser Reise öffnen.",
             "<b>Alle mit dem Familienlink einer Reise</b> sehen eine Seite nur zum Lesen, mit Vornamen, Orten, gebuchten Flügen und Unterkünften und den Tagesplänen. Kosten, Dokumente, Notizen und Buchungsnummern fehlen dort. Admins der Reise können den Link abschalten.",
+            "<b>Alle mit dem Link zur Abstimmung über einen Plan</b> sehen die Pläne, Preise und Daten, den Abreiseort, das Alter der Kinder und deinen Vornamen. Wer abgestimmt hat, sieht auch die Namen, Stimmen und Kommentare aller. Dein Budget und deine Notiz werden nicht gezeigt, ein Plan kann aber etwas aus der Notiz erwähnen. Du kannst den Link abschalten.",
             "<b>Alle mit deinem Kalenderlink</b> sehen die Termine darin. Behalte ihn also für dich.",
             "<b>Wer den Server betreibt,</b> hat technisch Zugriff auf gespeicherte Daten und nutzt ihn nur, um Probleme zu beheben, zu sehen, wie die App genutzt wird, deine Anliegen zu bearbeiten oder gesetzliche Pflichten zu erfüllen.",
           ],
@@ -92,7 +94,7 @@ const de: LegalText = {
       {
         title: "Cookies und Speicher auf deinem Gerät",
         body: [
-          "Wir nutzen Cookies, damit du angemeldet bleibst und um uns Sprache, Design und ein paar Anzeigeoptionen zu merken. Keines dient der Werbung. Auch dein Browser merkt sich einige Einstellungen und hält eine Offline-Kopie laufender oder bald beginnender Reisen samt ihren Dokumenten bereit. Diese Kopie wird beim Abmelden gelöscht. Melde dich auf gemeinsam genutzten Geräten also ab.",
+          "Wir nutzen Cookies, damit du angemeldet bleibst und um uns Sprache, Design und ein paar Anzeigeoptionen zu merken. Keines dient der Werbung. Auch dein Browser merkt sich einige Einstellungen und hält eine Offline-Kopie laufender oder bald beginnender Reisen samt ihren Dokumenten bereit. Diese Kopie wird beim Abmelden gelöscht. Melde dich auf gemeinsam genutzten Geräten also ab. Wenn du ohne Konto über einen Plan abstimmst, merkt sich ein Cookie deine Stimme etwa sechs Monate lang, damit du sie ändern kannst.",
         ],
       },
       {
@@ -100,6 +102,7 @@ const de: LegalText = {
         body: [
           [
             "<b>Dein Konto und deine Reisen:</b> bis du sie löschst. Was du löschst, verschwindet sofort aus der App.",
+            "<b>Stimmen:</b> bis du deine entfernst oder der Plan neu erstellt oder gelöscht wird.",
             "<b>Hochgeladene Dateien:</b> bis du sie löschst oder ersetzt oder die Reise oder das Konto löschst, zu dem sie gehören.",
             "<b>Backups:</b> etwa zwei Wochen. So lange bleiben gelöschte Daten und Dateien dort noch erhalten.",
             "<b>Protokolle des Webservers:</b> etwa zwei Wochen.",
@@ -111,7 +114,7 @@ const de: LegalText = {
         title: "Dein Konto löschen",
         body: [
           "Du kannst dein Konto über das Menü in deinem Profil löschen. Reisen, die dir gehören, gehen an eine andere Person auf der Reise über, zusammen mit den Dokumenten und Policen, die du dort hinzugefügt hast. Ist sonst niemand auf einer Reise, wird sie gelöscht.",
-          "Dein Profil, deine Dokumente, dein Kleiderschrank, deine Packlisten, gespeicherte Reisepläne, Fragen an den Assistenten, Aufzeichnungen zur Nutzung und gemeldete Probleme werden samt ihren Dateien gelöscht. Hast du Kosten mit anderen geteilt, bleiben diese Kosten erhalten, damit die Salden stimmen, unter dem Namen „Deleted traveler“ (gelöschte Person) und ohne deine Profilangaben.",
+          "Dein Profil, deine Dokumente, dein Kleiderschrank, deine Packlisten, gespeicherte Reisepläne, Fragen an den Assistenten, Aufzeichnungen zur Nutzung und gemeldete Probleme werden samt ihren Dateien gelöscht. Hast du Kosten mit anderen geteilt, bleiben diese Kosten erhalten, damit die Salden stimmen, unter dem Namen „Deleted traveler“ (gelöschte Person) und ohne deine Profilangaben. Auch deine Stimmen zu Plänen anderer werden gelöscht.",
         ],
       },
       {

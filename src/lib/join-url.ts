@@ -4,6 +4,11 @@ export function tripShareUrl(shareToken: string) {
   return `${(process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/share/${shareToken}`;
 }
 
+/** The page where a plan's owner lets others vote, without an account. */
+export function planVoteUrl(shareToken: string) {
+  return `${(process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/vote/${shareToken}`;
+}
+
 export function tripJoinUrl(joinToken: string) {
   return `${(process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/join/${joinToken}`;
 }

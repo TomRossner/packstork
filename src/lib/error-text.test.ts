@@ -8,6 +8,7 @@ test("cleanRoute keeps the page and drops what identifies a trip, person or link
   assert.equal(cleanRoute("/trips/[tripId]/packing"), "/trips/[id]/packing");
   assert.equal(cleanRoute("/share/justletters"), "/share/[token]");
   assert.equal(cleanRoute("/invite/abcdef"), "/invite/[token]");
+  assert.equal(cleanRoute("/vote/justletters"), "/vote/[token]");
   assert.equal(cleanRoute("https://packstork.com/reset?token=secret"), "/reset");
   assert.equal(cleanRoute("/"), "/");
   assert.equal(cleanRoute(""), null);

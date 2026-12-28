@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BellRing, CalendarClock, CloudSun, ListChecks, Luggage, MapPinned, Plus, UserPlus, Users, Wallet } from "lucide-react";
+import { ArrowRight, BellRing, CalendarClock, CloudSun, ListChecks, Vote, Luggage, MapPinned, Plus, UserPlus, Users, Wallet } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { DestinationRow } from "@/components/destination-card";
 import { Field } from "@/components/fields";
@@ -9,6 +9,7 @@ import { KindIcon } from "@/components/kind-icon";
 import { MemberMenu } from "@/components/member-menu";
 import { MemberTag } from "@/components/member-tag";
 import { Money } from "@/components/money-view";
+import { LetVotersJoin } from "@/components/plan-share";
 import { ProgressRing } from "@/components/progress-ring";
 import { ShareJoinLinkButton } from "@/components/share-trip";
 import { TodayCard } from "@/components/today-card";
@@ -79,7 +80,7 @@ function HomeCard({
 export default async function TripOverviewPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const { trip, membership } = await requireTrip(tripId);
-  const [t, tLabels, tTodos, tTransport] = await Promise.all([getT("trips"), getT("labels"), getT("todos"), getT("transport")]);
+  const [t, tLabels, tTodos, tTransport, tVotes] = await Promise.all([getT("trips"), getT("labels"), getT("todos"), getT("transport"), getT("votes")]);
   const timing = tripTiming(trip.startDate, trip.endDate);
   const locale = t.locale;
   const now = new Date();
@@ -87,7 +88,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const isAdmin = membership.role === "ADMIN";
 
-  const [members, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews] =
+  const [members, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan] =
     await Promise.all([
       acceptedMembers(tripId),
       prisma.tripInvite.findMany({ where: { tripId, status: "PENDING" }, orderBy: { createdAt: "desc" } }),
@@ -139,6 +140,13 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         select: { items: { select: { packed: true } } },
       }),
       loadTaskViews(tripId, membership.userId, locale),
+      // The plan this trip came from, until its owner decides whether the people who voted may join.
+      isAdmin
+        ? prisma.tripPlan.findFirst({
+            where: { tripId, ownerId: membership.userId, votersMayJoin: null },
+            select: { id: true, votes: { where: { OR: [{ userId: null }, { userId: { not: membership.userId } }] }, select: { id: true } } },
+          })
+        : null,
     ]);
 
   // The next few things on the calendar, whatever kind they are.
@@ -232,6 +240,12 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
       {timing.state === "now" ? (
         <TodayCard tripId={tripId} userId={membership.userId} day={timing.day} totalDays={timing.totalDays} />
+      ) : null}
+      {votedPlan && votedPlan.votes.length > 0 ? (
+        <HomeCard icon={<Vote />} tone="tone-cyan" title={tVotes("invite.title", { count: votedPlan.votes.length })} href={`/trips/plan/${votedPlan.id}`} linkLabel={tVotes("results.final")} className="lg:col-span-6">
+          <p className="text-sm text-pretty text-muted-foreground">{tVotes("invite.body")}</p>
+          <LetVotersJoin planId={votedPlan.id} allowed={null} />
+        </HomeCard>
       ) : null}
       <HomeCard
         icon={<CalendarClock />}

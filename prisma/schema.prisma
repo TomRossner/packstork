@@ -212,6 +212,7 @@ model User {
   tasksCreated        TripTask[]         @relation("TaskCreator")
   taskChecks          TripTaskCheck[]
   tripPlans           TripPlan[]
+  planVotes           PlanVote[]
   planRuns            PlanRun[]
   assistantRequests   AssistantRequest[]
   events              AppEvent[]
@@ -275,7 +276,8 @@ model Trip {
 model Notification {
   id        String    @id @default(cuid())
   userId    String
-  tripId    String
+  /// Null for a notice about a plan that isn't a trip yet.
+  tripId    String?
   actorId   String?
   kind      String
   title     String
@@ -287,7 +289,7 @@ model Notification {
   createdAt DateTime  @default(now())
   user      User      @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
   actor     User?     @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
-  trip      Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  trip      Trip?     @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
@@ -899,16 +901,42 @@ model TripPlan {
   chosen    Int?
   locale    String
   status    PlanStatus @default(DRAFT)
+  /// The secret in the page where the group votes on the plans (/vote/<token>). Null when sharing is off.
+  shareToken    String?  @unique
+  /// Whether the people who voted may join the trip made from it. Null until the owner decides.
+  votersMayJoin Boolean?
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   owner     User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   trip      Trip?      @relation(fields: [tripId], references: [id], onDelete: SetNull)
   runs      PlanRun[]
+  votes     PlanVote[]
 
   @@index([ownerId, createdAt])
 }
 
 /// One trip planner agent run, for daily limits, cost and debugging.
+/// One person's say on a shared plan's options. Voting needs no account, so userId can be null.
+model PlanVote {
+  id        String   @id @default(cuid())
+  planId    String
+  userId    String?
+  /// A guest's browser: a hash of its voting cookie and the plan, so votes on two plans can't be linked.
+  voterKey  String?
+  name      String
+  /// The indexes of the options that work for them. The favorite is always one of these.
+  works     Int[]
+  favorite  Int?
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  plan      TripPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, userId])
+  @@unique([planId, voterKey])
+}
+
 model PlanRun {
   id           String    @id @default(cuid())
   planId       String?

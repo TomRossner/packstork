@@ -32,6 +32,7 @@ const en: LegalText = {
             "<b>Your trips:</b> places, dates, flights, stays, transport, activities, costs and who owes whom, to-dos, packing lists, and the email addresses you invite.",
             "<b>Files you upload:</b> passports, IDs, visas and other documents, insurance policies, receipts and closet photos, along with details such as document numbers and expiry dates.",
             "<b>What you ask Storbert,</b> our AI trip planner and assistant, and what he answers.",
+            "<b>Votes on shared plans:</b> the name you enter, the plans you pick and your comment. Voting doesn’t need an account.",
             "<b>How you use the app:</b> which parts you open and what you do there, such as starting a plan or adding a cost, with simple details like the kind of trip or the number of travelers. This record never holds anything you typed.",
             "<b>Errors and problem reports:</b> when something breaks, what failed and on which kind of page, without who it happened to. If you report a problem, we keep your message, the kind of page you were on, your browser and language, and your account if you’re signed in.",
             "<b>Technical data:</b> your language and time zone, the address your browser gives us for notifications if you turn them on, and server logs with your IP address, browser and the pages requested.",
@@ -63,6 +64,7 @@ const en: LegalText = {
             "<b>People on your trip</b> see your name, photo, passport countries, the payment details you haven’t hidden, and everything added to the trip, including its documents, receipts and costs. They don’t see your phone number, home address or date of birth.",
             "<b>Your own documents and closet</b> are private to you. A document you add to a trip can be opened by everyone on that trip.",
             "<b>Anyone with a trip’s family link</b> can see a read-only page with first names, places, booked flights and stays, and daily plans. It leaves out costs, documents, notes and confirmation numbers. A trip admin can turn it off.",
+            "<b>Anyone with a plan’s voting link</b> can see its plans, prices and dates, where you leave from, children’s ages and your first name. Once they vote, they also see everyone’s names, votes and comments. Your budget and note aren’t shown, though a plan can mention something from the note. You can turn the link off.",
             "<b>Anyone with your calendar link</b> can see the events in it, so keep it to yourself.",
             "<b>Whoever runs the server</b> can technically reach stored data, and does so only to fix problems, see how the app is used, answer your requests or meet a legal duty.",
           ],
@@ -98,7 +100,7 @@ const en: LegalText = {
       {
         title: "Cookies and storage on your device",
         body: [
-          "We use cookies to keep you signed in and to remember your language, theme and a few display choices. None are used for advertising. Your browser also remembers some choices, and keeps an offline copy of trips that are under way or about to start, including their documents. That copy is removed when you sign out, so sign out on a shared device.",
+          "We use cookies to keep you signed in and to remember your language, theme and a few display choices. None are used for advertising. Your browser also remembers some choices, and keeps an offline copy of trips that are under way or about to start, including their documents. That copy is removed when you sign out, so sign out on a shared device. If you vote on a plan without an account, a cookie remembers your vote for about six months so you can change it.",
         ],
       },
       {
@@ -106,6 +108,7 @@ const en: LegalText = {
         body: [
           [
             "<b>Your account and trips:</b> until you delete them. Items you delete disappear from the app right away.",
+            "<b>Votes:</b> until you remove yours, or the plan is made again or deleted.",
             "<b>Uploaded files:</b> until you delete or replace them, or delete the trip or account they belong to.",
             "<b>Backups:</b> about two weeks, so deleted data and files stay in them for that long.",
             "<b>Web server logs:</b> about two weeks.",
@@ -117,7 +120,7 @@ const en: LegalText = {
         title: "Deleting your account",
         body: [
           "You can delete your account from the menu on your profile. Trips you own pass to another traveler, along with the documents and policies you added to them. If nobody else is on a trip, it’s deleted.",
-          "Your profile, documents, closet, packing lists, saved trip plans, questions to the assistant, usage records and problem reports are erased, along with their files. If you shared costs with others, those costs stay so their balances still add up, under the name “Deleted traveler” and without any of your profile details.",
+          "Your profile, documents, closet, packing lists, saved trip plans, questions to the assistant, usage records and problem reports are erased, along with their files. If you shared costs with others, those costs stay so their balances still add up, under the name “Deleted traveler” and without any of your profile details. Your votes on other people’s plans are erased too.",
         ],
       },
       {

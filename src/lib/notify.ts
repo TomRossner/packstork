@@ -43,14 +43,14 @@ export async function notifyTrip(tripId: string, actorId: string, notice: TripNo
   );
 }
 
-/** Notifies these users about something no traveler did, such as an airline changing a flight. */
-export async function notifyUsers(tripId: string, userIds: string[], notice: TripNotice) {
+/** Notifies these users about something no traveler did, such as an airline changing a flight. A plan's votes come before there is a trip. */
+export async function notifyUsers(tripId: string | null, userIds: string[], notice: TripNotice) {
   if (userIds.length === 0) return;
   await deliver(tripId, await recipients(userIds), notice);
 }
 
 async function deliver(
-  tripId: string,
+  tripId: string | null,
   users: { id: string; locale: string | null }[],
   notice: TripNotice,
   actorId?: string,

@@ -21,7 +21,7 @@ export function cleanRoute(address: string | null | undefined): string | null {
   const parts = path.split("/").filter(Boolean).slice(0, 8);
   const clean = parts.map((part, index) => {
     // These links work for anyone who has them, so their code is never kept, whatever it looks like.
-    if (["share", "invite", "join", "calendar"].includes(parts[index - 1])) return "[token]";
+    if (["share", "vote", "invite", "join", "calendar"].includes(parts[index - 1])) return "[token]";
     if (/^[a-z][a-z-]{0,30}$/.test(part)) return part;
     return "[id]";
   });

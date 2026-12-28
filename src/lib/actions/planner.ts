@@ -129,8 +129,12 @@ export async function retryPlan(planId: string) {
   if (!brief.success) return { error: t("errors.generic") };
   const limited = await limitError(user.id);
   if (limited) return limited;
-  await prisma.tripPlan.update({ where: { id: planId }, data: { options: [] } });
-  const run = await prisma.planRun.create({ data: { planId, userId: user.id, kind: "refine", model: plannerModel() } });
+  // The votes were for the plans being replaced, so they go with them.
+  const [, , run] = await prisma.$transaction([
+    prisma.tripPlan.update({ where: { id: planId }, data: { options: [] } }),
+    prisma.planVote.deleteMany({ where: { planId } }),
+    prisma.planRun.create({ data: { planId, userId: user.id, kind: "refine", model: plannerModel() } }),
+  ]);
   recordEvent("planStarted", { userId: user.id }, planDetails(brief.data, true));
   after(() => finishPlanRun({ planId, runId: run.id, userId: user.id, brief: brief.data, locale: plan.locale as Locale }));
   return { ok: true as const };
@@ -301,7 +305,7 @@ export async function createTripFromPlan(planId: string, index: number) {
         sortOrder,
       })),
     });
-    await tx.tripPlan.update({ where: { id: planId }, data: { tripId: trip.id, chosen: index, status: "USED" } });
+    await tx.tripPlan.update({ where: { id: planId }, data: { tripId: trip.id, chosen: index, status: "USED", votersMayJoin: null } });
     return trip.id;
   });
   recordEvent("tripCreated", { userId: user.id, tripId }, { how: "plan", purpose: brief.data.purpose, tier: option.data.tier });

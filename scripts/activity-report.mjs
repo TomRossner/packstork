@@ -38,6 +38,9 @@ await show("Parts of the app opened (once a day per person)", `
 await show("What plans are for", `
   SELECT props->>'purpose' AS purpose, count(*)::int AS started
   FROM "AppEvent" WHERE name = 'planStarted' AND "createdAt" > ${since} GROUP BY 1 ORDER BY 2 DESC`);
+await show("Votes on shared plans", `
+  SELECT count(DISTINCT "planId")::int AS "plans voted on", count(*)::int AS votes, count(*) FILTER (WHERE "userId" IS NULL)::int AS "by guests"
+  FROM "PlanVote" WHERE "createdAt" > ${since} HAVING count(*) > 0`);
 await show("AI runs", `
   SELECT kind, model, count(*)::int AS runs, count(error)::int AS failed, sum(searches)::int AS searches,
          sum("inputTokens")::int AS "tokens in", sum("outputTokens")::int AS "tokens out",

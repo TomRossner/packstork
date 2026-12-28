@@ -4,6 +4,7 @@ import { StorbertIcon } from "@/components/storbert";
 import { StorbertSays } from "@/components/storbert-says";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { PendingInvites } from "@/components/pending-invites";
+import { SavedPlans } from "@/components/saved-plans";
 import { ScanQrButton } from "@/components/scan-qr-button";
 import { TripCard } from "@/components/trip-card";
 import { WelcomeCard } from "@/components/welcome-card";
@@ -66,6 +67,7 @@ export default async function TripsPage() {
         }
       />
       <PendingInvites userId={user.id} />
+      {memberships.length === 0 ? <SavedPlans userId={user.id} /> : null}
       {memberships.length === 0 ? <WelcomeCard name={user.name} season={seasonToday()} /> : null}
       {memberships.length === 0 ? null : (
         groups.map((group) =>
@@ -96,6 +98,7 @@ export default async function TripsPage() {
           ),
         )
       )}
+      {memberships.length === 0 ? null : <SavedPlans userId={user.id} />}
       {memberships.length === 0 ? null : (
         <section aria-labelledby="storbert-next" className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:flex sm:items-end sm:justify-between sm:p-6">
           <div className="grid min-w-0 flex-1 gap-3">

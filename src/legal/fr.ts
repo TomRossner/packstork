@@ -26,6 +26,7 @@ const fr: LegalText = {
             "<b>Vos voyages :</b> lieux, dates, vols, hébergements, transports, activités, dépenses et qui doit quoi à qui, choses à faire, listes de bagages et adresses e-mail des personnes que vous invitez.",
             "<b>Les fichiers que vous importez :</b> passeports, pièces d’identité, visas et autres documents, contrats d’assurance, reçus et photos de la garde-robe, avec des informations comme les numéros de document et les dates d’expiration.",
             "<b>Ce que vous demandez à Storbert,</b> notre planificateur et assistant de voyage par IA, et ses réponses.",
+            "<b>Votes sur les plans partagés :</b> le nom que vous indiquez, les plans que vous choisissez et votre commentaire. Voter ne demande pas de compte.",
             "<b>Votre utilisation de l’application :</b> les parties que vous ouvrez et ce que vous y faites, comme lancer un plan ou ajouter une dépense, avec des détails simples comme le type de voyage ou le nombre de voyageurs. Ce relevé ne contient jamais ce que vous avez saisi.",
             "<b>Erreurs et problèmes signalés :</b> quand quelque chose ne fonctionne pas, ce qui a échoué et sur quel type de page, sans indiquer à qui c’est arrivé. Si vous signalez un problème, nous conservons votre message, le type de page où vous étiez, votre navigateur et votre langue, ainsi que votre compte si vous êtes connecté.",
             "<b>Données techniques :</b> votre langue et votre fuseau horaire, l’adresse que votre navigateur nous donne pour les notifications si vous les activez, et des journaux du serveur contenant votre adresse IP, votre navigateur et les pages demandées.",
@@ -57,6 +58,7 @@ const fr: LegalText = {
             "<b>Les personnes de votre voyage</b> voient votre nom, votre photo, les pays de vos passeports, les moyens de paiement que vous n’avez pas masqués et tout ce qui est ajouté au voyage, y compris les documents, les reçus et les dépenses. Elles ne voient ni votre téléphone, ni votre adresse, ni votre date de naissance.",
             "<b>Vos propres documents et votre garde-robe</b> sont privés. Un document que vous ajoutez à un voyage peut être ouvert par toutes les personnes de ce voyage.",
             "<b>Toute personne ayant le lien famille d’un voyage</b> peut voir une page en lecture seule avec les prénoms, les lieux, les vols et hébergements réservés et le programme de chaque jour. Les dépenses, documents, notes et numéros de confirmation n’y figurent pas. Un administrateur du voyage peut le désactiver.",
+            "<b>Toute personne ayant le lien de vote d’un plan</b> peut voir les plans, leurs prix et leurs dates, votre lieu de départ, l’âge des enfants et votre prénom. Après avoir voté, elle voit aussi les noms, votes et commentaires de tous. Votre budget et votre note ne sont pas affichés, mais un plan peut reprendre un détail de la note. Vous pouvez désactiver le lien.",
             "<b>Toute personne ayant le lien de votre agenda</b> peut voir les événements qu’il contient : gardez-le pour vous.",
             "<b>La personne qui gère le serveur</b> a techniquement accès aux données conservées, et n’y accède que pour résoudre des problèmes, voir comment l’application est utilisée, répondre à vos demandes ou respecter une obligation légale.",
           ],
@@ -92,7 +94,7 @@ const fr: LegalText = {
       {
         title: "Cookies et stockage sur votre appareil",
         body: [
-          "Nous utilisons des cookies pour vous garder connecté et retenir votre langue, le thème et quelques choix d’affichage. Aucun ne sert à la publicité. Votre navigateur retient aussi certains choix et garde une copie hors ligne des voyages en cours ou sur le point de commencer, avec leurs documents. Cette copie est supprimée à la déconnexion : déconnectez-vous donc sur un appareil partagé.",
+          "Nous utilisons des cookies pour vous garder connecté et retenir votre langue, le thème et quelques choix d’affichage. Aucun ne sert à la publicité. Votre navigateur retient aussi certains choix et garde une copie hors ligne des voyages en cours ou sur le point de commencer, avec leurs documents. Cette copie est supprimée à la déconnexion : déconnectez-vous donc sur un appareil partagé. Si vous votez sur un plan sans compte, un cookie retient votre vote environ six mois pour que vous puissiez le modifier.",
         ],
       },
       {
@@ -100,6 +102,7 @@ const fr: LegalText = {
         body: [
           [
             "<b>Votre compte et vos voyages :</b> jusqu’à ce que vous les supprimiez. Ce que vous supprimez disparaît aussitôt de l’application.",
+            "<b>Votes :</b> jusqu’à ce que vous retiriez le vôtre, ou que le plan soit refait ou supprimé.",
             "<b>Les fichiers importés :</b> jusqu’à ce que vous les supprimiez ou les remplaciez, ou que vous supprimiez le voyage ou le compte auquel ils appartiennent.",
             "<b>Les sauvegardes :</b> environ deux semaines. Les données et fichiers supprimés y restent donc pendant cette durée.",
             "<b>Les journaux du serveur web :</b> environ deux semaines.",
@@ -111,7 +114,7 @@ const fr: LegalText = {
         title: "Supprimer votre compte",
         body: [
           "Vous pouvez supprimer votre compte depuis le menu de votre profil. Les voyages qui vous appartiennent passent à un autre voyageur, avec les documents et contrats que vous y avez ajoutés. Si personne d’autre ne participe à un voyage, il est supprimé.",
-          "Votre profil, vos documents, votre garde-robe, vos listes de bagages, vos projets de voyage enregistrés, vos questions à l’assistant, les relevés d’utilisation et vos signalements de problèmes sont effacés, avec leurs fichiers. Si vous avez partagé des dépenses, elles sont conservées pour que les soldes restent justes, sous le nom « Deleted traveler » (voyageur supprimé) et sans aucune information de votre profil.",
+          "Votre profil, vos documents, votre garde-robe, vos listes de bagages, vos projets de voyage enregistrés, vos questions à l’assistant, les relevés d’utilisation et vos signalements de problèmes sont effacés, avec leurs fichiers. Si vous avez partagé des dépenses, elles sont conservées pour que les soldes restent justes, sous le nom « Deleted traveler » (voyageur supprimé) et sans aucune information de votre profil. Vos votes sur les plans d’autres personnes sont aussi effacés.",
         ],
       },
       {

@@ -18,6 +18,8 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Start your way.** Fill in a trip yourself, or let Storbert, the app's AI guide, plan it from your dates, budget, travelers and a few places to compare. Tick what you'd like, such as ski lessons, childcare or a pool, and each plan prices it, with children's fares by age. Name a region, such as the French Alps, and each plan is for a different place in it.
 - **Compare plans.** AI agents put together Budget, Balanced and Comfort plans for each place, with flights or trains, stays, transfers and what the trip's purpose needs.
 - **See where prices come from.** Each price is marked as found online or as an estimate (`~`), and each line has a link to book it. Room availability isn't checked, and nothing is booked for you.
+- **Let the group vote.** Share the plans with a link that needs no account. Everyone marks what works for them, stars a favorite and comments, and you make the final choice. Then let the people who voted join the trip. The link leaves out your budget and your note.
+- **Keep plans for later.** Plans that aren't a trip yet stay on the Trips page.
 - **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
 - **Ask Storbert.** Storbert, the stork from the logo, is on every trip. He finds what's missing and suggests changes. Nothing is added until a traveler approves it.
 - **Copy a trip.** Reuse an earlier trip on new dates and choose what comes along.

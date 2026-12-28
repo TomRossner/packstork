@@ -10,6 +10,14 @@ const notifications = {
     title: "Trip invitation",
     body: "You are invited to {trip}.",
   },
+  planVoted: {
+    title: "New vote on your plans",
+    body: "{name} voted.",
+  },
+  votersInvited: {
+    title: "A plan was picked",
+    body: "{name} picked a plan. You can join {trip}.",
+  },
   plannedAdded: {
     title: "Planned cost added",
     body: "{name} added {item}.",

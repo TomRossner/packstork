@@ -1,4 +1,6 @@
 import { auth } from "@/lib/auth";
+import { VOTE_TOKEN } from "@/lib/plan-votes";
+import { prisma } from "@/lib/prisma";
 
 /** A site's own icon, fetched by Packstork's server and cached, so a viewer's browser never calls an icon service. */
 const HOST = /^(?=.{3,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -11,10 +13,17 @@ function fallback() {
   return new Response(FALLBACK, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": `private, max-age=${WEEK}` } });
 }
 
+/** Whether a guest has a working voting link, whose plans show these icons too. */
+async function onVotingPage(token: string | null) {
+  if (!token || !VOTE_TOKEN.test(token)) return false;
+  return (await prisma.tripPlan.count({ where: { shareToken: token } })) > 0;
+}
+
 export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
   const session = await auth();
-  if (!session?.user?.id) return new Response(null, { status: 401 });
-  const host = new URL(request.url).searchParams.get("host")?.toLowerCase().replace(/^www\./, "") ?? "";
+  if (!session?.user?.id && !(await onVotingPage(params.get("vote")))) return new Response(null, { status: 401 });
+  const host = params.get("host")?.toLowerCase().replace(/^www\./, "") ?? "";
   if (!HOST.test(host)) return fallback();
   try {
     const response = await fetch(`https://icons.duckduckgo.com/ip3/${host}.ico`, {
