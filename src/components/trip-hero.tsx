@@ -38,7 +38,9 @@ export function TripHero({
   const shown = travelers.slice(0, 5);
 
   return (
-    <ViewTransition name={`trip-cover-${tripId}`}>
+    // Only when it morphs from the trip's card. Without default="none" it also replays on every refresh of the
+    // page, such as while Storbert is answering, and is drawn over an open dialog.
+    <ViewTransition name={`trip-cover-${tripId}`} share="auto" default="none">
       <section
         className={cn(
           "atmo-hero relative isolate overflow-hidden rounded-[1.75rem] shadow-soft ring-1 ring-foreground/[0.04]",

@@ -42,7 +42,7 @@ export function TripCard({
       style={{ "--i": index } as React.CSSProperties}
       className="group lift stagger flex animate-fade-up flex-col overflow-hidden rounded-[1.75rem] bg-card shadow-soft ring-1 ring-foreground/[0.05] outline-none focus-visible:ring-4 focus-visible:ring-ring/30"
     >
-      <ViewTransition name={`trip-cover-${id}`}>
+      <ViewTransition name={`trip-cover-${id}`} share="auto" default="none">
         <div data-season={season} className={cn("atmo-hero relative isolate h-36 overflow-hidden", past && "saturate-[0.6]")}>
           <SeasonArt
             season={season}
