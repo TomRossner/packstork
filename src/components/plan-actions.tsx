@@ -1,6 +1,7 @@
 "use client";
 
-import { Loader2, PlaneTakeoff, RotateCcw } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
+import { PlaneTakeoff } from "@/components/icons/planes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Storbert } from "@/components/storbert";

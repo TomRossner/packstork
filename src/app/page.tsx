@@ -7,12 +7,12 @@ import {
   FileText,
   Luggage,
   MapPinned,
-  Plane,
   Sun,
   Users,
   Utensils,
   Wallet,
 } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { MeetStorbert } from "@/components/meet-storbert";
 import { SiteFooter } from "@/components/site-footer";
 import { Wordmark } from "@/components/wordmark";

@@ -1,4 +1,5 @@
-import { Globe2, NotebookPen, PlaneTakeoff, Sparkles, Wallet } from "lucide-react";
+import { Globe2, NotebookPen, Sparkles, Wallet } from "lucide-react";
+import { PlaneTakeoff } from "@/components/icons/planes";
 import { ActionForm } from "@/components/action-form";
 import { CountriesPicker } from "@/components/countries-picker";
 import { CurrencySelect, Field } from "@/components/fields";

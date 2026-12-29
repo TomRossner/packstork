@@ -20,7 +20,6 @@ import {
   Music,
   PawPrint,
   Phone,
-  Plane,
   Shield,
   ShoppingCart,
   Sofa,
@@ -34,6 +33,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { IconShirt } from "@tabler/icons-react";
 import { useState } from "react";
 import {

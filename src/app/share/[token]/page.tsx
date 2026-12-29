@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BedDouble, CalendarDays, Eye, MapPin, Plane } from "lucide-react";
+import { BedDouble, CalendarDays, Eye, MapPin } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { CountryFlag } from "@/components/country-flag";
 import { KindIcon } from "@/components/kind-icon";
 import { LanguagePicker } from "@/components/language-picker";

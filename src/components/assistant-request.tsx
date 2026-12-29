@@ -1,4 +1,5 @@
-import { BedDouble, Car, ExternalLink, ListChecks, Luggage, MapPin, Plane, Replace, Ticket, Trash2, Wallet } from "lucide-react";
+import { BedDouble, Car, ExternalLink, ListChecks, Luggage, MapPin, Replace, Ticket, Trash2, Wallet } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { Storbert, type StorbertMood } from "@/components/storbert";
 import { DismissButton, ProposalChanges } from "@/components/trip-assistant";
 import type { AssistantRequest } from "@/generated/prisma/client";

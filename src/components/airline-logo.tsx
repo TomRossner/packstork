@@ -1,6 +1,6 @@
 "use client";
 
-import { Plane } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 

@@ -7,7 +7,6 @@ import {
   Gem,
   Glasses,
   House,
-  Plane,
   Snowflake,
   SportShoe,
   Sun,
@@ -16,6 +15,7 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { IconShirt } from "@tabler/icons-react";
 import {
   CLOSET_ACTIVITY_TAGS,

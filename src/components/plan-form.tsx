@@ -1,6 +1,7 @@
 "use client";
 
-import { LoaderCircle, Pencil, Plane, Plus, Search } from "lucide-react";
+import { LoaderCircle, Pencil, Plus, Search } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { Fragment, useState, useTransition } from "react";
 import { ActionForm } from "@/components/action-form";
 import { FormDialog } from "@/components/form-dialog";

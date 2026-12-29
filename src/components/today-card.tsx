@@ -1,4 +1,5 @@
-import { BedDouble, CalendarCheck2, Clock, Plane } from "lucide-react";
+import { BedDouble, CalendarCheck2, Clock } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { IconTile } from "@/components/icon-tile";
 import { KindIcon } from "@/components/kind-icon";
 import { DirectionsButton } from "@/components/place-links";

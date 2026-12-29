@@ -1,6 +1,7 @@
 "use client";
 
-import { Armchair, Clock, Hourglass, Plane, RefreshCw, Users, Wallet } from "lucide-react";
+import { Armchair, Clock, Hourglass, RefreshCw, Users, Wallet } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { CountryFlag } from "@/components/country-flag";
 import { MemberTag } from "@/components/member-tag";
 import { ConfirmationRow, DetailList, DetailRow, DirectionsSection, NotesRow } from "@/components/plan-details";

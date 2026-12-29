@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, BedDouble, Bus, CalendarSearch, Car, Check, ExternalLink, Info, Plane, PlaneLanding, PlaneTakeoff, Sparkles, Ticket, TrainFront } from "lucide-react";
+import { ArrowLeft, ArrowRight, BedDouble, Bus, CalendarSearch, Car, Check, ExternalLink, Info, Sparkles, Ticket, TrainFront } from "lucide-react";
+import { Plane, PlaneLanding, PlaneTakeoff } from "@/components/icons/planes";
 import { Approx } from "@/components/plan-carousel";
 import type { Translator } from "@/i18n/translate";
 import { airlineHost } from "@/lib/airline-sites";

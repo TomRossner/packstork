@@ -8,13 +8,13 @@ import {
   TrainFront,
   Circle,
   Handshake,
-  Plane,
   Shield,
   Ticket,
   Users,
   Utensils,
   type LucideIcon,
 } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 
 const ICONS: Record<string, LucideIcon> = {
   FLIGHT: Plane,

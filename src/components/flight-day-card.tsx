@@ -1,4 +1,5 @@
-import { Armchair, DoorOpen, Hash, Plane } from "lucide-react";
+import { Armchair, DoorOpen, Hash } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { DocumentFormToggle } from "@/components/document-form";
 import { FlightTickets, type FlightTicket } from "@/components/flight-tickets";
 import { IconTile } from "@/components/icon-tile";

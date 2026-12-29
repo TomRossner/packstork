@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleAlert, CircleCheck, Flag, ListChecks, MessageCircleQuestion, Plane, UserPlus, Users } from "lucide-react";
+import { CircleAlert, CircleCheck, Flag, ListChecks, MessageCircleQuestion, UserPlus, Users } from "lucide-react";
+import { Plane } from "@/components/icons/planes";
 import { InlineAction } from "@/components/action-form";
 import { PageHeader } from "@/components/page-header";
 import { StatTile } from "@/components/stat-tile";
