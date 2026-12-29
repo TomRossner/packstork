@@ -11,6 +11,7 @@ import {
   Users,
   Utensils,
   Wallet,
+  TramFront,
 } from "lucide-react";
 import { Plane } from "@/components/icons/planes";
 import { MeetStorbert } from "@/components/meet-storbert";
@@ -171,7 +172,7 @@ function TripPreview({ t }: { t: Awaited<ReturnType<typeof getT<"guide">>> }) {
         </div>
         <div className="mt-3 grid gap-2">
           {[
-            { icon: Plane, tone: "tone-teal", text: t("landing.preview.plan1"), time: "10:30" },
+            { icon: TramFront, tone: "tone-teal", text: t("landing.preview.plan1"), time: "10:30" },
             { icon: Utensils, tone: "tone-rose", text: t("landing.preview.plan2"), time: "20:00" },
           ].map(({ icon: Icon, tone, text, time }) => (
             <div key={time} className="flex items-center gap-3 rounded-2xl bg-surface p-2.5">
