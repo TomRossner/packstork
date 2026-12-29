@@ -2,17 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   ArrowRight,
-  CalendarDays,
-  CloudSun,
-  FileText,
-  Luggage,
-  MapPinned,
   Sun,
   Users,
-  Utensils,
-  Wallet,
-  TramFront,
 } from "lucide-react";
+import { CalendarFill, DocumentFill, FoodFill, LuggageFill, PartlyCloudyFill, PinFill, TramFill, WalletFill } from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
 import { MeetStorbert } from "@/components/meet-storbert";
 import { SiteFooter } from "@/components/site-footer";
@@ -27,12 +20,12 @@ import { seasonToday } from "@/lib/season";
 import { currentUser } from "@/lib/trip-access";
 
 const features = [
-  { icon: CalendarDays, id: "schedule", tone: "tone-indigo" },
-  { icon: MapPinned, id: "map", tone: "tone-teal" },
-  { icon: CloudSun, id: "weather", tone: "tone-sky" },
-  { icon: Luggage, id: "packing", tone: "tone-amber" },
-  { icon: Wallet, id: "expenses", tone: "tone-lime" },
-  { icon: FileText, id: "documents", tone: "tone-orange" },
+  { icon: CalendarFill, id: "schedule", tone: "tone-indigo" },
+  { icon: PinFill, id: "map", tone: "tone-teal" },
+  { icon: PartlyCloudyFill, id: "weather", tone: "tone-sky" },
+  { icon: LuggageFill, id: "packing", tone: "tone-amber" },
+  { icon: WalletFill, id: "expenses", tone: "tone-lime" },
+  { icon: DocumentFill, id: "documents", tone: "tone-orange" },
 ] as const;
 
 const steps = [
@@ -172,8 +165,8 @@ function TripPreview({ t }: { t: Awaited<ReturnType<typeof getT<"guide">>> }) {
         </div>
         <div className="mt-3 grid gap-2">
           {[
-            { icon: TramFront, tone: "tone-teal", text: t("landing.preview.plan1"), time: "10:30" },
-            { icon: Utensils, tone: "tone-rose", text: t("landing.preview.plan2"), time: "20:00" },
+            { icon: TramFill, tone: "tone-teal", text: t("landing.preview.plan1"), time: "10:30" },
+            { icon: FoodFill, tone: "tone-rose", text: t("landing.preview.plan2"), time: "20:00" },
           ].map(({ icon: Icon, tone, text, time }) => (
             <div key={time} className="flex items-center gap-3 rounded-2xl bg-surface p-2.5">
               <IconTile tone={tone} size="sm">
@@ -197,7 +190,7 @@ function TripPreview({ t }: { t: Awaited<ReturnType<typeof getT<"guide">>> }) {
       </div>
       <div className="animate-float flex items-center gap-3 rounded-3xl bg-card/90 p-4 shadow-lift ring-1 ring-foreground/[0.05] backdrop-blur [animation-delay:-5s]">
         <IconTile tone="tone-lime">
-          <Wallet />
+          <WalletFill />
         </IconTile>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{t("landing.preview.split")}</p>

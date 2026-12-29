@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Luggage, UserRound, WalletCards, type LucideIcon } from "lucide-react";
+import { CardsFill, HangerFill, LuggageFill, PersonFill } from "@/components/icons/filled";
 import { Hanger } from "@/components/icons/hanger";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/trips", label: "trips", icon: Luggage },
-  { href: "/closet", label: "closet", icon: Hanger },
-  { href: "/documents", label: "documents", icon: WalletCards },
-] as const satisfies readonly { href: string; label: string; icon: LucideIcon }[];
+  { href: "/trips", label: "trips", icon: Luggage, filled: LuggageFill },
+  { href: "/closet", label: "closet", icon: Hanger, filled: HangerFill },
+  { href: "/documents", label: "documents", icon: WalletCards, filled: CardsFill },
+] as const satisfies readonly { href: string; label: string; icon: LucideIcon; filled: LucideIcon }[];
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -26,8 +27,9 @@ export function AppNav() {
   const pathname = usePathname();
   return (
     <nav aria-label={t("main")} className="hidden items-center gap-1 rounded-full bg-secondary/60 p-1 ring-1 ring-foreground/[0.04] sm:flex">
-      {links.map(({ href, label, icon: Icon }) => {
+      {links.map(({ href, label, icon, filled }) => {
         const active = isActive(pathname, href);
+        const Icon = active ? filled : icon;
         return (
           <Link
             key={href}
@@ -53,15 +55,16 @@ export function BottomNav() {
   const t = useT("nav");
   const pathname = usePathname();
   if (inTrip(pathname)) return null;
-  const items = [...links, { href: "/profile", label: "profile", icon: UserRound } as const];
+  const items = [...links, { href: "/profile", label: "profile", icon: UserRound, filled: PersonFill } as const];
   return (
     <nav
       aria-label={t("main")}
       className="fixed inset-x-0 bottom-0 bg-card z-40 border-t border-foreground/[0.06] pb-[env(safe-area-inset-bottom)] sm:hidden"
     >
       <div className="grid grid-cols-4">
-        {items.map(({ href, label, icon: Icon }) => {
+        {items.map(({ href, label, icon, filled }) => {
           const active = isActive(pathname, href);
+          const Icon = active ? filled : icon;
           return (
             <Link
               key={href}

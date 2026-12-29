@@ -18,6 +18,18 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import {
+  BedFill,
+  CalendarFill,
+  ChecklistFill,
+  DocumentFill,
+  HomeFill,
+  InsuranceFill,
+  LuggageFill,
+  MapFill,
+  PartlyCloudyFill,
+  WalletFill,
+} from "@/components/icons/filled";
 import { StorbertIcon } from "@/components/storbert";
 import { useT } from "@/i18n/client";
 import type { Messages } from "@/i18n/messages/en";
@@ -25,35 +37,35 @@ import { cn } from "@/lib/utils";
 
 type NavKey = keyof Messages["nav"];
 type Icon = LucideIcon | typeof StorbertIcon;
-type Section = { href: string; label: NavKey; icon: Icon; tone: string };
+type Section = { href: string; label: NavKey; icon: Icon; /** For the section you're in, and on colored tiles. */ filled: Icon; tone: string };
 
 /** Storbert comes before the groups, so he is easy to find. */
-const storbertSection: Section = { href: "/assistant", label: "assistant", icon: StorbertIcon, tone: "tone-cyan" };
+const storbertSection: Section = { href: "/assistant", label: "assistant", icon: StorbertIcon, filled: StorbertIcon, tone: "tone-cyan" };
 
 const groups: { label: NavKey; sections: Section[] }[] = [
   {
     label: "groupPlan",
     sections: [
-      { href: "", label: "overview", icon: House, tone: "tone-emerald" },
-      { href: "/schedule", label: "schedule", icon: CalendarDays, tone: "tone-indigo" },
-      { href: "/map", label: "map", icon: Map, tone: "tone-teal" },
-      { href: "/stays", label: "stays", icon: BedDouble, tone: "tone-violet" },
+      { href: "", label: "overview", icon: House, filled: HomeFill, tone: "tone-emerald" },
+      { href: "/schedule", label: "schedule", icon: CalendarDays, filled: CalendarFill, tone: "tone-indigo" },
+      { href: "/map", label: "map", icon: Map, filled: MapFill, tone: "tone-teal" },
+      { href: "/stays", label: "stays", icon: BedDouble, filled: BedFill, tone: "tone-violet" },
     ],
   },
   {
     label: "groupEssentials",
     sections: [
-      { href: "/weather", label: "weather", icon: CloudSun, tone: "tone-sky" },
-      { href: "/packing", label: "packing", icon: Luggage, tone: "tone-amber" },
-      { href: "/todos", label: "todos", icon: ListChecks, tone: "tone-fuchsia" },
+      { href: "/weather", label: "weather", icon: CloudSun, filled: PartlyCloudyFill, tone: "tone-sky" },
+      { href: "/packing", label: "packing", icon: Luggage, filled: LuggageFill, tone: "tone-amber" },
+      { href: "/todos", label: "todos", icon: ListChecks, filled: ChecklistFill, tone: "tone-fuchsia" },
     ],
   },
-  { label: "groupMoney", sections: [{ href: "/money", label: "money", icon: Wallet, tone: "tone-lime" }] },
+  { label: "groupMoney", sections: [{ href: "/money", label: "money", icon: Wallet, filled: WalletFill, tone: "tone-lime" }] },
   {
     label: "groupPaperwork",
     sections: [
-      { href: "/documents", label: "tripDocuments", icon: FileText, tone: "tone-orange" },
-      { href: "/insurance", label: "insurance", icon: ShieldCheck, tone: "tone-rose" },
+      { href: "/documents", label: "tripDocuments", icon: FileText, filled: DocumentFill, tone: "tone-orange" },
+      { href: "/insurance", label: "insurance", icon: ShieldCheck, filled: InsuranceFill, tone: "tone-rose" },
     ],
   },
 ];
@@ -98,7 +110,7 @@ export function TripSidebar({ tripId }: { tripId: string }) {
             </p>
             {group.sections.map((section) => {
               const active = isActive(section);
-              const Icon = section.icon;
+              const Icon = active ? section.filled : section.icon;
               return (
                 <Link
                   key={section.href}
@@ -154,7 +166,7 @@ export function TripTabs({ tripId }: { tripId: string }) {
       >
         {allSections.map((section) => {
           const active = isActive(section);
-          const Icon = section.icon;
+          const Icon = active ? section.filled : section.icon;
           return (
             <Link
               key={section.href}
@@ -211,7 +223,7 @@ export function TripBottomBar({ tripId }: { tripId: string }) {
         <div className="grid grid-cols-5">
           {shown.map((section) => {
             const active = isActive(section);
-            const Icon = section.icon;
+            const Icon = active ? section.filled : section.icon;
             return (
               <Link
                 key={section.href}
@@ -262,7 +274,7 @@ export function TripBottomBar({ tripId }: { tripId: string }) {
               <div className="grid grid-cols-3 gap-2.5">
                 {allSections.map((section, index) => {
                   const active = isActive(section);
-                  const Icon = section.icon;
+                  const Icon = section.filled;
                   return (
                     <Link
                       key={section.href}

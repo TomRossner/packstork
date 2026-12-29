@@ -1,4 +1,5 @@
-import { BedDouble, Car, ExternalLink, ListChecks, Luggage, MapPin, Replace, Ticket, Trash2, Wallet } from "lucide-react";
+import { ExternalLink, Replace, Trash2 } from "lucide-react";
+import { BedFill, CarFill, ChecklistFill, LuggageFill, PinFill, TicketFill, WalletFill } from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
 import { Storbert, type StorbertMood } from "@/components/storbert";
 import { DismissButton, ProposalChanges } from "@/components/trip-assistant";
@@ -14,14 +15,14 @@ import { storbertSection } from "@/lib/storbert-sections";
 import { cn, formatMoney } from "@/lib/utils";
 
 const OP_LOOK: Record<SavedOperation["op"], { icon: typeof Plane; tone: string }> = {
-  addStay: { icon: BedDouble, tone: "tone-violet" },
+  addStay: { icon: BedFill, tone: "tone-violet" },
   addFlight: { icon: Plane, tone: "tone-sky" },
-  addTransport: { icon: Car, tone: "tone-amber" },
-  addActivity: { icon: Ticket, tone: "tone-emerald" },
-  addTask: { icon: ListChecks, tone: "tone-fuchsia" },
-  addBudgetRow: { icon: Wallet, tone: "tone-lime" },
-  addDestination: { icon: MapPin, tone: "tone-teal" },
-  addPackingItem: { icon: Luggage, tone: "tone-amber" },
+  addTransport: { icon: CarFill, tone: "tone-amber" },
+  addActivity: { icon: TicketFill, tone: "tone-emerald" },
+  addTask: { icon: ChecklistFill, tone: "tone-fuchsia" },
+  addBudgetRow: { icon: WalletFill, tone: "tone-lime" },
+  addDestination: { icon: PinFill, tone: "tone-teal" },
+  addPackingItem: { icon: LuggageFill, tone: "tone-amber" },
   removeItem: { icon: Trash2, tone: "tone-rose" },
 };
 

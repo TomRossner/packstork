@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, BellRing, CalendarClock, CloudSun, ListChecks, Vote, Luggage, MapPinned, Plus, UserPlus, Users, Wallet } from "lucide-react";
+import { ArrowRight, BellRing, Plus, UserPlus } from "lucide-react";
+import { ChecklistFill, LuggageFill, PartlyCloudyFill, PeopleFill, PinFill, UpcomingFill, VoteFill, WalletFill } from "@/components/icons/filled";
 import { ActionForm } from "@/components/action-form";
 import { DestinationRow } from "@/components/destination-card";
 import { Field } from "@/components/fields";
@@ -243,7 +244,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const askVoters = isAdmin && voted?.votersMayJoin === null;
   const votesCard = voted ? (
     <HomeCard
-      icon={<Vote />}
+      icon={<VoteFill />}
       tone="tone-cyan"
       title={tVotes("invite.title", { count: voted.votes.length })}
       href={`/trips/plan/${voted.id}#votes`}
@@ -265,7 +266,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       ) : null}
       {askVoters ? votesCard : null}
       <HomeCard
-        icon={<CalendarClock />}
+        icon={<UpcomingFill />}
         tone="tone-sky"
         title={t("home.nextUp")}
         href={`${base}/schedule`}
@@ -306,7 +307,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       </HomeCard>
 
       <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:col-span-2 lg:grid-cols-1">
-        <HomeCard icon={<Luggage />} tone="tone-violet" title={t("home.packing")} href={`${base}/packing`} linkLabel={items.length ? t("home.startPacking") : undefined}>
+        <HomeCard icon={<LuggageFill />} tone="tone-violet" title={t("home.packing")} href={`${base}/packing`} linkLabel={items.length ? t("home.startPacking") : undefined}>
           {items.length === 0 ? (
             <div className="grid place-items-start gap-3">
               <p className="text-sm text-muted-foreground">{t("home.packingEmpty")}</p>
@@ -325,7 +326,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         </HomeCard>
 
         <HomeCard
-          icon={<ListChecks />}
+          icon={<ChecklistFill />}
           tone="tone-fuchsia"
           title={tTodos("home.title")}
           href={`${base}/todos`}
@@ -379,7 +380,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           )}
         </HomeCard>
 
-        <HomeCard icon={<Wallet />} tone="tone-emerald" title={t("home.balance")} href={`${base}/money`} linkLabel={t("home.seeMoney")}>
+        <HomeCard icon={<WalletFill />} tone="tone-emerald" title={t("home.balance")} href={`${base}/money`} linkLabel={t("home.seeMoney")}>
           <div className="grid gap-0.5">
             <p className="text-sm text-muted-foreground">
               {myNet > 0.004 ? t("home.owed") : myNet < -0.004 ? t("home.owe") : t("home.settled")}
@@ -400,7 +401,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       </div>
 
       <HomeCard
-        icon={<CloudSun />}
+        icon={<PartlyCloudyFill />}
         tone="tone-cyan"
         title={t("home.weather")}
         href={`${base}/weather`}
@@ -461,7 +462,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         )}
       </HomeCard>
 
-      <HomeCard icon={<Users />} tone="tone-orange" title={t("overview.travelers")} className="lg:col-span-3">
+      <HomeCard icon={<PeopleFill />} tone="tone-orange" title={t("overview.travelers")} className="lg:col-span-3">
         <ul className="grid gap-2">
           {members.map((member) => (
             <li key={member.id} className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-2.5 ps-3 text-sm">
@@ -511,7 +512,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         ) : null}
       </HomeCard>
 
-      <HomeCard icon={<MapPinned />} tone="tone-teal" title={t("home.route")} className="lg:col-span-3">
+      <HomeCard icon={<PinFill />} tone="tone-teal" title={t("home.route")} className="lg:col-span-3">
         {destinations.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t.rich("overview.noDestinations", {

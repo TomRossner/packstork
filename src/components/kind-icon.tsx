@@ -1,42 +1,43 @@
 import {
-  BedDouble,
-  Bus,
-  Car,
-  CarFront,
-  Route,
-  Ship,
-  TrainFront,
-  Circle,
-  Handshake,
-  Shield,
-  Ticket,
-  Users,
-  Utensils,
   type LucideIcon,
 } from "lucide-react";
+import {
+  BedFill,
+  BusFill,
+  CarFill,
+  CircleFill,
+  FerryFill,
+  FoodFill,
+  PaymentsFill,
+  PeopleFill,
+  RouteFill,
+  ShieldFill,
+  TicketFill,
+  TrainFill,
+} from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
 
 const ICONS: Record<string, LucideIcon> = {
   FLIGHT: Plane,
-  STAY: BedDouble,
-  ACTIVITY: Ticket,
-  INSURANCE: Shield,
-  FOOD: Utensils,
-  TRANSPORT: Car,
-  SETTLEMENT: Handshake,
-  DINNER: Utensils,
-  TRANSFER: Car,
-  TRANSIT: TrainFront,
-  TRANSPORT_TRAIN: TrainFront,
-  TRANSPORT_BUS: Bus,
-  TRANSPORT_FERRY: Ship,
-  TRANSPORT_CAR: CarFront,
-  TRANSPORT_OTHER: Route,
-  MEETUP: Users,
-  OTHER: Circle,
+  STAY: BedFill,
+  ACTIVITY: TicketFill,
+  INSURANCE: ShieldFill,
+  FOOD: FoodFill,
+  TRANSPORT: CarFill,
+  SETTLEMENT: PaymentsFill,
+  DINNER: FoodFill,
+  TRANSFER: CarFill,
+  TRANSIT: TrainFill,
+  TRANSPORT_TRAIN: TrainFill,
+  TRANSPORT_BUS: BusFill,
+  TRANSPORT_FERRY: FerryFill,
+  TRANSPORT_CAR: CarFill,
+  TRANSPORT_OTHER: RouteFill,
+  MEETUP: PeopleFill,
+  OTHER: CircleFill,
 };
 
 export function KindIcon({ kind, className }: { kind: string; className?: string }) {
-  const Icon = ICONS[kind] ?? Circle;
+  const Icon = ICONS[kind] ?? CircleFill;
   return <Icon className={className ?? "size-4"} aria-hidden />;
 }

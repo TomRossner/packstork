@@ -1,4 +1,5 @@
-import { Calculator, Check, ChevronDown, HandCoins, Paperclip, PieChart, ReceiptText, Scale, Wallet } from "lucide-react";
+import { Calculator, Check, ChevronDown, Paperclip, ReceiptText, Wallet } from "lucide-react";
+import { PaymentsFill, PieFill, ScaleFill, WalletFill } from "@/components/icons/filled";
 import { Avatar } from "@/components/avatar";
 import { BalanceSummary } from "@/components/balance-summary";
 import { BudgetSheets } from "@/components/budget-sheets";
@@ -188,18 +189,18 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
           <div className="grid gap-6">
             <div className="grid gap-3 sm:grid-cols-3">
               <Stat
-                icon={<Wallet />}
+                icon={<WalletFill />}
                 iconTone="tone-sky"
                 label={t("stats.groupSpending")}
                 hint={t("stats.expensesSoFar", { count: spending.length })}
               >
                 <Money amount={groupTotal} />
               </Stat>
-              <Stat icon={<PieChart />} iconTone="tone-violet" label={t("stats.yourShare")} hint={t("stats.yourShareHint")}>
+              <Stat icon={<PieFill />} iconTone="tone-violet" label={t("stats.yourShare")} hint={t("stats.yourShareHint")}>
                 <Money amount={yourShare} />
               </Stat>
               <Stat
-                icon={<Scale />}
+                icon={<ScaleFill />}
                 iconTone={yourNet > 0.009 ? "tone-green" : yourNet < -0.009 ? "tone-rose" : "tone-slate"}
                 label={yourNet > 0.009 ? t("stats.getBack") : yourNet < -0.009 ? t("stats.owe") : t("stats.balance")}
                 hint={
@@ -241,7 +242,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
             <section className="grid gap-4 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05] sm:p-5">
               <div className="flex items-start gap-3">
                 <IconTile tone="tone-orange" className="size-10 rounded-2xl [&_svg]:size-5">
-                  <HandCoins />
+                  <PaymentsFill />
                 </IconTile>
                 <SectionHeading title={t("settle.title")} description={t("settle.description")} />
               </div>

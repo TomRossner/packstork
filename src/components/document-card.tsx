@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { Download, EllipsisVertical, FileText, Pencil, Printer, Save, Trash2, X } from "lucide-react";
+import { Download, EllipsisVertical, Pencil, Printer, Save, Trash2, X } from "lucide-react";
+import { DocumentFill } from "@/components/icons/filled";
 import { ActionForm } from "@/components/action-form";
 import { DocumentFileField } from "@/components/document-file-field";
 import { TicketFlightField, type FlightOption } from "@/components/document-form";
@@ -141,7 +142,7 @@ export function DocumentCard({
       >
         {isPdf(document.mimeType) ? (
           <span className="tone-sky flex aspect-[4/3] w-full flex-col items-center justify-center gap-2">
-            <FileText className="size-10 text-[var(--tone-icon)]" />
+            <DocumentFill className="size-10 text-[var(--tone-icon)]" />
             <span className="text-xs font-medium tracking-wide">{t("card.pdfOpen")}</span>
           </span>
         ) : (

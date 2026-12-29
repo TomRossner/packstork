@@ -5,6 +5,7 @@ import { useState, type ComponentProps } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { CircleAlert, CircleCheck, EllipsisVertical, FileText, Hash, Pencil, Plus, Receipt, Shield, StickyNote, Trash2, X } from "lucide-react";
+import { ShieldFill } from "@/components/icons/filled";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DocumentFileField, type FileReader } from "@/components/document-file-field";
@@ -380,7 +381,7 @@ function PolicyCard({
     >
       <header className="tone-rose flex items-start gap-3 p-4 sm:p-5">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-card/70 shadow-sm">
-          <Shield className="size-5 text-[var(--tone-icon)]" aria-hidden />
+          <ShieldFill className="size-5 text-[var(--tone-icon)]" aria-hidden />
         </span>
         <div className="grid min-w-0 flex-1 gap-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

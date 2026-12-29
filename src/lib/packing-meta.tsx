@@ -1,5 +1,16 @@
-import { Backpack, Bath, Briefcase, FileText, Glasses, Handbag, Luggage, Package, Pill, Plug } from "lucide-react";
-import { IconShirt } from "@tabler/icons-react";
+import {
+  BackpackFill,
+  BathFill,
+  BriefcaseFill,
+  DocumentFill,
+  GlassesFill,
+  HandbagFill,
+  LuggageFill,
+  PackageFill,
+  PillFill,
+  PlugFill,
+  ShirtFill,
+} from "@/components/icons/filled";
 import {
   CATEGORY_LABELS,
   LUGGAGE_LABELS,
@@ -10,20 +21,20 @@ import {
 } from "@/lib/packing-list";
 
 const KIND_ICONS: Record<LuggageKind, (props: { className?: string }) => React.ReactNode> = {
-  PACK: Backpack,
-  BAG: Handbag,
-  TROLLEY: Luggage,
-  LUGGAGE: Briefcase,
+  PACK: BackpackFill,
+  BAG: HandbagFill,
+  TROLLEY: LuggageFill,
+  LUGGAGE: BriefcaseFill,
 };
 
 const CATEGORY_ICONS: Record<PackingCategory, (props: { className?: string }) => React.ReactNode> = {
-  CLOTHES: IconShirt,
-  TOILETRIES: Bath,
-  ELECTRONICS: Plug,
-  DOCUMENTS: FileText,
-  HEALTH: Pill,
-  ACCESSORIES: Glasses,
-  OTHER: Package,
+  CLOTHES: ShirtFill,
+  TOILETRIES: BathFill,
+  ELECTRONICS: PlugFill,
+  DOCUMENTS: DocumentFill,
+  HEALTH: PillFill,
+  ACCESSORIES: GlassesFill,
+  OTHER: PackageFill,
 };
 
 export const CATEGORY_COLORS: Record<PackingCategory, string> = {

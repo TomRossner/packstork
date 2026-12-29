@@ -2,7 +2,8 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { Check, CloudSun, EllipsisVertical, GripVertical, Luggage, Pencil, Plus, Sparkles, Trash2, Users, X } from "lucide-react";
+import { Check, CloudSun, EllipsisVertical, GripVertical, Luggage, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { PeopleFill } from "@/components/icons/filled";
 import { Hanger } from "@/components/icons/hanger";
 import { useActionState, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -240,7 +241,7 @@ function SharedList({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <span className="tone-sky grid size-10 shrink-0 place-items-center rounded-2xl">
-            <Users className="size-5 text-[var(--tone-icon)]" aria-hidden />
+            <PeopleFill className="size-5 text-[var(--tone-icon)]" aria-hidden />
           </span>
           <div className="grid min-w-0 gap-0.5">
             <h3 className="font-heading text-lg leading-tight font-semibold tracking-tight">{t("shared.title")}</h3>

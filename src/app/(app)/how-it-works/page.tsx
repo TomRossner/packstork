@@ -1,26 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { Hanger } from "@/components/icons/hanger";
 import {
-  BedDouble,
-  Bell,
-  CalendarDays,
-  CloudSun,
-  FileText,
-  House,
-  IdCard,
-  ListChecks,
-  Luggage,
-  Map,
-  MapPinned,
+  BedFill,
+  BellFill,
+  CalendarFill,
+  ChecklistFill,
+  DocumentFill,
+  HangerFill,
+  HomeFill,
+  IdCardFill,
+  InsuranceFill,
+  LuggageFill,
+  MapFill,
+  PartlyCloudyFill,
+  PersonFill,
+  PinFill,
+  WalletFill,
+} from "@/components/icons/filled";
+import {
   Plus,
-  ShieldCheck,
-  Smartphone,
   Sparkles,
   UserPlus,
-  UserRound,
-  Wallet,
+  Smartphone,
 } from "lucide-react";
 import { MeetStorbert } from "@/components/meet-storbert";
 import { StorbertIcon } from "@/components/storbert";
@@ -38,31 +40,31 @@ type Feature = { id: string; icon: LucideIcon | typeof StorbertIcon; points: num
 const steps: { id: string; icon: LucideIcon; tone: string }[] = [
   { id: "create", icon: Plus, tone: "tone-orange" },
   { id: "group", icon: UserPlus, tone: "tone-sky" },
-  { id: "plan", icon: MapPinned, tone: "tone-emerald" },
-  { id: "pack", icon: Luggage, tone: "tone-amber" },
+  { id: "plan", icon: PinFill, tone: "tone-emerald" },
+  { id: "pack", icon: LuggageFill, tone: "tone-amber" },
 ];
 
 // The same colours as the trip menu, so each part is recognisable in both places.
 const tripSections: Feature[] = [
-  { id: "overview", icon: House, points: 6, tone: "tone-emerald" },
-  { id: "map", icon: Map, points: 2, tone: "tone-teal" },
-  { id: "weather", icon: CloudSun, points: 4, tone: "tone-sky" },
-  { id: "schedule", icon: CalendarDays, points: 5, tone: "tone-indigo" },
-  { id: "stays", icon: BedDouble, points: 2, tone: "tone-violet" },
+  { id: "overview", icon: HomeFill, points: 6, tone: "tone-emerald" },
+  { id: "map", icon: MapFill, points: 2, tone: "tone-teal" },
+  { id: "weather", icon: PartlyCloudyFill, points: 4, tone: "tone-sky" },
+  { id: "schedule", icon: CalendarFill, points: 5, tone: "tone-indigo" },
+  { id: "stays", icon: BedFill, points: 2, tone: "tone-violet" },
   { id: "assistant", icon: StorbertIcon, points: 5, tone: "tone-cyan" },
-  { id: "money", icon: Wallet, points: 7, tone: "tone-lime" },
-  { id: "documents", icon: FileText, points: 2, tone: "tone-orange" },
-  { id: "insurance", icon: ShieldCheck, points: 1, tone: "tone-rose" },
-  { id: "packing", icon: Luggage, points: 3, tone: "tone-amber" },
-  { id: "todos", icon: ListChecks, points: 3, tone: "tone-fuchsia" },
+  { id: "money", icon: WalletFill, points: 7, tone: "tone-lime" },
+  { id: "documents", icon: DocumentFill, points: 2, tone: "tone-orange" },
+  { id: "insurance", icon: InsuranceFill, points: 1, tone: "tone-rose" },
+  { id: "packing", icon: LuggageFill, points: 3, tone: "tone-amber" },
+  { id: "todos", icon: ChecklistFill, points: 3, tone: "tone-fuchsia" },
 ];
 
 const accountSections: Feature[] = [
-  { id: "closet", icon: Hanger, points: 2, tone: "tone-violet" },
-  { id: "documents", icon: IdCard, points: 2, tone: "tone-orange" },
-  { id: "notifications", icon: Bell, points: 1, tone: "tone-sky" },
+  { id: "closet", icon: HangerFill, points: 2, tone: "tone-violet" },
+  { id: "documents", icon: IdCardFill, points: 2, tone: "tone-orange" },
+  { id: "notifications", icon: BellFill, points: 1, tone: "tone-sky" },
   { id: "app", icon: Smartphone, points: 2, tone: "tone-teal" },
-  { id: "profile", icon: UserRound, points: 5, tone: "tone-emerald" },
+  { id: "profile", icon: PersonFill, points: 5, tone: "tone-emerald" },
 ];
 
 function FeatureCard({

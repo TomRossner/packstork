@@ -5,6 +5,7 @@ import { useState } from "react";
 import { BookingStatus } from "@/components/booking-status";
 import type { BookingIdea } from "@/lib/booking";
 import { BedDouble, CalendarX2, Clock, EllipsisVertical, MapPin, Moon, Pencil, Plus, Receipt, StickyNote, Ticket, Trash2 } from "lucide-react";
+import { BedFill } from "@/components/icons/filled";
 import { ActionForm } from "@/components/action-form";
 import { CopyButton } from "@/components/copy-button";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -124,7 +125,7 @@ export function StayCard({
       {/* A tinted header, so each stay reads as its own place at a glance. */}
       <header className="tone-violet flex items-start gap-3 p-4 sm:p-5">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-card/70 shadow-sm [&_svg]:text-[var(--tone-icon)]">
-          <BedDouble className="size-5" aria-hidden />
+          <BedFill className="size-5" aria-hidden />
         </span>
         <div className="grid min-w-0 flex-1 gap-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

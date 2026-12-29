@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, BedDouble, Bus, CalendarSearch, Car, Check, ExternalLink, Info, Sparkles, Ticket, TrainFront } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarSearch, Check, ExternalLink, Info, Sparkles } from "lucide-react";
+import { BedFill, BusFill, CarFill, TicketFill, TrainFill } from "@/components/icons/filled";
 import { Plane, PlaneLanding, PlaneTakeoff } from "@/components/icons/planes";
 import { Approx } from "@/components/plan-carousel";
 import type { Translator } from "@/i18n/translate";
@@ -10,11 +11,11 @@ import { cn, formatMoney } from "@/lib/utils";
 
 const ICONS: Record<LineCategory, React.ComponentType<{ className?: string }>> = {
   flight: Plane,
-  stay: BedDouble,
-  car: Car,
-  transfer: Bus,
-  train: TrainFront,
-  extra: Ticket,
+  stay: BedFill,
+  car: CarFill,
+  transfer: BusFill,
+  train: TrainFill,
+  extra: TicketFill,
   other: Sparkles,
 };
 

@@ -1,4 +1,5 @@
-import { BedDouble, CalendarCheck2, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
+import { BedFill, TodayFill } from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
 import { IconTile } from "@/components/icon-tile";
 import { KindIcon } from "@/components/kind-icon";
@@ -162,7 +163,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
     <section className="flex min-w-0 flex-col gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-primary/25 lg:col-span-6">
       <div className="flex flex-wrap items-center gap-3">
         <IconTile tone="tone-emerald" size="sm">
-          <CalendarCheck2 />
+          <TodayFill />
         </IconTile>
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-base font-semibold tracking-tight">{t("title")}</h2>
@@ -248,7 +249,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
           {tonight ? (
             <div className="flex min-w-0 items-center gap-3 rounded-2xl bg-surface p-3">
               <IconTile tone="tone-violet">
-                <BedDouble />
+                <BedFill />
               </IconTile>
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted-foreground">{t("tonight")}</p>

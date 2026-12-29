@@ -1,40 +1,42 @@
 "use client";
 
 import {
-  BedDouble,
-  Bike,
-  Car,
-  CarTaxiFront,
-  Circle,
-  CircleParking,
-  Clapperboard,
-  Droplets,
-  Dumbbell,
-  Fuel,
-  Gamepad2,
-  Gift,
-  GraduationCap,
-  Handshake,
-  HeartPulse,
-  Home,
-  Music,
-  PawPrint,
-  Phone,
-  Shield,
-  ShoppingCart,
-  Sofa,
-  SprayCan,
-  Ticket,
-  TrainFront,
-  Utensils,
   Wifi,
-  Wine,
-  Wrench,
-  Zap,
   type LucideIcon,
 } from "lucide-react";
+import {
+  BedFill,
+  BicycleFill,
+  BoltFill,
+  CarFill,
+  CartFill,
+  CircleFill,
+  CleaningFill,
+  DumbbellFill,
+  FoodFill,
+  FuelFill,
+  GamepadFill,
+  GiftFill,
+  HomeFill,
+  MedicalFill,
+  MovieFill,
+  MusicFill,
+  ParkingFill,
+  PawFill,
+  PaymentsFill,
+  PhoneFill,
+  SchoolFill,
+  ShieldFill,
+  ShirtFill,
+  SofaFill,
+  TaxiFill,
+  TicketFill,
+  TrainFill,
+  WaterFill,
+  WineFill,
+  WrenchFill,
+} from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
-import { IconShirt } from "@tabler/icons-react";
 import { useState } from "react";
 import {
   EXPENSE_CATEGORY_LABELS,
@@ -45,44 +47,44 @@ import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
-  ACTIVITY: Ticket,
-  GAMES: Gamepad2,
-  MOVIES: Clapperboard,
-  MUSIC: Music,
-  SPORTS: Dumbbell,
-  FOOD: Utensils,
-  GROCERIES: ShoppingCart,
-  LIQUOR: Wine,
-  RENT: Home,
-  HOUSEHOLD: SprayCan,
-  FURNITURE: Sofa,
-  MAINTENANCE: Wrench,
-  PETS: PawPrint,
-  INSURANCE: Shield,
-  MEDICAL: HeartPulse,
-  CLOTHING: IconShirt,
-  EDUCATION: GraduationCap,
-  GIFTS: Gift,
+  ACTIVITY: TicketFill,
+  GAMES: GamepadFill,
+  MOVIES: MovieFill,
+  MUSIC: MusicFill,
+  SPORTS: DumbbellFill,
+  FOOD: FoodFill,
+  GROCERIES: CartFill,
+  LIQUOR: WineFill,
+  RENT: HomeFill,
+  HOUSEHOLD: CleaningFill,
+  FURNITURE: SofaFill,
+  MAINTENANCE: WrenchFill,
+  PETS: PawFill,
+  INSURANCE: ShieldFill,
+  MEDICAL: MedicalFill,
+  CLOTHING: ShirtFill,
+  EDUCATION: SchoolFill,
+  GIFTS: GiftFill,
   FLIGHT: Plane,
-  STAY: BedDouble,
-  TRANSPORT: Car,
-  GAS: Fuel,
-  PARKING: CircleParking,
-  TAXI: CarTaxiFront,
-  TRAIN: TrainFront,
-  BICYCLE: Bike,
-  ELECTRICITY: Zap,
-  WATER: Droplets,
+  STAY: BedFill,
+  TRANSPORT: CarFill,
+  GAS: FuelFill,
+  PARKING: ParkingFill,
+  TAXI: TaxiFill,
+  TRAIN: TrainFill,
+  BICYCLE: BicycleFill,
+  ELECTRICITY: BoltFill,
+  WATER: WaterFill,
   INTERNET: Wifi,
-  PHONE: Phone,
-  OTHER: Circle,
-  SETTLEMENT: Handshake,
+  PHONE: PhoneFill,
+  OTHER: CircleFill,
+  SETTLEMENT: PaymentsFill,
 };
 
 export function ExpenseCategoryTag({ category, className }: { category: string; className?: string }) {
   const group = expenseGroupFor(category);
   const tLabels = useT("labels");
-  const Icon = ICONS[category] ?? Circle;
+  const Icon = ICONS[category] ?? CircleFill;
   const label = tLabels.dynamic(
     `expenseCategories.${category}`,
     undefined,
@@ -105,7 +107,7 @@ export function ExpenseCategoryTag({ category, className }: { category: string; 
 /** Just the category's icon on its colour, for compact rows. */
 export function ExpenseCategoryIcon({ category, className }: { category: string; className?: string }) {
   const group = expenseGroupFor(category);
-  const Icon = ICONS[category] ?? Circle;
+  const Icon = ICONS[category] ?? CircleFill;
   return (
     <span
       className={cn(
