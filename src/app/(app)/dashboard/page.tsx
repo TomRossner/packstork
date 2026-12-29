@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Dashboard", robots: { index: false }
 
 const NAMES: Record<string, string> = {
   trips: "Trips list", newTrip: "New trip", planner: "Planner", plan: "Plans to compare", closet: "Closet", documents: "Documents",
-  profile: "Profile", guide: "How it works", trip: "Trip home", all: "Ask Storbert page", todos: "To-dos", refine: "Plan changes",
+  profile: "Profile", guide: "How it works", trip: "Trip home", all: "Ask Storbert page", todos: "To-dos", refine: "Plan changes", translate: "Plan translations",
   assistant: "Ask Storbert", policy: "Insurance policies", unknown: "Not recorded",
 };
 /** "trip:schedule" → "Schedule", "roadTrip" → "Road trip". */

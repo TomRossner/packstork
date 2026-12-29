@@ -72,6 +72,15 @@ const planner = {
     aiOff: "Storbert isn't connected to the AI, so you'll get search links with your dates filled in.",
     searchUsedUp: "This month's web searches are used up, so prices will be estimates.",
   },
+  translation: {
+    working: "Translating the plans. You can read the original meanwhile.",
+    done: "Translated by AI. Original language: {language}.",
+    original: "Showing the original. Language: {language}.",
+    showOriginal: "Show original",
+    showTranslation: "Show translation",
+    failed: "The plans couldn't be translated, so this is the original.",
+    retry: "Try again",
+  },
   plan: {
     title: "Your plans",
     planning: "Planning your trip…",

@@ -74,6 +74,15 @@ const planner: Translation<Messages["planner"]> = {
     aiOff: "Storbert n'est pas connecté à l'IA : vous recevrez des liens de recherche avec vos dates déjà remplies.",
     searchUsedUp: "Les recherches web de ce mois sont épuisées : les prix seront des estimations.",
   },
+  translation: {
+    working: "Traduction des plans en cours. En attendant, vous pouvez lire l'original.",
+    done: "Traduit par IA. Langue d'origine : {language}.",
+    original: "Version originale affichée. Langue : {language}.",
+    showOriginal: "Voir l'original",
+    showTranslation: "Voir la traduction",
+    failed: "Les plans n'ont pas pu être traduits. Voici l'original.",
+    retry: "Réessayer",
+  },
   plan: {
     title: "Vos plans",
     planning: "Planification de votre voyage…",

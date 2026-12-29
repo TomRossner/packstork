@@ -18,6 +18,8 @@ const limits = {
   /** Plans and assistant questions a person may start in 24 hours, and all people together. */
   runs: () => setting("PLANNER_DAILY_RUNS", 10) || 10,
   allRuns: () => setting("PLANNER_DAILY_RUNS_ALL", 100),
+  /** Plan translations for everyone together in 24 hours. Anyone with a voting link can ask for one. */
+  allTranslations: () => setting("TRANSLATION_DAILY_ALL", 100),
   /** Web searches a person's runs may make in 24 hours. */
   searches: () => setting("PLANNER_DAILY_SEARCHES", 150),
   /** Web searches everyone may make in a calendar month: Tavily's free plan has 1,000. */
@@ -26,12 +28,23 @@ const limits = {
   reads: () => setting("AI_DAILY_READS", 60),
 };
 
+/** The kind of run a plan translation is recorded as. */
+export const TRANSLATION_RUN = "translate";
+
+/** Whether everyone together may have one more plan translated today. */
+export async function translationsLeft() {
+  const today = await prisma.planRun.count({ where: { kind: TRANSLATION_RUN, createdAt: { gte: new Date(Date.now() - DAY_MS) } } });
+  return today < limits.allTranslations();
+}
+
 /** Why a person can't start another run now, or null when they can. */
 export async function runLimit(userId: string): Promise<{ reason: "person"; count: number } | { reason: "everyone" } | null> {
   const createdAt = { gte: new Date(Date.now() - DAY_MS) };
+  // Translations are often asked for by the plan's voters, so they don't use up its owner's day.
+  const kind = { not: TRANSLATION_RUN };
   const [own, all] = await Promise.all([
-    prisma.planRun.count({ where: { userId, createdAt } }),
-    prisma.planRun.count({ where: { createdAt } }),
+    prisma.planRun.count({ where: { userId, createdAt, kind } }),
+    prisma.planRun.count({ where: { createdAt, kind } }),
   ]);
   if (own >= limits.runs()) return { reason: "person", count: limits.runs() };
   if (all >= limits.allRuns()) return { reason: "everyone" };

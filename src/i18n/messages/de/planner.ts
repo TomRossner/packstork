@@ -74,6 +74,15 @@ const planner: Translation<Messages["planner"]> = {
     aiOff: "Storbert ist nicht mit der KI verbunden, daher bekommst du Suchlinks, in denen deine Daten schon ausgefüllt sind.",
     searchUsedUp: "Die Websuchen für diesen Monat sind aufgebraucht, daher sind die Preise Schätzungen.",
   },
+  translation: {
+    working: "Die Pläne werden übersetzt. Du kannst solange das Original lesen.",
+    done: "Von KI übersetzt. Originalsprache: {language}.",
+    original: "Du siehst das Original. Sprache: {language}.",
+    showOriginal: "Original anzeigen",
+    showTranslation: "Übersetzung anzeigen",
+    failed: "Die Pläne konnten nicht übersetzt werden, deshalb siehst du das Original.",
+    retry: "Erneut versuchen",
+  },
   plan: {
     title: "Deine Pläne",
     planning: "Deine Reise wird geplant…",

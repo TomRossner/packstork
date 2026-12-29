@@ -19,6 +19,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Compare plans.** AI agents put together Budget, Balanced and Comfort plans for each place, with flights or trains, stays, transfers and what the trip's purpose needs.
 - **See where prices come from.** Each price is marked as found online or as an estimate (`~`), and each line has a link to book it. Room availability isn't checked, and nothing is booked for you.
 - **Let the group vote.** Share the plans with a link that needs no account. Everyone marks what works for them, stars a favorite and comments, and you make the final choice. You get a notification for each vote and comment, and the votes stay linked from the trip. Then let the people who voted join the trip. The link leaves out your budget and your note.
+- **Plans in everyone's language.** Someone who reads another language gets the plans translated the first time they open them, and can switch back to the original. Each language is translated once and saved. Prices, dates and links stay as they were.
 - **Keep plans for later.** Plans that aren't a trip yet stay on the Trips page.
 - **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
 - **Ask Storbert.** Storbert, the stork from the logo, is on every trip. He finds what's missing and suggests changes. In Stays, Schedule, Map, Packing, Money, Insurance and To-dos, a button by the title asks him about that section. He can also suggest replacing or removing items, but never booked ones or ones with a cost. Nothing changes until a traveler approves it.
@@ -122,6 +123,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `DOCUMENT_AGENT_MODEL` | Optional model for reading documents, insurance policies, and receipts. Must accept images and PDFs. Defaults to `gemini-3-flash` |
 | `CLOSET_AGENT_MODEL` | Optional model for reading closet photos. Must accept images. Defaults to `gemini-3-flash` |
 | `BUDGET_IMPORT_AGENT_MODEL` | Optional model for turning an uploaded Excel workbook into budget tables. Defaults to `gemini-3-flash` |
+| `TRANSLATION_AGENT_MODEL` | Optional model for translating trip plans. Defaults to `gemini-3-flash` |
+| `TRANSLATION_DAILY_ALL` | Plan translations everyone together may start a day. Defaults to 100 |
 | `PLANNER_AGENT_MODEL` | Optional model for the trip planner. It must call tools over several steps, so it defaults to `claude-sonnet-5-6` (the gateway's Gemini models can't) |
 | `PLANNER_DAILY_RUNS`, `PLANNER_DAILY_RUNS_ALL` | Optional. Plans and Ask Storbert questions one person, and everyone together, may start in a day. Default to 10 and 100 |
 | `PLANNER_DAILY_SEARCHES`, `SEARCH_MONTHLY_LIMIT` | Optional. Web searches one person's plans and questions may make in a day, and everyone's in a calendar month. Default to 150 and 1,000. Past them, plans use estimates |

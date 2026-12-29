@@ -5,14 +5,17 @@ import { ArrowLeft, Lock } from "lucide-react";
 import { LanguagePicker } from "@/components/language-picker";
 import { PlanCarousel } from "@/components/plan-carousel";
 import { PlanOptionCard } from "@/components/plan-option-card";
+import { PlanTranslationBar } from "@/components/plan-translation-bar";
 import { StorbertSays } from "@/components/storbert-says";
 import { Button } from "@/components/ui/button";
 import { VoteForm } from "@/components/vote-form";
 import { VoteResults } from "@/components/vote-results";
 import { Wordmark } from "@/components/wordmark";
 import { getT } from "@/i18n/server";
+import { translateSharedPlan } from "@/lib/actions/plan-translation";
 import { formatDateLong } from "@/lib/dates";
 import { optionTotal, planLabels, ratesFor, readOptions } from "@/lib/plan-prices";
+import { translatedPlan } from "@/lib/plan-translations";
 import { forSharing, planNames, VOTE_TOKEN } from "@/lib/plan-votes";
 import { travelerCount, TripBrief } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
@@ -25,8 +28,9 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, ref
  * Where a group votes on someone's plans, with no account needed. It shows the plans as their owner sees them,
  * but not the budget, the note or what was ticked. Voting closes when a trip is made from one of them.
  */
-export default async function VotePage({ params }: { params: Promise<{ token: string }> }) {
+export default async function VotePage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ original?: string }> }) {
   const { token } = await params;
+  const { original } = await searchParams;
   if (!VOTE_TOKEN.test(token)) notFound();
   const plan = await prisma.tripPlan.findUnique({
     where: { shareToken: token },
@@ -36,6 +40,7 @@ export default async function VotePage({ params }: { params: Promise<{ token: st
       tripId: true,
       brief: true,
       options: true,
+      locale: true,
       chosen: true,
       votersMayJoin: true,
       owner: { select: { name: true } },
@@ -48,7 +53,8 @@ export default async function VotePage({ params }: { params: Promise<{ token: st
   if (!plan || !brief.success) notFound();
 
   const [t, tPlanner, tNav, user, key] = await Promise.all([getT("votes"), getT("planner"), getT("nav"), currentUser(), voterKey(plan.id)]);
-  const options = readOptions(plan.options).map(forSharing);
+  const translated = await translatedPlan(plan, readOptions(plan.options), t.locale, original === "1");
+  const options = translated.options.map(forSharing);
   const rates = await ratesFor(options, brief.data.budget.currency);
   const totals = options.map((option) => optionTotal(option, brief.data, rates));
   const labels = planLabels(options, totals, brief.data, tPlanner);
@@ -110,6 +116,7 @@ export default async function VotePage({ params }: { params: Promise<{ token: st
           <StorbertSays mood="searching" lines={[t("page.preparing")]} />
         ) : (
           <>
+            {translated.bar ? <PlanTranslationBar key={t.locale} {...translated.bar} start={translateSharedPlan.bind(null, token)} /> : null}
             <PlanCarousel
               labels={labels}
               slides={options.map((option, index) => (

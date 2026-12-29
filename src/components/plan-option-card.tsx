@@ -72,7 +72,7 @@ export function PlanOptionCard({
           <h2 id={`option-${index}`} className="font-heading text-xl font-semibold">
             <bdi>{option.title}</bdi>
           </h2>
-          <p className="text-sm text-muted-foreground">{option.pitch}</p>
+          <p className="text-sm text-muted-foreground"><bdi>{option.pitch}</bdi></p>
           <p className="text-sm text-muted-foreground">
             {formatDateRange(day(option.startDate), day(option.endDate), t.locale)} · {t("plan.nights", { count: String(nights) })}
           </p>
@@ -257,7 +257,7 @@ function LineDetails({ line, group, rates, t, voteToken }: { line: PlanLine; gro
             <ChildShares amounts={fares.children} ages={group.childAges} money={money} t={t} payingOnly={fares.adult === 0} />
           </p>
         ) : null}
-        <p className="text-sm text-muted-foreground">{line.why}</p>
+        <p className="text-sm text-muted-foreground"><bdi>{line.why}</bdi></p>
         {line.covers?.length ? (
           <ul className="flex flex-wrap gap-1.5 py-0.5">
             {line.covers.map((want) => (

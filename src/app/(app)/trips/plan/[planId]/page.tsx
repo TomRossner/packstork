@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { CreateTripFromPlanButton, PlanPoller, RetryPlanButton } from "@/components/plan-actions";
 import { PlanCarousel } from "@/components/plan-carousel";
 import { PlanOptionCard } from "@/components/plan-option-card";
+import { PlanTranslationBar } from "@/components/plan-translation-bar";
 import { PlanProgressSteps } from "@/components/plan-progress";
 import { LetVotersJoin, PlanShareLink } from "@/components/plan-share";
 import { Storbert, type StorbertMood } from "@/components/storbert";
@@ -12,8 +13,10 @@ import { StorbertSays } from "@/components/storbert-says";
 import { Button } from "@/components/ui/button";
 import { VoteResults } from "@/components/vote-results";
 import { getT } from "@/i18n/server";
+import { translateOwnPlan } from "@/lib/actions/plan-translation";
 import { planVoteUrl } from "@/lib/join-url";
 import { optionTotal, planLabels, ratesFor, readOptions } from "@/lib/plan-prices";
+import { translatedPlan } from "@/lib/plan-translations";
 import { planNames } from "@/lib/plan-votes";
 import { runIsStale, travelerCount, TripBrief, type PlanProgress } from "@/lib/planner";
 import { webSearchConfigured } from "@/lib/planner-agent";
@@ -23,8 +26,9 @@ import { requireUser } from "@/lib/trip-access";
 /** How Storbert looks at each stage of the planning. What he says is `storbert.work.<stage>`. */
 const STORBERT_AT_WORK: Record<PlanProgress["stage"], StorbertMood> = { thinking: "thinking", searching: "searching", writing: "found", fixing: "thinking" };
 
-export default async function PlanPage({ params }: { params: Promise<{ planId: string }> }) {
+export default async function PlanPage({ params, searchParams }: { params: Promise<{ planId: string }>; searchParams: Promise<{ original?: string }> }) {
   const { planId } = await params;
+  const { original } = await searchParams;
   const t = await getT("planner");
   const tStorbert = await getT("storbert");
   const tVotes = await getT("votes");
@@ -42,7 +46,8 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
   const running = Boolean(run && run.ms === 0 && !stale);
   const progress = (run?.progress as PlanProgress | null) ?? null;
   const failed = !running && Boolean(run?.error || stale);
-  const options = readOptions(plan.options);
+  const translated = await translatedPlan(plan, readOptions(plan.options), t.locale, original === "1");
+  const options = translated.options;
   const rates = await ratesFor(options, brief.data.budget.currency);
   const totals = options.map((option) => optionTotal(option, brief.data, rates));
   const labels = planLabels(options, totals, brief.data, t);
@@ -101,6 +106,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
         </div>
       ) : null}
 
+      {!running && translated.bar ? <PlanTranslationBar key={t.locale} {...translated.bar} start={translateOwnPlan.bind(null, planId)} /> : null}
       {!running && options.length > 0 ? (
         <PlanCarousel
           labels={labels}

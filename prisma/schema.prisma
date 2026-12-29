@@ -911,6 +911,7 @@ model TripPlan {
   trip      Trip?      @relation(fields: [tripId], references: [id], onDelete: SetNull)
   runs      PlanRun[]
   votes     PlanVote[]
+  translations PlanTranslation[]
 
   @@index([ownerId, createdAt])
 }
@@ -937,11 +938,28 @@ model PlanVote {
   @@unique([planId, voterKey])
 }
 
+/// The text of a plan's options in another language, for people who don't read the one it was planned in.
+model PlanTranslation {
+  id        String    @id @default(cuid())
+  planId    String
+  locale    String
+  /// Which text it was made from (textsKey in src/lib/plan-texts.ts), so plans made again are translated again.
+  source    String
+  /// The original text to the translated one. Null until it's done.
+  texts     Json?
+  error     String?
+  startedAt DateTime  @default(now())
+  attempts  Int       @default(1)
+  plan      TripPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, locale])
+}
+
 model PlanRun {
   id           String    @id @default(cuid())
   planId       String?
   userId       String
-  /// "plan" or "refine".
+  /// "plan", "refine", "assistant" or "translate".
   kind         String
   model        String
   toolCalls    Int       @default(0)

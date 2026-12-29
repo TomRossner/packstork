@@ -136,6 +136,7 @@ export async function retryPlan(planId: string) {
     prisma.planVote.deleteMany({ where: { planId } }),
     prisma.notification.deleteMany({ where: planVoteNotices(planId) }),
     prisma.planRun.create({ data: { planId, userId: user.id, kind: "refine", model: plannerModel() } }),
+    prisma.planTranslation.deleteMany({ where: { planId } }),
   ]);
   recordEvent("planStarted", { userId: user.id }, planDetails(brief.data, true));
   after(() => finishPlanRun({ planId, runId: run.id, userId: user.id, brief: brief.data, locale: plan.locale as Locale }));
