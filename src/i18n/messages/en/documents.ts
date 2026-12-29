@@ -16,7 +16,9 @@ const documents = {
     type: "Type",
     traveler: "Traveler",
     file: "File",
-    image: "Image",
+    flight: "For which flight",
+    allFlights: "All flights",
+    notFlight: "Not a flight ticket",
   },
   card: {
     view: "View {title}",
@@ -24,7 +26,7 @@ const documents = {
     print: "Print",
     download: "Download",
     editTitle: "Edit document",
-    editDescription: "Change the title, type, or traveler. Leave the image empty to keep the current one.",
+    editDescription: "Change the title, type, or traveler. Leave the file empty to keep the current one.",
     confirmDelete: "Are you sure you want to delete \"{title}\"?",
   },
   personal: {
@@ -96,7 +98,6 @@ const documents = {
     nameDocument: "Name the document.",
     chooseType: "Choose a document type.",
     chooseTraveler: "Choose a traveler on this trip.",
-    chooseImage: "Choose an image.",
     chooseFile: "Choose a file.",
     notFound: "Document not found.",
     nameTooLong: "Name must be 80 characters or fewer.",

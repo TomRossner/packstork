@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { DestinationRow } from "@/components/destination-card";
 import { Field } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
+import { FlightDayCard } from "@/components/flight-day-card";
 import { IconTile } from "@/components/icon-tile";
 import { KindIcon } from "@/components/kind-icon";
 import { MemberMenu } from "@/components/member-menu";
@@ -258,6 +259,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
+      <FlightDayCard tripId={tripId} userId={membership.userId} members={members.map((member) => ({ id: member.userId, name: member.user.name }))} />
       {timing.state === "now" ? (
         <TodayCard tripId={tripId} userId={membership.userId} day={timing.day} totalDays={timing.totalDays} />
       ) : null}

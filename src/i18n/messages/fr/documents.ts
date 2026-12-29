@@ -19,7 +19,9 @@ const documents: Translation<Messages["documents"]> = {
     type: "Type",
     traveler: "Voyageur",
     file: "Fichier",
-    image: "Image",
+    flight: "Pour quel vol",
+    allFlights: "Tous les vols",
+    notFlight: "Pas un billet d'avion",
   },
   card: {
     view: "Voir {title}",
@@ -27,7 +29,7 @@ const documents: Translation<Messages["documents"]> = {
     print: "Imprimer",
     download: "Télécharger",
     editTitle: "Modifier le document",
-    editDescription: "Changez le titre, le type ou le voyageur. Laissez l'image vide pour garder l'actuelle.",
+    editDescription: "Changez le titre, le type ou le voyageur. Laissez le fichier vide pour garder l'actuel.",
     confirmDelete: "Voulez-vous vraiment supprimer « {title} » ?",
   },
   personal: {
@@ -99,7 +101,6 @@ const documents: Translation<Messages["documents"]> = {
     nameDocument: "Donnez un nom au document.",
     chooseType: "Choisissez un type de document.",
     chooseTraveler: "Choisissez un voyageur de ce voyage.",
-    chooseImage: "Choisissez une image.",
     chooseFile: "Choisissez un fichier.",
     notFound: "Document introuvable.",
     nameTooLong: "Le nom doit faire 80 caractères ou moins.",

@@ -151,7 +151,7 @@ const guide: Translation<Messages["guide"]> = {
       },
       documents: {
         title: "Dokumente",
-        body: "Tickets, Buchungen und andere Dateien für die ganze Gruppe, dazu persönliche Dokumente der Reisenden.",
+        body: "Tickets, Buchungen und andere Dateien für die ganze Gruppe, dazu persönliche Dokumente der Reisenden. Am Flugtag stehen die Tickets oben auf der Startseite der Reise, bereit zum Scannen.",
         p1: "Dein Pass und Ausweis werden nur geteilt, wenn du sie an diese Reise anhängst.",
         p2: "Einreise und Visa zeigt, was jedes Land vom Pass der Reisenden verlangt, und warnt, wenn deiner zu früh abläuft.",
       },

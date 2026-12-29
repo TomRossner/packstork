@@ -16,6 +16,18 @@ const today: Translation<Messages["today"]> = {
   checkIn: "Заезд: {name}",
   checkOut: "Выезд: {name}",
   airport: "Аэропорт {code}",
+  flight: "Ваш рейс",
+  flights: "Ваши рейсы",
+  seats: "Места {seats}",
+  confirmation: "Номер брони {code}",
+  allTickets: "Билеты на все ваши рейсы",
+  addTicket: "Добавить билет",
+  newTab: "откроется в новой вкладке",
+  brightness: "Для сканирования сделайте экран ярче.",
+  previousTicket: "Предыдущий билет",
+  nextTicket: "Следующий билет",
+  zoom: "Увеличить или уменьшить",
+  yourTicket: "Ваш билет",
 };
 
 export default today;

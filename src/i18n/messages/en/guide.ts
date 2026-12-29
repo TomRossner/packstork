@@ -148,7 +148,7 @@ const guide = {
       },
       documents: {
         title: "Documents",
-        body: "Tickets, bookings and other files for the whole group, plus personal documents travelers attach.",
+        body: "Tickets, bookings and other files for the whole group, plus personal documents travelers attach. On the day of a flight, its tickets are at the top of the trip home, ready to scan.",
         p1: "Your passport and ID are shared with the group only when you attach them to this trip.",
         p2: "Entry and visas shows what each country asks of each traveler's passport, and warns when yours runs out too soon.",
       },

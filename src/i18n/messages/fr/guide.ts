@@ -151,7 +151,7 @@ const guide: Translation<Messages["guide"]> = {
       },
       documents: {
         title: "Documents",
-        body: "Billets, réservations et autres fichiers pour tout le groupe, plus les documents personnels joints par les voyageurs.",
+        body: "Billets, réservations et autres fichiers pour tout le groupe, plus les documents personnels joints par les voyageurs. Le jour d'un vol, ses billets s'affichent en haut de l'accueil du voyage, prêts à être scannés.",
         p1: "Votre passeport et votre pièce d'identité ne sont partagés avec le groupe que si vous les joignez à ce voyage.",
         p2: "Entrée et visas montre ce que chaque pays demande au passeport de chaque voyageur et prévient si le vôtre expire trop tôt.",
       },

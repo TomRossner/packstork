@@ -5,6 +5,8 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { Download, EllipsisVertical, FileText, Pencil, Printer, Save, Trash2, X } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
+import { DocumentFileField } from "@/components/document-file-field";
+import { TicketFlightField, type FlightOption } from "@/components/document-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { Field, Select } from "@/components/fields";
 import { MemberTag } from "@/components/member-tag";
@@ -31,6 +33,8 @@ export type TripDocument = {
   userId: string;
   userName: string;
   userImageKey: string | null;
+  /** The chosen flight for a ticket: an id, NOT_A_FLIGHT, or "" for every flight. */
+  flightId: string;
 };
 
 function fileName(title: string, mimeType: string) {
@@ -106,15 +110,19 @@ export function DocumentCard({
   tripId,
   document,
   members,
+  flights,
 }: {
   tripId: string;
   document: TripDocument;
   members: Member[];
+  flights: FlightOption[];
 }) {
   const t = useT("documents");
   const tCommon = useT("common");
   const tLabels = useT("labels");
   const kindLabel = (kind: string) => documentKindLabel(tLabels, kind);
+  const flight = flights.find((option) => option.id === document.flightId);
+  const [kind, setKind] = useState(document.kind);
   const [viewing, setViewing] = useState(false);
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -153,6 +161,7 @@ export function DocumentCard({
         <CardDescription>
           <span className="inline-flex flex-wrap items-center gap-1">
             {kindLabel(document.kind)} ·{" "}
+            {flight ? <><bdi>{flight.label}</bdi> ·{" "}</> : null}
             <MemberTag userId={document.userId} name={document.userName} imageKey={document.userImageKey} />
           </span>
         </CardDescription>
@@ -264,7 +273,7 @@ export function DocumentCard({
                   <Input name="title" defaultValue={document.title} required />
                 </Field>
                 <Field label={t("form.type")}>
-                  <Select name="kind" defaultValue={document.kind}>
+                  <Select name="kind" value={kind} onChange={(event) => setKind(event.target.value)}>
                     {DOCUMENT_KINDS.map((kind) => (
                       <option key={kind} value={kind}>
                         {kindLabel(kind)}
@@ -272,6 +281,7 @@ export function DocumentCard({
                     ))}
                   </Select>
                 </Field>
+                {kind === "TICKET" ? <TicketFlightField flights={flights} defaultValue={document.flightId} /> : null}
                 <Field label={t("form.traveler")}>
                   <Select name="userId" defaultValue={document.userId}>
                     {members.map((member) => (
@@ -281,9 +291,7 @@ export function DocumentCard({
                     ))}
                   </Select>
                 </Field>
-                <Field label={t("form.image")}>
-                  <Input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-                </Field>
+                <DocumentFileField reader={null} />
               </ActionForm>
             </Dialog.Popup>
           </Dialog.Viewport>

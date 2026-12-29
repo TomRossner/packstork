@@ -151,7 +151,7 @@ const guide: Translation<Messages["guide"]> = {
       },
       documents: {
         title: "Documentos",
-        body: "Billetes, reservas y otros archivos para todo el grupo, más los documentos personales que adjuntan los viajeros.",
+        body: "Billetes, reservas y otros archivos para todo el grupo, más los documentos personales que adjuntan los viajeros. El día de un vuelo, sus billetes aparecen arriba en el inicio del viaje, listos para escanear.",
         p1: "Tu pasaporte y tu DNI solo se comparten con el grupo cuando los adjuntas a este viaje.",
         p2: "Entrada y visados muestra lo que cada país pide al pasaporte de cada viajero y avisa si el tuyo caduca demasiado pronto.",
       },

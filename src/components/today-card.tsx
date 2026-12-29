@@ -6,6 +6,7 @@ import { WeatherArt } from "@/components/weather-art";
 import { getT } from "@/i18n/server";
 import { planColor } from "@/lib/constants";
 import { dateKey, formatDateLong, formatTime } from "@/lib/dates";
+import { isFlightDay } from "@/lib/flight-day";
 import { formatMinutes } from "@/lib/flight-lookup";
 import type { PlaceTarget } from "@/lib/place-links";
 import { prisma } from "@/lib/prisma";
@@ -152,8 +153,8 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
   const tonight =
     stays.find((stay) => dateKey(stay.checkIn) <= todayKey && dateKey(stay.checkOut) > todayKey) ?? null;
 
-  // My next flight in the coming three days, with a nudge about online check-in (usually 24 hours before).
-  const myFlight = flights.find((flight) => flight.departAt > now && flight.travelers.some((traveler) => traveler.userId === userId)) ?? null;
+  // My next flight in the coming three days (on its day it has a card of its own, FlightDayCard), with a nudge about online check-in (usually 24 hours before).
+  const myFlight = flights.find((flight) => flight.departAt > now && !isFlightDay(flight, now) && flight.travelers.some((traveler) => traveler.userId === userId)) ?? null;
   const untilFlight = myFlight ? Math.round((myFlight.departAt.getTime() - now.getTime()) / 60_000) : null;
 
   return (

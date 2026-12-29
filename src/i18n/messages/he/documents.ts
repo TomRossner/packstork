@@ -19,7 +19,9 @@ const documents: Translation<Messages["documents"]> = {
     type: "סוג",
     traveler: "נוסע/ת",
     file: "קובץ",
-    image: "תמונה",
+    flight: "לאיזו טיסה",
+    allFlights: "כל הטיסות",
+    notFlight: "לא כרטיס טיסה",
   },
   card: {
     view: "הצגת {title}",
@@ -27,7 +29,7 @@ const documents: Translation<Messages["documents"]> = {
     print: "הדפסה",
     download: "הורדה",
     editTitle: "עריכת מסמך",
-    editDescription: "שינוי הכותרת, הסוג או הנוסע. השאירו את התמונה ריקה כדי לשמור את הנוכחית.",
+    editDescription: "שינוי הכותרת, הסוג או הנוסע. השאירו את הקובץ ריק כדי לשמור את הנוכחי.",
     confirmDelete: "למחוק את \"{title}\"?",
   },
   personal: {
@@ -99,7 +101,6 @@ const documents: Translation<Messages["documents"]> = {
     nameDocument: "תנו שם למסמך.",
     chooseType: "בחרו סוג מסמך.",
     chooseTraveler: "בחרו נוסע בטיול הזה.",
-    chooseImage: "בחרו תמונה.",
     chooseFile: "בחרו קובץ.",
     notFound: "המסמך לא נמצא.",
     nameTooLong: "השם חייב להיות עד 80 תווים.",

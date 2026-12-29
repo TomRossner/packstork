@@ -34,19 +34,19 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Pages: always from the network; the offline page when that fails.
-  if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
-    return;
-  }
-
-  // A trip document: the network first, then the offline copy.
+  // A trip document: the network first, then the offline copy. Before pages, since a PDF opens in a tab of its own.
   if (url.pathname.startsWith("/api/files/")) {
     event.respondWith(
       fetch(request).catch(() =>
-        caches.open(OFFLINE_CACHE).then((cache) => cache.match(request)).then((cached) => cached || Response.error()),
+        caches.open(OFFLINE_CACHE).then((cache) => cache.match(request.url)).then((cached) => cached || (request.mode === "navigate" ? caches.match(OFFLINE_URL) : Response.error())),
       ),
     );
+    return;
+  }
+
+  // Pages: always from the network; the offline page when that fails.
+  if (request.mode === "navigate") {
+    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     return;
   }
 

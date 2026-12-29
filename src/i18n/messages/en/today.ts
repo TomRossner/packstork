@@ -13,6 +13,18 @@ const today = {
   checkIn: "Check in at {name}",
   checkOut: "Check out of {name}",
   airport: "{code} airport",
+  flight: "Your flight",
+  flights: "Your flights",
+  seats: "Seats {seats}",
+  confirmation: "Confirmation {code}",
+  allTickets: "Tickets for all your flights",
+  addTicket: "Add a ticket",
+  newTab: "opens in a new tab",
+  brightness: "Turn your screen brightness up to scan it.",
+  previousTicket: "Previous ticket",
+  nextTicket: "Next ticket",
+  zoom: "Zoom in or out",
+  yourTicket: "Your ticket",
 };
 
 export default today;

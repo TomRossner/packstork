@@ -429,6 +429,7 @@ model Flight {
   trip         Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   expense      Expense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
   travelers    FlightTraveler[]
+  documents    Document[]
 
   @@index([tripId])
 }
@@ -708,12 +709,18 @@ model Document {
   kind       String
   storageKey String
   mimeType   String
+  /// For a ticket: the flight it is for. Null when it covers every flight, such as a return ticket.
+  flightId   String?
+  /// A ticket for something else, like a museum, which stays off the flight card on the trip home.
+  notFlight  Boolean  @default(false)
   createdAt  DateTime @default(now())
   trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   user       User     @relation(fields: [userId], references: [id])
+  flight     Flight?  @relation(fields: [flightId], references: [id], onDelete: SetNull)
   policies   InsurancePolicy[]
 
   @@index([tripId])
+  @@index([flightId])
 }
 
 model InsurancePolicy {

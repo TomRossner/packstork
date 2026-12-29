@@ -56,6 +56,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### 🧳 Documents and packing
 
+- **Tickets on flight day.** From the morning of a flight, its card tops the trip home with the seats, terminal and confirmation number. A tap shows each ticket full screen, ready to scan.
 - **Documents.** Keep passports on your account and attach them to the trips that need them. Share trip files and insurance policies with the group.
 - **AI reading.** Fill in document and insurance details from an uploaded image or PDF.
 - **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon. Always check the official rules before you travel.

@@ -10,6 +10,8 @@ import { AttachedPersonalDocumentCard, BringDocuments } from "@/components/perso
 import { getT } from "@/i18n/server";
 import { documentKindLabel } from "@/lib/constants";
 import { formatDate } from "@/lib/dates";
+import { NOT_A_FLIGHT } from "@/lib/flight-day";
+import { flightOption } from "@/lib/flight-option";
 import { cn } from "@/lib/utils";
 import { bringDocumentsCopy, suggestedPersonalKinds, tripCountryScope } from "@/lib/personal-documents";
 import { prisma } from "@/lib/prisma";
@@ -27,7 +29,7 @@ export default async function DocumentsPage({
   const { user, trip } = await requireTrip(tripId);
   const t = await getT("documents");
   const tLabels = await getT("labels");
-  const [members, documents, account, destinations, personalDocuments, attachments] = await Promise.all([
+  const [members, documents, account, destinations, personalDocuments, attachments, flights] = await Promise.all([
     acceptedMembers(tripId),
     prisma.document.findMany({
       where: { tripId },
@@ -46,7 +48,9 @@ export default async function DocumentsPage({
       include: { personalDocument: { include: { user: true } } },
       orderBy: { createdAt: "desc" },
     }),
+    prisma.flight.findMany({ where: { tripId }, orderBy: { departAt: "asc" } }),
   ]);
+  const flightOptions = flights.map((flight) => flightOption(flight, t.locale));
   const scope = tripCountryScope(
     account?.country,
     destinations.map((destination) => destination.address),
@@ -126,7 +130,7 @@ export default async function DocumentsPage({
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
-        actions={<DocumentFormToggle tripId={tripId} currentUserId={user.id} members={memberOptions} />}
+        actions={<DocumentFormToggle tripId={tripId} currentUserId={user.id} members={memberOptions} flights={flightOptions} />}
       />
       <EntryRequirements tripId={tripId} trip={trip} viewerId={user.id} />
       {showPrompt ? (
@@ -218,6 +222,7 @@ export default async function DocumentsPage({
                 key={document.id}
                 tripId={tripId}
                 members={memberOptions}
+                flights={flightOptions}
                 document={{
                   id: document.id,
                   title: document.title,
@@ -227,6 +232,7 @@ export default async function DocumentsPage({
                   userId: document.userId,
                   userName: document.user.name,
                   userImageKey: document.user.imageKey,
+                  flightId: document.notFlight ? NOT_A_FLIGHT : (document.flightId ?? ""),
                 }}
               />
             ))}
