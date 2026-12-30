@@ -210,11 +210,14 @@ export function PlanEditor({
   tripId,
   plan,
   tripDays,
+  pickDay,
   onSaved,
 }: {
   tripId: string;
   plan: DayPlan;
   tripDays: string[];
+  /** Asks for a new day, keeping the times: see ScheduleWhenFields. */
+  pickDay?: boolean;
   onSaved?: () => void;
 }) {
   const tCommon = useT("common");
@@ -225,7 +228,7 @@ export function PlanEditor({
       onSaved={onSaved}
       className="grid gap-3"
     >
-      <PlanFields defaults={plan} tripDays={tripDays} />
+      <PlanFields defaults={plan} tripDays={tripDays} pickDay={pickDay} />
     </ActionForm>
   );
 }
@@ -234,11 +237,14 @@ export function ActivityEditor({
   tripId,
   activity,
   tripDays,
+  pickDay,
   onSaved,
 }: {
   tripId: string;
   activity: DayActivity;
   tripDays: string[];
+  /** Asks for a new day, keeping the times: see ScheduleWhenFields. */
+  pickDay?: boolean;
   onSaved?: () => void;
 }) {
   const t = useT("schedule");
@@ -255,6 +261,7 @@ export function ActivityEditor({
       </Field>
       <ScheduleWhenFields
         tripDays={tripDays}
+        pickDay={pickDay}
         defaultStart={activity.startAt}
         defaultEnd={activity.endAt}
         defaultAllDay={activity.allDay}
@@ -286,9 +293,11 @@ export function ActivityEditor({
 function PlanFields({
   defaults,
   tripDays,
+  pickDay,
 }: {
   defaults: DayPlan;
   tripDays: string[];
+  pickDay?: boolean;
 }) {
   const t = useT("schedule");
   const [kind, setKind] = useState(defaults.kind);
@@ -302,6 +311,7 @@ function PlanFields({
       </FieldGroup>
       <ScheduleWhenFields
         tripDays={tripDays}
+        pickDay={pickDay}
         defaultStart={defaults.startAt}
         defaultEnd={defaults.endAt}
         defaultAllDay={defaults.allDay}

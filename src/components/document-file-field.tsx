@@ -219,7 +219,7 @@ export function DocumentFileField({
       <label
         className={cn(
           "flex cursor-pointer items-center gap-3 p-3 transition-colors",
-          standsOut ? "rounded-2xl border border-transparent bg-secondary hover:bg-accent" : "rounded-lg border border-dashed border-input hover:bg-muted/50",
+          standsOut ? "rounded-2xl border border-primary/50 bg-secondary shadow-soft hover:border-primary hover:bg-accent" : "rounded-lg border border-dashed border-input hover:bg-muted/50",
           "has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
           dragging && "border-primary bg-primary/5",
         )}
@@ -270,11 +270,14 @@ export function DocumentFileField({
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary">
               <Sparkles className="size-5" aria-hidden />
             </span>
-            <span className="grid min-w-0 gap-0.5">
+            <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="font-medium">{label}</span>
               <span className="text-xs text-pretty text-muted-foreground">
                 {reader?.hint} {t("file.limit")}
               </span>
+            </span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden>
+              <Upload className="size-4" />
             </span>
           </>
         ) : (

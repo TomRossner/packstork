@@ -18,8 +18,11 @@ const schedule: Translation<Messages["schedule"]> = {
     allDay: "Toute la journée",
     activityIn: "Activité à {place} · {date}",
   },
+  outside: {
+    title: "En dehors des dates du voyage",
+    hint: "Ces jours ne font plus partie du voyage. Déplacez les activités à un autre jour, ou modifiez les dates du voyage pour les retrouver.",
+  },
   undated: {
-    outside: "{date} est en dehors du voyage",
     title: "Pas encore de jour",
     hint: "C’est dans le voyage, mais pas encore prévu un jour précis.",
     choose: "Choisir un jour",

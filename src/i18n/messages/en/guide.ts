@@ -114,7 +114,7 @@ const guide = {
       schedule: {
         title: "Schedule",
         body: "Every day of the trip as a list or a calendar, with flights and plans in order.",
-        p1: "Plans can have times, places, notes and tags, run all day, or repeat on chosen weekdays. Something added without a day, such as an event Storbert found, waits at the top until you choose one.",
+        p1: "Plans can have times, places, notes and tags, run all day, or repeat on chosen weekdays. Something added without a day, such as an event Storbert found, waits at the top until you choose one. After you shorten a trip, plans from the removed days are listed there too.",
         p2: "Type a flight number and date and Look up fills in the airline, airports, terminals and times. A flight with a stop adds each leg.",
         p3: "Packstork keeps checking upcoming flights and notifies everyone on board when times or terminals change. The day before a flight, it reminds everyone on board to check in, with the confirmation number.",
         p4: "Enter a flight by hand and Packstork works out the flying time from both airports' time zones.",

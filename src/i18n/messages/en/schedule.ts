@@ -15,8 +15,11 @@ const schedule = {
     allDay: "All day",
     activityIn: "Activity in {place} · {date}",
   },
+  outside: {
+    title: "Outside the trip's dates",
+    hint: "The trip no longer covers these days. Move the plans to another day, or change the trip's dates to bring them back.",
+  },
   undated: {
-    outside: "{date} is outside the trip",
     title: "No day yet",
     hint: "These are on the trip, but not on a day.",
     choose: "Choose a day",

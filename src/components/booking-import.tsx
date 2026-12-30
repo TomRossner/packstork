@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, LoaderCircle, Pencil, Sparkles, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, Pencil, Sparkles, TriangleAlert } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { CheckBox } from "@/components/checkbox";
 import { ConfirmationReader, type ReadFile } from "@/components/confirmation-reader";
@@ -50,14 +50,17 @@ export function BookingImport({ enabled, children, ...context }: BookingContext 
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex cursor-pointer items-center gap-3 rounded-2xl bg-secondary p-3 text-start transition-colors outline-none hover:bg-accent focus-visible:ring-4 focus-visible:ring-ring/30"
+            className="group/open flex cursor-pointer items-center gap-3 rounded-2xl border border-primary/50 bg-secondary shadow-soft hover:border-primary hover:bg-accent p-3 text-start transition-[background-color,border-color,transform] outline-none focus-visible:ring-4 focus-visible:ring-ring/30 active:scale-[0.99]"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary">
               <Sparkles className="size-5" aria-hidden />
             </span>
-            <span className="grid min-w-0 gap-0.5">
+            <span className="grid min-w-0 flex-1 gap-0.5">
               <span className="font-medium">{t("open")}</span>
               <span className="text-xs text-pretty text-muted-foreground">{t("openHint")}</span>
+            </span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden>
+              <ArrowRight className="size-4 transition-transform group-hover/open:translate-x-0.5 rtl:rotate-180 rtl:group-hover/open:-translate-x-0.5" />
             </span>
           </button>
           {children}

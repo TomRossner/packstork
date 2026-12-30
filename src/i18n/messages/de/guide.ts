@@ -117,7 +117,7 @@ const guide: Translation<Messages["guide"]> = {
       schedule: {
         title: "Zeitplan",
         body: "Jeder Reisetag als Liste oder Kalender, mit Flügen und Plänen in Reihenfolge.",
-        p1: "Pläne können Zeiten, Orte, Notizen und Tags haben, ganztägig sein oder sich an gewählten Wochentagen wiederholen. Was noch keinen Tag hat, etwa eine Veranstaltung, die Storbert gefunden hat, wartet oben, bis du einen auswählst.",
+        p1: "Pläne können Zeiten, Orte, Notizen und Tags haben, ganztägig sein oder sich an gewählten Wochentagen wiederholen. Was noch keinen Tag hat, etwa eine Veranstaltung, die Storbert gefunden hat, wartet oben, bis du einen auswählst. Wenn du eine Reise kürzt, stehen dort auch die Pläne der entfernten Tage.",
         p2: "Gib Flugnummer und Datum ein, und „Suchen“ füllt Airline, Flughäfen, Terminals und Zeiten aus. Ein Flug mit Zwischenstopp fügt jede Teilstrecke hinzu.",
         p3: "Packstork prüft kommende Flüge laufend und benachrichtigt alle an Bord, wenn sich Zeiten oder Terminals ändern. Am Tag vor einem Flug erinnert es alle an Bord ans Einchecken, mit der Buchungsnummer.",
         p4: "Trägst du einen Flug von Hand ein, berechnet Packstork die Flugzeit aus den Zeitzonen beider Flughäfen.",

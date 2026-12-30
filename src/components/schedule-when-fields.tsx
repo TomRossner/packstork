@@ -9,6 +9,8 @@ import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
+const DAY_MS = 86_400_000;
+
 function dayLabel(day: string, locale: Locale) {
   const date = new Date(`${day}T00:00:00Z`);
   const intl = INTL_LOCALES[locale];
@@ -30,6 +32,7 @@ export function ScheduleWhenFields({
   defaultRepeat = [],
   required = false,
   editing = false,
+  pickDay = false,
 }: {
   tripDays: string[];
   defaultStart?: string;
@@ -40,20 +43,25 @@ export function ScheduleWhenFields({
   required?: boolean;
   /** When editing, the ticked days are the plan's full set of days: unticking a day removes it from there. */
   editing?: boolean;
+  /** Opens without a day, keeping the times: for a plan whose own day the trip no longer covers. */
+  pickDay?: boolean;
 }) {
   const t = useT("schedule");
   const locale = useLocale();
-  const [startDate, setStartDate] = useState(defaultStart.slice(0, 10));
+  const [startDate, setStartDate] = useState(pickDay ? "" : defaultStart.slice(0, 10));
   const [startTime, setStartTime] = useState(defaultAllDay ? "" : defaultStart.slice(11, 16));
-  const [endDate, setEndDate] = useState(defaultEnd.slice(0, 10));
+  const [endDate, setEndDate] = useState(pickDay ? "" : defaultEnd.slice(0, 10));
   const [endTime, setEndTime] = useState(defaultEnd.slice(11, 16));
   const [allDay, setAllDay] = useState(defaultAllDay);
   const [repeat, setRepeat] = useState<Set<string>>(() => new Set(defaultRepeat));
   const seriesSize = defaultRepeat.length + 1;
 
   const startAt = allDay ? (startDate ? `${startDate}T00:00` : "") : startDate && startTime ? `${startDate}T${startTime}` : "";
+  // A plan that ran past midnight still does on its new day.
+  const nights = pickDay && defaultEnd ? Math.round((Date.parse(defaultEnd.slice(0, 10)) - Date.parse(defaultStart.slice(0, 10))) / DAY_MS) : 0;
   // An end time without its own date ends on the start day.
-  const endAt = !allDay && endTime && (endDate || startDate) ? `${endDate || startDate}T${endTime}` : "";
+  const endDay = endDate && endDate !== startDate ? endDate : startDate ? new Date(Date.parse(startDate) + nights * DAY_MS).toISOString().slice(0, 10) : "";
+  const endAt = !allDay && endTime && endDay ? `${endDay}T${endTime}` : "";
   const otherDays = tripDays.filter((day) => day !== startDate);
   const selected = otherDays.filter((day) => repeat.has(day));
 
