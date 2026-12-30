@@ -1,4 +1,4 @@
-import type { ActivityTag, ClothingSlot, ConditionTag } from "./constants.ts";
+import type { ClosetActivityTag, ClothingSlot, ConditionTag } from "./constants.ts";
 
 type Basic = {
   id: string;
@@ -6,7 +6,7 @@ type Basic = {
   /** The outdoor °C it's comfortable in, or null when that doesn't matter. */
   temps: [number, number] | null;
   conditions?: ConditionTag[];
-  activities?: ActivityTag[];
+  activities?: ClosetActivityTag[];
 };
 
 /** Common travel clothes to tick off instead of photographing. Their names are in the closet messages, by id. */

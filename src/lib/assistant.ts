@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PackingCategory } from "@/lib/packing-list";
+import { ACTIVITY_TAGS } from "./constants.ts";
 
 /*
  * The trip assistant ("Ask Storbert"): what it may propose, the checks a proposal must pass, and the
@@ -71,6 +72,7 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     title: z.string().trim().min(2).max(120),
     date: LocalDate.optional().describe("the day, if it has one"),
     time: z.string().regex(/^\d{2}:\d{2}$/).optional().describe("start time, HH:mm"),
+    tags: z.array(z.enum(ACTIVITY_TAGS)).optional().describe("one or two that clearly fit, or none. EVENT is something to watch or attend, such as a race, concert or festival; SPORT is something they do themselves"),
     url: Url.optional(),
     price: Price.nullable(),
     why: Why,

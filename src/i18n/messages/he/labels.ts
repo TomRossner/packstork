@@ -18,6 +18,7 @@ const labels: Translation<Messages["labels"]> = {
     ACTIVITY: "פעילות",
   },
   activityTags: {
+    EVENT: "אירוע",
     HIKE: "טיול רגלי",
     SPORT: "ספורט",
     BEACH: "חוף",

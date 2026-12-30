@@ -263,7 +263,7 @@ export async function applyAssistantChanges(requestId: string, indexes: number[]
               data: {
                 destinationId: place.id,
                 title: op.title,
-                tags: [],
+                tags: [...new Set(op.tags ?? [])].slice(0, 2),
                 startAt,
                 allDay: Boolean(op.date && !op.time),
                 notes: [op.why, op.url].filter(Boolean).join("\n"),

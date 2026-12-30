@@ -2,7 +2,7 @@ import {
   CLOSET_ACTIVITY_TAGS,
   CLOTHING_SLOTS,
   CONDITION_TAGS,
-  type ActivityTag,
+  type ClosetActivityTag,
   type ClothingSlot,
   type ConditionTag,
 } from "./constants.ts";
@@ -18,7 +18,7 @@ export type ClosetFacts = {
   tempMin: number | null;
   tempMax: number | null;
   conditions: ConditionTag[];
-  activities: ActivityTag[];
+  activities: ClosetActivityTag[];
   goreTex: boolean;
   driFit: boolean;
 };

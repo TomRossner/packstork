@@ -15,6 +15,7 @@ const labels = {
     ACTIVITY: "Activity",
   },
   activityTags: {
+    EVENT: "Event",
     HIKE: "Hike",
     SPORT: "Sport",
     BEACH: "Beach",

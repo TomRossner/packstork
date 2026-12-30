@@ -48,9 +48,13 @@ export const CURRENCY_NAMES: Record<(typeof CURRENCIES)[number], string> = {
   ISK: "Icelandic króna",
 };
 
-export const ACTIVITY_TAGS = ["HIKE", "SPORT", "BEACH", "CITY", "DINNER", "FLIGHT"] as const;
+const SHARED_ACTIVITY_TAGS = ["HIKE", "SPORT", "BEACH", "CITY", "DINNER", "FLIGHT"] as const;
 
-export const CLOSET_ACTIVITY_TAGS = [...ACTIVITY_TAGS, "EVERYDAY"] as const;
+/** What an activity is. An event is something to go and watch: a race, a concert, a festival. */
+export const ACTIVITY_TAGS = ["EVENT", ...SHARED_ACTIVITY_TAGS] as const;
+
+/** What clothes are worn for. */
+export const CLOSET_ACTIVITY_TAGS = [...SHARED_ACTIVITY_TAGS, "EVERYDAY"] as const;
 
 export const CONDITION_TAGS = ["RAIN", "SUN", "COLD", "SNOW", "WIND"] as const;
 
@@ -286,7 +290,8 @@ export function planLabel(kind: string) {
 
 export { EXPENSE_CATEGORIES } from "./expense-categories.ts";
 
-export type ActivityTag = (typeof CLOSET_ACTIVITY_TAGS)[number];
+export type ClosetActivityTag = (typeof CLOSET_ACTIVITY_TAGS)[number];
+export type ActivityTag = (typeof ACTIVITY_TAGS)[number] | ClosetActivityTag;
 export type ConditionTag = (typeof CONDITION_TAGS)[number];
 
 /** Which Money tab was open last, so a reload opens it again. */

@@ -20,11 +20,11 @@ import {
   SocksFill,
   SunFill,
   SwimFill,
+  TicketFill,
   TrousersFill,
 } from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
 import {
-  CLOSET_ACTIVITY_TAGS,
   CLOTHING_SLOTS,
   CONDITION_TAGS,
   slotFamily,
@@ -52,6 +52,7 @@ export const WEATHER_COLORS: Record<ConditionTag, string> = {
 };
 
 export const ACTIVITY_ICONS: Record<ActivityTag, LucideIcon> = {
+  EVENT: TicketFill,
   HIKE: HikeFill,
   SPORT: DumbbellFill,
   BEACH: BeachFill,
@@ -62,6 +63,7 @@ export const ACTIVITY_ICONS: Record<ActivityTag, LucideIcon> = {
 };
 
 export const ACTIVITY_COLORS: Record<ActivityTag, string> = {
+  EVENT: "tone-fuchsia",
   HIKE: "tone-green",
   SPORT: "tone-lime",
   BEACH: "tone-orange",
@@ -103,7 +105,7 @@ export function titleCase(value: string) {
 }
 
 export function isActivityTag(tag: string): tag is ActivityTag {
-  return (CLOSET_ACTIVITY_TAGS as readonly string[]).includes(tag);
+  return Object.hasOwn(ACTIVITY_COLORS, tag);
 }
 
 export function isConditionTag(tag: string): tag is ConditionTag {

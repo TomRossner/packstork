@@ -56,7 +56,7 @@ test("a proposal's changes must fit the trip", () => {
     summary: "Two more nights in Tignes and a ride back to Geneva.",
     operations: [
       { op: "addStay", name: "Hôtel Le Lévanna", checkIn: "2027-03-17T16:00", checkOut: "2027-03-20T10:00", url: "https://www.booking.com/hotel/fr/levanna.html", price: { amount: 690, currency: "EUR" }, why: "Same village, three nights." },
-      { op: "addActivity", destination: "Val Thorens", title: "Snowshoe walk", date: "2027-03-18", price: null, why: "A rest day." },
+      { op: "addActivity", destination: "Val Thorens", title: "Snowshoe walk", date: "2027-03-18", tags: ["SPORT"], price: null, why: "A rest day." },
       { op: "addStay", name: "Chalet", checkIn: "2027-03-21T16:00", checkOut: "2027-03-21T10:00", url: "https://example.com", price: null, why: "Wrong dates." },
     ],
   });
