@@ -36,7 +36,7 @@ export function PlanCarousel({ labels, slides }: { labels: PlanSlideLabel[]; sli
   const shown = labels.map((label, index) => ({ label, index })).filter(({ label }) => places.length < 2 || label.place === currentPlace);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {places.length > 1 ? (
         <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label={t("plan.places")}>
           {places.map((place) => (

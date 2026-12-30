@@ -20,9 +20,11 @@ import {
   PURPOSES,
   TripBrief,
   type PriceEstimate,
+  type Purpose,
 } from "@/lib/planner";
 import { plannerModel } from "@/lib/planner-agent";
 import { finishPlanRun } from "@/lib/plan-runs";
+import { trekNumbers } from "@/lib/trek-text";
 import { prisma } from "@/lib/prisma";
 import { planVoteNotices } from "@/lib/vote-notices";
 import { requireUser } from "@/lib/trip-access";
@@ -48,6 +50,18 @@ const planDetails = (brief: TripBrief, again: boolean) => ({
   again,
 });
 
+/** The trek's answers, or undefined for any other trip. */
+function readTrek(formData: FormData, purpose: Purpose) {
+  if (purpose !== "trek") return undefined;
+  const sleep = text(formData, "trekSleep");
+  return {
+    sleep,
+    room: sleep === "camping" ? undefined : text(formData, "trekRoom") || "any",
+    level: text(formData, "trekLevel"),
+    hours: number(formData, "trekHours"),
+  };
+}
+
 const text = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
 const number = (formData: FormData, name: string) => {
   const value = text(formData, name);
@@ -63,6 +77,7 @@ function readBrief(formData: FormData) {
   const budgetCurrency = text(formData, "currency").toUpperCase() || "USD";
   const chosen = text(formData, "purpose");
   const purpose = PURPOSES.find((one) => one === chosen) ?? "other";
+  const trek = readTrek(formData, purpose);
   const eventName = text(formData, "eventName");
   const eventDate = text(formData, "eventDate");
   const maxStops = text(formData, "maxStops");
@@ -83,6 +98,7 @@ function readBrief(formData: FormData) {
     placeHints: text(formData, "placeHints") || undefined,
     purpose,
     event: purpose === "event" && eventName && eventDate ? { name: eventName, date: eventDate } : undefined,
+    trek,
     budget:
       budgetMode === "tiers"
         ? { kind: "tiers", currency: budgetCurrency }
@@ -90,7 +106,7 @@ function readBrief(formData: FormData) {
     stay: text(formData, "stay") || "any",
     car: text(formData, "car") || "maybe",
     maxStops: maxStops === "" ? undefined : Number(maxStops),
-    wants: cleanWants(formData.getAll("wants").map(String), purpose, text(formData, "childAges") !== ""),
+    wants: cleanWants(formData.getAll("wants").map(String), purpose, text(formData, "childAges") !== "", trek?.sleep === "camping"),
     note: text(formData, "note") || undefined,
   });
 }
@@ -258,6 +274,18 @@ export async function createTripFromPlan(planId: string, index: number) {
         },
       });
     }
+    if (draft.stages.length > 0) {
+      await tx.scheduleItem.createMany({
+        data: draft.stages.map((stage) => ({
+          tripId: trip.id,
+          title: t("trek.walk", { place: stage.to }),
+          kind: "OTHER",
+          startAt: parseDate(stage.date)!,
+          allDay: true,
+          notes: [`${stage.from} – ${stage.to}`, trekNumbers(stage, t), stage.note].filter(Boolean).join("\n"),
+        })),
+      });
+    }
     // The priced lines as a budget plan, one table per kind, in the trip's currency.
     let order = 0;
     for (const kind of ["FLIGHT", "LODGING", "CAR", "CUSTOM"] as const) {
@@ -288,7 +316,9 @@ export async function createTripFromPlan(planId: string, index: number) {
     const tasks: { title: string; note?: string; daysBefore: number; forEveryone: boolean }[] = [];
     const flightNote = draft.flights.length > 0 ? undefined : option.data.lines.find((line) => line.category === "flight")?.url;
     if (option.data.lines.some((line) => line.category === "flight")) tasks.push({ title: t("tasks.flights"), note: flightNote, daysBefore: PLAN_TASKS.flights, forEveryone: false });
-    if (draft.stays.length > 0) tasks.push({ title: t("tasks.stays"), daysBefore: PLAN_TASKS.stays, forEveryone: false });
+    // Wild camps have nothing to book.
+    if (draft.stays.some((stay) => stay.bookingUrl)) tasks.push({ title: t("tasks.stays"), daysBefore: draft.stages.length > 0 ? PLAN_TASKS.huts : PLAN_TASKS.stays, forEveryone: false });
+    if (draft.stages.length > 0) tasks.push({ title: t("tasks.trekCheck"), note: t("trek.check"), daysBefore: PLAN_TASKS.trekCheck, forEveryone: false });
     if (draft.transports.some((transport) => transport.mode === "CAR")) tasks.push({ title: t("tasks.car"), daysBefore: PLAN_TASKS.car, forEveryone: false });
     for (const extra of draft.extras.filter((item) => !option.data.lines.some((line) => line.category === "flight" && line.url === item.url))) {
       tasks.push({ title: t("tasks.extra", { item: extra.title.slice(0, 80) }), note: `${extra.note}\n${extra.url}`.slice(0, 500), daysBefore: PLAN_TASKS.extras, forEveryone: false });

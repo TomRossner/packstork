@@ -30,9 +30,9 @@ export function PlanShareLink({ planId, url }: { planId: string; url: string | n
 
   if (!url) {
     return (
-      <div className="grid justify-items-start gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] justify-items-start gap-3">
         <p className="text-xs text-pretty text-muted-foreground">{t("link.seen")}</p>
-        <Button type="button" className="w-full sm:w-fit" disabled={pending} onClick={() => run(() => sharePlan(planId))}>
+        <Button type="button" className="h-auto min-h-11 w-full py-2 whitespace-normal sm:min-h-10 sm:w-fit" disabled={pending} onClick={() => run(() => sharePlan(planId))}>
           <Link2 />
           {t("link.turnOn")}
         </Button>

@@ -54,7 +54,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const travelers = travelerCount(brief.data);
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6">
+    <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader
         title={t("plan.title")}
         description={t("plan.summary", { travelers: String(travelers), origin: brief.data.origin })}
@@ -72,7 +72,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
           <Storbert face mood={STORBERT_AT_WORK[progress?.stage ?? "thinking"]} className="size-28 shadow-soft" />
           <p className="font-heading text-lg font-semibold">{t("plan.planning")}</p>
           <p className="text-pretty">{tStorbert(`work.${progress?.stage ?? "thinking"}`)}</p>
-          <p className="max-w-md text-sm text-muted-foreground">{t("plan.planningHint")}</p>
+          <p className="max-w-md text-sm text-muted-foreground">{t(brief.data.trek ? "trek.planningHint" : "plan.planningHint")}</p>
           <PlanProgressSteps
             progress={progress}
             brief={brief.data}
@@ -123,7 +123,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
       ) : null}
 
       {options.length > 0 && !running && (!plan.tripId || plan.votes.length > 0) ? (
-        <section aria-labelledby="votes" className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:p-6">
+        <section aria-labelledby="votes" className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:p-6">
           <div className="grid gap-0.5">
             <h2 id="votes" className="scroll-mt-24 font-heading text-xl font-semibold tracking-tight">
               {plan.tripId ? tVotes("results.final") : tVotes("link.title")}

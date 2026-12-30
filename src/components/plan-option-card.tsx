@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, CalendarSearch, Check, ExternalLink, Info, Sparkles } from "lucide-react";
-import { BedFill, BusFill, CarFill, TicketFill, TrainFill } from "@/components/icons/filled";
+import { BedFill, BusFill, CarFill, HikeFill, TentFill, TicketFill, TrainFill } from "@/components/icons/filled";
 import { Plane, PlaneLanding, PlaneTakeoff } from "@/components/icons/planes";
 import { Approx } from "@/components/plan-carousel";
 import type { Translator } from "@/i18n/translate";
@@ -7,6 +7,8 @@ import { airlineHost } from "@/lib/airline-sites";
 import { formatDateLong, formatDateRange } from "@/lib/dates";
 import { roughMoney, type OptionTotal, type Rates } from "@/lib/plan-prices";
 import { bookingSearchUrl, isKnownHost, legDirections, lineShares, lineTotal, nightsBetween, type Group, type LineCategory, type PlanLine, type PlanOption, type TripBrief } from "@/lib/planner";
+import type { TrekStage } from "@/lib/trek";
+import { trekNumbers } from "@/lib/trek-text";
 import { cn, formatMoney } from "@/lib/utils";
 
 const ICONS: Record<LineCategory, React.ComponentType<{ className?: string }>> = {
@@ -98,6 +100,7 @@ export function PlanOptionCard({
           )}
         </div>
       </header>
+      {option.stages?.length ? <TrekDays stages={option.stages} t={t} /> : null}
       <ul className="grid gap-2">
         {planBlocks(option).map((block, blockIndex) =>
           block.kind === "legs" ? (
@@ -123,6 +126,40 @@ export function PlanOptionCard({
         </div>
       ) : null}
       {children}
+    </section>
+  );
+}
+
+/** A trek's days of walking, each with its numbers, and a reminder to check them on a map. */
+function TrekDays({ stages, t }: { stages: TrekStage[]; t: Translator<"planner"> }) {
+  return (
+    <section aria-label={t("trek.days")} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
+      <span className="tone-emerald grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:text-[var(--tone-icon)]">
+        <HikeFill className="size-4" />
+      </span>
+      <div className="grid min-w-0 flex-1 gap-2">
+        <h3 className="font-medium">{t("trek.days")}</h3>
+        <ol className="grid divide-y divide-foreground/10">
+          {stages.map((stage) => (
+            <li key={stage.date} className="grid gap-0.5 py-2.5 first:pt-0 last:pb-0">
+              <span className="text-xs text-muted-foreground">{formatDateLong(day(stage.date), t.locale)}</span>
+              <span className="text-sm font-medium">
+                <bdi>{stage.from}</bdi> – <bdi>{stage.to}</bdi>
+              </span>
+              <span className="text-xs text-muted-foreground tabular-nums">{trekNumbers(stage, t)}</span>
+              {stage.note ? (
+                <p className="text-sm text-muted-foreground">
+                  <bdi>{stage.note}</bdi>
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+        <p className="flex items-start gap-2 text-xs text-muted-foreground">
+          <Info className="mt-px size-3.5 shrink-0 text-primary" aria-hidden />
+          {t("trek.check")}
+        </p>
+      </div>
     </section>
   );
 }
@@ -203,7 +240,7 @@ function ChildShares({ amounts, ages, money, t, className, payingOnly = false }:
 }
 
 function PlanLineRow({ line, group, rates, t, voteToken }: { line: PlanLine; group: Group; rates: Rates; t: Translator<"planner">; voteToken?: string }) {
-  const Icon = ICONS[line.category];
+  const Icon = line.sleep === "campsite" || line.sleep === "wildCamp" ? TentFill : ICONS[line.category];
   return (
     <li className="flex items-start gap-3 rounded-2xl bg-surface p-3">
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl [&_svg]:text-[var(--tone-icon)]", TONES[line.category])} title={t(`plan.categories.${line.category === "other" ? "misc" : line.category}`)}>
@@ -228,7 +265,7 @@ function LineDetails({ line, group, rates, t, voteToken }: { line: PlanLine; gro
   const fares = line.price?.per === "person" && line.price.children ? lineShares(line, group) : null;
   // Nothing here checks a stay's rooms, so a stay says so and offers the place's other stays for the same nights.
   const otherStays =
-    line.category === "stay" && line.place && line.start && line.end
+    line.category === "stay" && (!line.sleep || line.sleep === "valley") && line.place && line.start && line.end
       ? bookingSearchUrl(line.place, line.start.slice(0, 10), line.end.slice(0, 10), group.adults, group.childAges)
       : null;
   // A flight shows its airline's logo even when the link is a flight search; anything else, its site's.
@@ -249,6 +286,8 @@ function LineDetails({ line, group, rates, t, voteToken }: { line: PlanLine; gro
                 </span>
               ) : null}
             </span>
+          ) : line.sleep === "wildCamp" ? (
+            <span className="text-xs text-muted-foreground">{t("trek.wild")}</span>
           ) : line.priceIncluded ? (
             <span className="text-xs text-muted-foreground">{t("plan.included")}</span>
           ) : null}
@@ -291,6 +330,12 @@ function LineDetails({ line, group, rates, t, voteToken }: { line: PlanLine; gro
           <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
             <CalendarSearch className="size-3.5 shrink-0" aria-hidden />
             {t("plan.scheduleUnchecked")}
+          </p>
+        ) : null}
+        {line.sleep && line.sleep !== "valley" ? (
+          <p className="mt-1 flex items-start gap-2 text-xs text-muted-foreground">
+            {line.sleep === "wildCamp" ? <Info className="size-3.5 shrink-0" aria-hidden /> : <CalendarSearch className="size-3.5 shrink-0" aria-hidden />}
+            {t(line.sleep === "wildCamp" ? "trek.wildRules" : "trek.bookEarly")}
           </p>
         ) : null}
         {otherStays ? (

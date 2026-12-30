@@ -12,6 +12,6 @@ test("what's ticked to begin with is offered without children too, and every opt
   for (const purpose of PURPOSES) {
     for (const id of usualWants(purpose)) assert.ok((extrasFor(purpose, false) as string[]).includes(id), `${purpose}: ${id}`);
   }
-  const offered = new Set<string>([...PURPOSES.flatMap((purpose) => extrasFor(purpose, true)), ...facilitiesFor(true)]);
+  const offered = new Set<string>([...PURPOSES.flatMap((purpose) => extrasFor(purpose, true)), ...facilitiesFor("ski", true)]);
   assert.deepEqual(WANT_IDS.filter((id) => !offered.has(id)), []);
 });

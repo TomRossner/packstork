@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isAirlineSite } from "./airline-sites.ts";
+import { NIGHT_KINDS, TrekBrief, trekProblems, TrekStage, type TrekSleep } from "./trek.ts";
 import { usualWants, WANT_IDS, wantMeaning, type WantId } from "./plan-wants.ts";
 
 /*
@@ -9,7 +10,7 @@ import { usualWants, WANT_IDS, wantMeaning, type WantId } from "./plan-wants.ts"
  * (planner.test.ts). The agent lives in planner-agent.ts, the server actions in actions/planner.ts.
  */
 
-export const PURPOSES = ["ski", "event", "city", "beach", "nature", "family", "gathering", "other"] as const;
+export const PURPOSES = ["ski", "event", "city", "beach", "nature", "trek", "family", "gathering", "other"] as const;
 export type Purpose = (typeof PURPOSES)[number];
 
 export const TIERS = ["budget", "balanced", "comfort", "custom"] as const;
@@ -41,6 +42,8 @@ export const TripBrief = z
     placeHints: z.string().trim().max(300).optional(),
     purpose: z.enum(PURPOSES),
     event: z.object({ name: z.string().trim().min(2).max(120), date: isoDate }).optional(),
+    /** How they want to walk and sleep, for a multi-day trek. */
+    trek: TrekBrief.optional(),
     budget: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("perPerson"), amount: z.number().positive().max(1_000_000), currency }),
       z.object({ kind: z.literal("total"), amount: z.number().positive().max(1_000_000), currency }),
@@ -59,6 +62,7 @@ export const TripBrief = z
     if (brief.dates.kind === "flexible" && brief.dates.maxNights < brief.dates.minNights) {
       ctx.addIssue({ code: "custom", path: ["dates"], message: "max nights below min nights" });
     }
+    if (brief.purpose === "trek" && !brief.trek) ctx.addIssue({ code: "custom", path: ["trek"], message: "trek needed" });
     if (brief.purpose === "event" && !brief.event) ctx.addIssue({ code: "custom", path: ["event"], message: "event needed" });
   });
 export type TripBrief = z.infer<typeof TripBrief>;
@@ -117,10 +121,14 @@ export const PlanLine = z.object({
     .max(100)
     .optional()
     .describe('For stays: the property\'s exact name as booking sites list it, "Hotel Strazhite". Required for every stay except an Airbnb-style area search.'),
+  sleep: z.enum(NIGHT_KINDS).optional().describe('For stays on a trek only: "hut", "campsite", "wildCamp", or "valley" for a hotel or guesthouse.'),
   covers: z.array(z.enum(WANT_IDS)).max(12).optional().describe("The ids from wanted that this line takes care of."),
   why: z.string().trim().min(2).max(240).describe("One sentence on why this pick, in the traveler's language."),
 });
 export type PlanLine = z.infer<typeof PlanLine>;
+
+/** Places in one option: enough for a two-week trek with a different hut each night. */
+const MAX_STOPS = 16;
 
 export const PlanOption = z.object({
   tier: z.enum(TIERS),
@@ -131,7 +139,9 @@ export const PlanOption = z.object({
   places: z
     .array(z.object({ name: z.string().trim().min(2).max(80), startDate: isoDate, endDate: isoDate }))
     .min(1)
-    .max(6),
+    .max(MAX_STOPS),
+  /** Each day of walking, on a trek. */
+  stages: z.array(TrekStage).max(20).optional().describe("For treks only: one entry for each day of walking, in order."),
   lines: z.array(PlanLine).min(1).max(40),
   notCovered: z
     .array(z.object({ want: z.enum(WANT_IDS), why: z.string().trim().min(2).max(200).describe("In the traveler's language.") }))
@@ -257,6 +267,23 @@ const KNOWN_HOSTS = [
   "tokyometro.jp",
   "tmb.cat",
   "atac.roma.it",
+  // Mountain huts, campsites and trails.
+  "alpenverein.at",
+  "alpenverein.de",
+  "sac-cas.ch",
+  "ffcam.fr",
+  "refuges.info",
+  "cai.it",
+  "pzs.si",
+  "hut-reservation.org",
+  "montourdumontblanc.com",
+  "dnt.no",
+  "ut.no",
+  "svenskaturistforeningen.se",
+  "fi.is",
+  "doc.govt.nz",
+  "nps.gov",
+  "recreation.gov",
 ];
 
 export function isKnownHost(url: string) {
@@ -376,13 +403,14 @@ export function optionProblems(option: PlanOption, brief: TripBrief): string[] {
     if (line.start && line.end && line.end < line.start) problems.push(`"${line.title}" ends before it starts.`);
     if (!linksOnly) problems.push(...dateProblems(line, option, window.to), ...bookingProblems(line), ...childPriceProblems(line, brief));
     if (line.price && line.price.kind !== "estimate" && !line.price.sourceUrl) problems.push(`"${line.title}" says ${line.price.kind} but has no sourceUrl.`);
-    if (line.category === "stay" && line.price && !line.property && !/airbnb/i.test(line.provider)) {
+    if (line.category === "stay" && line.price && line.sleep !== "wildCamp" && !line.property && !/airbnb/i.test(line.provider)) {
       problems.push(`Stay "${line.title}" needs property: the hotel's or apartment's own name, so the traveler can find it.`);
     }
   }
   for (const place of option.places) {
     if (place.startDate < option.startDate || place.endDate > option.endDate) problems.push(`The dates of ${place.name} in places fall outside startDate–endDate.`);
   }
+  if (brief.trek && !linksOnly) problems.push(...trekProblems(option, brief.trek));
   // Everything ticked is either in a line or explained.
   if (brief.wants && !linksOnly) {
     const answered = new Set([...option.lines.flatMap((line) => line.covers ?? []), ...(option.notCovered ?? []).map((item) => item.want)]);
@@ -487,6 +515,27 @@ export function carSearchUrl(place: string, pickUp: string, dropOff: string) {
   return `https://www.google.com/search?${new URLSearchParams({ q }).toString()}`;
 }
 
+/** A search for where to sleep on a route, or for one hut or campsite by name. */
+export function trekStaySearchUrl(what: string, sleep: TrekSleep) {
+  const kind = { huts: "mountain huts", camping: "campsites", mix: "mountain huts campsites" }[sleep];
+  return `https://www.google.com/search?${new URLSearchParams({ q: `${what} ${kind} booking` }).toString()}`;
+}
+
+/**
+ * Huts and campsites have no booking site with a page for each, so their links are the agent's own. One that
+ * wasn't in its search results may not exist: it becomes a search for the place by name.
+ */
+export function withTrekLinks(option: PlanOption, wasRead: (url: string) => boolean): PlanOption {
+  return {
+    ...option,
+    lines: option.lines.map((line) => {
+      if ((line.sleep !== "hut" && line.sleep !== "campsite") || isBookingUrl(line.url) || wasRead(line.url)) return line;
+      const name = [line.property ?? line.title, line.place].filter(Boolean).join(" ");
+      return { ...line, provider: "Google", url: trekStaySearchUrl(name, line.sleep === "hut" ? "huts" : "camping") };
+    }),
+  };
+}
+
 export function routeUrl(from: string, to: string) {
   return `https://www.google.com/maps/dir/?${new URLSearchParams({ api: "1", origin: from, destination: to }).toString()}`;
 }
@@ -541,6 +590,20 @@ export function linksOnlyOptions(brief: TripBrief, locale: string): PlanOption[]
         why: words.airbnb,
       },
     ];
+    if (brief.trek) {
+      // Huts and campsites are on their own sites, not on Booking.com or Airbnb.
+      lines.splice(1, 2, {
+        category: "stay",
+        title: place,
+        provider: "Google",
+        url: trekStaySearchUrl(place, brief.trek.sleep),
+        price: null,
+        start: `${start}T15:00`,
+        end: `${end}T11:00`,
+        place,
+        why: words[brief.trek.sleep],
+      });
+    }
     if (brief.car !== "no") {
       lines.push({
         category: "car",
@@ -571,12 +634,12 @@ const minIso = (a: string, b: string) => (a < b ? a : b);
 
 /** The few words the links-only plan needs, in each app language (the agent writes its own). */
 const LINK_WORDS = {
-  en: { flights: "Flights for your dates and group.", booking: "Hotels and apartments for your dates.", airbnb: "Homes for your dates.", car: "Car hire for your dates.", pitch: "Search links with your dates filled in. Prices weren't checked." },
-  he: { flights: "טיסות לתאריכים ולקבוצה שלכם.", booking: "מלונות ודירות לתאריכים שלכם.", airbnb: "בתים לתאריכים שלכם.", car: "השכרת רכב לתאריכים שלכם.", pitch: "קישורי חיפוש עם התאריכים שלכם. המחירים לא נבדקו." },
-  es: { flights: "Vuelos para tus fechas y tu grupo.", booking: "Hoteles y apartamentos para tus fechas.", airbnb: "Alojamientos para tus fechas.", car: "Alquiler de coche para tus fechas.", pitch: "Enlaces de búsqueda con tus fechas. Los precios no se han comprobado." },
-  fr: { flights: "Vols pour vos dates et votre groupe.", booking: "Hôtels et appartements pour vos dates.", airbnb: "Logements pour vos dates.", car: "Location de voiture pour vos dates.", pitch: "Liens de recherche avec vos dates. Les prix n'ont pas été vérifiés." },
-  de: { flights: "Flüge für eure Daten und Gruppe.", booking: "Hotels und Apartments für eure Daten.", airbnb: "Unterkünfte für eure Daten.", car: "Mietwagen für eure Daten.", pitch: "Suchlinks mit euren Daten. Preise wurden nicht geprüft." },
-  ru: { flights: "Рейсы на ваши даты и вашу группу.", booking: "Отели и апартаменты на ваши даты.", airbnb: "Жильё на ваши даты.", car: "Аренда авто на ваши даты.", pitch: "Ссылки на поиск с вашими датами. Цены не проверялись." },
+  en: { huts: "Mountain huts along the route.", camping: "Campsites along the route.", mix: "Huts and campsites along the route.", flights: "Flights for your dates and group.", booking: "Hotels and apartments for your dates.", airbnb: "Homes for your dates.", car: "Car hire for your dates.", pitch: "Search links with your dates filled in. Prices weren't checked." },
+  he: { huts: "בקתות הרים לאורך המסלול.", camping: "אתרי קמפינג לאורך המסלול.", mix: "בקתות ואתרי קמפינג לאורך המסלול.", flights: "טיסות לתאריכים ולקבוצה שלכם.", booking: "מלונות ודירות לתאריכים שלכם.", airbnb: "בתים לתאריכים שלכם.", car: "השכרת רכב לתאריכים שלכם.", pitch: "קישורי חיפוש עם התאריכים שלכם. המחירים לא נבדקו." },
+  es: { huts: "Refugios a lo largo de la ruta.", camping: "Campings a lo largo de la ruta.", mix: "Refugios y campings a lo largo de la ruta.", flights: "Vuelos para tus fechas y tu grupo.", booking: "Hoteles y apartamentos para tus fechas.", airbnb: "Alojamientos para tus fechas.", car: "Alquiler de coche para tus fechas.", pitch: "Enlaces de búsqueda con tus fechas. Los precios no se han comprobado." },
+  fr: { huts: "Refuges le long de l'itinéraire.", camping: "Campings le long de l'itinéraire.", mix: "Refuges et campings le long de l'itinéraire.", flights: "Vols pour vos dates et votre groupe.", booking: "Hôtels et appartements pour vos dates.", airbnb: "Logements pour vos dates.", car: "Location de voiture pour vos dates.", pitch: "Liens de recherche avec vos dates. Les prix n'ont pas été vérifiés." },
+  de: { huts: "Berghütten entlang der Route.", camping: "Campingplätze entlang der Route.", mix: "Hütten und Campingplätze entlang der Route.", flights: "Flüge für eure Daten und Gruppe.", booking: "Hotels und Apartments für eure Daten.", airbnb: "Unterkünfte für eure Daten.", car: "Mietwagen für eure Daten.", pitch: "Suchlinks mit euren Daten. Preise wurden nicht geprüft." },
+  ru: { huts: "Горные приюты на маршруте.", camping: "Кемпинги на маршруте.", mix: "Приюты и кемпинги на маршруте.", flights: "Рейсы на ваши даты и вашу группу.", booking: "Отели и апартаменты на ваши даты.", airbnb: "Жильё на ваши даты.", car: "Аренда авто на ваши даты.", pitch: "Ссылки на поиск с вашими датами. Цены не проверялись." },
 };
 
 /* ----------------------------------------------------------------------------------------------------
@@ -600,7 +663,8 @@ export type TripDraft = {
     price: PriceEstimate | null;
     notes: string;
   }[];
-  stays: { name: string; address: string | null; checkIn: string; checkOut: string; bookingUrl: string; links: string[]; price: PriceEstimate | null; notes: string }[];
+  /** `bookingUrl` is null for a wild camp, where there is nothing to book. */
+  stays: { name: string; address: string | null; checkIn: string; checkOut: string; bookingUrl: string | null; links: string[]; price: PriceEstimate | null; notes: string }[];
   transports: {
     mode: "CAR" | "TRAIN" | "BUS" | "OTHER";
     operator: string;
@@ -612,6 +676,8 @@ export type TripDraft = {
     price: PriceEstimate | null;
     notes: string;
   }[];
+  /** Each day of walking on a trek, for the schedule. */
+  stages: TrekStage[];
   /** Every priced line, for the budget plan, grouped by kind. */
   budget: { kind: "FLIGHT" | "LODGING" | "CAR" | "CUSTOM"; label: string; amount: number; currency: string; note: string; startDate: string | null; endDate: string | null }[];
   /** Lines with no flight, stay or transport record: links to keep, as to-do notes. */
@@ -642,6 +708,7 @@ export function optionToTrip(option: PlanOption, brief: TripBrief): TripDraft {
     flights: [],
     stays: [],
     transports: [],
+    stages: option.stages ?? [],
     budget: [],
     extras: [],
   };
@@ -674,7 +741,7 @@ export function optionToTrip(option: PlanOption, brief: TripBrief): TripDraft {
           address: line.place ?? null,
           checkIn: line.start,
           checkOut: line.end,
-          bookingUrl: line.url,
+          bookingUrl: line.sleep === "wildCamp" ? null : line.url,
           links: [line.url],
           price,
           notes: line.why,
@@ -717,11 +784,15 @@ export const PLAN_TASKS = {
   car: 30,
   extras: 21,
   insurance: 14,
+  /** Huts open for booking months ahead, and the popular ones fill up. */
+  huts: 180,
+  /** Late enough for the weather and trail news to mean something. */
+  trekCheck: 5,
 } as const;
 
 /** A run that never finished (the server restarted mid-run) counts as failed after a few minutes. */
 export function runIsStale(startedAt: Date, now = Date.now()) {
-  return now - startedAt.getTime() > 6 * 60_000;
+  return now - startedAt.getTime() > 9 * 60_000;
 }
 
 function isBookingUrl(url: string) {

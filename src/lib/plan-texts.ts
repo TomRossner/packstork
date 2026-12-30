@@ -29,6 +29,11 @@ export function planTexts(options: PlanOption[]): PlanText[] {
       add(line.title, [line.property, line.flightNumber]);
       add(line.why, [line.property, line.flightNumber]);
     }
+    for (const stage of option.stages ?? []) {
+      add(stage.from);
+      add(stage.to);
+      add(stage.note, properties);
+    }
     for (const item of option.notCovered ?? []) add(item.why);
   }
   return [...found].map(([text, keep]) => ({ text, keep: [...keep] }));
@@ -54,6 +59,9 @@ export function withTranslations(options: PlanOption[], translations: Translatio
     ...(option.forPlace ? { forPlace: say(option.forPlace) } : {}),
     places: option.places.map((place) => ({ ...place, name: say(place.name) })),
     lines: option.lines.map((line) => ({ ...line, title: say(line.title), why: say(line.why) })),
+    ...(option.stages
+      ? { stages: option.stages.map((stage) => ({ ...stage, from: say(stage.from), to: say(stage.to), ...(stage.note ? { note: say(stage.note) } : {}) })) }
+      : {}),
     ...(option.notCovered ? { notCovered: option.notCovered.map((item) => ({ ...item, why: say(item.why) })) } : {}),
   }));
 }

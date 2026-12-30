@@ -42,7 +42,8 @@ function partKey(category: LineCategory, purpose: Purpose) {
 function weighing(brief: TripBrief, t: Translator<"planner">) {
   const items = [t("progress.looking.flights", { origin: brief.origin })];
   if (brief.dates.kind === "flexible") items.push(t("progress.looking.dates"));
-  items.push(brief.places.length > 0 ? t("progress.looking.stays", { place: brief.places.join(", ") }) : t("progress.looking.places"));
+  if (brief.trek) items.push(t("progress.looking.trek"));
+  else items.push(brief.places.length > 0 ? t("progress.looking.stays", { place: brief.places.join(", ") }) : t("progress.looking.places"));
   items.push(t("progress.looking.around"));
   if (brief.purpose === "ski") items.push(t("progress.parts.ski"));
   if (brief.purpose === "event" && brief.event) items.push(t("progress.looking.event", { event: brief.event.name }));

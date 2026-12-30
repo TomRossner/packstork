@@ -25,6 +25,7 @@ import {
   travelerCount,
   wantsOf,
   withPropertyLinks,
+  withTrekLinks,
   type PlanProgress,
   type Purpose,
   type TripBrief,
@@ -50,6 +51,8 @@ const MAX_SCHEDULE_LOOKUPS = 4;
 const MAX_SCHEDULE_LOOKUPS_ANYWHERE = 6;
 /** A run in the background: well past nginx's limit is fine, but not forever. */
 const RUN_TIMEOUT_MS = 300_000;
+/** A trek has a line and a stage for every day, so it takes longer to write. runIsStale allows for it. */
+const TREK_TIMEOUT_MS = 480_000;
 
 export function plannerConfigured() {
   return Boolean(process.env.NEON_AI_GATEWAY_TOKEN && process.env.NEON_AI_GATEWAY_BASE_URL);
@@ -80,6 +83,16 @@ const PLAYBOOKS: Record<Purpose, string> = {
   city: "City break: pick a central, well-connected neighbourhood, and add airport → centre transport.",
   beach: "Beach trip: stay close to the beach, mention sea temperature for the dates, and add a car only if the beaches need one.",
   nature: "Nature or road trip: plan driving times between places, several stays in a row, and parking.",
+  trek: `Multi-day trek: they walk from place to place and sleep along the route, never day hikes from one hotel. These rules come before the general ones above.
+   Route: use a real, established trek, or a real section of one that fits the days. Read the brief's trek: level "easy" is well-marked paths with nothing exposed and up to about 600 m of climbing a day, "moderate" is mountain paths with steep parts and up to about 1,000 m, "hard" allows long, rough or exposed days. hours is the most they want to walk in a day. With camping they carry more, so plan shorter days; with children, much shorter. No glaciers, climbing or via ferrata unless the note asks for it. If a route is too hard for them, choose an easier way or another route and say so in the pitch.
+   Season: search when the huts, campsites, passes and paths are open, and check it against the dates. With flexible dates, choose days when they are open. With exact dates, choose a route that is open then; if the named one is closed or snowbound, say so plainly in the pitch.
+   Days: fill stages with one entry for each day of walking: date, from, to, km, meters up and down, and walking hours for this group. Take the numbers from a page about the route when you can. The note says what matters that day: a steep or exposed part, a shortcut or bus, the last water, a shop. Leave time for getting there: no full stage on a day that starts with a flight. A rest day has no stage.
+   Nights: one stay line for each place they sleep, each with sleep: "hut", "campsite", "wildCamp", or "valley" for a hotel or guesthouse. Every place on places is where a night is spent, with its dates. The night before the first stage and after the last are usually in the valley. The brief's trek.sleep is a must: "huts" means no camping, "camping" means no huts, "mix" takes whichever suits each night. room "private" or "dorm" is what they'd like in huts: say in the why when a hut doesn't have it.
+   Huts and campsites aren't on hotel booking sites: find them with webSearch, a few names in one search, not stayPrices. property is the hut's or campsite's own name. url is its own page, or the alpine club's or route's booking page, copied exactly from a result. Price them per person for the stay, with children's prices; members of alpine clubs often pay less, so give the price without membership. When half board is wanted, include it in the hut's price and cover it there.
+   Wild camping: only where a page in your results says it is allowed, for tents and at that time of year. Make that page the line's url and its site the provider, leave price null, and give the rule in the why (bivouac hours, distance from huts, a permit). If you find no such page, use a campsite.
+   Camping: gas canisters can't go on a plane, so the first stage's note says where to buy gas on arrival, and flights should allow a checked bag for the tent and poles.
+   Searches: spend the first on the route's stages and season, then where to sleep, then booking and prices. Plan the return from where the walk ends, not only where it starts.
+   Tiers: they differ in where and how they sleep, how they get there, pace and comfort, not in safety. Keep every why under 15 words and every note under 20: there are many lines.`,
   family: "Family trip: count children's fares and ages, prefer family rooms or apartments, shorter flights and reasonable times, and car seats with a car.",
   gathering: "Wedding or gathering: stay near the venue, and note the date and anything guests must book early.",
   other: "General trip: cover getting there and back, where to stay, and getting around.",
@@ -291,6 +304,11 @@ async function runForPlace(
             problems.push(`"${line.title}" takes its price from a page that never mentions ${line.property}. Use a page about it, or mark the price estimate.`);
           }
         }
+        for (const line of option.lines) {
+          if (line.sleep === "wildCamp" && !read.has(pageKey(line.url))) {
+            problems.push(`"${line.title}" is wild camping, but its url isn't a page in your results that says it is allowed there. Copy that page's url, or use a campsite.`);
+          }
+        }
         if (option.tier === "custom") problems.push('tier must be "budget", "balanced" or "comfort".');
         // With no place in the brief, three places to choose from say more than three ways to see one.
         const taken = place ? undefined : run.options.find((other) => other.tier !== option.tier && samePlace(other, option));
@@ -300,7 +318,7 @@ async function runForPlace(
           return { ok: false as const, problems };
         }
         // A re-saved tier replaces the earlier one.
-        const linked = withPropertyLinks(option, brief);
+        const linked = withTrekLinks(withPropertyLinks(option, brief), (url) => read.has(pageKey(url)));
         const saved = { ...(canSearch ? await withBookingPages(linked, brief, pages, seen, budget) : linked), ...(place ? { forPlace: place } : {}) };
         const at = run.options.findIndex((existing) => existing.tier === option.tier && option.tier !== "custom");
         if (at >= 0) run.options[at] = saved;
@@ -318,7 +336,9 @@ async function runForPlace(
     model: neon(plannerModel()),
     instructions: [
       INSTRUCTIONS,
-      place
+      place && brief.trek
+        ? `This run plans ${place} only: all three options are for it. Other runs plan the brief's other places. If ${place} is a route, all three walk it, or the same good section of it. If it is a region or a country, each option is a different trek there, and each pitch says what that one offers over the others.`
+        : place
         ? `This run plans ${place} only: all three options are for ${place}. Other runs plan the brief's other places. If ${place} is a town, a city or a trip that names its stops, every option is there. If it is a region, a country or an island with several places to stay ("French Alps", "Greece"), base each option in a different town or resort of it that fits the brief, in different parts of the region and not neighbours in one valley or ski area, look up prices for all three, and say in each pitch what that one offers over the others. A road trip through a region may share stops, with a different route or bases in each option.`
         : "No places are given: choose three different places that fit the hints, purpose, season and budget, and plan one option for each, so the traveler can choose between them. The tiers go by total price. Say in each pitch what that place offers over the other two.",
       PLAYBOOKS[brief.purpose],
@@ -352,7 +372,7 @@ async function runForPlace(
         planFor: place ?? "a place you choose",
         brief: place ? { ...brief, places: [place] } : brief,
       }),
-      timeout: { totalMs: RUN_TIMEOUT_MS },
+      timeout: { totalMs: brief.trek ? TREK_TIMEOUT_MS : RUN_TIMEOUT_MS },
     });
     // Follow the run: the searches report themselves, and each plan as it starts.
     for await (const part of result.fullStream) {

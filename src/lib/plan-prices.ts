@@ -50,7 +50,8 @@ export function optionTotal(option: PlanOption, brief: TripBrief, rates: Rates) 
     const amount = lineTotal(line, brief);
     const share = lineShares(line, brief);
     if (amount == null || !share || !line.price) {
-      if (!line.priceIncluded) partial = true;
+      // A wild camp has nothing to pay.
+      if (!line.priceIncluded && line.sleep !== "wildCamp") partial = true;
       continue;
     }
     const rate = rates.of[line.price.currency];

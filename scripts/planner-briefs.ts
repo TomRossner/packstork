@@ -92,6 +92,16 @@ export function testBriefs(today: string): TestBrief[] {
       brief: { origin: "Tel Aviv", adults: 6, childAges: [4, 11], dates: wedding, places: ["Florence"], purpose: "gathering", event: { name: "Wedding in Chianti", date: plusDays(wedding.start, 2) }, budget: { kind: "tiers", currency: "EUR" }, stay: "apartment", car: "yes" },
     },
     {
+      id: "trek-huts",
+      about: "Hut-to-hut route in season: a night in each hut, walking days, and links to the huts",
+      brief: { origin: "Tel Aviv", adults: 2, childAges: [], dates: exact(7, 10, 10), places: ["Alta Via 1"], purpose: "trek", trek: { sleep: "huts", room: "any", level: "moderate", hours: 6 }, budget: { kind: "tiers", currency: "EUR" }, stay: "any", car: "no", wants: ["halfBoard"] },
+    },
+    {
+      id: "trek-camping",
+      about: "Camping trek: the camping rules, gas on arrival, and shorter days",
+      brief: { origin: "London", adults: 2, childAges: [], dates: exact(8, 14, 7), places: ["Swedish Lapland"], purpose: "trek", trek: { sleep: "camping", level: "moderate", hours: 6 }, budget: { kind: "perPerson", amount: 1200, currency: "GBP" }, stay: "any", car: "no", wants: ["campingGear", "checkedBags"] },
+    },
+    {
       id: "train-weekend",
       about: "Close enough for the train, planned in German",
       locale: "de",

@@ -28,6 +28,9 @@ export const EXTRAS = {
   diving: { ask: "diving or snorkeling" },
   boatTrip: { ask: "a boat trip" },
   guidedHike: { ask: "a guided hike" },
+  halfBoard: { ask: "half board (dinner and breakfast) at each hut" },
+  luggageTransfer: { ask: "luggage carried between the stops by van or mule, so they walk with a day pack" },
+  mountainGuide: { ask: "a certified mountain guide for the trek" },
   bikeRental: { ask: "bike rental" },
   campingGear: { ask: "camping or hiking gear rental" },
   parkPermits: { ask: "park entry and any permits" },
@@ -61,7 +64,7 @@ export const WANT_IDS = Object.keys(ALL) as [WantId, ...WantId[]];
 export const isFacility = (id: WantId): id is FacilityId => id in FACILITIES;
 export const wantMeaning = (id: WantId) => ALL[id].ask;
 
-type Purpose = "ski" | "event" | "city" | "beach" | "nature" | "family" | "gathering" | "other";
+type Purpose = "ski" | "event" | "city" | "beach" | "nature" | "trek" | "family" | "gathering" | "other";
 
 /** The extras offered for each kind of trip, most wanted first. */
 const BY_PURPOSE: Record<Purpose, ExtraId[]> = {
@@ -70,6 +73,7 @@ const BY_PURPOSE: Record<Purpose, ExtraId[]> = {
   city: ["transitPass", "museums", "guidedTour", "foodTour", "show", "dayTrip", "bikeRental", "babysitter"],
   beach: ["beachGear", "waterSports", "diving", "boatTrip", "kidsClub", "dayTrip", "spa"],
   nature: ["parkPermits", "guidedHike", "bikeRental", "campingGear", "wildlife", "boatTrip", "spa"],
+  trek: ["halfBoard", "luggageTransfer", "mountainGuide", "campingGear", "parkPermits"],
   family: ["themePark", "museums", "kidsClub", "babysitter", "dayTrip", "boatTrip", "transitPass"],
   gathering: ["groupDinner", "groupRide", "hairMakeup", "babysitter", "guidedTour", "dayTrip", "spa"],
   other: ["transitPass", "guidedTour", "museums", "foodTour", "dayTrip", "boatTrip", "spa"],
@@ -82,17 +86,24 @@ const USUAL: Record<Purpose, ExtraId[]> = {
   city: ["transitPass"],
   beach: [],
   nature: ["parkPermits"],
+  trek: ["halfBoard"],
   family: [],
   gathering: [],
   other: [],
 };
 
 export const usualWants = (purpose: Purpose): WantId[] => USUAL[purpose];
-export const extrasFor = (purpose: Purpose, withChildren: boolean) => BY_PURPOSE[purpose].filter((id) => withChildren || !ALL[id].children);
-export const facilitiesFor = (withChildren: boolean) => (Object.keys(FACILITIES) as FacilityId[]).filter((id) => withChildren || !ALL[id].children);
+/** Facilities that mean something on a trek: no pool or lift in a mountain hut. */
+const ON_A_TREK: FacilityId[] = ["parking", "pets", "checkedBags"];
+
+/** `camping`: a trek with no huts, so nobody cooks for them. */
+export const extrasFor = (purpose: Purpose, withChildren: boolean, camping = false) =>
+  BY_PURPOSE[purpose].filter((id) => (withChildren || !ALL[id].children) && !(camping && id === "halfBoard"));
+export const facilitiesFor = (purpose: Purpose, withChildren: boolean) =>
+  (Object.keys(FACILITIES) as FacilityId[]).filter((id) => (withChildren || !ALL[id].children) && (purpose !== "trek" || ON_A_TREK.includes(id)));
 
 /** The ticked ids that belong to this trip: unknown ones, and children's ones with no children, are dropped. */
-export function cleanWants(ids: string[], purpose: Purpose, withChildren: boolean): WantId[] {
-  const offered: string[] = [...extrasFor(purpose, withChildren), ...facilitiesFor(withChildren)];
+export function cleanWants(ids: string[], purpose: Purpose, withChildren: boolean, camping = false): WantId[] {
+  const offered: string[] = [...extrasFor(purpose, withChildren, camping), ...facilitiesFor(purpose, withChildren)];
   return offered.filter((id) => ids.includes(id)) as WantId[];
 }

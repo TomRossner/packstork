@@ -47,7 +47,7 @@ export function scorePlans(options: PlanOption[], brief: TripBrief, totals: numb
     overBudget: totals.filter((total) => total > limit * 1.1).length,
     foundPrices: share(priced.filter((line) => line.price?.kind === "found").length, priced.length),
     pagePrices: share(priced.filter((line) => line.price?.kind !== "estimate").length, priced.length),
-    noPrice: share(lines.filter((line) => !line.price && !line.priceIncluded).length, lines.length),
+    noPrice: share(lines.filter((line) => !line.price && !line.priceIncluded && line.sleep !== "wildCamp").length, lines.length),
     checkedFlights: share(flights.filter((line) => line.flightNumber).length, flights.length),
     stayPages: share(stays.filter((line) => isBookingPropertyPage(line.url)).length, stays.length),
     outsideDates: options.reduce(

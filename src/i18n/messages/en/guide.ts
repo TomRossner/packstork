@@ -69,7 +69,7 @@ const guide = {
     steps: {
       create: {
         title: "Create a trip",
-        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Storbert plan it: describe the trip, tick extras like lessons, childcare or a pool, compare three priced plans for each place, and turn one into the trip. Not sure which? Share the plans with a link and let the group vote, no account needed. Friends who use another language see the plans translated. Name a region, or no place at all, to get three different ones. Children's fares go by their ages.",
+        body: "Give it a name, dates, the countries you'll visit, and the currency the group budgets in. Or let Storbert plan it: describe the trip, tick extras like lessons, childcare or a pool, compare three priced plans for each place, and turn one into the trip. Not sure which? Share the plans with a link and let the group vote, no account needed. Friends who use another language see the plans translated. Name a region, or no place at all, to get three different ones. Children's fares go by their ages. Planning a multi-day trek? Choose huts, camping or both, and each plan lists every day's walk.",
       },
       group: {
         title: "Bring the group",

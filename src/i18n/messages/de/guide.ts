@@ -72,7 +72,7 @@ const guide: Translation<Messages["guide"]> = {
     steps: {
       create: {
         title: "Reise erstellen",
-        body: "Gib ihr einen Namen, Daten, die Länder, die ihr besucht, und die Währung, in der die Gruppe plant. Oder lass Storbert planen: beschreibe die Reise, hake Extras wie Kurse, Kinderbetreuung oder einen Pool an, vergleiche für jeden Ort drei Pläne mit Preisen und mach einen davon zur Reise. Unsicher? Teile die Pläne per Link und lass die Gruppe abstimmen, ganz ohne Konto. Wer eine andere Sprache nutzt, sieht die Pläne übersetzt. Mit einer Region oder ganz ohne Ort bekommst du drei verschiedene. Kinderpreise richten sich nach dem Alter.",
+        body: "Gib ihr einen Namen, Daten, die Länder, die ihr besucht, und die Währung, in der die Gruppe plant. Oder lass Storbert planen: beschreibe die Reise, hake Extras wie Kurse, Kinderbetreuung oder einen Pool an, vergleiche für jeden Ort drei Pläne mit Preisen und mach einen davon zur Reise. Unsicher? Teile die Pläne per Link und lass die Gruppe abstimmen, ganz ohne Konto. Wer eine andere Sprache nutzt, sieht die Pläne übersetzt. Mit einer Region oder ganz ohne Ort bekommst du drei verschiedene. Kinderpreise richten sich nach dem Alter. Eine Mehrtagestour geplant? Wähl Hütten, Camping oder beides, und jeder Plan zeigt die Strecke für jeden Tag.",
       },
       group: {
         title: "Hol die Gruppe dazu",

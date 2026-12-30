@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
 import { extrasFor, facilitiesFor, usualWants, type WantId } from "@/lib/plan-wants";
+import { TREK_HOURS, TREK_LEVELS, TREK_ROOMS, TREK_SLEEPS, type TrekSleep } from "@/lib/trek";
 import { PURPOSES, wantsOf, type Purpose, type TripBrief } from "@/lib/planner";
 
 function Section({
@@ -55,6 +56,7 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
   const [purpose, setPurpose] = useState<Purpose>(brief?.purpose ?? "ski");
   const purposeKey = messageKey(purpose);
   const [budgetMode, setBudgetMode] = useState<"perPerson" | "total" | "tiers">(brief?.budget.kind ?? "perPerson");
+  const [trekSleep, setTrekSleep] = useState<TrekSleep>(brief?.trek?.sleep ?? "huts");
   const [children, setChildren] = useState(brief?.childAges.length ?? 0);
 
   // Changing a brief keeps what was ticked; another kind of trip starts from what that kind usually needs.
@@ -137,8 +139,43 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
             </Field>
           </div>
         ) : null}
-        <Field label={t("form.places")}>
+        {purpose === "trek" ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("trek.sleep")}>
+              <Select name="trekSleep" value={trekSleep} onChange={(event) => setTrekSleep(event.target.value as TrekSleep)}>
+                {TREK_SLEEPS.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`trek.sleeps.${value}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {trekSleep !== "camping" ? (
+              <Field label={t("trek.room")}>
+                <Select name="trekRoom" defaultValue={brief?.trek?.room ?? "any"}>
+                  {TREK_ROOMS.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`trek.rooms.${value}`)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : null}
+            <Field label={t("trek.level")}>
+              <Select name="trekLevel" defaultValue={brief?.trek?.level ?? "moderate"}>
+                {TREK_LEVELS.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`trek.levels.${value}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <NumberStepper label={t("trek.hours")} name="trekHours" min={TREK_HOURS.min} max={TREK_HOURS.max} defaultValue={brief?.trek?.hours ?? TREK_HOURS.usual} required />
+          </div>
+        ) : null}
+        <Field label={t(purpose === "trek" ? "trek.routes" : "form.places")}>
           <Input name="places" defaultValue={brief?.places.join(", ")} placeholder={t(`form.examples.${purposeKey}.places`)} autoComplete="off" />
+          {purpose === "trek" ? <span className="text-xs text-muted-foreground">{t("trek.routesHint")}</span> : null}
         </Field>
         <Field label={t("form.placeHints")}>
           <Input name="placeHints" defaultValue={brief?.placeHints} placeholder={t(`form.examples.${purposeKey}.hints`)} maxLength={300} autoComplete="off" />
@@ -147,10 +184,10 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
 
       <Section id="plan-wants" icon={ListChecks} title={t("form.wants")} hint={t("form.wantsHint")}>
         <FieldGroup label={t("form.extras")}>
-          <CheckList key={purpose} name="wants" options={asOptions(extrasFor(purpose, children > 0))} checkedIds={ticked} />
+          <CheckList key={purpose} name="wants" options={asOptions(extrasFor(purpose, children > 0, purpose === "trek" && trekSleep === "camping"))} checkedIds={ticked} />
         </FieldGroup>
         <FieldGroup label={t("form.facilities")}>
-          <CheckList name="wants" options={asOptions(facilitiesFor(children > 0))} checkedIds={facilitiesTicked} />
+          <CheckList name="wants" options={asOptions(facilitiesFor(purpose, children > 0))} checkedIds={facilitiesTicked} />
         </FieldGroup>
       </Section>
 
@@ -183,15 +220,18 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
 
       <Section id="plan-prefs" icon={SlidersHorizontal} title={t("form.preferences")}>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label={t("form.stay")}>
-            <Select name="stay" defaultValue={brief?.stay ?? "any"}>
-              {(["any", "hotel", "apartment", "hostel", "chalet"] as const).map((value) => (
-                <option key={value} value={value}>
-                  {t(`form.stays.${value}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          {/* A trek asks where they sleep above. */}
+          {purpose === "trek" ? null : (
+            <Field label={t("form.stay")}>
+              <Select name="stay" defaultValue={brief?.stay ?? "any"}>
+                {(["any", "hotel", "apartment", "hostel", "chalet"] as const).map((value) => (
+                  <option key={value} value={value}>
+                    {t(`form.stays.${value}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field label={t("form.car")}>
             <Select name="car" defaultValue={brief?.car ?? "maybe"}>
               {(["maybe", "yes", "no"] as const).map((value) => (
