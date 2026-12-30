@@ -119,10 +119,10 @@ const guide: Translation<Messages["guide"]> = {
         body: "Cada día del viaje como lista o calendario, con vuelos y planes en orden.",
         p1: "Los planes pueden tener horas, lugares, notas y etiquetas, durar todo el día o repetirse ciertos días.",
         p2: "Escribe un número de vuelo y una fecha y «Buscar» rellena la aerolínea, los aeropuertos, las terminales y las horas. Un vuelo con escala añade cada tramo.",
-        p3: "Packstork sigue comprobando los próximos vuelos y avisa a todos los pasajeros cuando cambian las horas o las terminales.",
+        p3: "Packstork sigue comprobando los próximos vuelos y avisa a todos los pasajeros cuando cambian las horas o las terminales. El día antes de un vuelo recuerda a todos los que viajan que facturen, con el número de confirmación.",
         p4: "Si introduces un vuelo a mano, Packstork calcula la duración del vuelo con las zonas horarias de ambos aeropuertos.",
         p5: "Trenes, autobuses, ferris y coches de alquiler también son reservas, con la ruta, los horarios, la confirmación, los asientos y quién va.",
-        p6: "¿Ya reservaste? Al añadir un plan, Packstork rellena vuelos, alojamientos, trenes y coches desde una confirmación: PDF, imagen o correo pegado. Revisa cada reserva; puede sustituir la idea a la que corresponde.",
+        p6: "¿Ya reservaste? Al añadir un plan, Packstork rellena vuelos, alojamientos, trenes y coches desde una confirmación: PDF, imagen o correo pegado. Revisa cada reserva; puede sustituir la idea a la que corresponde. Marca la casilla para guardar también el archivo en Documentos.",
       },
       stays: {
         title: "Alojamientos",

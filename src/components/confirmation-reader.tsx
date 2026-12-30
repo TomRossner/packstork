@@ -16,6 +16,8 @@ const acceptedTypes = new Set(accept.split(","));
 const serverLimit = 5 * 1024 * 1024;
 const MAX_FILES = 5;
 
+/** A file that was read, and what was in it. */
+export type ReadFile = { file: File; bookings: FoundBooking[] };
 export type ReadConfirmation = (formData: FormData) => Promise<{ error: string } | { bookings: FoundBooking[] }>;
 
 /** Takes confirmations, as files or a pasted email, and reads them one after the other. */
@@ -25,8 +27,8 @@ export function ConfirmationReader({
   onWaiting,
 }: {
   read: ReadConfirmation;
-  /** The bookings in all of them, and a note about any that couldn't be read. */
-  onFound: (bookings: FoundBooking[], note: string | null) => void;
+  /** The bookings in all of them, a note about any that couldn't be read, and the files that could. */
+  onFound: (bookings: FoundBooking[], note: string | null, files: ReadFile[]) => void;
   /** Whether something was added here that hasn't been read yet. */
   onWaiting?: (waiting: boolean) => void;
 }) {
@@ -73,6 +75,7 @@ export function ConfirmationReader({
     setError(null);
     startTransition(async () => {
       let found: FoundBooking[] = [];
+      const readFiles: ReadFile[] = [];
       const failed: { name: string; error: string }[] = [];
       for (const [index, source] of sources.entries()) {
         setProgress({ at: index + 1, of: sources.length });
@@ -81,10 +84,13 @@ export function ConfirmationReader({
         // No connection rejects instead of returning an error.
         const result = await read(formData).catch(() => ({ error: t("errors.failed") }));
         if ("error" in result) failed.push({ name: source.name, error: result.error });
-        else found = [...found, ...newBookings(found, result.bookings)];
+        else {
+          found = [...found, ...newBookings(found, result.bookings)];
+          if (typeof source.value !== "string") readFiles.push({ file: source.value, bookings: result.bookings });
+        }
       }
       if (found.length === 0) setError([...new Set(failed.map((one) => one.error))].join(" "));
-      else onFound(found, failed.length > 0 ? t("errors.skipped", { names: failed.map((one) => one.name).join(", ") }) : null);
+      else onFound(found, failed.length > 0 ? t("errors.skipped", { names: failed.map((one) => one.name).join(", ") }) : null, readFiles);
     });
   }
 

@@ -47,7 +47,7 @@ export function pickText(texts: unknown, locale: Locale, stored: NoticeText): No
 
 // Placeholders whose values were already written in one language (a date, a list of flight changes), so
 // re-rendering them in another would mix languages. Old notices that use them are left as they are.
-const LOCALE_BOUND = new Set(["date", "changes", "route"]);
+const LOCALE_BOUND = new Set(["date", "changes", "route", "when"]);
 
 type Template = { message: string; title: string; bodies: string[] };
 

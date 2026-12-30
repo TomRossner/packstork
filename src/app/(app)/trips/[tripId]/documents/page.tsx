@@ -22,10 +22,10 @@ export default async function DocumentsPage({
   searchParams,
 }: {
   params: Promise<{ tripId: string }>;
-  searchParams: Promise<{ type?: string | string[] }>;
+  searchParams: Promise<{ type?: string | string[]; unkept?: string | string[] }>;
 }) {
   const { tripId } = await params;
-  const { type } = await searchParams;
+  const { type, unkept } = await searchParams;
   const { user, trip } = await requireTrip(tripId);
   const t = await getT("documents");
   const tLabels = await getT("labels");
@@ -132,6 +132,11 @@ export default async function DocumentsPage({
         description={t("head.intro")}
         actions={<DocumentFormToggle tripId={tripId} currentUserId={user.id} members={memberOptions} flights={flightOptions} />}
       />
+      {unkept ? (
+        <p role="alert" className="rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
+          {t("unkept")}
+        </p>
+      ) : null}
       <EntryRequirements tripId={tripId} trip={trip} viewerId={user.id} />
       {showPrompt ? (
         <BringDocuments

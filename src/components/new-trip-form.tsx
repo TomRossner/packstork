@@ -1,12 +1,14 @@
 "use client";
 
 import { Plus, Sparkles } from "lucide-react";
+import { redirect } from "next/navigation";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { BookingCards, Notice, useFoundBookings } from "@/components/booking-import";
-import { ConfirmationReader } from "@/components/confirmation-reader";
+import { ConfirmationReader, type ReadFile } from "@/components/confirmation-reader";
 import { CountriesPicker } from "@/components/countries-picker";
 import { CurrencyPicker } from "@/components/currency-picker";
+import { KeepFilesChoice, keepFiles } from "@/components/keep-files";
 import type { PersonOption } from "@/components/plan-form";
 import { Storbert } from "@/components/storbert";
 import { TripDatesFields } from "@/components/trip-dates-fields";
@@ -57,6 +59,8 @@ export function NewTripForm({
   const suggested = useRef(nothing);
   const [range, setRange] = useState(nothing.dates);
   const [currency, setCurrency] = useState("USD");
+  const [files, setFiles] = useState<ReadFile[]>([]);
+  const [keep, setKeep] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const [unread, setUnread] = useState(false);
@@ -70,7 +74,8 @@ export function NewTripForm({
   // The way back isn't booked yet, and a start on its own would save as a one-day trip.
   const endMissing = filled.dates.start !== "" && range.start === filled.dates.start && !range.end;
 
-  function addFound(bookings: FoundBooking[], skipped: string | null) {
+  function addFound(bookings: FoundBooking[], skipped: string | null, readFiles: ReadFile[]) {
+    setFiles((all) => [...all, ...readFiles]);
     const more = newBookings(list.found, bookings).slice(0, MAX_TRIP_BOOKINGS - list.found.length);
     list.append(more);
     setNote(skipped);
@@ -99,6 +104,16 @@ export function NewTripForm({
     setRange(dates);
   }
 
+  /** Makes the trip, then sends the files to keep: they'd be too much for one request together. */
+  async function create(state: unknown, formData: FormData) {
+    const keeping = keep && files.length > 0;
+    if (keeping) formData.set("keepFiles", "1");
+    const result = await createTrip(state, formData);
+    if (!("tripId" in result) || !result.tripId) return result;
+    const missed = await keepFiles(result.tripId, files);
+    redirect(missed.length > 0 ? `/trips/${result.tripId}/documents?unkept=${missed.length}` : `/trips/${result.tripId}`);
+  }
+
   const outside = (fields: Record<string, string>) => {
     if (!range.start || !range.end) return false;
     return [startOf(fields), endOf(fields)].some((value) => value !== "" && (value.slice(0, 10) < range.start || value.slice(0, 10) > range.end));
@@ -125,6 +140,7 @@ export function NewTripForm({
               </div>
               {note ? <Notice>{note}</Notice> : null}
               <BookingCards tripId="" currency={currency} people={[person]} destinations={[]} flightLookup={false} list={list} outside={outside} />
+              {files.length > 0 ? <KeepFilesChoice count={files.length} checked={keep} onChange={setKeep} /> : null}
             </>
           ) : null}
           {step === "read" ? (
@@ -153,7 +169,7 @@ export function NewTripForm({
       <Trip.Provider value={{ filled, endMissing, onDates: setRange, onCurrency: setCurrency }}>
         <div data-new-trip>
           <ActionForm
-            action={createTrip}
+            action={create}
             submitLabel={submitLabel}
             submitIcon={submitIcon}
             submitVariant="cta"

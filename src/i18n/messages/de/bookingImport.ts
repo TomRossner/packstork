@@ -13,7 +13,7 @@ const bookingImport: Translation<Messages["bookingImport"]> = {
   pasted: "die eingefügte E-Mail",
   paste: "Oder füge die E-Mail ein",
   pastePlaceholder: "Die ganze Bestätigung hier einfügen",
-  privacy: "Eine KI liest die Bestätigung und füllt die Angaben aus. Packstork speichert weder Datei noch Text.",
+  privacy: "Eine KI liest die Bestätigung und füllt die Angaben aus. Packstork speichert weder Datei noch Text, außer du möchtest die Datei behalten.",
   read: "Auslesen",
   reading: "Wird gelesen…",
   readingOf: "{at} von {of} wird gelesen…",
@@ -36,6 +36,13 @@ const bookingImport: Translation<Messages["bookingImport"]> = {
   adding: "Wird hinzugefügt…",
   added: "Hinzugefügt",
   again: "Weitere Bestätigung lesen",
+  keep: {
+    label: {
+      one: "Diese Datei unter Dokumente behalten",
+      other: "Diese {count} Dateien unter Dokumente behalten",
+    },
+    hint: "Alle auf der Reise können sie öffnen. Eine Flugbestätigung erscheint ab dem Vortag beim Flug.",
+  },
   start: {
     title: "Schon einen Flug oder eine Unterkunft gebucht?",
     body: "Lade die Bestätigungen hoch, und Storbert füllt die Angaben aus.",
@@ -47,6 +54,7 @@ const bookingImport: Translation<Messages["bookingImport"]> = {
     tripName: "{place}, {month}",
   },
   errors: {
+    unkept: "Die Buchungen wurden hinzugefügt, aber {names} konnte nicht gespeichert werden. Füge es unter Dokumente hinzu.",
     tooMany: "Du kannst höchstens {count} Dateien auf einmal hinzufügen.",
     skipped: "Hier konnte nichts gelesen werden: {names}",
     empty: "Wähle zuerst eine Datei oder füge die E-Mail ein.",

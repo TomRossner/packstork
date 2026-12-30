@@ -124,6 +124,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Cambios en {item}",
     body: "{route}: {changes}.",
   },
+  checkIn: {
+    title: "Hora de facturar: {item}",
+    body: "{route} sale el {when}. La facturación online suele estar abierta ya.",
+  },
+  checkInWithCode: {
+    title: "Hora de facturar: {item}",
+    body: "{route} sale el {when}. Número de confirmación: {code}.",
+  },
   stayAdded: {
     title: "Alojamiento añadido",
     body: "{name} añadió {item}.",

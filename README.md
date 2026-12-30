@@ -44,8 +44,9 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 - **Flight lookup.** Fill in a flight from its number and date, including every leg when it stops on the way.
 - **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and everyone on board is told when times or terminals change.
+- **Check-in reminders.** The day before a flight, everyone on board is reminded to check in, with the confirmation number and a link to the airline.
 - **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers.
-- **Add from a confirmation.** Upload a PDF or picture, or paste the email, and AI fills in its flights, stays, trains and cars to check. A booking can replace the idea it was for. The file isn't kept.
+- **Add from a confirmation.** Upload a PDF or picture, or paste the email, and AI fills in its flights, stays, trains and cars to check. A booking can replace the idea it was for. The file is kept under Documents only if you ask.
 - **Start from bookings.** On the new trip form, confirmations fill in the name, dates, countries and bookings, and all are saved together. A trip without flights or stays offers the same on its home.
 - **Booked or not yet.** Flights, trains and stays stay marked as ideas until someone books them.
 
@@ -58,7 +59,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### 🧳 Documents and packing
 
-- **Tickets on flight day.** From the morning of a flight, its card tops the trip home with the seats, terminal and confirmation number. A tap shows each ticket full screen, ready to scan.
+- **Tickets on flight day.** From the day before a flight, its card tops the trip home with the seats, terminal and confirmation number. A tap shows each ticket full screen, ready to scan.
 - **Documents.** Keep passports on your account and attach them to the trips that need them. Share trip files and insurance policies with the group.
 - **AI reading.** Fill in document and insurance details from an uploaded image or PDF.
 - **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon. Always check the official rules before you travel.
@@ -120,7 +121,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `UPLOADS_DIR` | Upload directory when `S3_*` is unset. On a server, put this outside the app directory |
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |
 | `VAPID_*` | Optional web push. Generate keys with `npx web-push generate-vapid-keys`. The in-app bell works without them |
-| `CRON_SECRET` | Optional. Lets a cron job send to-do reminders with `POST /api/cron/reminders` and `Authorization: Bearer <secret>`. Without it the endpoint refuses every call and no reminders go out. Generate with `openssl rand -hex 32` |
+| `CRON_SECRET` | Optional. Lets a cron job send to-do and flight check-in reminders with `POST /api/cron/reminders` and `Authorization: Bearer <secret>`. Without it the endpoint refuses every call and no reminders go out. Generate with `openssl rand -hex 32` |
 | `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Optional AI features: the packing agent, the Excel import agent, and the document, insurance, booking confirmation, and closet photo readers. `neon deploy` writes these after `aiGateway` is enabled in `neon.ts`. When they are unset, suggestions use the scored list, Excel imports use the built-in table detector, and forms are filled in by hand |
 | `PACKING_AGENT_MODEL` | Optional gateway model id for clothing suggestions. Defaults to `gemini-3-flash` |
 | `DOCUMENT_AGENT_MODEL` | Optional model for reading documents, insurance policies, receipts and booking confirmations. Must accept images and PDFs. Defaults to `gemini-3-flash` |
@@ -166,7 +167,7 @@ Password sign-up and password reset send email, so set the `SMTP_*` variables be
 
 Leave `S3_*` unset to store files on disk. Set `UPLOADS_DIR` to a folder outside the release directory, and back it up with the database. Bind Postgres to localhost and use a password other than the local Compose default. The Compose file publishes `5432` on `127.0.0.1` only. Point the reverse proxy at the app and send `X-Real-IP` so sign-in rate limits see the visitor address. `GET /api/health` checks the database.
 
-To send to-do reminders and delete old usage records, have a cron job call `POST /api/cron/reminders` every 15 minutes with your `CRON_SECRET`.
+To send to-do and check-in reminders and delete old usage records, have a cron job call `POST /api/cron/reminders` every 15 minutes with your `CRON_SECRET`.
 
 If you run your own copy, put your name, contact email and country in `src/lib/legal.ts`, and change the policy text in `src/legal` to match the services you use.
 

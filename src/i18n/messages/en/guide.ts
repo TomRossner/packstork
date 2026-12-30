@@ -116,10 +116,10 @@ const guide = {
         body: "Every day of the trip as a list or a calendar, with flights and plans in order.",
         p1: "Plans can have times, places, notes and tags, run all day, or repeat on chosen weekdays.",
         p2: "Type a flight number and date and Look up fills in the airline, airports, terminals and times. A flight with a stop adds each leg.",
-        p3: "Packstork keeps checking upcoming flights and notifies everyone on board when times or terminals change.",
+        p3: "Packstork keeps checking upcoming flights and notifies everyone on board when times or terminals change. The day before a flight, it reminds everyone on board to check in, with the confirmation number.",
         p4: "Enter a flight by hand and Packstork works out the flying time from both airports' time zones.",
         p5: "Trains, buses, ferries and car hire are bookings too, with the route, times, confirmation, seats and who's on board.",
-        p6: "Already booked? Add a plan can fill in flights, stays, trains and cars from a confirmation: a PDF, a picture or the pasted email. Check each one before you add it, and let it replace the idea it was for.",
+        p6: "Already booked? Add a plan can fill in flights, stays, trains and cars from a confirmation: a PDF, a picture or the pasted email. Check each one before you add it, and let it replace the idea it was for. Tick the box to keep the file under Documents too.",
       },
       stays: {
         title: "Stays",

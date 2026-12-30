@@ -119,10 +119,10 @@ const guide: Translation<Messages["guide"]> = {
         body: "Jeder Reisetag als Liste oder Kalender, mit Flügen und Plänen in Reihenfolge.",
         p1: "Pläne können Zeiten, Orte, Notizen und Tags haben, ganztägig sein oder sich an gewählten Wochentagen wiederholen.",
         p2: "Gib Flugnummer und Datum ein, und „Suchen“ füllt Airline, Flughäfen, Terminals und Zeiten aus. Ein Flug mit Zwischenstopp fügt jede Teilstrecke hinzu.",
-        p3: "Packstork prüft kommende Flüge laufend und benachrichtigt alle an Bord, wenn sich Zeiten oder Terminals ändern.",
+        p3: "Packstork prüft kommende Flüge laufend und benachrichtigt alle an Bord, wenn sich Zeiten oder Terminals ändern. Am Tag vor einem Flug erinnert es alle an Bord ans Einchecken, mit der Buchungsnummer.",
         p4: "Trägst du einen Flug von Hand ein, berechnet Packstork die Flugzeit aus den Zeitzonen beider Flughäfen.",
         p5: "Züge, Busse, Fähren und Mietwagen sind ebenfalls Buchungen, mit Route, Zeiten, Buchungsnummer, Sitzplätzen und wer mitfährt.",
-        p6: "Schon gebucht? Beim Hinzufügen füllt Packstork Flüge, Unterkünfte, Züge und Mietwagen aus einer Bestätigung aus: PDF, Bild oder eingefügte E-Mail. Prüfe jede Buchung; sie kann die passende Idee ersetzen.",
+        p6: "Schon gebucht? Beim Hinzufügen füllt Packstork Flüge, Unterkünfte, Züge und Mietwagen aus einer Bestätigung aus: PDF, Bild oder eingefügte E-Mail. Prüfe jede Buchung; sie kann die passende Idee ersetzen. Mit einem Häkchen bleibt die Datei auch unter Dokumente.",
       },
       stays: {
         title: "Unterkünfte",

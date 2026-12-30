@@ -2,6 +2,7 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const documents: Translation<Messages["documents"]> = {
+  unkept: "הטיול נוצר, אבל חלק מהקבצים לא נשמרו. אפשר להוסיף אותם כאן.",
   page: {
     filterLabel: "סינון לפי סוג",
     filterBy: "סינון לפי סוג:",

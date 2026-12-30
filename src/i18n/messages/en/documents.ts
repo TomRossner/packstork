@@ -1,4 +1,5 @@
 const documents = {
+  unkept: "The trip was created, but some files couldn't be saved. Add them here.",
   page: {
     filterLabel: "Filter by type",
     filterBy: "Filter by type:",

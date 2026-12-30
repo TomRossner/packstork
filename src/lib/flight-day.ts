@@ -6,16 +6,17 @@
 /** The ticket form's choice for a ticket that isn't for a flight. */
 export const NOT_A_FLIGHT = "none";
 
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
+const DAY = 24 * 3_600_000;
 const dayStart = (date: Date) => Math.floor(date.getTime() / DAY) * DAY;
 
 /**
- * Whether a flight's tickets should be at hand: all through its day, so a delay doesn't hide them, and until it
- * lands. A flight just after midnight counts from 12 hours before, since people leave home the evening before.
+ * Whether a flight should be at hand: from 24 hours before, when check-in opens, all through its day, so a delay
+ * doesn't hide it, and until it lands. Someone already reminded to check in sees it whatever their clock says:
+ * they may be in another time zone than the airport.
  */
-export function isFlightDay(flight: { departAt: Date; arriveAt: Date }, now: Date) {
-  const from = Math.min(dayStart(flight.departAt), flight.departAt.getTime() - 12 * HOUR);
+export function isFlightDay(flight: { departAt: Date; arriveAt: Date; checkInNotices?: { departOn: Date }[] }, now: Date) {
+  const reminded = flight.checkInNotices?.some(({ departOn }) => dayStart(departOn) === dayStart(flight.departAt));
+  const from = reminded ? 0 : Math.min(dayStart(flight.departAt), flight.departAt.getTime() - DAY);
   const until = Math.max(dayStart(flight.departAt) + DAY, flight.arriveAt.getTime());
   return now.getTime() >= from && now.getTime() < until;
 }

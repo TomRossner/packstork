@@ -10,7 +10,7 @@ const bookingImport = {
   pasted: "the pasted email",
   paste: "Or paste the email",
   pastePlaceholder: "Paste the whole confirmation here",
-  privacy: "An AI reads the confirmation to fill in the details. Packstork doesn't keep the file or the text.",
+  privacy: "An AI reads the confirmation to fill in the details. Packstork doesn't keep the file or the text, unless you choose to keep the file.",
   read: "Read it",
   reading: "Reading…",
   readingOf: "Reading {at} of {of}…",
@@ -33,6 +33,13 @@ const bookingImport = {
   adding: "Adding…",
   added: "Added",
   again: "Read another confirmation",
+  keep: {
+    label: {
+      one: "Keep this file under Documents",
+      other: "Keep these {count} files under Documents",
+    },
+    hint: "Everyone on the trip can open it. A flight's confirmation shows with the flight from the day before.",
+  },
   start: {
     title: "Already booked a flight or stay?",
     body: "Upload the confirmations and Storbert fills in the details.",
@@ -44,6 +51,7 @@ const bookingImport = {
     tripName: "{place}, {month}",
   },
   errors: {
+    unkept: "The bookings were added, but {names} couldn't be saved. Add it under Documents.",
     tooMany: "You can add {count} files at a time.",
     skipped: "Nothing could be read from: {names}",
     empty: "Choose a file or paste the email first.",

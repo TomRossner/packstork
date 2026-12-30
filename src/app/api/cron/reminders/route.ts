@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { sendCheckInReminders } from "@/lib/check-in-reminders";
 import { reportError } from "@/lib/errors";
 import { deleteOldRecords } from "@/lib/record-cleanup";
 import { sendDueTaskReminders } from "@/lib/task-reminders";
@@ -15,15 +16,17 @@ function authorized(request: NextRequest) {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-/** Sends due to-do reminders. Called every 15 minutes by a cron job on the server (see deploy/README.md). */
+/** Sends due to-do and flight check-in reminders. Called every 15 minutes by a cron job on the server (see deploy/README.md). */
 export async function POST(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  try {
-    const result = await sendDueTaskReminders();
-    await deleteOldRecords().catch((error) => reportError("cleanup", error, "Could not delete old records"));
-    return NextResponse.json({ ok: true, ...result });
-  } catch (error) {
+  // Each on its own: a problem with one mustn't hold back the other.
+  const failed = (error: unknown) => {
     reportError("reminders", error);
-    return NextResponse.json({ ok: false }, { status: 500 });
-  }
+    return null;
+  };
+  const tasks = await sendDueTaskReminders().catch(failed);
+  const checkIns = await sendCheckInReminders().catch(failed);
+  await deleteOldRecords().catch((error) => reportError("cleanup", error, "Could not delete old records"));
+  if (!tasks || checkIns === null) return NextResponse.json({ ok: false }, { status: 500 });
+  return NextResponse.json({ ok: true, ...tasks, checkIns });
 }

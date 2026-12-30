@@ -3,8 +3,9 @@
 import { ArrowLeft, Check, LoaderCircle, Pencil, Sparkles, TriangleAlert } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { CheckBox } from "@/components/checkbox";
-import { ConfirmationReader } from "@/components/confirmation-reader";
+import { ConfirmationReader, type ReadFile } from "@/components/confirmation-reader";
 import { useCloseFormDialog } from "@/components/form-dialog";
+import { KeepFilesChoice, keepFiles } from "@/components/keep-files";
 import { KindIcon } from "@/components/kind-icon";
 import { FlightFields, StayFields, type PersonOption } from "@/components/plan-form";
 import { TransportFields } from "@/components/transport-form";
@@ -68,9 +69,9 @@ export function BookingImport({ enabled, children, ...context }: BookingContext 
 
 /** Reading confirmations for a trip, then adding what they say. */
 export function ImportSteps(context: BookingContext) {
-  const [found, setFound] = useState<{ bookings: FoundBooking[]; note: string | null } | null>(null);
-  if (found) return <FoundBookings {...context} found={found.bookings} note={found.note} onAgain={() => setFound(null)} />;
-  return <ConfirmationReader read={readBookings.bind(null, context.tripId)} onFound={(bookings, note) => setFound({ bookings, note })} />;
+  const [found, setFound] = useState<{ bookings: FoundBooking[]; note: string | null; files: ReadFile[] } | null>(null);
+  if (found) return <FoundBookings {...context} found={found.bookings} note={found.note} files={found.files} onAgain={() => setFound(null)} />;
+  return <ConfirmationReader read={readBookings.bind(null, context.tripId)} onFound={(bookings, note, files) => setFound({ bookings, note, files })} />;
 }
 
 type Row = { chosen: boolean; open: boolean; replace: boolean; added: boolean; error: string | null; /** What the card's title shows, kept up to date with the form. */ shown: Record<string, string> };
@@ -118,13 +119,15 @@ export function useFoundBookings(initial: FoundBooking[]) {
   };
 }
 
-function FoundBookings({ found, note, onAgain, ...context }: BookingContext & { found: FoundBooking[]; note: string | null; onAgain: () => void }) {
+function FoundBookings({ found, note, files, onAgain, ...context }: BookingContext & { found: FoundBooking[]; note: string | null; files: ReadFile[]; onAgain: () => void }) {
   const t = useT("bookingImport");
   const close = useCloseFormDialog();
   const list = useFoundBookings(found);
   const { forms, rows, change, valuesOf } = list;
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
+  const [keep, setKeep] = useState(false);
+  const [unkept, setUnkept] = useState<string[]>([]);
   const waiting = rows.filter((row) => row.chosen && !row.added).length;
 
   function addAll() {
@@ -143,8 +146,11 @@ function FoundBookings({ found, note, onAgain, ...context }: BookingContext & { 
         if (error) allSaved = false;
         change(index, error ? { error, open: true } : { added: true, open: false, error: null, shown: valuesOf(index) });
       }
-      if (allSaved) close?.();
-      else setFailed(true);
+      if (!allSaved) return setFailed(true);
+      // After the bookings, so a ticket can go with its flight.
+      const missed = keep ? await keepFiles(context.tripId, files) : [];
+      if (missed.length === 0) close?.();
+      else setUnkept(missed);
     });
   }
 
@@ -158,6 +164,12 @@ function FoundBookings({ found, note, onAgain, ...context }: BookingContext & { 
       </div>
       {note ? <Notice>{note}</Notice> : null}
       <BookingCards {...context} list={list} disabled={pending} />
+      {files.length > 0 && waiting > 0 ? <KeepFilesChoice count={files.length} checked={keep} disabled={pending} onChange={setKeep} /> : null}
+      {unkept.length > 0 ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t("errors.unkept", { names: unkept.join(", ") })}
+        </p>
+      ) : null}
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
           {t("errors.some")}

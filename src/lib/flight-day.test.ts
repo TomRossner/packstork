@@ -7,16 +7,23 @@ const flight = (departAt: string, arriveAt: string) => ({ departAt: at(departAt)
 
 test("a flight is on all through its day, even after its departure time", () => {
   const morning = flight("2027-03-13T14:00", "2027-03-13T17:00");
-  assert.ok(!isFlightDay(morning, at("2027-03-12T23:59")));
   assert.ok(isFlightDay(morning, at("2027-03-13T00:00")));
   assert.ok(isFlightDay(morning, at("2027-03-13T23:59")));
   assert.ok(!isFlightDay(morning, at("2027-03-14T00:00")));
 });
 
-test("a flight just after midnight is on from the afternoon before", () => {
-  const night = flight("2027-03-13T01:00", "2027-03-13T05:00");
-  assert.ok(!isFlightDay(night, at("2027-03-12T12:59")));
-  assert.ok(isFlightDay(night, at("2027-03-12T13:00")));
+test("a flight is on from 24 hours before, to check in", () => {
+  const late = flight("2027-03-13T14:00", "2027-03-13T17:00");
+  assert.ok(!isFlightDay(late, at("2027-03-12T13:59")));
+  assert.ok(isFlightDay(late, at("2027-03-12T14:00")));
+});
+
+test("someone already reminded sees it early, unless the flight has moved to another day", () => {
+  const late = flight("2027-03-13T14:00", "2027-03-13T17:00");
+  const reminded = (day: string) => ({ ...late, checkInNotices: [{ departOn: at(`${day}T00:00`) }] });
+  assert.ok(isFlightDay(reminded("2027-03-13"), at("2027-03-12T07:00")));
+  assert.ok(!isFlightDay(reminded("2027-03-11"), at("2027-03-12T07:00")));
+  assert.ok(!isFlightDay(reminded("2027-03-13"), at("2027-03-14T07:00")));
 });
 
 test("an overnight flight stays on until it lands", () => {

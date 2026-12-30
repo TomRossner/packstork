@@ -211,6 +211,7 @@ model User {
   tasksAssigned       TripTask[]         @relation("TaskAssignee")
   tasksCreated        TripTask[]         @relation("TaskCreator")
   taskChecks          TripTaskCheck[]
+  checkInNotices      CheckInNotice[]
   tripPlans           TripPlan[]
   planVotes           PlanVote[]
   planRuns            PlanRun[]
@@ -430,8 +431,22 @@ model Flight {
   expense      Expense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
   travelers    FlightTraveler[]
   documents    Document[]
+  checkInNotices CheckInNotice[]
 
   @@index([tripId])
+}
+
+/// A check-in reminder sent to a traveler. A flight moved to another day gets a new one.
+model CheckInNotice {
+  flightId  String
+  userId    String
+  departOn  DateTime @db.Date
+  createdAt DateTime @default(now())
+  flight    Flight   @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([flightId, userId, departOn])
+  @@index([userId])
 }
 
 model FlightTraveler {

@@ -58,7 +58,8 @@ export function FlightTickets({ tickets }: { tickets: FlightTicket[] }) {
   const label = (ticket: FlightTicket) => (
     <span className="grid min-w-0 flex-1">
       <span className="truncate font-semibold">{ticket.owner ? <bdi>{ticket.owner}</bdi> : t("yourTicket")}</span>
-      <span className="truncate text-sm opacity-85">
+      {/* relative, so the hidden words after a long title are cut off with it instead of widening the page */}
+      <span className="relative truncate text-sm opacity-85">
         {ticket.pdf ? "PDF · " : null}
         <bdi>{ticket.title}</bdi>
         {ticket.pdf ? <span className="sr-only"> ({t("newTab")})</span> : null}

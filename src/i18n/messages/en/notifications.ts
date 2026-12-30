@@ -121,6 +121,14 @@ const notifications = {
     title: "{item} changed",
     body: "{route}: {changes}.",
   },
+  checkIn: {
+    title: "Time to check in: {item}",
+    body: "{route} leaves on {when}. Online check-in is usually open by now.",
+  },
+  checkInWithCode: {
+    title: "Time to check in: {item}",
+    body: "{route} leaves on {when}. Confirmation number: {code}.",
+  },
   stayAdded: {
     title: "Stay added",
     body: "{name} added {item}.",

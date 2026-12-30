@@ -94,6 +94,8 @@ export async function createTrip(_: unknown, formData: FormData) {
   }
 
   recordEvent("tripCreated", { userId: user.id, tripId: trip.id }, { how: "manual" });
+  // The form still has files to send, one at a time, before it opens the trip.
+  if (formData.get("keepFiles") === "1") return { tripId: trip.id };
   redirect(`/trips/${trip.id}`);
 }
 

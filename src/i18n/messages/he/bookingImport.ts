@@ -13,7 +13,7 @@ const bookingImport: Translation<Messages["bookingImport"]> = {
   pasted: "המייל שהודבק",
   paste: "או הדביקו את המייל",
   pastePlaceholder: "הדביקו כאן את כל האישור",
-  privacy: "בינה מלאכותית קוראת את האישור וממלאת את הפרטים. Packstork לא שומר את הקובץ או את הטקסט.",
+  privacy: "בינה מלאכותית קוראת את האישור וממלאת את הפרטים. Packstork לא שומר את הקובץ או את הטקסט, אלא אם תבחרו לשמור את הקובץ.",
   read: "קריאת האישור",
   reading: "קורא…",
   readingOf: "קורא {at} מתוך {of}…",
@@ -38,6 +38,13 @@ const bookingImport: Translation<Messages["bookingImport"]> = {
   adding: "מוסיף…",
   added: "נוסף",
   again: "קריאת אישור נוסף",
+  keep: {
+    label: {
+      one: "שמירת הקובץ במסמכים",
+      other: "שמירת {count} הקבצים במסמכים",
+    },
+    hint: "כל מי שבטיול יכול לפתוח אותו. אישור של טיסה מופיע לצד הטיסה מהיום שלפניה.",
+  },
   start: {
     title: "כבר הזמנתם טיסה או לינה?",
     body: "העלו את אישורי ההזמנה ו-Storbert ימלא את הפרטים.",
@@ -49,6 +56,7 @@ const bookingImport: Translation<Messages["bookingImport"]> = {
     tripName: "{place}, {month}",
   },
   errors: {
+    unkept: "ההזמנות נוספו, אבל לא הצלחנו לשמור את {names}. אפשר להוסיף במסמכים.",
     tooMany: "אפשר להוסיף עד {count} קבצים בכל פעם.",
     skipped: "לא הצלחנו לקרוא הזמנות מתוך: {names}",
     empty: "בחרו קובץ או הדביקו קודם את המייל.",

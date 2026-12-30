@@ -2,6 +2,7 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const documents: Translation<Messages["documents"]> = {
+  unkept: "Поездка создана, но некоторые файлы сохранить не удалось. Добавьте их здесь.",
   page: {
     filterLabel: "Фильтр по типу",
     filterBy: "Фильтр по типу:",

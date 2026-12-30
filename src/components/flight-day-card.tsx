@@ -1,9 +1,11 @@
-import { Armchair, DoorOpen, Hash } from "lucide-react";
+import { Armchair, DoorOpen, ExternalLink, Hash } from "lucide-react";
 import { Plane } from "@/components/icons/planes";
 import { DocumentFormToggle } from "@/components/document-form";
 import { FlightTickets, type FlightTicket } from "@/components/flight-tickets";
 import { IconTile } from "@/components/icon-tile";
+import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
+import { airlineHost } from "@/lib/airline-sites";
 import { formatTime } from "@/lib/dates";
 import { isFlightDay, ticketsByFlight } from "@/lib/flight-day";
 import { formatMinutes, terminalLabel } from "@/lib/flight-lookup";
@@ -14,8 +16,8 @@ import { wallClockNow } from "@/lib/wall-clock";
 const DAY = 24 * 3_600_000;
 
 /**
- * On the day of the viewer's flight, the trip home's first card: what they need at the airport, with the tickets
- * a tap away. Nothing on other days, or when they aren't on the flight.
+ * From the day before the viewer's flight, the trip home's first card: a way to check in, what they need at the
+ * airport, and the tickets a tap away. Nothing on other days, or when they aren't on the flight.
  */
 export async function FlightDayCard({ tripId, userId, members }: { tripId: string; userId: string; members: { id: string; name: string }[] }) {
   const me = await prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } });
@@ -28,7 +30,7 @@ export async function FlightDayCard({ tripId, userId, members }: { tripId: strin
       OR: [{ travelers: { some: { userId } } }, { travelers: { none: {} } }],
     },
     orderBy: { departAt: "asc" },
-    include: { travelers: { select: { userId: true } } },
+    include: { travelers: { select: { userId: true } }, checkInNotices: { where: { userId }, select: { departOn: true } } },
   });
   const flights = booked.filter((flight) => isFlightDay(flight, now));
   if (flights.length === 0) return null;
@@ -62,6 +64,7 @@ export async function FlightDayCard({ tripId, userId, members }: { tripId: strin
       {flights.map((flight) => {
         const tickets = byFlight.get(flight.id) ?? [];
         const wait = Math.round((flight.departAt.getTime() - now.getTime()) / 60_000);
+        const airlineSite = airlineHost({ flightNumber: flight.flightNumber, provider: flight.airline });
         const covered = [...tickets, ...general].some((ticket) => ticket.userId === userId);
         return (
           <div key={flight.id} className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl bg-surface p-4">
@@ -96,6 +99,20 @@ export async function FlightDayCard({ tripId, userId, members }: { tripId: strin
                   ) : null,
                 )}
               </ul>
+            ) : null}
+            {wait > 0 && airlineSite ? (
+              <div className="grid gap-1.5">
+                <Button
+                  nativeButton={false}
+                  variant="outline"
+                  className="h-auto min-h-11 w-full whitespace-normal sm:min-h-10 sm:w-fit"
+                  render={<a href={`https://www.${airlineSite}`} target="_blank" rel="noreferrer" />}
+                >
+                  <ExternalLink />
+                  {t("checkInWith", { airline: flight.airline })}
+                </Button>
+                <p className="text-xs text-pretty text-muted-foreground">{t("checkInHint")}</p>
+              </div>
             ) : null}
             <FlightTickets tickets={tickets.map(view)} />
             {covered ? null : <DocumentFormToggle tripId={tripId} currentUserId={userId} members={members} flights={options} flightId={flight.id} compact />}

@@ -119,10 +119,10 @@ const guide: Translation<Messages["guide"]> = {
         body: "Chaque jour du voyage en liste ou en calendrier, avec vols et activités dans l'ordre.",
         p1: "Les activités peuvent avoir horaires, lieux, notes et étiquettes, durer toute la journée ou se répéter certains jours.",
         p2: "Saisissez un numéro de vol et une date, et « Rechercher » remplit la compagnie, les aéroports, les terminaux et les horaires. Un vol avec escale ajoute chaque segment.",
-        p3: "Packstork surveille les vols à venir et prévient tous les passagers quand les horaires ou terminaux changent.",
+        p3: "Packstork surveille les vols à venir et prévient tous les passagers quand les horaires ou terminaux changent. La veille d'un vol, il rappelle à tous les passagers de s'enregistrer, avec le numéro de confirmation.",
         p4: "Saisissez un vol à la main et Packstork calcule la durée de vol à partir des fuseaux horaires des deux aéroports.",
         p5: "Trains, bus, ferries et locations de voiture sont aussi des réservations, avec l'itinéraire, les horaires, la confirmation, les places et qui voyage.",
-        p6: "Déjà réservé ? À l'ajout, Packstork remplit vols, hébergements, trains et voitures depuis une confirmation : PDF, image ou e-mail collé. Vérifiez chaque réservation ; elle peut remplacer l'idée correspondante.",
+        p6: "Déjà réservé ? À l'ajout, Packstork remplit vols, hébergements, trains et voitures depuis une confirmation : PDF, image ou e-mail collé. Vérifiez chaque réservation ; elle peut remplacer l'idée correspondante. Cochez la case pour garder aussi le fichier dans Documents.",
       },
       stays: {
         title: "Hébergements",

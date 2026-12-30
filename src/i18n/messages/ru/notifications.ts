@@ -126,6 +126,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Изменения в рейсе {item}",
     body: "{route}: {changes}.",
   },
+  checkIn: {
+    title: "Пора зарегистрироваться: {item}",
+    body: "{route}, вылет {when}. Онлайн-регистрация обычно уже открыта.",
+  },
+  checkInWithCode: {
+    title: "Пора зарегистрироваться: {item}",
+    body: "{route}, вылет {when}. Номер брони: {code}.",
+  },
   stayAdded: {
     title: "Добавлено жильё",
     body: "{name}: добавлено «{item}».",

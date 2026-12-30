@@ -60,7 +60,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
     prisma.flight.findMany({
       where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: new Date(dayStart.getTime() + 3 * DAY) } },
       orderBy: { departAt: "asc" },
-      include: { travelers: { select: { userId: true } } },
+      include: { travelers: { select: { userId: true } }, checkInNotices: { where: { userId }, select: { departOn: true } } },
     }),
     prisma.transport.findMany({ where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: dayEnd } }, orderBy: { departAt: "asc" } }),
     prisma.stay.findMany({ where: { tripId, status: "BOOKED", checkIn: { lt: dayEnd }, checkOut: { gte: dayStart } }, orderBy: { checkIn: "asc" } }),
@@ -282,7 +282,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {t("departsIn", { wait: formatMinutes(untilFlight, locale) })} ·{" "}
-                  {untilFlight <= 24 * 60 ? t("checkInOpen") : t("checkInSoon", { wait: formatMinutes(untilFlight - 24 * 60, locale) })}
+                  {t("checkInSoon", { wait: formatMinutes(untilFlight - 24 * 60, locale) })}
                 </p>
               </div>
             </div>

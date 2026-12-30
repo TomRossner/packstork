@@ -2,6 +2,7 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const documents: Translation<Messages["documents"]> = {
+  unkept: "Le voyage a été créé, mais certains fichiers n'ont pas pu être enregistrés. Ajoutez-les ici.",
   page: {
     filterLabel: "Filtrer par type",
     filterBy: "Filtrer par type :",

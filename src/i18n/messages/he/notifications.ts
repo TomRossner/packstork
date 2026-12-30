@@ -124,6 +124,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "שינוי בטיסה {item}",
     body: "{route}: {changes}.",
   },
+  checkIn: {
+    title: "הגיע הזמן לצ'ק־אין: {item}",
+    body: "{route} יוצאת ב־{when}. הצ'ק־אין המקוון בדרך כלל כבר פתוח.",
+  },
+  checkInWithCode: {
+    title: "הגיע הזמן לצ'ק־אין: {item}",
+    body: "{route} יוצאת ב־{when}. מספר אישור: {code}.",
+  },
   stayAdded: {
     title: "נוספה לינה",
     body: "{name} הוסיף/ה את {item}.",

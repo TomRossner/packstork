@@ -124,6 +124,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "{item} a changé",
     body: "{route} : {changes}.",
   },
+  checkIn: {
+    title: "C'est le moment de s'enregistrer : {item}",
+    body: "{route} part le {when}. L'enregistrement en ligne est en général déjà ouvert.",
+  },
+  checkInWithCode: {
+    title: "C'est le moment de s'enregistrer : {item}",
+    body: "{route} part le {when}. Numéro de confirmation : {code}.",
+  },
   stayAdded: {
     title: "Hébergement ajouté",
     body: "{name} a ajouté {item}.",
