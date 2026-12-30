@@ -84,7 +84,7 @@ const de: LegalText = {
         title: "Wie KI eingesetzt wird",
         body: [
           [
-            "<b>Dateien lesen:</b> Wenn du ein Ausweisdokument, eine Versicherungspolice, einen Beleg oder ein Kleidungsfoto hinzufügst, kann die ganze Datei an ein KI-Modell gehen, das das Formular für dich ausfüllt. Das gilt auch für Scans von Reisepässen und für Budget-Tabellen, die du importierst.",
+            "<b>Dateien lesen:</b> Wenn du ein Ausweisdokument, eine Versicherungspolice, einen Beleg oder ein Kleidungsfoto hinzufügst, kann die ganze Datei an ein KI-Modell gehen, das das Formular für dich ausfüllt. Das gilt auch für Scans von Reisepässen und für Budget-Tabellen, die du importierst, sowie für Buchungsbestätigungen, die du hochlädst oder einfügst, samt Namen und Preisen darin. Die Bestätigung selbst speichert Packstork nicht, nur die Angaben, die du hinzufügst.",
             "<b>Planen:</b> Wenn Storbert eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn jemand Pläne in einer anderen Sprache öffnet, erhält die KI deren Text, um ihn zu übersetzen. Wenn du Storbert zu einer Reise fragst, erhält sie deine Frage sowie Orte, Daten, Pläne, Buchungen und Preise der Reise, das Wetter, die To-dos, die gemeinsame Packliste, das Budget, die Ausgabensummen nach Kategorie und die Arten und Daten der Versicherungen. Sie erhält die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen, außer jemand hat sie in einen Titel geschrieben. Sie erhält weder die eigenen Taschen noch Dokumente oder Policendetails von irgendwem.",
             "<b>Packen:</b> Kleidungsvorschläge nutzen die Liste deines Kleiderschranks, das Wetter und deine Pläne.",
           ],

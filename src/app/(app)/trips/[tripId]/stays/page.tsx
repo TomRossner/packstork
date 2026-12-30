@@ -4,13 +4,15 @@ import { SectionStorbert } from "@/components/section-storbert";
 import { AskStorbertButton } from "@/components/storbert-panel";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { EmptyState } from "@/components/empty-state";
+import { MemberTag } from "@/components/member-tag";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { StayCard, StayFormToggle, type StayStatus } from "@/components/stay-form";
 import { deleteStay } from "@/lib/actions/schedule";
 import { getT } from "@/i18n/server";
 import { dateKey } from "@/lib/dates";
+import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
-import { requireTrip } from "@/lib/trip-access";
+import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { formatMoney } from "@/lib/utils";
 
 const DAY_MS = 86_400_000;
@@ -32,7 +34,8 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
   const t = await getT("schedule");
   const tCommon = await getT("common");
   const locale = t.locale;
-  const [destinations, stays] = await Promise.all([
+  const [members, destinations, stays] = await Promise.all([
+    acceptedMembers(tripId),
     prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
     prisma.stay.findMany({
       where: { tripId },
@@ -107,7 +110,16 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
         title={t("staysPage.title")}
         description={t("staysPage.intro")}
         storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="stays" /> : null}
-        actions={<StayFormToggle tripId={tripId} destinations={destinationOptions} currency={trip.baseCurrency} />}
+        actions={
+          <StayFormToggle
+            tripId={tripId}
+            destinations={destinationOptions}
+            currency={trip.baseCurrency}
+            people={members.map(({ userId, user }) => ({ id: userId, label: <MemberTag userId={userId} name={user.name} imageKey={user.imageKey} /> }))}
+            flightLookup={Boolean(process.env.AERODATABOX_API_KEY)}
+            canRead={documentReaderConfigured()}
+          />
+        }
       />
 
       {stays.length === 0 ? (

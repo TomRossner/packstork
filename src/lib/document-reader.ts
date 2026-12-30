@@ -11,20 +11,19 @@ export function documentReaderConfigured() {
   return Boolean(process.env.NEON_AI_GATEWAY_TOKEN && process.env.NEON_AI_GATEWAY_BASE_URL);
 }
 
-/** Read structured facts from an image or PDF. Returns null when the reader is off or fails. */
+/** Read structured facts from an image or PDF, or from pasted text. Returns null when the reader is off or fails. */
 export async function readFileWithModel<Schema extends z.ZodType>({
   instructions,
   prompt,
   schema,
-  bytes,
-  mediaType,
+  timeoutMs = 25_000,
+  ...source
 }: {
   instructions: string;
   prompt: string;
   schema: Schema;
-  bytes: Uint8Array;
-  mediaType: string;
-}): Promise<z.infer<Schema> | null> {
+  timeoutMs?: number;
+} & ({ bytes: Uint8Array; mediaType: string } | { text: string })): Promise<z.infer<Schema> | null> {
   if (!documentReaderConfigured()) return null;
   const modelId = process.env.DOCUMENT_AGENT_MODEL?.trim() || "gemini-3-flash";
 
@@ -33,14 +32,14 @@ export async function readFileWithModel<Schema extends z.ZodType>({
       model: neon(modelId),
       system: instructions,
       maxRetries: 0,
-      timeout: { totalMs: 25_000 },
+      timeout: { totalMs: timeoutMs },
       output: Output.object({ schema }),
       messages: [
         {
           role: "user",
           content: [
             { type: "text", text: prompt },
-            { type: "file", data: bytes, mediaType },
+            "text" in source ? { type: "text", text: source.text } : { type: "file", data: source.bytes, mediaType: source.mediaType },
           ],
         },
       ],

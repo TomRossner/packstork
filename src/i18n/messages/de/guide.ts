@@ -122,6 +122,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Packstork prüft kommende Flüge laufend und benachrichtigt alle an Bord, wenn sich Zeiten oder Terminals ändern.",
         p4: "Trägst du einen Flug von Hand ein, berechnet Packstork die Flugzeit aus den Zeitzonen beider Flughäfen.",
         p5: "Züge, Busse, Fähren und Mietwagen sind ebenfalls Buchungen, mit Route, Zeiten, Buchungsnummer, Sitzplätzen und wer mitfährt.",
+        p6: "Schon gebucht? Beim Hinzufügen füllt Packstork Flüge, Unterkünfte, Züge und Mietwagen aus einer Bestätigung aus: PDF, Bild oder eingefügte E-Mail. Prüfe jede Buchung; sie kann die passende Idee ersetzen.",
       },
       stays: {
         title: "Unterkünfte",
@@ -212,7 +213,7 @@ const guide: Translation<Messages["guide"]> = {
       },
     },
     readingTitle: "Dateien werden für dich gelesen.",
-    readingBody: "Wo immer du ein Dokument, eine Police, einen Beleg, ein Kleidungsfoto oder eine Excel-Tabelle hochlädst, füllt Packstork das Formular für dich aus. Prüfe es vor dem Speichern.",
+    readingBody: "Wo immer du ein Dokument, eine Police, einen Beleg, eine Buchungsbestätigung, ein Kleidungsfoto oder eine Excel-Tabelle hochlädst, füllt Packstork das Formular für dich aus. Prüfe es vor dem Speichern.",
     goToTrips: "Zu meinen Reisen",
   },
 };

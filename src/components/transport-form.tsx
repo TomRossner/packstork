@@ -37,13 +37,18 @@ export function TransportFields({
   departAt = "",
   arriveAt = "",
   showCost = false,
+  amount,
+  amountCurrency,
 }: {
   people: PersonOption[];
   currency?: string;
-  draft?: TransportDraft;
+  draft?: Omit<TransportDraft, "id" | "travelerIds"> & { travelerIds?: string[] };
   departAt?: string;
   arriveAt?: string;
   showCost?: boolean;
+  /** The cost to open with, in its own currency. */
+  amount?: string;
+  amountCurrency?: string;
 }) {
   const t = useT("transport");
   const [mode, setMode] = useState<TransportMode>(draft?.mode ?? "TRAIN");
@@ -113,13 +118,13 @@ export function TransportFields({
           name="traveler"
           options={people}
           checkedIds={draft?.travelerIds}
-          defaultChecked={draft == null}
+          defaultChecked={draft?.travelerIds == null}
         />
       </FieldGroup>
       <Field label={t("form.notes")}>
         <Textarea name="notes" rows={2} defaultValue={draft?.notes} />
       </Field>
-      {showCost && currency ? <CostFields currency={currency} /> : null}
+      {showCost && currency ? <CostFields currency={amountCurrency || currency} baseCurrency={currency} amount={amount} /> : null}
     </>
   );
 }

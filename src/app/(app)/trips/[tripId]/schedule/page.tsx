@@ -53,6 +53,7 @@ import {
   seatList,
   terminalLabel,
 } from "@/lib/flight-lookup";
+import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { formatMoney } from "@/lib/utils";
@@ -116,6 +117,7 @@ export default async function SchedulePage({
     ]);
 
   const flightLookup = Boolean(process.env.AERODATABOX_API_KEY);
+  const canRead = documentReaderConfigured();
   // Flight times are stored as each airport's local wall-clock time, so "YYYY-MM-DDTHH:mm" is that local time.
   const localTime = (date: Date) => date.toISOString().slice(0, 16);
   // A flight connects from an earlier one that lands at its departure airport within a day. Both times
@@ -281,6 +283,7 @@ export default async function SchedulePage({
             destinations={destinationOptions}
             tripDays={tripDays}
             flightLookup={flightLookup}
+            canRead={canRead}
           />
         }
       />
@@ -312,6 +315,7 @@ export default async function SchedulePage({
         destinations={destinationOptions}
         tripDays={tripDays}
         flightLookup={flightLookup}
+        canRead={canRead}
       >
         <ScheduleBoard
           initialLayout={initialLayout}

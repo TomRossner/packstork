@@ -6,6 +6,7 @@ import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { SCHEDULE_KINDS, TRANSPORT_MODES, type TransportMode } from "@/lib/constants";
 import { transportName } from "@/lib/transport";
+import { markBooked } from "@/lib/actions/booking";
 import { asDateOnly, parseDate, parseDateTime } from "@/lib/dates";
 import { createSimplePlannedExpense, deleteExpenseById } from "@/lib/expenses";
 import {
@@ -280,6 +281,57 @@ export async function createPlan(tripId: string, state: unknown, formData: FormD
   if (kind === "STAY") return createStay(tripId, state, formData);
   if (kind === "TRANSIT") return createTransport(tripId, state, formData);
   return createScheduleItem(tripId, state, formData);
+}
+
+/**
+ * Turns a planner's idea into the real booking from the same form, in place of adding a second card next to
+ * it. The idea's notes, links and destination stay where the form has none.
+ */
+export async function bookIdea(tripId: string, id: string, _: unknown, formData: FormData) {
+  const { user } = await requireTrip(tripId);
+  const kind = String(formData.get("kind") ?? "");
+  const where = { id, tripId, status: "IDEA" as const };
+  const bookable = kind === "FLIGHT" ? "flight" : kind === "STAY" ? "stay" : "transport";
+  const [flight, stay, transport] = await Promise.all([
+    bookable === "flight" ? prisma.flight.findFirst({ where }) : null,
+    bookable === "stay" ? prisma.stay.findFirst({ where }) : null,
+    bookable === "transport" ? prisma.transport.findFirst({ where }) : null,
+  ]);
+  const idea = flight ?? stay ?? transport;
+  // Booked or removed by someone else meanwhile.
+  if (!idea) return { error: (await getT("booking"))("notFound") };
+  const empty = (name: string) => !formData.getAll(name).some((value) => String(value).trim());
+  if (idea.notes && empty("notes")) formData.set("notes", idea.notes);
+  if (stay) {
+    if (stay.destinationId && empty("destinationId")) formData.set("destinationId", stay.destinationId);
+    if (empty("link")) for (const link of stay.links) formData.append("link", link);
+  }
+
+  const saved =
+    bookable === "flight"
+      ? await updateFlight(tripId, id, null, formData)
+      : bookable === "stay"
+        ? await updateStay(tripId, id, null, formData)
+        : await updateTransport(tripId, id, null, formData);
+  if ("error" in saved) return saved;
+
+  if (!idea.expenseId) {
+    const text = (name: string) => String(formData.get(name) ?? "").trim();
+    const title = flight ? `${text("airline")} ${text("flightNumber")}` : stay ? text("name") : [text("operator"), text("number")].filter(Boolean).join(" ") || text("placeName");
+    const category = flight ? "FLIGHT" : stay ? "STAY" : text("mode") === "TRAIN" ? "TRAIN" : "TRANSPORT";
+    const date = parseDateTime(text(stay ? "checkIn" : "departAt").slice(0, 16));
+    const cost = date ? await optionalCost(tripId, user.id, title, category, date, formData, text("notes") || null) : {};
+    if ("error" in cost) return cost;
+    if ("expenseId" in cost && cost.expenseId) {
+      const data = { expenseId: cost.expenseId };
+      if (flight) await prisma.flight.update({ where: { id }, data });
+      else if (stay) await prisma.stay.update({ where: { id }, data });
+      else await prisma.transport.update({ where: { id }, data });
+    }
+  }
+  const booked = await markBooked(tripId, bookable, id);
+  if ("error" in booked) return booked;
+  return { ok: true };
 }
 
 export async function deleteFlight(tripId: string, flightId: string) {

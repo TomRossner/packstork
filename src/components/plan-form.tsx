@@ -4,6 +4,7 @@ import { LoaderCircle, Pencil, Plus, Search } from "lucide-react";
 import { Plane } from "@/components/icons/planes";
 import { Fragment, useState, useTransition } from "react";
 import { ActionForm } from "@/components/action-form";
+import { BookingImport } from "@/components/booking-import";
 import { FormDialog } from "@/components/form-dialog";
 import { AirlineLogo } from "@/components/airline-logo";
 import { Button } from "@/components/ui/button";
@@ -160,6 +161,7 @@ export function PlanForm({
   defaultDate = "",
   compact = false,
   flightLookup = false,
+  canRead = false,
   open,
   onOpenChange,
 }: {
@@ -173,6 +175,8 @@ export function PlanForm({
   compact?: boolean;
   /** Whether the flight form can look flights up by number. */
   flightLookup?: boolean;
+  /** Whether a booking confirmation can be read to fill the form in. */
+  canRead?: boolean;
   /** Open it from elsewhere; it then shows no button of its own. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -200,30 +204,32 @@ export function PlanForm({
       onOpenChange={onOpenChange}
       wide
     >
-      <ActionForm action={createPlan.bind(null, tripId)} submitLabel={submitLabel}>
-        <FieldGroup label={t("form.kind")}>
-          <KindTags value={kind} onValueChange={(next) => setKind(next as PlanKindId)} kinds={PLAN_KINDS} />
-        </FieldGroup>
-        {kind === "FLIGHT" ? (
-          <FlightFields
-            tripId={tripId}
-            people={people}
-            currency={currency}
-            lookup={flightLookup}
-            allowAllLegs
-            departAt={preset}
-            arriveAt={preset}
-            showCost
-          />
-        ) : null}
-        {kind === "STAY" ? (
-          <StayFields destinations={destinations} currency={currency} checkIn={preset} checkOut={preset} showCost />
-        ) : null}
-        {kind === "TRANSIT" ? (
-          <TransportFields people={people} currency={currency} departAt={preset} arriveAt={preset} showCost />
-        ) : null}
-        {kind !== "FLIGHT" && kind !== "STAY" && kind !== "TRANSIT" ? <ScheduleFields kind={kind} startAt={preset} tripDays={tripDays} /> : null}
-      </ActionForm>
+      <BookingImport enabled={canRead} tripId={tripId} currency={currency} people={people} destinations={destinations} flightLookup={flightLookup}>
+        <ActionForm action={createPlan.bind(null, tripId)} submitLabel={submitLabel}>
+          <FieldGroup label={t("form.kind")}>
+            <KindTags value={kind} onValueChange={(next) => setKind(next as PlanKindId)} kinds={PLAN_KINDS} />
+          </FieldGroup>
+          {kind === "FLIGHT" ? (
+            <FlightFields
+              tripId={tripId}
+              people={people}
+              currency={currency}
+              lookup={flightLookup}
+              allowAllLegs
+              departAt={preset}
+              arriveAt={preset}
+              showCost
+            />
+          ) : null}
+          {kind === "STAY" ? (
+            <StayFields destinations={destinations} currency={currency} checkIn={preset} checkOut={preset} showCost />
+          ) : null}
+          {kind === "TRANSIT" ? (
+            <TransportFields people={people} currency={currency} departAt={preset} arriveAt={preset} showCost />
+          ) : null}
+          {kind !== "FLIGHT" && kind !== "STAY" && kind !== "TRANSIT" ? <ScheduleFields kind={kind} startAt={preset} tripDays={tripDays} /> : null}
+        </ActionForm>
+      </BookingImport>
     </FormDialog>
   );
 }
@@ -313,7 +319,7 @@ function LegCard({
   const locale = useLocale();
   const arriveDate = leg.arriveDate || departDate;
   return (
-    <div className="grid gap-2 rounded-lg border border-border bg-background p-3 text-sm">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2 rounded-lg border border-border bg-background p-3 text-sm">
       <div className="flex min-h-7 items-center justify-between gap-2">
         <p className="flex min-w-0 items-center gap-2 font-medium">
           <AirlineLogo code={airlineCodeOf(number)} className="size-6" />
@@ -359,7 +365,7 @@ function flightOptions(journeys: FlightJourney[], allowAll: boolean): FlightOpti
   ]);
 }
 
-function FlightFields({
+export function FlightFields({
   tripId,
   people,
   currency,
@@ -379,6 +385,8 @@ function FlightFields({
   notes = "",
   travelerIds,
   showCost = false,
+  amount,
+  amountCurrency,
 }: {
   tripId: string;
   people: PersonOption[];
@@ -403,6 +411,9 @@ function FlightFields({
   notes?: string;
   travelerIds?: string[];
   showCost?: boolean;
+  /** The cost to open with, in its own currency. */
+  amount?: string;
+  amountCurrency?: string;
 }) {
   const t = useT("schedule");
   const locale = useLocale();
@@ -753,14 +764,14 @@ function FlightFields({
           <Field label={t("form.notes")}>
             <Textarea name="notes" rows={2} defaultValue={notes} />
           </Field>
-          {showCost && currency ? <CostFields currency={currency} /> : null}
+          {showCost && currency ? <CostFields currency={amountCurrency || currency} baseCurrency={currency} amount={amount} /> : null}
         </>
       ) : null}
     </>
   );
 }
 
-function StayFields({
+export function StayFields({
   destinations,
   currency,
   name = "",
@@ -772,6 +783,8 @@ function StayFields({
   checkIn = "",
   checkOut = "",
   showCost = false,
+  amount,
+  amountCurrency,
 }: {
   destinations: { id: string; name: string }[];
   currency?: string;
@@ -784,6 +797,9 @@ function StayFields({
   checkIn?: string;
   checkOut?: string;
   showCost?: boolean;
+  /** The cost to open with, in its own currency. */
+  amount?: string;
+  amountCurrency?: string;
 }) {
   const t = useT("schedule");
   return (
@@ -817,7 +833,7 @@ function StayFields({
       <Field label={t("form.notes")}>
         <Textarea name="notes" rows={2} defaultValue={notes} />
       </Field>
-      {showCost && currency ? <CostFields currency={currency} /> : null}
+      {showCost && currency ? <CostFields currency={amountCurrency || currency} baseCurrency={currency} amount={amount} /> : null}
     </>
   );
 }

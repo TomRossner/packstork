@@ -119,6 +119,7 @@ const guide = {
         p3: "Packstork keeps checking upcoming flights and notifies everyone on board when times or terminals change.",
         p4: "Enter a flight by hand and Packstork works out the flying time from both airports' time zones.",
         p5: "Trains, buses, ferries and car hire are bookings too, with the route, times, confirmation, seats and who's on board.",
+        p6: "Already booked? Add a plan can fill in flights, stays, trains and cars from a confirmation: a PDF, a picture or the pasted email. Check each one before you add it, and let it replace the idea it was for.",
       },
       stays: {
         title: "Stays",
@@ -209,7 +210,7 @@ const guide = {
       },
     },
     readingTitle: "Reading files for you.",
-    readingBody: "Wherever you upload a document, policy, receipt, closet photo or Excel sheet, Packstork fills in the form for you. Check what it read before you save.",
+    readingBody: "Wherever you upload a document, policy, receipt, booking confirmation, closet photo or Excel sheet, Packstork fills in the form for you. Check what it read before you save.",
     goToTrips: "Go to my trips",
   },
 };

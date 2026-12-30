@@ -122,6 +122,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Packstork surveille les vols à venir et prévient tous les passagers quand les horaires ou terminaux changent.",
         p4: "Saisissez un vol à la main et Packstork calcule la durée de vol à partir des fuseaux horaires des deux aéroports.",
         p5: "Trains, bus, ferries et locations de voiture sont aussi des réservations, avec l'itinéraire, les horaires, la confirmation, les places et qui voyage.",
+        p6: "Déjà réservé ? À l'ajout, Packstork remplit vols, hébergements, trains et voitures depuis une confirmation : PDF, image ou e-mail collé. Vérifiez chaque réservation ; elle peut remplacer l'idée correspondante.",
       },
       stays: {
         title: "Hébergements",
@@ -212,7 +213,7 @@ const guide: Translation<Messages["guide"]> = {
       },
     },
     readingTitle: "Vos fichiers lus pour vous.",
-    readingBody: "Partout où vous importez un document, une police, un reçu, une photo de vêtement ou une feuille Excel, Packstork remplit le formulaire pour vous. Vérifiez avant d'enregistrer.",
+    readingBody: "Partout où vous importez un document, une police, un reçu, une confirmation de réservation, une photo de vêtement ou une feuille Excel, Packstork remplit le formulaire pour vous. Vérifiez avant d'enregistrer.",
     goToTrips: "Voir mes voyages",
   },
 };

@@ -45,6 +45,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Flight lookup.** Fill in a flight from its number and date, including every leg when it stops on the way.
 - **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and everyone on board is told when times or terminals change.
 - **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers.
+- **Add from a confirmation.** Upload a PDF or picture, or paste the email, and AI fills in its flights, stays, trains and cars to check. A booking can replace the idea it was for. The file isn't kept.
 - **Booked or not yet.** Flights, trains and stays stay marked as ideas until someone books them.
 
 ### 💸 Money
@@ -119,9 +120,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |
 | `VAPID_*` | Optional web push. Generate keys with `npx web-push generate-vapid-keys`. The in-app bell works without them |
 | `CRON_SECRET` | Optional. Lets a cron job send to-do reminders with `POST /api/cron/reminders` and `Authorization: Bearer <secret>`. Without it the endpoint refuses every call and no reminders go out. Generate with `openssl rand -hex 32` |
-| `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Optional AI features: the packing agent, the Excel import agent, and the document, insurance, and closet photo readers. `neon deploy` writes these after `aiGateway` is enabled in `neon.ts`. When they are unset, suggestions use the scored list, Excel imports use the built-in table detector, and forms are filled in by hand |
+| `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Optional AI features: the packing agent, the Excel import agent, and the document, insurance, booking confirmation, and closet photo readers. `neon deploy` writes these after `aiGateway` is enabled in `neon.ts`. When they are unset, suggestions use the scored list, Excel imports use the built-in table detector, and forms are filled in by hand |
 | `PACKING_AGENT_MODEL` | Optional gateway model id for clothing suggestions. Defaults to `gemini-3-flash` |
-| `DOCUMENT_AGENT_MODEL` | Optional model for reading documents, insurance policies, and receipts. Must accept images and PDFs. Defaults to `gemini-3-flash` |
+| `DOCUMENT_AGENT_MODEL` | Optional model for reading documents, insurance policies, receipts and booking confirmations. Must accept images and PDFs. Defaults to `gemini-3-flash` |
 | `CLOSET_AGENT_MODEL` | Optional model for reading closet photos. Must accept images. Defaults to `gemini-3-flash` |
 | `BUDGET_IMPORT_AGENT_MODEL` | Optional model for turning an uploaded Excel workbook into budget tables. Defaults to `gemini-3-flash` |
 | `TRANSLATION_AGENT_MODEL` | Optional model for translating trip plans. Defaults to `gemini-3-flash` |

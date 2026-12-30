@@ -30,6 +30,7 @@ import share from "./share";
 import payments from "./payments";
 import entry from "./entry";
 import booking from "./booking";
+import bookingImport from "./bookingImport";
 import planner from "./planner";
 import assistant from "./assistant";
 import storbert from "./storbert";
@@ -42,6 +43,7 @@ export const messages: Translation<Messages> = {
   report,
   votes,
   booking,
+  bookingImport,
   planner,
   entry,
   payments,

@@ -7,12 +7,13 @@ import type { BookingIdea } from "@/lib/booking";
 import { BedDouble, CalendarX2, Clock, EllipsisVertical, MapPin, Moon, Pencil, Plus, Receipt, StickyNote, Ticket, Trash2 } from "lucide-react";
 import { BedFill } from "@/components/icons/filled";
 import { ActionForm } from "@/components/action-form";
+import { BookingImport } from "@/components/booking-import";
 import { CopyButton } from "@/components/copy-button";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { FormDialog } from "@/components/form-dialog";
 import { CostFields, Field, Select } from "@/components/fields";
 import { DirectionsButton } from "@/components/place-links";
-import { StayDatesFields, StayEditor, type StayDraft } from "@/components/plan-form";
+import { StayDatesFields, StayEditor, type PersonOption, type StayDraft } from "@/components/plan-form";
 import { StayLinkChips, StayLinksField } from "@/components/stay-links";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -292,10 +293,18 @@ export function StayFormToggle({
   tripId,
   destinations,
   currency,
+  people,
+  flightLookup = false,
+  canRead = false,
 }: {
   tripId: string;
   destinations: { id: string; name: string }[];
   currency: string;
+  /** For a confirmation that has more than the stay, such as a package with flights. */
+  people: PersonOption[];
+  flightLookup?: boolean;
+  /** Whether a booking confirmation can be read to fill the form in. */
+  canRead?: boolean;
 }) {
   const t = useT("schedule");
   return (
@@ -308,6 +317,7 @@ export function StayFormToggle({
       triggerClassName="w-full sm:w-fit"
       wide
     >
+      <BookingImport enabled={canRead} tripId={tripId} currency={currency} people={people} destinations={destinations} flightLookup={flightLookup}>
         <ActionForm action={createStay.bind(null, tripId)} submitLabel={t("form.addStay")}>
           <Field label={t("form.name")}>
             <Input name="name" required />
@@ -335,6 +345,7 @@ export function StayFormToggle({
           </Field>
           <CostFields currency={currency} />
         </ActionForm>
+      </BookingImport>
     </FormDialog>
   );
 }
