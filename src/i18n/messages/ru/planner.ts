@@ -30,10 +30,51 @@ const planner: Translation<Messages["planner"]> = {
     where: "Куда и зачем",
     whereHint: "Назовите несколько мест для сравнения или оставьте поле пустым и напишите, что вы ищете.",
     places: "Места",
-    placesPlaceholder: "Банско, Боровец",
     placeHints: "Или что вы ищете",
-    placeHintsPlaceholder: "Недорого, подходит новичкам, короткий перелёт",
     purpose: "Цель",
+    /** Example answers for each kind of trip, shown while a field is empty. */
+    examples: {
+      ski: {
+        places: "Банско, Боровец",
+        hints: "Недорого, для новичков",
+        note: "Без ранних рейсов, рядом с подъёмниками…",
+      },
+      event: {
+        places: "Лондон, Манчестер",
+        hints: "Рядом с концертным залом",
+        note: "Приехать за день, два места рядом…",
+      },
+      city: {
+        places: "Лиссабон, Прага",
+        hints: "Вкусная еда, всё пешком",
+        note: "Без ранних рейсов, рядом с метро…",
+      },
+      beach: {
+        places: "Крит, Алгарве",
+        hints: "Тёплое море, тихие пляжи",
+        note: "Рядом с пляжем, лучше с видом на море…",
+      },
+      nature: {
+        places: "Доломиты, Исландия",
+        hints: "Лёгкие тропы, озёра",
+        note: "Не больше трёх часов за рулём в день…",
+      },
+      family: {
+        places: "Париж, Копенгаген",
+        hints: "Парки развлечений",
+        note: "Смежные номера, рядом с детской площадкой…",
+      },
+      gathering: {
+        places: "Тоскана, Санторини",
+        hints: "Место на 20 человек",
+        note: "Все в одном месте, длинный стол для ужина…",
+      },
+      somethingElse: {
+        places: "Вена, Будапешт",
+        hints: "Тепло в марте, недалеко",
+        note: "Без ранних рейсов, тихое место…",
+      },
+    },
     purposes: {
       ski: "Лыжи",
       event: "Событие или концерт",
@@ -45,7 +86,7 @@ const planner: Translation<Messages["planner"]> = {
       somethingElse: "Другое",
     },
     eventName: "Событие",
-    eventNamePlaceholder: "Coldplay, Wembley",
+    eventNamePlaceholder: "Coldplay, Уэмбли",
     eventDate: "Дата события",
     budget: "Бюджет",
     budgetHint: "На человека или на всю группу, или посмотрите три уровня цен.",
@@ -68,7 +109,6 @@ const planner: Translation<Messages["planner"]> = {
     maxStops: "Рейсы",
     stops: { any: "Любые", direct: "Только прямые", one: "Не больше 1 пересадки" },
     note: "Что-то ещё",
-    notePlaceholder: "Без ранних рейсов, рядом с подъёмниками…",
     submit: "Найти планы",
     searchOff: "Поиск в реальном времени не настроен, поэтому цены — оценки ИИ, и каждая так и помечена.",
     aiOff: "Storbert не подключён к ИИ, поэтому вы получите ссылки на поиск с уже заполненными датами.",

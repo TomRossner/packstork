@@ -28,10 +28,51 @@ const planner = {
     where: "Where and why",
     whereHint: "Name a few places to compare, or leave it empty and say what you're after.",
     places: "Places",
-    placesPlaceholder: "Bansko, Borovets",
     placeHints: "Or what you're after",
-    placeHintsPlaceholder: "Cheap, good for beginners, short flight",
     purpose: "Purpose",
+    /** Example answers for each kind of trip, shown while a field is empty. */
+    examples: {
+      ski: {
+        places: "Bansko, Borovets",
+        hints: "Cheap, good for beginners",
+        note: "No early flights, close to the lifts…",
+      },
+      event: {
+        places: "London, Manchester",
+        hints: "Near the venue, direct flight",
+        note: "Arrive the day before, two seats together…",
+      },
+      city: {
+        places: "Lisbon, Prague",
+        hints: "Good food, easy to walk",
+        note: "No early flights, close to the metro…",
+      },
+      beach: {
+        places: "Crete, Algarve",
+        hints: "Warm sea, quiet beaches",
+        note: "Close to the beach, sea view if possible…",
+      },
+      nature: {
+        places: "Dolomites, Iceland",
+        hints: "Easy hikes, lakes, views",
+        note: "No more than three hours of driving a day…",
+      },
+      family: {
+        places: "Paris, Copenhagen",
+        hints: "Theme parks, short flight",
+        note: "Connecting rooms, near a playground…",
+      },
+      gathering: {
+        places: "Tuscany, Santorini",
+        hints: "Room for 20, near an airport",
+        note: "Everyone in one place, a long table for dinner…",
+      },
+      somethingElse: {
+        places: "Vienna, Budapest",
+        hints: "Warm in March, short flight",
+        note: "No early flights, somewhere quiet…",
+      },
+    },
     purposes: {
       ski: "Ski",
       event: "Event or concert",
@@ -66,7 +107,6 @@ const planner = {
     maxStops: "Flights",
     stops: { any: "Any", direct: "Direct only", one: "Up to 1 stop" },
     note: "Anything else",
-    notePlaceholder: "No early flights, close to the lifts…",
     submit: "Find plans",
     searchOff: "Live search isn't set up, so prices are the AI's estimates, each marked as one.",
     aiOff: "Storbert isn't connected to the AI, so you'll get search links with your dates filled in.",

@@ -46,14 +46,14 @@ const transport: Translation<Messages["transport"]> = {
       OTHER: "מספר",
     },
     from: {
-      TRAIN: "London St Pancras",
+      TRAIN: "לונדון סנט פנקרס",
       BUS: "תחנה מרכזית",
       FERRY: "נמל יציאה",
       CAR: "דלפק איסוף",
       OTHER: "מאיפה יוצאים",
     },
     to: {
-      TRAIN: "Paris Gare du Nord",
+      TRAIN: "פריז גאר די נור",
       BUS: "תחנת אוטובוס",
       FERRY: "נמל הגעה",
       CAR: "דלפק החזרה",

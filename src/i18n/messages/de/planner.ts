@@ -30,10 +30,51 @@ const planner: Translation<Messages["planner"]> = {
     where: "Wohin und warum",
     whereHint: "Nenn ein paar Orte zum Vergleichen, oder lass es leer und sag, was du suchst.",
     places: "Orte",
-    placesPlaceholder: "Bansko, Borovets",
     placeHints: "Oder was du suchst",
-    placeHintsPlaceholder: "Günstig, einsteigerfreundlich, kurzer Flug",
     purpose: "Anlass",
+    /** Example answers for each kind of trip, shown while a field is empty. */
+    examples: {
+      ski: {
+        places: "Bansko, Borowez",
+        hints: "Günstig, für Anfänger",
+        note: "Keine frühen Flüge, nah an den Liften…",
+      },
+      event: {
+        places: "London, Manchester",
+        hints: "Nah am Veranstaltungsort",
+        note: "Am Vortag ankommen, zwei Plätze nebeneinander…",
+      },
+      city: {
+        places: "Lissabon, Prag",
+        hints: "Gutes Essen, alles zu Fuß",
+        note: "Keine frühen Flüge, nah an der U-Bahn…",
+      },
+      beach: {
+        places: "Kreta, Algarve",
+        hints: "Warmes Meer, ruhige Strände",
+        note: "Nah am Strand, gern mit Meerblick…",
+      },
+      nature: {
+        places: "Dolomiten, Island",
+        hints: "Leichte Wanderungen, Seen",
+        note: "Höchstens drei Stunden Fahrt am Tag…",
+      },
+      family: {
+        places: "Paris, Kopenhagen",
+        hints: "Freizeitparks, kurzer Flug",
+        note: "Zimmer mit Verbindungstür, nah am Spielplatz…",
+      },
+      gathering: {
+        places: "Toskana, Santorin",
+        hints: "Platz für 20 Personen",
+        note: "Alle an einem Ort, ein langer Tisch fürs Abendessen…",
+      },
+      somethingElse: {
+        places: "Wien, Budapest",
+        hints: "Warm im März, kurzer Flug",
+        note: "Keine frühen Flüge, etwas Ruhiges…",
+      },
+    },
     purposes: {
       ski: "Ski",
       event: "Event oder Konzert",
@@ -68,7 +109,6 @@ const planner: Translation<Messages["planner"]> = {
     maxStops: "Flüge",
     stops: { any: "Egal", direct: "Nur Direktflüge", one: "Höchstens 1 Stopp" },
     note: "Sonst noch etwas",
-    notePlaceholder: "Keine frühen Flüge, nah an den Liften…",
     submit: "Pläne finden",
     searchOff: "Die Live-Suche ist nicht eingerichtet, daher sind die Preise Schätzungen der KI, jeweils als solche markiert.",
     aiOff: "Storbert ist nicht mit der KI verbunden, daher bekommst du Suchlinks, in denen deine Daten schon ausgefüllt sind.",

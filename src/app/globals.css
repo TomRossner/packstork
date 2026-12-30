@@ -426,6 +426,10 @@
 }
 
 @layer base {
+  /* An empty field with automatic direction counts as left to right; in Hebrew its example belongs on the right. */
+  [dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+    direction: rtl;
+  }
   * {
     @apply border-border outline-ring/50;
   }

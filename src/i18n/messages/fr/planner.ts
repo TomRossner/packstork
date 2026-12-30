@@ -30,10 +30,51 @@ const planner: Translation<Messages["planner"]> = {
     where: "Où et pourquoi",
     whereHint: "Indiquez quelques lieux à comparer, ou laissez vide et dites ce que vous cherchez.",
     places: "Lieux",
-    placesPlaceholder: "Bansko, Borovets",
     placeHints: "Ou ce que vous cherchez",
-    placeHintsPlaceholder: "Pas cher, idéal pour débuter, vol court",
     purpose: "Motif",
+    /** Example answers for each kind of trip, shown while a field is empty. */
+    examples: {
+      ski: {
+        places: "Bansko, Borovets",
+        hints: "Pas cher, pour débutants",
+        note: "Pas de vols tôt le matin, près des remontées…",
+      },
+      event: {
+        places: "Londres, Manchester",
+        hints: "Près de la salle, vol direct",
+        note: "Arriver la veille, deux places côte à côte…",
+      },
+      city: {
+        places: "Lisbonne, Prague",
+        hints: "Bonne cuisine, tout à pied",
+        note: "Pas de vols tôt le matin, près du métro…",
+      },
+      beach: {
+        places: "Crète, Algarve",
+        hints: "Mer chaude, plages calmes",
+        note: "Près de la plage, vue sur la mer si possible…",
+      },
+      nature: {
+        places: "Dolomites, Islande",
+        hints: "Randonnées faciles, lacs",
+        note: "Pas plus de trois heures de route par jour…",
+      },
+      family: {
+        places: "Paris, Copenhague",
+        hints: "Parcs d'attractions",
+        note: "Chambres communicantes, près d'une aire de jeux…",
+      },
+      gathering: {
+        places: "Toscane, Santorin",
+        hints: "De la place pour 20",
+        note: "Tout le monde au même endroit, une grande table pour dîner…",
+      },
+      somethingElse: {
+        places: "Vienne, Budapest",
+        hints: "Doux en mars, vol court",
+        note: "Pas de vols tôt le matin, un endroit calme…",
+      },
+    },
     purposes: {
       ski: "Ski",
       event: "Événement ou concert",
@@ -68,7 +109,6 @@ const planner: Translation<Messages["planner"]> = {
     maxStops: "Vols",
     stops: { any: "Peu importe", direct: "Directs uniquement", one: "1 escale max." },
     note: "Autre chose",
-    notePlaceholder: "Pas de vols tôt le matin, près des remontées…",
     submit: "Trouver des plans",
     searchOff: "La recherche en direct n'est pas configurée : les prix sont des estimations de l'IA, chacune signalée comme telle.",
     aiOff: "Storbert n'est pas connecté à l'IA : vous recevrez des liens de recherche avec vos dates déjà remplies.",

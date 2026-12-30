@@ -30,10 +30,51 @@ const planner: Translation<Messages["planner"]> = {
     where: "לאן ולמה",
     whereHint: "ציינו כמה מקומות להשוואה, או השאירו ריק וספרו מה אתם מחפשים.",
     places: "מקומות",
-    placesPlaceholder: "בנסקו, בורובץ",
     placeHints: "או מה אתם מחפשים",
-    placeHintsPlaceholder: "זול, מתאים למתחילים, טיסה קצרה",
     purpose: "מטרה",
+    /** Example answers for each kind of trip, shown while a field is empty. */
+    examples: {
+      ski: {
+        places: "בנסקו, בורובץ",
+        hints: "זול, מתאים למתחילים, טיסה קצרה",
+        note: "בלי טיסות מוקדמות, קרוב למעליות…",
+      },
+      event: {
+        places: "לונדון, מנצ'סטר",
+        hints: "קרוב למקום האירוע, טיסה ישירה",
+        note: "להגיע יום לפני, שני מקומות צמודים…",
+      },
+      city: {
+        places: "ליסבון, פראג",
+        hints: "אוכל טוב, נוח ללכת ברגל",
+        note: "בלי טיסות מוקדמות, קרוב למטרו…",
+      },
+      beach: {
+        places: "כרתים, אלגרבה",
+        hints: "ים חמים, חופים שקטים",
+        note: "קרוב לחוף, עדיף עם נוף לים…",
+      },
+      nature: {
+        places: "הדולומיטים, איסלנד",
+        hints: "מסלולים קלים, אגמים, נסיעות נוף",
+        note: "לא יותר משלוש שעות נהיגה ביום…",
+      },
+      family: {
+        places: "פריז, קופנהגן",
+        hints: "פארקי שעשועים, טיסה קצרה",
+        note: "חדרים מחוברים, ליד גן שעשועים…",
+      },
+      gathering: {
+        places: "טוסקנה, סנטוריני",
+        hints: "מקום ל־20 איש, קרוב לשדה תעופה",
+        note: "כולם באותו מקום, שולחן ארוך לארוחת ערב…",
+      },
+      somethingElse: {
+        places: "וינה, בודפשט",
+        hints: "חמים במרץ, טיסה קצרה",
+        note: "בלי טיסות מוקדמות, מקום שקט…",
+      },
+    },
     purposes: {
       ski: "סקי",
       event: "אירוע או הופעה",
@@ -45,7 +86,7 @@ const planner: Translation<Messages["planner"]> = {
       somethingElse: "משהו אחר",
     },
     eventName: "אירוע",
-    eventNamePlaceholder: "Coldplay, Wembley",
+    eventNamePlaceholder: "קולדפליי, ומבלי",
     eventDate: "תאריך האירוע",
     budget: "תקציב",
     budgetHint: "לאדם או לכל הקבוצה, או צפו בשלוש רמות מחיר.",
@@ -68,7 +109,6 @@ const planner: Translation<Messages["planner"]> = {
     maxStops: "טיסות",
     stops: { any: "לא משנה", direct: "ישירות בלבד", one: "עד עצירה אחת" },
     note: "עוד משהו",
-    notePlaceholder: "בלי טיסות מוקדמות, קרוב למעליות…",
     submit: "חיפוש תוכניות",
     searchOff: "החיפוש החי לא מוגדר, ולכן המחירים הם הערכות של ה-AI, וכל אחת מסומנת ככזו.",
     aiOff: "Storbert לא מחובר ל-AI, ולכן תקבלו קישורי חיפוש עם התאריכים שלכם כבר ממולאים.",

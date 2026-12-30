@@ -43,6 +43,9 @@ function Section({
   );
 }
 
+/** The name a kind of trip goes by in the messages. */
+const messageKey = (purpose: Purpose) => (purpose === "other" ? "somethingElse" : purpose);
+
 /** The trip planner's brief: who, when, where and why, budget and a few preferences. Submits to startPlan. Starts from `brief` when changing one. */
 export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: string; brief?: TripBrief }) {
   const t = useT("planner");
@@ -50,6 +53,7 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
   const flexible = dates?.kind === "flexible" ? dates : null;
   const [dateMode, setDateMode] = useState<"exact" | "flexible">(dates?.kind ?? "exact");
   const [purpose, setPurpose] = useState<Purpose>(brief?.purpose ?? "ski");
+  const purposeKey = messageKey(purpose);
   const [budgetMode, setBudgetMode] = useState<"perPerson" | "total" | "tiers">(brief?.budget.kind ?? "perPerson");
   const [children, setChildren] = useState(brief?.childAges.length ?? 0);
 
@@ -118,7 +122,7 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
           <Select name="purpose" value={purpose} onChange={(event) => setPurpose(event.target.value as Purpose)}>
             {PURPOSES.map((value) => (
               <option key={value} value={value}>
-                {t(`form.purposes.${value === "other" ? "somethingElse" : value}`)}
+                {t(`form.purposes.${messageKey(value)}`)}
               </option>
             ))}
           </Select>
@@ -134,10 +138,10 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
           </div>
         ) : null}
         <Field label={t("form.places")}>
-          <Input name="places" defaultValue={brief?.places.join(", ")} placeholder={t("form.placesPlaceholder")} autoComplete="off" />
+          <Input name="places" defaultValue={brief?.places.join(", ")} placeholder={t(`form.examples.${purposeKey}.places`)} autoComplete="off" />
         </Field>
         <Field label={t("form.placeHints")}>
-          <Input name="placeHints" defaultValue={brief?.placeHints} placeholder={t("form.placeHintsPlaceholder")} maxLength={300} autoComplete="off" />
+          <Input name="placeHints" defaultValue={brief?.placeHints} placeholder={t(`form.examples.${purposeKey}.hints`)} maxLength={300} autoComplete="off" />
         </Field>
       </Section>
 
@@ -206,7 +210,7 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
           </Field>
         </div>
         <Field label={t("form.note")}>
-          <Textarea name="note" defaultValue={brief?.note} rows={2} maxLength={500} placeholder={t("form.notePlaceholder")} />
+          <Textarea name="note" defaultValue={brief?.note} rows={2} maxLength={500} placeholder={t(`form.examples.${purposeKey}.note`)} />
         </Field>
       </Section>
     </>
