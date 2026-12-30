@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 type EntryProps = React.ComponentProps<typeof ExpenseEntry>;
 
 const tile =
-  "flex min-h-14 min-w-0 cursor-pointer items-center gap-2.5 rounded-2xl bg-card p-2.5 text-start max-[359px]:gap-1.5 max-[359px]:px-2 text-sm leading-tight font-medium shadow-soft ring-1 ring-foreground/[0.05] transition-[box-shadow,transform] duration-200 outline-none hover:shadow-lift focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]";
+  "flex min-h-14 min-w-0 cursor-pointer items-center gap-2.5 rounded-2xl bg-card p-2.5 text-start max-[359px]:gap-1.5 max-[359px]:px-2 max-[359px]:text-[13px] text-sm leading-tight font-medium shadow-soft ring-1 ring-foreground/[0.05] transition-[box-shadow,transform] duration-200 outline-none hover:shadow-lift focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]";
 
 /** The trip home's first row while the trip is on: what people need in a shop or at a station, one tap away. */
 export function QuickActions({
