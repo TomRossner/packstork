@@ -4,10 +4,10 @@ import type { Translation } from "@/i18n/translate";
 const planner: Translation<Messages["planner"]> = {
   entry: {
     title: "Planifiez avec Storbert",
+    titleShort: "Avec Storbert",
     manual: "Remplissez-le vous-même",
+    manualShort: "À la main",
     choose: "Comment commencer le voyage",
-    previous: "Option précédente",
-    next: "Option suivante",
   },
   form: {
     title: "Planifier un voyage avec Storbert",

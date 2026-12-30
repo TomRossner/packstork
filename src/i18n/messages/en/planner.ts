@@ -2,10 +2,10 @@
 const planner = {
   entry: {
     title: "Plan it with Storbert",
+    titleShort: "With Storbert",
     manual: "Fill it in yourself",
+    manualShort: "On your own",
     choose: "How to start the trip",
-    previous: "Previous option",
-    next: "Next option",
   },
   form: {
     title: "Plan a trip with Storbert",

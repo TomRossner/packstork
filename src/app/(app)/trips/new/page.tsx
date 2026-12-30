@@ -68,7 +68,7 @@ export default async function NewTripPage() {
     select: { id: true, name: true, startDate: true, endDate: true },
   });
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-6">
+    <div className="mx-auto grid w-full max-w-2xl grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader title={t("newTrip.title")} description={t("newTrip.intro")} />
 
       <NewTripCarousel
@@ -128,15 +128,15 @@ export default async function NewTripPage() {
       />
 
       {earlier.length > 0 ? (
-        <section className="grid gap-3 rounded-3xl bg-card/70 p-5 ring-1 ring-foreground/[0.05]">
+        <section className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-3xl bg-card/70 p-5 ring-1 ring-foreground/[0.05]">
           <div className="grid gap-0.5">
             <h2 className="font-heading text-base font-semibold">{tCopy("template.title")}</h2>
             <p className="text-sm text-muted-foreground">{tCopy("template.hint")}</p>
           </div>
           <ul className="grid gap-2">
             {earlier.map((trip) => (
-              <li key={trip.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
-                <span className="grid min-w-0 flex-1">
+              <li key={trip.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-surface p-3">
+                <span className="grid min-w-0 flex-[1_1_9rem]">
                   <span className="truncate font-medium">
                     <bdi>{trip.name}</bdi>
                   </span>
