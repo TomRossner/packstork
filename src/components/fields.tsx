@@ -90,7 +90,8 @@ export function CostFields({
   withSymbols?: boolean;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    // When one label wraps, the boxes still line up.
+    <div className="grid gap-3 *:grid-rows-[1fr_auto] sm:grid-cols-3">
       <CostAmountField amount={amount} />
       <CurrencyRateFields defaultValue={currency} baseCurrency={baseCurrency ?? currency} withSymbols={withSymbols} />
     </div>

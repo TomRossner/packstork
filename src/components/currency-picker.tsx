@@ -19,8 +19,9 @@ function CurrencyRow({ code, showName = false }: { code: string; showName?: bool
   const name = currencyName(code, locale);
 
   return (
-    <span className="flex min-w-0 items-center gap-3">
-      <span className="w-10 shrink-0 text-center font-medium [font-family:system-ui,sans-serif]">{symbol}</span>
+    <span className={cn("flex min-w-0 items-center", showName ? "gap-3" : "gap-2")}>
+      {/* A column of symbols in the list; in the field it starts where other fields' text does. */}
+      <span className={cn("shrink-0 font-medium [font-family:system-ui,sans-serif]", showName && "w-10 text-center")}>{symbol}</span>
       <span className="w-8 shrink-0 font-medium tracking-wide">{code}</span>
       {showName ? <span className="truncate text-muted-foreground">{name}</span> : null}
     </span>
@@ -48,9 +49,10 @@ export function CurrencyPicker({
     >
       <Select.Trigger
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-3 text-base outline-none sm:h-8 sm:px-2 sm:text-sm",
-          "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-          "data-popup-open:border-ring data-popup-open:ring-3 data-popup-open:ring-ring/50",
+          // The same box as Input and Select, which it sits beside.
+          "flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-card px-3.5 text-base shadow-[inset_0_1px_2px_var(--shadow-color-1)] transition-[border-color,box-shadow] duration-200 outline-none sm:h-10 sm:px-3 sm:text-sm dark:bg-input/40",
+          "hover:border-[color-mix(in_oklch,var(--primary),var(--input)_75%)] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15",
+          "data-popup-open:border-primary data-popup-open:ring-4 data-popup-open:ring-primary/15",
         )}
       >
         <Select.Value>{(value: string | null) => (value ? <CurrencyRow code={value} /> : t("currency"))}</Select.Value>
