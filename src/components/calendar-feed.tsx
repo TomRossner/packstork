@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, RefreshCw } from "lucide-react";
+import { CalendarOff, CalendarPlus, RefreshCw } from "lucide-react";
 import { useTransition } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
@@ -41,13 +41,13 @@ export function CalendarFeed({ url }: { url: string | null }) {
         </code>
         <CopyButton value={url} label={t("profile.copy")} />
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:flex sm:flex-wrap">
         {links.map((link) => (
           <Button
             key={link.label}
             nativeButton={false}
             variant="outline"
-            size="sm"
+            className="w-full sm:w-auto"
             render={<a href={link.href} target="_blank" rel="noreferrer" />}
           >
             {link.label}
@@ -55,12 +55,13 @@ export function CalendarFeed({ url }: { url: string | null }) {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">{t("profile.private")}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={() => run(resetCalendarFeed)} disabled={pending}>
+      <div className="grid gap-2 sm:flex sm:flex-wrap">
+        <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={() => run(resetCalendarFeed)} disabled={pending}>
           <RefreshCw />
           {t("profile.reset")}
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => run(turnOffCalendarFeed)} disabled={pending}>
+        <Button type="button" variant="ghost" className="w-full sm:w-auto" onClick={() => run(turnOffCalendarFeed)} disabled={pending}>
+          <CalendarOff />
           {t("profile.turnOff")}
         </Button>
       </div>
