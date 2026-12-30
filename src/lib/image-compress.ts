@@ -57,6 +57,41 @@ export async function compressImage(
   return new File([blob], `${baseName}.${type === "image/webp" ? "webp" : "jpg"}`, { type });
 }
 
+/** A photo drawn the right way up, at most `maxDimension` on its longer side. Throws when the browser can't open it. */
+export async function photoCanvas(file: File, maxDimension: number) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("No canvas");
+  context.imageSmoothingQuality = "high";
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas;
+}
+
+/** A canvas, or a part of it given in fractions, as a JPEG file. */
+export async function canvasFile(canvas: HTMLCanvasElement, name: string, part?: { left: number; top: number; right: number; bottom: number }) {
+  let source = canvas;
+  if (part) {
+    // A little room around it, since the edges are estimates.
+    const room = 0.015;
+    const [left, top] = [Math.max(0, part.left - room), Math.max(0, part.top - room)];
+    const [right, bottom] = [Math.min(1, part.right + room), Math.min(1, part.bottom + room)];
+    const [width, height] = [(right - left) * canvas.width, (bottom - top) * canvas.height];
+    const scale = Math.min(1, 900 / Math.max(width, height));
+    source = document.createElement("canvas");
+    source.width = Math.max(1, Math.round(width * scale));
+    source.height = Math.max(1, Math.round(height * scale));
+    source.getContext("2d")?.drawImage(canvas, left * canvas.width, top * canvas.height, width, height, 0, 0, source.width, source.height);
+  }
+  const blob = await canvasBlob(source, "image/jpeg", 0.85);
+  if (!blob) throw new Error("No image");
+  return new File([blob], name, { type: "image/jpeg" });
+}
+
 /** Swap the file held by a file input, e.g. after compressing it or receiving it from a drop. */
 export function setInputFile(input: HTMLInputElement, file: File) {
   const transfer = new DataTransfer();

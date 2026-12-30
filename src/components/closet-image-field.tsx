@@ -6,7 +6,7 @@ import { Field } from "@/components/fields";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n/client";
 import { scanClosetItem } from "@/lib/actions/closet";
-import type { ClosetFacts } from "@/lib/closet-reader";
+import type { ClosetFacts } from "@/lib/closet-facts";
 import { compressImage, formatFileSize, setInputFile } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 

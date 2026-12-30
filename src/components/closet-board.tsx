@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { Hanger } from "@/components/icons/hanger";
 import { useState } from "react";
+import { ClosetStart } from "@/components/closet-actions";
 import { ClosetCard, useSlotLabels, type ClosetDraft } from "@/components/closet-item";
 import { EmptyState } from "@/components/empty-state";
 import { Field, Select } from "@/components/fields";
@@ -57,7 +58,7 @@ export function ClosetBoard({ items }: { items: ClosetDraft[] }) {
 
   if (items.length === 0) {
     return (
-      <EmptyState icon={Hanger} title={t("emptyState.title")}>
+      <EmptyState icon={Hanger} title={t("emptyState.title")} action={<ClosetStart />}>
         {t("emptyState.body")}
       </EmptyState>
     );

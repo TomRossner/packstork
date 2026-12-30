@@ -284,7 +284,7 @@ export function planLabel(kind: string) {
   return PLAN_KINDS.find((entry) => entry.id === kind)?.label ?? kind;
 }
 
-export { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
+export { EXPENSE_CATEGORIES } from "./expense-categories.ts";
 
 export type ActivityTag = (typeof CLOSET_ACTIVITY_TAGS)[number];
 export type ConditionTag = (typeof CONDITION_TAGS)[number];

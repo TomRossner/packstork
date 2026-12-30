@@ -179,7 +179,7 @@ const guide = {
       closet: {
         title: "Closet",
         body: "The clothes and gear you own, with the temperatures, weather and activities each piece is for.",
-        p1: "Upload a photo and Packstork fills in the item for you.",
+        p1: "Photograph several clothes at once and Storbert lists them for you, or tick off the basics without any photos.",
         p2: "Your closet follows you to every trip and powers packing suggestions.",
       },
       documents: {

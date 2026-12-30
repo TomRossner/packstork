@@ -182,7 +182,7 @@ const guide: Translation<Messages["guide"]> = {
       closet: {
         title: "Garde-robe",
         body: "Vos vêtements et équipements, avec les températures, la météo et les activités de chaque pièce.",
-        p1: "Importez une photo et Packstork remplit l'article pour vous.",
+        p1: "Photographiez plusieurs vêtements à la fois et Storbert les liste pour vous, ou cochez les basiques sans aucune photo.",
         p2: "Votre garde-robe vous suit dans chaque voyage et alimente les suggestions de bagages.",
       },
       documents: {

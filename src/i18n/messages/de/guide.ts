@@ -182,7 +182,7 @@ const guide: Translation<Messages["guide"]> = {
       closet: {
         title: "Kleiderschrank",
         body: "Deine Kleidung und Ausrüstung, mit Temperaturen, Wetter und Aktivitäten für jedes Teil.",
-        p1: "Lade ein Foto hoch, und Packstork füllt das Teil für dich aus.",
+        p1: "Fotografiere mehrere Kleidungsstücke auf einmal, und Storbert listet sie für dich auf. Oder hake die Basics ganz ohne Fotos ab.",
         p2: "Dein Kleiderschrank begleitet dich auf jede Reise und liefert die Packvorschläge.",
       },
       documents: {

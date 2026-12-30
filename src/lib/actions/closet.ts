@@ -1,17 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { getLocale, getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import type { ClothingSlot } from "@/generated/prisma/client";
 import { CLOSET_ACTIVITY_TAGS, CLOTHING_SLOTS, CONDITION_TAGS } from "@/lib/constants";
 import { readQuantity } from "@/lib/packing-list";
+import { ITEMS_PER_SAVE } from "@/lib/closet-facts";
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
 import { requireUser } from "@/lib/trip-access";
 import { takeAiRead } from "@/lib/allowances";
-import { closetReaderConfigured, readClosetItem, type ClosetFacts } from "@/lib/closet-reader";
+import type { ClosetFacts, FoundClothing } from "@/lib/closet-facts";
+import { closetReaderConfigured, readClosetGroup, readClosetItem } from "@/lib/closet-reader";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
 
 function readClosetInput(formData: FormData, t: Translator<"closet">) {
@@ -92,6 +95,74 @@ export async function scanClosetItem(
   }
   if (!facts) return { status: "error", error: t("errors.readFailed") };
   return { status: "read", facts };
+}
+
+/** Lists the clothes in a photo of several. The photo isn't kept: the browser cuts out a picture of each item. */
+export async function scanClosetGroup(formData: FormData): Promise<{ items: FoundClothing[] } | { error: string }> {
+  const user = await requireUser();
+  const t = await getT("closet");
+  const checked = checkUpload(formData.get("file"));
+  if (checked.status === "empty") return { error: t("errors.chooseImage") };
+  if (checked.status === "invalid") return { error: await uploadErrorText(checked.error) };
+  if (!closetReaderConfigured()) return { error: t("errors.groupFailed") };
+  if (!takeAiRead(user.id)) {
+    recordEvent("fileRead", { userId: user.id }, { kind: "clothing", outcome: "limit" });
+    return { error: (await getT("common"))("aiLimit") };
+  }
+  const items = await readClosetGroup(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, await getLocale());
+  recordEvent("fileRead", { userId: user.id }, { kind: "clothing", outcome: items?.length ? "read" : "failed" });
+  if (!items) return { error: t("errors.groupFailed") };
+  return items.length > 0 ? { items } : { error: t("errors.noClothes") };
+}
+
+const temperature = z.number().min(-60).max(60).nullable();
+const NewItems = z
+  .array(
+    z.object({
+      name: z.string().trim().min(1).max(200),
+      description: z.string().max(1000).nullable(),
+      slot: z.enum(CLOTHING_SLOTS),
+      quantity: z.number().int().min(1).max(99),
+      tempMin: temperature,
+      tempMax: temperature,
+      conditions: z.array(z.enum(CONDITION_TAGS)),
+      activities: z.array(z.enum(CLOSET_ACTIVITY_TAGS)),
+      goreTex: z.boolean(),
+      driFit: z.boolean(),
+    }),
+  )
+  .min(1)
+  .max(ITEMS_PER_SAVE);
+export type NewClosetItem = z.infer<typeof NewItems>[number];
+
+/** Adds several items at once: all of them or, after a problem, none. An item's picture is in `photo-` and its place in the list. */
+export async function addClosetItems(formData: FormData): Promise<{ ok: true } | { error: string }> {
+  const user = await requireUser();
+  const t = await getT("closet");
+  let sent: unknown = null;
+  try {
+    sent = JSON.parse(String(formData.get("items") ?? ""));
+  } catch {}
+  const items = NewItems.safeParse(sent);
+  if (!items.success) return { error: t("errors.saveSeveral") };
+
+  const keys: (string | null)[] = [];
+  try {
+    for (const index of items.data.keys()) {
+      const stored = await storeImage(formData.get(`photo-${index}`), `closet/${user.id}`);
+      if ("error" in stored && stored.error) {
+        await deleteFiles(keys);
+        return { error: stored.error };
+      }
+      keys.push("key" in stored && stored.key ? stored.key : null);
+    }
+    await prisma.closetItem.createMany({ data: items.data.map((item, index) => ({ ...item, userId: user.id, imageKey: keys[index] })) });
+  } catch (error) {
+    await deleteFiles(keys);
+    throw error;
+  }
+  revalidatePath("/closet");
+  return { ok: true };
 }
 
 export async function createClosetItem(_: unknown, formData: FormData) {

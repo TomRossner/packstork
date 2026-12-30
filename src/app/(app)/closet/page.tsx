@@ -1,8 +1,9 @@
-import { ClosetAddButton } from "@/components/closet-item";
+import { ClosetActions, ClosetSeveralProvider } from "@/components/closet-actions";
 import { ClosetBoard } from "@/components/closet-board";
 import { PageHeader } from "@/components/page-header";
 import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
+import { closetReaderConfigured } from "@/lib/closet-reader";
 import { requireUser } from "@/lib/trip-access";
 
 export default async function ClosetPage() {
@@ -14,26 +15,28 @@ export default async function ClosetPage() {
   });
 
   return (
-    <div className="grid gap-6">
-      <PageHeader title={t("title")} description={t("subtitle")} actions={<ClosetAddButton />} />
-      <ClosetBoard
-        items={items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          description: item.description ?? "",
-          imageUrl: item.imageUrl ?? "",
-          src: item.imageKey ? `/api/files/${item.imageKey}` : item.imageUrl,
-          slot: item.slot,
-          quantity: item.quantity,
-          tempMin: item.tempMin == null ? "" : String(item.tempMin),
-          tempMax: item.tempMax == null ? "" : String(item.tempMax),
-          conditions: item.conditions,
-          activities: item.activities,
-          goreTex: item.goreTex,
-          driFit: item.driFit,
-          hasImage: Boolean(item.imageKey || item.imageUrl),
-        }))}
-      />
-    </div>
+    <ClosetSeveralProvider photos={closetReaderConfigured()} owned={items.map(({ name, slot }) => ({ name, slot }))}>
+      <div className="grid gap-6">
+        <PageHeader title={t("title")} description={t("subtitle")} actions={<ClosetActions />} />
+        <ClosetBoard
+          items={items.map((item) => ({
+            id: item.id,
+            name: item.name,
+            description: item.description ?? "",
+            imageUrl: item.imageUrl ?? "",
+            src: item.imageKey ? `/api/files/${item.imageKey}` : item.imageUrl,
+            slot: item.slot,
+            quantity: item.quantity,
+            tempMin: item.tempMin == null ? "" : String(item.tempMin),
+            tempMax: item.tempMax == null ? "" : String(item.tempMax),
+            conditions: item.conditions,
+            activities: item.activities,
+            goreTex: item.goreTex,
+            driFit: item.driFit,
+            hasImage: Boolean(item.imageKey || item.imageUrl),
+          }))}
+        />
+      </div>
+    </ClosetSeveralProvider>
   );
 }
