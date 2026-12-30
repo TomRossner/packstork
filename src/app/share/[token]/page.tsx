@@ -11,6 +11,7 @@ import { Wordmark } from "@/components/wordmark";
 import { getT } from "@/i18n/server";
 import { airportInfo } from "@/lib/airports";
 import { dateKey, eachDate, formatDateLong, formatDateRange, formatTime } from "@/lib/dates";
+import { activityLook } from "@/lib/tag-meta";
 import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { transportName } from "@/lib/transport";
@@ -48,7 +49,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
           lat: true,
           startDate: true,
           endDate: true,
-          activities: { where: { startAt: { not: null } }, select: { id: true, title: true, startAt: true, allDay: true } },
+          activities: { where: { startAt: { not: null } }, select: { id: true, title: true, tags: true, startAt: true, allDay: true } },
         },
       },
       // Family and friends see what is booked, not ideas from the planner.
@@ -106,7 +107,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
   for (const destination of trip.destinations) {
     for (const activity of destination.activities) {
       if (!activity.startAt) continue;
-      add(activity.startAt, { key: `a-${activity.id}`, at: activity.allDay ? null : activity.startAt, icon: "ACTIVITY", title: activity.title });
+      add(activity.startAt, { key: `a-${activity.id}`, at: activity.allDay ? null : activity.startAt, icon: activityLook(activity.tags).kind, title: activity.title });
     }
   }
   // Flights and stays in the order they happen. On the same day a flight comes first: you land, then check in.

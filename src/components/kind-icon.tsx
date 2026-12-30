@@ -10,17 +10,19 @@ import {
   FoodFill,
   PaymentsFill,
   PeopleFill,
+  PinFill,
   RouteFill,
   ShieldFill,
-  TicketFill,
   TrainFill,
 } from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
+import { ACTIVITY_ICONS } from "@/lib/tag-meta";
 
 const ICONS: Record<string, LucideIcon> = {
   FLIGHT: Plane,
   STAY: BedFill,
-  ACTIVITY: TicketFill,
+  ACTIVITY: PinFill,
+  ...Object.fromEntries(Object.entries(ACTIVITY_ICONS).map(([tag, icon]) => [`ACTIVITY_${tag}`, icon])),
   INSURANCE: ShieldFill,
   FOOD: FoodFill,
   TRANSPORT: CarFill,

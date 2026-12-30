@@ -12,6 +12,7 @@ import { isFlightDay } from "@/lib/flight-day";
 import { formatMinutes } from "@/lib/flight-lookup";
 import type { PlaceTarget } from "@/lib/place-links";
 import { prisma } from "@/lib/prisma";
+import { activityLook } from "@/lib/tag-meta";
 import { transportName } from "@/lib/transport";
 import { wallClockNow } from "@/lib/wall-clock";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,8 @@ const DAY = 24 * HOUR;
 type TodayItem = {
   id: string;
   kind: string;
+  /** The color of its icon, for kinds without one of their own. */
+  tone?: string;
   title: string;
   where: string | null;
   at: Date;
@@ -129,7 +132,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
     ...destinations.flatMap((destination) =>
       destination.activities.map((activity) => ({
         id: `activity-${activity.id}`,
-        kind: "ACTIVITY",
+        ...activityLook(activity.tags),
         title: activity.title,
         where: destination.name,
         at: activity.startAt!,
@@ -216,7 +219,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
                   over && "opacity-60",
                 )}
               >
-                <IconTile tone={planColor(item.kind) ?? "tone-teal"}>
+                <IconTile tone={item.tone ?? planColor(item.kind) ?? "tone-teal"}>
                   <KindIcon kind={item.kind} />
                 </IconTile>
                 <div className="min-w-0 flex-1">

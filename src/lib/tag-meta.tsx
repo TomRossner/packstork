@@ -100,6 +100,12 @@ const FAMILY_ICONS: Record<SlotFamily, (props: { className?: string }) => React.
   ACCESSORY: GlassesFill,
 };
 
+/** How an activity looks on a card: the KindIcon kind and color of its first tag, or a plain pin without one. */
+export function activityLook(tags: string[]) {
+  const tag = tags.find(isActivityTag);
+  return tag ? { kind: `ACTIVITY_${tag}`, tone: ACTIVITY_COLORS[tag] } : { kind: "ACTIVITY", tone: "tone-teal" };
+}
+
 export function titleCase(value: string) {
   return value.charAt(0) + value.slice(1).toLowerCase();
 }

@@ -58,6 +58,7 @@ import {
 } from "@/lib/flight-lookup";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
+import { activityLook } from "@/lib/tag-meta";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { formatMoney } from "@/lib/utils";
 
@@ -905,10 +906,7 @@ export default async function SchedulePage({
                     opensInList
                     wide
                     icon={
-                      <PlanIconTile
-                        kind="ACTIVITY"
-                        className="bg-primary/10 text-primary"
-                      />
+                      <PlanIconTile {...activityLook(activity.tags)} />
                     }
                     description={t("page.activityIn", { place: activity.place, date: formatDateLong(startAt, locale) })}
                     actions={menu}
@@ -1173,7 +1171,7 @@ export default async function SchedulePage({
                     className="grid gap-3 rounded-2xl bg-card px-4 py-3 text-sm shadow-soft ring-1 ring-foreground/[0.05]"
                   >
                     <div className="flex items-start gap-3">
-                      <PlanIconTile kind="ACTIVITY" className="bg-primary/10 text-primary" />
+                      <PlanIconTile {...activityLook(activity.tags)} />
                       <div className="grid min-w-0 flex-1 gap-0.5">
                         <p className="font-medium [overflow-wrap:anywhere]">
                           <bdi>{activity.title}</bdi>

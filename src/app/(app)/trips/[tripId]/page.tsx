@@ -32,7 +32,7 @@ import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
-import { ACTIVITY_COLORS, isActivityTag } from "@/lib/tag-meta";
+import { activityLook } from "@/lib/tag-meta";
 import { loadTaskViews } from "@/lib/task-views";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
@@ -171,12 +171,10 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       where: plan.placeName,
     })),
     ...activities.map((activity) => {
-      const tag = activity.tags.find(isActivityTag);
       return {
+        ...activityLook(activity.tags),
         id: activity.id,
         title: activity.title,
-        kind: "ACTIVITY",
-        tone: tag ? ACTIVITY_COLORS[tag] : "tone-teal",
         at: activity.startAt!,
         allDay: activity.allDay,
         where: activity.destination.name,

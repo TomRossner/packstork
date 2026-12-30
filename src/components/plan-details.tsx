@@ -32,11 +32,12 @@ import { cn } from "@/lib/utils";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The coloured tile with a plan kind's icon, for a dialog header. */
-export function PlanIconTile({ kind, className }: { kind: string; className?: string }) {
-  const color = planColor(kind) ?? "bg-muted text-foreground";
+/** `tone` is for kinds without a color of their own, such as an activity with a tag. */
+export function PlanIconTile({ kind, tone, className }: { kind: string; tone?: string; className?: string }) {
+  const color = tone ?? planColor(kind) ?? "bg-muted text-foreground";
   return (
     <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", color, className)}>
-      <KindIcon kind={kind} className={cn("size-5", planIconColor(kind))} />
+      <KindIcon kind={kind} className={cn("size-5", tone ? "text-[var(--tone-icon)]" : planIconColor(kind))} />
     </span>
   );
 }
