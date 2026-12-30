@@ -14,12 +14,17 @@ import {
   LuggageFill,
   MapFill,
   PartlyCloudyFill,
+  PeopleFill,
   PersonFill,
   PinFill,
+  TicketFill,
+  VoteFill,
   WalletFill,
 } from "@/components/icons/filled";
 import {
+  ChevronDown,
   Plus,
+  ScanLine,
   Sparkles,
   UserPlus,
   Smartphone,
@@ -46,25 +51,35 @@ const steps: { id: string; icon: LucideIcon; tone: string }[] = [
 
 // The same colours as the trip menu, so each part is recognisable in both places.
 const tripSections: Feature[] = [
-  { id: "overview", icon: HomeFill, points: 6, tone: "tone-emerald" },
-  { id: "map", icon: MapFill, points: 2, tone: "tone-teal" },
-  { id: "weather", icon: PartlyCloudyFill, points: 4, tone: "tone-sky" },
-  { id: "schedule", icon: CalendarFill, points: 6, tone: "tone-indigo" },
-  { id: "stays", icon: BedFill, points: 2, tone: "tone-violet" },
-  { id: "assistant", icon: StorbertIcon, points: 5, tone: "tone-cyan" },
-  { id: "money", icon: WalletFill, points: 7, tone: "tone-lime" },
+  { id: "overview", icon: HomeFill, points: 3, tone: "tone-emerald" },
+  { id: "map", icon: MapFill, points: 1, tone: "tone-teal" },
+  { id: "weather", icon: PartlyCloudyFill, points: 2, tone: "tone-sky" },
+  { id: "schedule", icon: CalendarFill, points: 2, tone: "tone-indigo" },
+  { id: "stays", icon: BedFill, points: 1, tone: "tone-violet" },
+  { id: "assistant", icon: StorbertIcon, points: 4, tone: "tone-cyan" },
+  { id: "money", icon: WalletFill, points: 2, tone: "tone-lime" },
   { id: "documents", icon: DocumentFill, points: 2, tone: "tone-orange" },
   { id: "insurance", icon: InsuranceFill, points: 1, tone: "tone-rose" },
-  { id: "packing", icon: LuggageFill, points: 3, tone: "tone-amber" },
-  { id: "todos", icon: ChecklistFill, points: 3, tone: "tone-fuchsia" },
+  { id: "packing", icon: LuggageFill, points: 2, tone: "tone-amber" },
+  { id: "todos", icon: ChecklistFill, points: 2, tone: "tone-fuchsia" },
+];
+
+/** What people would otherwise miss, at `tips.<id>`. Everything else is found by using the app. */
+const tips: { id: string; icon: LucideIcon; tone: string }[] = [
+  { id: "vote", icon: VoteFill, tone: "tone-cyan" },
+  { id: "booking", icon: DocumentFill, tone: "tone-emerald" },
+  { id: "receipt", icon: ScanLine, tone: "tone-orange" },
+  { id: "closet", icon: HangerFill, tone: "tone-violet" },
+  { id: "tickets", icon: TicketFill, tone: "tone-sky" },
+  { id: "family", icon: PeopleFill, tone: "tone-amber" },
 ];
 
 const accountSections: Feature[] = [
-  { id: "closet", icon: HangerFill, points: 2, tone: "tone-violet" },
-  { id: "documents", icon: IdCardFill, points: 2, tone: "tone-orange" },
+  { id: "closet", icon: HangerFill, points: 1, tone: "tone-violet" },
+  { id: "documents", icon: IdCardFill, points: 1, tone: "tone-orange" },
   { id: "notifications", icon: BellFill, points: 1, tone: "tone-sky" },
   { id: "app", icon: Smartphone, points: 2, tone: "tone-teal" },
-  { id: "profile", icon: PersonFill, points: 5, tone: "tone-emerald" },
+  { id: "profile", icon: PersonFill, points: 3, tone: "tone-emerald" },
 ];
 
 function FeatureCard({
@@ -81,27 +96,34 @@ function FeatureCard({
   tone: string;
 }) {
   return (
-    <article className="flex flex-col gap-3 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] transition-transform duration-300 hover:-translate-y-0.5">
-      <div className="flex items-center gap-3">
+    // Folded: the name and one line are enough to find a section, and it opens for the rest.
+    <details className="group/feature rounded-3xl bg-card shadow-soft ring-1 ring-foreground/[0.05]">
+      <summary className="flex cursor-pointer list-none items-start gap-3 rounded-3xl p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5 [&::-webkit-details-marker]:hidden">
         {Icon === StorbertIcon ? (
-          <StorbertIcon className="size-10" />
+          <StorbertIcon className="size-10 shrink-0" />
         ) : (
           <span className={`${tone} grid size-10 shrink-0 place-items-center rounded-2xl`}>
             <Icon className="size-5 text-[var(--tone-icon)]" />
           </span>
         )}
-        <h3 className="font-heading text-base font-semibold">{title}</h3>
-      </div>
-      <p className="text-sm text-muted-foreground">{body}</p>
-      <ul className="grid gap-1.5 text-sm">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-heading text-base font-semibold">{title}</h3>
+          <p className="text-sm text-pretty text-muted-foreground max-md:group-not-open/feature:line-clamp-1">{body}</p>
+        </div>
+        <ChevronDown
+          aria-hidden
+          className="mt-0.5 size-5 shrink-0 text-muted-foreground transition-transform group-open/feature:rotate-180 motion-reduce:transition-none"
+        />
+      </summary>
+      <ul className="grid gap-2 ps-[4.25rem] pe-5 pb-5 text-sm sm:ps-[4.5rem]">
         {points.map((point) => (
           <li key={point} className="flex gap-2">
-            <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-[var(--tone-icon,var(--primary))] opacity-60" />
-            {point}
+            <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-primary opacity-60" />
+            <span className="min-w-0">{point}</span>
           </li>
         ))}
       </ul>
-    </article>
+    </details>
   );
 }
 
@@ -170,6 +192,28 @@ export default async function HowItWorksPage() {
         }
       />
 
+      <section aria-labelledby="worth-knowing" className="grid gap-4">
+        <div className="grid gap-1">
+          <h2 id="worth-knowing" className="font-heading text-xl font-semibold tracking-tight">
+            {t("how.worthKnowing")}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t("how.worthKnowingBody")}</p>
+        </div>
+        <ul className="grid gap-x-8 gap-y-5 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+          {tips.map(({ id, icon: Icon, tone }) => (
+            <li key={id} className="flex gap-3">
+              <span className={`${tone} grid size-10 shrink-0 place-items-center rounded-2xl`}>
+                <Icon className="size-5 text-[var(--tone-icon)]" />
+              </span>
+              <div className="grid min-w-0 content-start gap-0.5">
+                <h3 className="font-medium">{t.dynamic(`how.tips.${id}.title`, undefined, id)}</h3>
+                <p className="text-sm text-pretty text-muted-foreground">{t.dynamic(`how.tips.${id}.body`, undefined, "")}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section aria-labelledby="inside-a-trip" className="grid gap-4">
         <div className="grid gap-1">
           <h2 id="inside-a-trip" className="font-heading text-xl font-semibold tracking-tight">
@@ -177,7 +221,7 @@ export default async function HowItWorksPage() {
           </h2>
           <p className="text-sm text-muted-foreground">{t("how.insideTripBody")}</p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid items-start gap-3 md:grid-cols-2">
           {tripSections.map((feature) => card("trip", feature))}
         </div>
       </section>
@@ -189,7 +233,7 @@ export default async function HowItWorksPage() {
           </h2>
           <p className="text-sm text-muted-foreground">{t("how.yourAccountBody")}</p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">{accountSections.map((feature) => card("account", feature))}</div>
+        <div className="grid items-start gap-3 md:grid-cols-2">{accountSections.map((feature) => card("account", feature))}</div>
       </section>
 
       <section className="tone-violet flex flex-col items-start gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between">
