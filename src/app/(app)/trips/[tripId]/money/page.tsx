@@ -22,6 +22,7 @@ import { cookies } from "next/headers";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { formatDate, formatDateLong } from "@/lib/dates";
+import { documentReaderConfigured } from "@/lib/document-reader";
 import { MONEY_TAB_COOKIE } from "@/lib/constants";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
 import { storedSplit } from "@/lib/budget-split";
@@ -223,19 +224,25 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
               </Stat>
             </div>
 
-            <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-start">
-              <ExpenseFormToggle
-                label={t("add.title")}
-                description={t("add.description", { currency: trip.baseCurrency })}
-                action={createExpense.bind(null, tripId, "ACTUAL")}
-                scanReceipt={scanReceipt.bind(null, tripId)}
-                members={people}
-                currency={trip.baseCurrency}
-                submitLabel={t("add.submit")}
-              />
-              <SettlementFormToggle tripId={tripId} members={people} currency={trip.baseCurrency} />
-              <div className="sm:ms-auto">
-                <ConvertCurrencyButton />
+            {/* One row on wider screens. On phones, adding an expense comes before the totals. */}
+            <div className="contents sm:flex sm:flex-wrap sm:items-start sm:gap-2">
+              <div className="order-first grid gap-2 sm:contents">
+                <ExpenseFormToggle
+                  label={t("add.title")}
+                  description={t("add.description", { currency: trip.baseCurrency })}
+                  action={createExpense.bind(null, tripId, "ACTUAL")}
+                  scanReceipt={scanReceipt.bind(null, tripId)}
+                  members={people}
+                  currency={trip.baseCurrency}
+                  submitLabel={t("add.submit")}
+                  canRead={documentReaderConfigured()}
+                />
+              </div>
+              <div className="grid gap-2 sm:contents">
+                <SettlementFormToggle tripId={tripId} members={people} currency={trip.baseCurrency} />
+                <div className="sm:ms-auto">
+                  <ConvertCurrencyButton />
+                </div>
               </div>
             </div>
 

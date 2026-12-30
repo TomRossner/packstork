@@ -1,9 +1,12 @@
 "use client";
 
-import { HandCoins, Plus, ReceiptText } from "lucide-react";
+import { HandCoins, Plus, ReceiptText, ScanLine } from "lucide-react";
+import { useRef, useState } from "react";
+import { accept } from "@/components/document-file-field";
 import { ExpenseForm, type ReceiptScan } from "@/components/expense-form";
 import { FormDialog } from "@/components/form-dialog";
 import { SettlementForm } from "@/components/settlement-form";
+import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 
 type Member = { id: string; name: string; imageKey?: string | null };
@@ -21,6 +24,7 @@ export function ExpenseFormToggle({
   currency,
   submitLabel,
   scanReceipt,
+  canRead = false,
 }: {
   label: string;
   description: string;
@@ -29,19 +33,55 @@ export function ExpenseFormToggle({
   currency: string;
   submitLabel: string;
   scanReceipt?: ReceiptScan;
+  /** Whether receipts can be read here: adds a button that starts from one. */
+  canRead?: boolean;
 }) {
+  const t = useT("receipts");
+  const [open, setOpen] = useState(false);
+  const [receipt, setReceipt] = useState<File | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const start = (file: File | null) => {
+    setReceipt(file);
+    setOpen(true);
+  };
   return (
-    <FormDialog
-      title={label}
-      description={description}
-      icon={<ReceiptText />}
-      triggerIcon={<Plus />}
-      triggerVariant="cta"
-      triggerClassName="w-full max-[359px]:px-3 max-[359px]:text-sm sm:w-fit"
-      wide
-    >
-      <ExpenseForm action={action} members={members} currency={currency} submitLabel={submitLabel} scanReceipt={scanReceipt} />
-    </FormDialog>
+    <>
+      <Button type="button" variant="cta" className="w-full max-[359px]:px-3 max-[359px]:text-sm sm:w-fit" onClick={() => start(null)}>
+        <Plus />
+        {label}
+      </Button>
+      {canRead && scanReceipt ? (
+        <>
+          <input
+            ref={picker}
+            type="file"
+            accept={accept}
+            hidden
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              // Cleared, so the same receipt can be chosen again.
+              event.currentTarget.value = "";
+              if (file) start(file);
+            }}
+          />
+          <Button type="button" variant="outline" className="w-full sm:w-fit" onClick={() => picker.current?.click()}>
+            <ScanLine />
+            {t("scan")}
+          </Button>
+        </>
+      ) : null}
+      <FormDialog title={label} description={description} icon={<ReceiptText />} open={open} onOpenChange={setOpen} wide>
+        <ExpenseForm
+          action={action}
+          members={members}
+          currency={currency}
+          submitLabel={submitLabel}
+          scanReceipt={scanReceipt}
+          canRead={canRead}
+          receiptFile={receipt}
+        />
+      </FormDialog>
+    </>
   );
 }
 

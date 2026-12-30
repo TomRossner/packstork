@@ -147,7 +147,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Registra un pago cuando alguien salda cuentas y los saldos se actualizan.",
         p4: "Las tablas de Presupuesto cubren vuelos, alojamiento, coches y lo que sea. Impórtalas desde Excel y convierte una fila en un gasto real cuando se pague.",
         p5: "Divide una tabla entre todos, entre viajeros elegidos o por porcentaje, introduce filas en cualquier moneda y ve la parte de cada viajero.",
-        p6: "Adjunta una foto o PDF del recibo a un gasto y Packstork rellena el comercio, el total, la moneda, la fecha y la categoría.",
+        p6: "Adjunta una foto o PDF del recibo a un gasto y Packstork rellena el comercio, el total, la moneda, la fecha y la categoría. En Dinero, «Escanear un recibo» crea un gasto directamente desde la foto.",
         p7: "En Saldar cuentas, paga directamente con PayPal, Bit o PayBox si el otro viajero los añadió a su perfil.",
       },
       documents: {

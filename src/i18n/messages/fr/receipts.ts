@@ -3,6 +3,9 @@ import type { Translation } from "@/i18n/translate";
 
 const receipts: Translation<Messages["receipts"]> = {
   label: "Reçu (facultatif)",
+  scan: "Scanner un reçu",
+  fill: "Remplir depuis un reçu",
+  fillHint: "Ajoutez une photo ou un PDF : les détails se remplissent, il ne reste qu'à les vérifier. Le reçu est gardé avec la dépense.",
   replace: "Remplacer le reçu",
   open: "Reçu",
   remove: "Retirer le reçu",

@@ -3,6 +3,9 @@ import type { Translation } from "@/i18n/translate";
 
 const receipts: Translation<Messages["receipts"]> = {
   label: "Чек (необязательно)",
+  scan: "Сканировать чек",
+  fill: "Заполнить из чека",
+  fillHint: "Добавьте фото или PDF, и данные заполнятся сами. Останется их проверить. Чек сохранится с расходом.",
   replace: "Заменить чек",
   open: "Чек",
   remove: "Убрать чек",

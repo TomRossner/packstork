@@ -147,7 +147,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Enregistrez un paiement quand quelqu'un règle, et les soldes se mettent à jour.",
         p4: "Les tableaux du Budget prévu couvrent vols, hébergement, voitures et le reste. Importez-les depuis Excel et transformez une ligne en vraie dépense une fois payée.",
         p5: "Répartissez un tableau entre tous, entre des voyageurs choisis ou en pourcentage, saisissez des lignes dans n'importe quelle devise et voyez la part de chacun.",
-        p6: "Joignez une photo ou un PDF du reçu à une dépense et Packstork remplit le commerçant, le total, la devise, la date et la catégorie.",
+        p6: "Joignez une photo ou un PDF du reçu à une dépense et Packstork remplit le commerçant, le total, la devise, la date et la catégorie. Dans Argent, « Scanner un reçu » crée une dépense directement depuis la photo.",
         p7: "Dans Équilibrer les comptes, payez directement avec PayPal, Bit ou PayBox si l'autre voyageur les a ajoutés à son profil.",
       },
       documents: {

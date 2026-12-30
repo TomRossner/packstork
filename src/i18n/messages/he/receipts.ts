@@ -3,6 +3,9 @@ import type { Translation } from "@/i18n/translate";
 
 const receipts: Translation<Messages["receipts"]> = {
   label: "קבלה (לא חובה)",
+  scan: "סריקת קבלה",
+  fill: "מילוי מתוך קבלה",
+  fillHint: "הוסיפו צילום או PDF, והפרטים ימולאו כדי שתבדקו אותם. הקבלה נשמרת עם ההוצאה.",
   replace: "החלפת הקבלה",
   open: "קבלה",
   remove: "הסרת הקבלה",

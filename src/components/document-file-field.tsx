@@ -9,7 +9,7 @@ import type { Translator } from "@/i18n/translate";
 import { compressImage, formatFileSize, setInputFile } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 
-const accept = "application/pdf,image/jpeg,image/png,image/webp,image/gif";
+export const accept = "application/pdf,image/jpeg,image/png,image/webp,image/gif";
 const acceptedTypes = new Set(accept.split(","));
 const serverLimit = 5 * 1024 * 1024;
 
@@ -88,11 +88,17 @@ export function DocumentFileField({
   required = false,
   label,
   reader: readerProp,
+  featured = false,
+  startFile = null,
 }: {
   required?: boolean;
   label?: string;
   /** Defaults to reading identity documents; null turns reading off. */
   reader?: FileReader | null;
+  /** For a form that reading can fill in: stands out, with the label and the reader's hint inside. */
+  featured?: boolean;
+  /** A file chosen before the form opened, taken in as if it was picked here. */
+  startFile?: File | null;
 }) {
   const t = useT("documents");
   const locale = useLocale();
@@ -199,12 +205,21 @@ export function DocumentFileField({
     }
   }
 
+  const started = useRef(false);
+  useEffect(() => {
+    if (!startFile || started.current) return;
+    started.current = true;
+    void handleFile(startFile);
+  });
+  const standsOut = featured && !file;
+
   return (
     <div className="grid gap-1.5">
-      <span className="text-sm leading-none font-medium">{label ?? t("file.label")}</span>
+      {standsOut ? null : <span className="text-sm leading-none font-medium">{label ?? t("file.label")}</span>}
       <label
         className={cn(
-          "flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-input p-3 transition-colors hover:bg-muted/50",
+          "flex cursor-pointer items-center gap-3 p-3 transition-colors",
+          standsOut ? "rounded-2xl border border-transparent bg-secondary hover:bg-accent" : "rounded-lg border border-dashed border-input hover:bg-muted/50",
           "has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
           dragging && "border-primary bg-primary/5",
         )}
@@ -247,6 +262,18 @@ export function DocumentFileField({
               <span className="truncate text-sm font-medium"><bdi>{file.name}</bdi></span>
               <span className="text-xs text-muted-foreground">
                 {file.isPdf ? t("file.pdf") : t("file.image")} · {formatFileSize(file.size)} · {t("file.replace")}
+              </span>
+            </span>
+          </>
+        ) : featured ? (
+          <>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary">
+              <Sparkles className="size-5" aria-hidden />
+            </span>
+            <span className="grid min-w-0 gap-0.5">
+              <span className="font-medium">{label}</span>
+              <span className="text-xs text-pretty text-muted-foreground">
+                {reader?.hint} {t("file.limit")}
               </span>
             </span>
           </>

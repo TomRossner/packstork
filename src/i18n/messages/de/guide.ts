@@ -147,7 +147,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Erfasse eine Zahlung, wenn jemand ausgleicht, und die Salden aktualisieren sich.",
         p4: "Tabellen im Budgetplan erfassen Flüge, Unterkünfte, Autos und alles andere. Importiere sie aus Excel und mach aus einer Zeile eine echte Ausgabe, sobald sie bezahlt ist.",
         p5: "Teile eine Tabelle zwischen allen, ausgewählten Reisenden oder nach Prozent, gib Zeilen in jeder Währung ein und sieh den Anteil jedes Reisenden.",
-        p6: "Hänge ein Foto oder PDF des Belegs an eine Ausgabe, und Packstork füllt Händler, Betrag, Währung, Datum und Kategorie aus.",
+        p6: "Hänge ein Foto oder PDF des Belegs an eine Ausgabe, und Packstork füllt Händler, Betrag, Währung, Datum und Kategorie aus. Unter Geld startet „Beleg scannen“ eine Ausgabe direkt aus dem Foto.",
         p7: "Unter Abrechnen bezahlst du direkt per PayPal, Bit oder PayBox, wenn die andere Person sie in ihrem Profil hinterlegt hat.",
       },
       documents: {

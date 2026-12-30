@@ -1,5 +1,8 @@
 const receipts = {
   label: "Receipt (optional)",
+  scan: "Scan a receipt",
+  fill: "Fill in from a receipt",
+  fillHint: "Add a photo or PDF, and the details are filled in for you to check. It's kept with the expense.",
   replace: "Replace the receipt",
   open: "Receipt",
   remove: "Remove receipt",

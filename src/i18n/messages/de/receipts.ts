@@ -3,6 +3,9 @@ import type { Translation } from "@/i18n/translate";
 
 const receipts: Translation<Messages["receipts"]> = {
   label: "Beleg (optional)",
+  scan: "Beleg scannen",
+  fill: "Aus einem Beleg ausfüllen",
+  fillHint: "Füge ein Foto oder PDF hinzu. Die Angaben werden ausgefüllt, du prüfst sie nur noch. Der Beleg bleibt bei der Ausgabe.",
   replace: "Beleg ersetzen",
   open: "Beleg",
   remove: "Beleg entfernen",

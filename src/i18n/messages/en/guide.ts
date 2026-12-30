@@ -144,7 +144,7 @@ const guide = {
         p3: "Record a payment when someone settles up, and the balances update.",
         p4: "Budget plan tables cover flights, lodging, cars and anything else. Import them from Excel, and turn a row into a real expense once it's paid.",
         p5: "Split a table between everyone, chosen travelers or by percent, enter rows in any currency, and see each traveler's share.",
-        p6: "Attach a receipt photo or PDF to an expense and Packstork fills in the merchant, total, currency, date and category.",
+        p6: "Attach a receipt photo or PDF to an expense and Packstork fills in the merchant, total, currency, date and category. On Money, Scan a receipt starts an expense straight from the photo.",
         p7: "On Settle up, pay straight from PayPal, Bit or PayBox when the other traveler has added them to their profile.",
       },
       documents: {

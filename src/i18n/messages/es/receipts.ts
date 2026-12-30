@@ -3,6 +3,9 @@ import type { Translation } from "@/i18n/translate";
 
 const receipts: Translation<Messages["receipts"]> = {
   label: "Recibo (opcional)",
+  scan: "Escanear un recibo",
+  fill: "Rellenar desde un recibo",
+  fillHint: "Añade una foto o un PDF y los datos se rellenan solos. Solo tienes que revisarlos. El recibo se guarda con el gasto.",
   replace: "Cambiar el recibo",
   open: "Recibo",
   remove: "Quitar el recibo",

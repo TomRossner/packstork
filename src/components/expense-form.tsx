@@ -54,6 +54,8 @@ export function ExpenseForm({
   defaultCategory = "OTHER",
   defaults,
   scanReceipt,
+  canRead = false,
+  receiptFile = null,
   onSaved,
 }: {
   action: Action;
@@ -65,6 +67,10 @@ export function ExpenseForm({
   defaults?: ExpenseFormDefaults;
   /** Offers a receipt upload that fills the form in; leave out for settlements. */
   scanReceipt?: ReceiptScan;
+  /** Whether receipts can be read here, so a new expense can offer it first. */
+  canRead?: boolean;
+  /** A receipt chosen before the form opened. */
+  receiptFile?: File | null;
   onSaved?: () => void;
 }) {
   const t = useT("money");
@@ -73,6 +79,7 @@ export function ExpenseForm({
   const [read, setRead] = useState<Partial<ExpenseFormDefaults>>({});
   const [readCount, setReadCount] = useState(0);
   const [removeReceipt, setRemoveReceipt] = useState(false);
+  const featured = canRead && !defaults;
   const shown = { ...defaults, ...read };
   const tCommon = useT("common");
   const [splitType, setSplitType] = useState(defaults?.splitType ?? "EQUAL");
@@ -117,11 +124,13 @@ export function ExpenseForm({
           ) : null}
           {removeReceipt ? <input type="hidden" name="removeReceipt" value="1" /> : null}
           <DocumentFileField
-            label={defaults?.receipt && !removeReceipt ? tReceipts("replace") : tReceipts("label")}
+            label={defaults?.receipt && !removeReceipt ? tReceipts("replace") : featured ? tReceipts("fill") : tReceipts("label")}
+            featured={featured}
+            startFile={receiptFile}
             reader={{
               read: scanReceipt,
               fields: [],
-              hint: tReceipts("hint"),
+              hint: featured ? tReceipts("fillHint") : tReceipts("hint"),
               nothingFound: tReceipts("nothing"),
               apply: (facts) => {
                 const keys: ("title" | "amount" | "currency" | "date" | "category")[] = ["title", "amount", "currency", "date"];
