@@ -18,10 +18,13 @@ const PARTS = ["plans", "bookings", "todos", "packing", "budget"] as const;
 export async function CopyTripDialog({
   trip,
   compact = false,
+  label,
 }: {
   trip: { id: string; name: string; startDate: Date; endDate: Date };
   /** A small outline button, for lists. */
   compact?: boolean;
+  /** A main button with these words, for a card about going again. */
+  label?: string;
 }) {
   const t = await getT("copy");
   return (
@@ -30,10 +33,10 @@ export async function CopyTripDialog({
       description={t("description", { dates: formatDateRange(trip.startDate, trip.endDate, t.locale) })}
       icon={<CopyPlus />}
       triggerIcon={<CopyPlus />}
-      triggerLabel={compact ? t("useAsTemplate") : <span className="sr-only sm:not-sr-only">{t("trigger")}</span>}
-      triggerVariant="outline"
-      triggerSize="sm"
-      triggerClassName={compact ? "shrink-0" : "glass shrink-0 border-transparent"}
+      triggerLabel={label ?? (compact ? t("useAsTemplate") : <span className="sr-only sm:not-sr-only">{t("trigger")}</span>)}
+      triggerVariant={label ? "default" : "outline"}
+      triggerSize={label ? "default" : "sm"}
+      triggerClassName={label ? "w-full sm:w-fit" : compact ? "shrink-0" : "glass shrink-0 border-transparent"}
     >
       <ActionForm action={copyTrip.bind(null, trip.id)} submitLabel={t("submit")} submitIcon={<CopyPlus />}>
         <Field label={t("name")}>

@@ -237,6 +237,34 @@ const trips = {
     dangerZone: "Delete this trip",
     dangerHint: "This removes the trip and everything in it for every traveler.",
   },
+  ended: {
+    summary: "Your trip in short",
+    did: "What you did",
+    didNothing: "No plans were added to this trip.",
+    allDays: "Show all {count} days",
+    again: "Go again?",
+    againBody: "Copy the trip to new dates and choose what comes along.",
+    copy: "Copy this trip",
+    spent: "Spent",
+    stats: {
+      days: {
+        one: "day",
+        other: "days",
+      },
+      places: {
+        one: "place",
+        other: "places",
+      },
+      flights: {
+        one: "flight",
+        other: "flights",
+      },
+      activities: {
+        one: "activity",
+        other: "activities",
+      },
+    },
+  },
   homeWeather: {
     later: "Forecasts reach about two weeks ahead, so this trip's weather shows up closer to the dates.",
     notLoaded: "No forecast yet. <link>Load it on the weather page</link>.",

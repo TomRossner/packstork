@@ -96,7 +96,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Bearbeite die Reise über ihr Banner und wähle die Jahreszeit des Banners oder lass sie den Daten und Orten der Reise folgen. Admins können die Reise dort auch löschen.",
         p2: "Verschiebst du das Startdatum, bietet Packstork an, Pläne, Unterkünfte und Ziele mitzuverschieben. Flüge behalten ihre Daten.",
         p3: "Offene Einladungen erscheinen auf deiner Reisen-Seite, bis du sie annimmst oder ablehnst.",
-        p4: "Während der Reise öffnet die Reise-Startseite mit Heute: was als Nächstes kommt mit Countdown, die Unterkunft für heute Nacht, das Wetter und dein nächster Flug. Darüber sind Schnelltasten: Beleg scannen, Ausgabe hinzufügen, Tickets und Dokumente öffnen oder Storbert fragen.",
+        p4: "Während der Reise öffnet die Reise-Startseite mit Heute: was als Nächstes kommt mit Countdown, die Unterkunft für heute Nacht, das Wetter und dein nächster Flug. Darüber sind Schnelltasten: Beleg scannen, Ausgabe hinzufügen, Tickets und Dokumente öffnen oder Storbert fragen. Ist die Reise vorbei, ändert sich die Reise-Startseite: wer wem noch etwas schuldet, die Reise in Zahlen, was ihr an jedem Tag gemacht habt und eine Taste, um sie fürs nächste Mal zu kopieren.",
         p5: "Kopiere die Reise über ihr Banner, um sie zu neuen Daten noch einmal zu planen, und wähle, welche Orte, Pläne, Buchungen und Listen mitkommen. Kopierte Buchungen stehen auf „Noch nicht gebucht“, bis du auf „Gebucht“ tippst.",
         p6: "Teilen bietet einen Link nur zum Ansehen für die Familie: Route, Flüge, Unterkünfte und die Pläne jedes Tages, ohne Geld und Dokumente.",
       },

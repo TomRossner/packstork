@@ -18,12 +18,15 @@ const tile =
 /** The trip home's first row while the trip is on: what people need in a shop or at a station, one tap away. */
 export function QuickActions({
   tripId,
-  storbert,
+  storbert = false,
+  moneyOnly = false,
   ...expense
 }: {
   tripId: string;
   /** Whether Storbert can answer here. */
-  storbert: boolean;
+  storbert?: boolean;
+  /** Just the two for expenses, for a trip that is over but not settled. */
+  moneyOnly?: boolean;
 } & Pick<EntryProps, "currency" | "members" | "action" | "scanReceipt" | "canRead">) {
   const t = useT("trips");
   const tMoney = useT("money");
@@ -53,7 +56,7 @@ export function QuickActions({
                   <span className="min-w-0 [overflow-wrap:anywhere]">{tReceipts("scan")}</span>
                 </button>
               ) : null}
-              <button type="button" className={tile} onClick={add}>
+              <button type="button" className={cn(tile, moneyOnly && !scan && "max-lg:col-span-2")} onClick={add}>
                 <IconTile tone="tone-emerald" size="sm">
                   <Plus />
                 </IconTile>
@@ -62,12 +65,14 @@ export function QuickActions({
             </>
           )}
         </ExpenseEntry>
+        {moneyOnly ? null : (
         <Link href={`/trips/${tripId}/documents`} className={cn(tile, odd && !storbert && "max-lg:col-span-2")}>
           <IconTile tone="tone-sky" size="sm">
             <TicketFill />
           </IconTile>
           <span className="min-w-0 [overflow-wrap:anywhere]">{t("quick.documents")}</span>
         </Link>
+        )}
         {storbert ? (
           <Link href={`/trips/${tripId}/assistant`} className={cn(tile, odd && "max-lg:col-span-2")}>
             <StorbertIcon className="size-9 shrink-0 rounded-xl" />

@@ -27,7 +27,7 @@ import { MONEY_TAB_COOKIE } from "@/lib/constants";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
 import { storedSplit } from "@/lib/budget-split";
 import { convertToBase } from "@/lib/fx";
-import { netBalances } from "@/lib/money";
+import { netBalances, spendingTotals } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { cn, formatMoney, roundMoney } from "@/lib/utils";
@@ -101,17 +101,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
       shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
     })),
   );
-  const groupTotal = roundMoney(spending.reduce((total, expense) => total + Number(expense.amountInBase), 0));
-  const yourShare = roundMoney(
-    spending.reduce(
-      (total, expense) =>
-        total +
-        expense.shares
-          .filter((share) => share.userId === user.id)
-          .reduce((sum, share) => sum + Number(share.amount) * Number(expense.fxRate), 0),
-      0,
-    ),
-  );
+  const { group: groupTotal, yours: yourShare } = spendingTotals(spending, user.id);
   const viewerName = (person: { id: string; name: string }) =>
     person.id === user.id ? tCommon("you") : firstName(person.name);
   const searchEntries = ledger.map((expense) => {

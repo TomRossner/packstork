@@ -1,34 +1,29 @@
 import Link from "next/link";
-import { ArrowRight, BellRing, Plus, UserPlus } from "lucide-react";
-import { ChecklistFill, LuggageFill, PartlyCloudyFill, PeopleFill, PinFill, UpcomingFill, VoteFill, WalletFill } from "@/components/icons/filled";
-import { ActionForm } from "@/components/action-form";
+import { BellRing, Plus } from "lucide-react";
+import { ChecklistFill, LuggageFill, PartlyCloudyFill, PinFill, UpcomingFill, VoteFill, WalletFill } from "@/components/icons/filled";
 import { BookingStartCard } from "@/components/booking-start-card";
+import { EndedTrip } from "@/components/ended-trip";
+import { HomeCard } from "@/components/home-card";
+import { TravelersCard } from "@/components/travelers-card";
 import { DestinationRow } from "@/components/destination-card";
-import { Field } from "@/components/fields";
-import { FormDialog } from "@/components/form-dialog";
 import { FlightDayCard } from "@/components/flight-day-card";
 import { IconTile } from "@/components/icon-tile";
 import { KindIcon } from "@/components/kind-icon";
-import { MemberMenu } from "@/components/member-menu";
 import { MemberTag } from "@/components/member-tag";
 import { Money } from "@/components/money-view";
 import { LetVotersJoin } from "@/components/plan-share";
 import { ProgressRing } from "@/components/progress-ring";
 import { QuickActions } from "@/components/quick-actions";
-import { ShareJoinLinkButton } from "@/components/share-trip";
 import { TodayCard } from "@/components/today-card";
 import { WeatherArt } from "@/components/weather-art";
 import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { getT } from "@/i18n/server";
 import { PLAN_COLORS } from "@/lib/constants";
 import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
 import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDayRange, formatDateShort, formatTime } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
-import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
@@ -37,52 +32,11 @@ import { loadTaskViews } from "@/lib/task-views";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
 import { transportName } from "@/lib/transport";
-import { createInvite, makeAdmin, removeMember } from "@/lib/actions/trips";
 import { createExpense, scanReceipt } from "@/lib/actions/expenses";
 import { deleteDestination } from "@/lib/actions/destinations";
 import { cn } from "@/lib/utils";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** A dashboard card: an icon, a title, an optional "see all" link, then its content. */
-function HomeCard({
-  icon,
-  tone,
-  title,
-  href,
-  linkLabel,
-  className,
-  children,
-}: {
-  icon: React.ReactNode;
-  tone: string;
-  title: string;
-  href?: string;
-  linkLabel?: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className={cn("flex min-w-0 flex-col gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05]", className)}>
-      <div className="flex items-center gap-3">
-        <IconTile tone={tone} size="sm">
-          {icon}
-        </IconTile>
-        <h2 className="min-w-0 flex-1 font-heading text-base font-semibold tracking-tight">{title}</h2>
-        {href && linkLabel ? (
-          <Link
-            href={href}
-            className="group/link inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-          >
-            {linkLabel}
-            <ArrowRight className="size-3.5 transition-transform group-hover/link:translate-x-0.5 rtl:rotate-180 rtl:group-hover/link:-translate-x-0.5" />
-          </Link>
-        ) : null}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 export default async function TripOverviewPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
@@ -94,6 +48,9 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   // Plans are stored as wall-clock times, so "today" is compared by calendar day.
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const isAdmin = membership.role === "ADMIN";
+
+  // Over: the planning gives way to settling up and looking back.
+  if (timing.state === "past") return <EndedTrip trip={trip} userId={membership.userId} isAdmin={isAdmin} />;
 
   const [members, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings] =
     await Promise.all([
@@ -282,7 +239,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       {askVoters ? votesCard : null}
       {documentReaderConfigured() ? (
         <BookingStartCard
-          show={!hasBookings && timing.state !== "past"}
+          show={!hasBookings}
           tripId={tripId}
           currency={trip.baseCurrency}
           people={members.map(({ userId, user }) => ({ id: userId, label: <MemberTag userId={userId} name={user.name} imageKey={user.imageKey} /> }))}
@@ -487,55 +444,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         )}
       </HomeCard>
 
-      <HomeCard icon={<PeopleFill />} tone="tone-orange" title={t("overview.travelers")} className="lg:col-span-3">
-        <ul className="grid gap-2">
-          {members.map((member) => (
-            <li key={member.id} className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-2.5 ps-3 text-sm">
-              <span className="flex min-w-0 items-center gap-2">
-                <MemberTag userId={member.userId} name={member.user.name} imageKey={member.user.imageKey} className="shrink-0" />
-              </span>
-              <span className="flex shrink-0 items-center gap-1.5">
-                {member.role === "ADMIN" ? <Badge variant="secondary">{t("roles.admin")}</Badge> : null}
-                {isAdmin && member.role !== "ADMIN" ? (
-                  <MemberMenu
-                    name={member.user.name ?? member.user.email}
-                    makeAdmin={makeAdmin.bind(null, tripId, member.userId)}
-                    remove={removeMember.bind(null, tripId, member.userId)}
-                  />
-                ) : null}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-auto grid gap-2 sm:grid-cols-2">
-          <ShareJoinLinkButton name={trip.name} url={tripJoinUrl(trip.joinToken)} label={t("overview.shareJoinLink")} />
-          {isAdmin ? (
-            <FormDialog
-              title={t("overview.inviteTitle")}
-              description={t("overview.inviteDescription")}
-              triggerLabel={t("overview.inviteTrigger")}
-              icon={<UserPlus />}
-              triggerVariant="outline"
-              triggerClassName="w-full"
-            >
-              <ActionForm action={createInvite.bind(null, tripId)} submitLabel={t("overview.inviteSubmit")} submitIcon={<UserPlus />}>
-                <Field label={t("overview.theirEmail")}>
-                  <Input name="email" type="email" placeholder={t("overview.emailPlaceholder")} dir="ltr" required />
-                </Field>
-              </ActionForm>
-            </FormDialog>
-          ) : null}
-        </div>
-        {isAdmin && invites.length > 0 ? (
-          <div className="grid gap-1 text-xs text-muted-foreground">
-            {invites.map((invite) => (
-              <p key={invite.id} className="break-all">
-                {t("overview.pendingInvite", { email: invite.email, link: `/invite/${invite.token}` })}
-              </p>
-            ))}
-          </div>
-        ) : null}
-      </HomeCard>
+      <TravelersCard tripId={tripId} trip={trip} members={members} invites={invites} isAdmin={isAdmin} className="lg:col-span-3" />
 
       <HomeCard icon={<PinFill />} tone="tone-teal" title={t("home.route")} className="lg:col-span-3">
         {destinations.length === 0 ? (

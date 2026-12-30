@@ -240,6 +240,34 @@ const trips: Translation<Messages["trips"]> = {
     dangerZone: "Diese Reise löschen",
     dangerHint: "Damit wird die Reise mit allem Inhalt für alle Reisenden entfernt.",
   },
+  ended: {
+    summary: "Deine Reise in Kürze",
+    did: "Was ihr gemacht habt",
+    didNothing: "An den Tagen dieser Reise war nichts eingetragen.",
+    allDays: "Alle {count} Tage anzeigen",
+    again: "Noch einmal?",
+    againBody: "Kopiere die Reise auf neue Daten und wähle, was mitkommt.",
+    copy: "Reise kopieren",
+    spent: "Ausgegeben",
+    stats: {
+      days: {
+        one: "Tag",
+        other: "Tage",
+      },
+      places: {
+        one: "Ort",
+        other: "Orte",
+      },
+      flights: {
+        one: "Flug",
+        other: "Flüge",
+      },
+      activities: {
+        one: "Aktivität",
+        other: "Aktivitäten",
+      },
+    },
+  },
   homeWeather: {
     later: "Vorhersagen reichen etwa zwei Wochen voraus, das Wetter dieser Reise erscheint also näher am Termin.",
     notLoaded: "Noch keine Vorhersage. <link>Auf der Wetterseite laden</link>.",

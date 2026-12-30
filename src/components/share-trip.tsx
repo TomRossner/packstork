@@ -29,7 +29,8 @@ export function ShareTrip({ tripId, name, url, family }: { tripId: string; name:
     <>
       <Button type="button" variant="outline" size="sm" className="glass shrink-0 border-transparent" onClick={() => setOpen(true)}>
         <Share2 />
-        {t("header.share")}
+        {/* The narrowest phones need the room for the flags. */}
+        <span className="max-[359px]:sr-only">{t("header.share")}</span>
       </Button>
       <ShareTripDialog open={open} onOpenChange={setOpen} name={name} url={url} family={family} />
     </>

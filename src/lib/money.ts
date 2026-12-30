@@ -76,6 +76,21 @@ export function buildShares(
   return { shares } as const;
 }
 
+/** What was spent on the trip in its own currency, by everyone and as one traveler's part. Payments between travelers aren't spending. */
+export function spendingTotals(
+  expenses: { category: string; amountInBase: unknown; fxRate: unknown; shares: { userId: string; amount: unknown }[] }[],
+  userId: string,
+) {
+  let group = 0;
+  let yours = 0;
+  for (const expense of expenses) {
+    if (expense.category === "SETTLEMENT") continue;
+    group += Number(expense.amountInBase);
+    for (const share of expense.shares) if (share.userId === userId) yours += Number(share.amount) * Number(expense.fxRate);
+  }
+  return { group: roundMoney(group), yours: roundMoney(yours) };
+}
+
 export type BalanceRow = {
   userId: string;
   net: number;
