@@ -14,6 +14,7 @@ import { MemberTag } from "@/components/member-tag";
 import { Money } from "@/components/money-view";
 import { LetVotersJoin } from "@/components/plan-share";
 import { ProgressRing } from "@/components/progress-ring";
+import { QuickActions } from "@/components/quick-actions";
 import { ShareJoinLinkButton } from "@/components/share-trip";
 import { TodayCard } from "@/components/today-card";
 import { WeatherArt } from "@/components/weather-art";
@@ -29,6 +30,7 @@ import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDay
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
+import { plannerConfigured } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
 import { ACTIVITY_COLORS, isActivityTag } from "@/lib/tag-meta";
 import { loadTaskViews } from "@/lib/task-views";
@@ -36,6 +38,7 @@ import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
 import { transportName } from "@/lib/transport";
 import { createInvite, makeAdmin, removeMember } from "@/lib/actions/trips";
+import { createExpense, scanReceipt } from "@/lib/actions/expenses";
 import { deleteDestination } from "@/lib/actions/destinations";
 import { cn } from "@/lib/utils";
 
@@ -263,6 +266,17 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
+      {timing.state === "now" ? (
+        <QuickActions
+          tripId={tripId}
+          currency={trip.baseCurrency}
+          members={members.map(({ userId, user }) => ({ id: userId, name: user.name.trim().split(/\s+/)[0] || user.name, imageKey: user.imageKey }))}
+          action={createExpense.bind(null, tripId, "ACTUAL")}
+          scanReceipt={scanReceipt.bind(null, tripId)}
+          canRead={documentReaderConfigured()}
+          storbert={plannerConfigured()}
+        />
+      ) : null}
       <FlightDayCard tripId={tripId} userId={membership.userId} members={members.map((member) => ({ id: member.userId, name: member.user.name }))} />
       {timing.state === "now" ? (
         <TodayCard tripId={tripId} userId={membership.userId} day={timing.day} totalDays={timing.totalDays} />

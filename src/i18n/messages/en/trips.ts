@@ -207,6 +207,12 @@ const trips = {
     untitled: "Your next adventure",
     pickDates: "Pick dates to see the season",
   },
+  quick: {
+    title: "Quick actions",
+    documents: "Tickets and documents",
+    added: "Expense added.",
+    seeMoney: "See it in Money",
+  },
   home: {
     nextUp: "Next up",
     nextUpEmpty: "Nothing planned yet. Add flights, dinners and meetups to see them here.",

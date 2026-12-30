@@ -36,7 +36,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 - **Map.** Search places with Google Maps and see them on the trip map.
 - **Schedule.** Lay the days out as a timeline or a board, with all-day and repeating plans.
-- **Today.** During the trip, see what's next, tonight's stay, the weather and the next flight.
+- **Today.** During the trip, see what's next, tonight's stay, the weather and the next flight, with quick buttons to scan a receipt, add an expense, open tickets or ask Storbert.
 - **Weather.** Get a daily forecast for each destination from [Open-Meteo](https://open-meteo.com/), or typical weather for dates further out.
 - **Calendar feed.** Subscribe to your trips from Google Calendar, Apple Calendar or Outlook with a private link.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { HandCoins, Plus, ReceiptText, ScanLine } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { accept } from "@/components/document-file-field";
 import { ExpenseForm, type ReceiptScan } from "@/components/expense-form";
 import { FormDialog } from "@/components/form-dialog";
@@ -16,16 +16,7 @@ type Action = (
   formData: FormData,
 ) => Promise<{ error?: string; ok?: boolean } | null | undefined>;
 
-export function ExpenseFormToggle({
-  label,
-  description,
-  action,
-  members,
-  currency,
-  submitLabel,
-  scanReceipt,
-  canRead = false,
-}: {
+type ExpenseEntryProps = {
   label: string;
   description: string;
   action: Action;
@@ -35,41 +26,50 @@ export function ExpenseFormToggle({
   scanReceipt?: ReceiptScan;
   /** Whether receipts can be read here: adds a button that starts from one. */
   canRead?: boolean;
-}) {
-  const t = useT("receipts");
+  onSaved?: () => void;
+};
+
+/**
+ * The expense form in a dialog, behind buttons of the caller's own. `add` opens it empty; `scan` picks a receipt
+ * first and has it read, and is null where receipts can't be read.
+ */
+export function ExpenseEntry({
+  label,
+  description,
+  action,
+  members,
+  currency,
+  submitLabel,
+  scanReceipt,
+  canRead = false,
+  onSaved,
+  children,
+}: ExpenseEntryProps & { children: (open: { add: () => void; scan: (() => void) | null }) => React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [receipt, setReceipt] = useState<File | null>(null);
-  const picker = useRef<HTMLInputElement>(null);
+  const [picker, setPicker] = useState<HTMLInputElement | null>(null);
   const start = (file: File | null) => {
     setReceipt(file);
     setOpen(true);
   };
+  const scans = canRead && Boolean(scanReceipt);
   return (
     <>
-      <Button type="button" variant="cta" className="w-full max-[359px]:px-3 max-[359px]:text-sm sm:w-fit" onClick={() => start(null)}>
-        <Plus />
-        {label}
-      </Button>
-      {canRead && scanReceipt ? (
-        <>
-          <input
-            ref={picker}
-            type="file"
-            accept={accept}
-            hidden
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              // Cleared, so the same receipt can be chosen again.
-              event.currentTarget.value = "";
-              if (file) start(file);
-            }}
-          />
-          <Button type="button" variant="outline" className="w-full sm:w-fit" onClick={() => picker.current?.click()}>
-            <ScanLine />
-            {t("scan")}
-          </Button>
-        </>
+      {scans ? (
+        <input
+          ref={setPicker}
+          type="file"
+          accept={accept}
+          hidden
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            // Cleared, so the same receipt can be chosen again.
+            event.currentTarget.value = "";
+            if (file) start(file);
+          }}
+        />
       ) : null}
+      {children({ add: () => start(null), scan: scans ? () => picker?.click() : null })}
       <FormDialog title={label} description={description} icon={<ReceiptText />} open={open} onOpenChange={setOpen} wide>
         <ExpenseForm
           action={action}
@@ -79,9 +79,32 @@ export function ExpenseFormToggle({
           scanReceipt={scanReceipt}
           canRead={canRead}
           receiptFile={receipt}
+          onSaved={onSaved}
         />
       </FormDialog>
     </>
+  );
+}
+
+export function ExpenseFormToggle(props: ExpenseEntryProps) {
+  const t = useT("receipts");
+  return (
+    <ExpenseEntry {...props}>
+      {({ add, scan }) => (
+        <>
+          <Button type="button" variant="cta" className="w-full max-[359px]:px-3 max-[359px]:text-sm sm:w-fit" onClick={add}>
+            <Plus />
+            {props.label}
+          </Button>
+          {scan ? (
+            <Button type="button" variant="outline" className="w-full sm:w-fit" onClick={scan}>
+              <ScanLine />
+              {t("scan")}
+            </Button>
+          ) : null}
+        </>
+      )}
+    </ExpenseEntry>
   );
 }
 

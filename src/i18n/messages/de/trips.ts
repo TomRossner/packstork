@@ -210,6 +210,12 @@ const trips: Translation<Messages["trips"]> = {
     untitled: "Dein nächstes Abenteuer",
     pickDates: "Wähle Daten, um die Jahreszeit zu sehen",
   },
+  quick: {
+    title: "Schnellzugriff",
+    documents: "Tickets und Dokumente",
+    added: "Ausgabe hinzugefügt.",
+    seeMoney: "Unter Geld ansehen",
+  },
   home: {
     nextUp: "Als Nächstes",
     nextUpEmpty: "Noch nichts geplant. Füge Flüge, Essen und Treffen hinzu, um sie hier zu sehen.",

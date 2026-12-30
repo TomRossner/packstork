@@ -213,6 +213,12 @@ const trips: Translation<Messages["trips"]> = {
     untitled: "ההרפתקה הבאה שלך",
     pickDates: "בחרו תאריכים כדי לראות את העונה",
   },
+  quick: {
+    title: "פעולות מהירות",
+    documents: "כרטיסים ומסמכים",
+    added: "ההוצאה נוספה.",
+    seeMoney: "לצפייה בעמוד הכסף",
+  },
   home: {
     nextUp: "הבא בתור",
     nextUpEmpty: "עדיין אין תוכניות. הוסיפו טיסות, ארוחות ומפגשים כדי לראות אותם כאן.",
