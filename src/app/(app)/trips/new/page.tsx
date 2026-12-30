@@ -1,19 +1,17 @@
 import { Globe2, NotebookPen, Sparkles, Wallet } from "lucide-react";
 import { PlaneTakeoff } from "@/components/icons/planes";
-import { ActionForm } from "@/components/action-form";
-import { CountriesPicker } from "@/components/countries-picker";
-import { CurrencySelect, Field } from "@/components/fields";
+import { Field } from "@/components/fields";
+import { MemberTag } from "@/components/member-tag";
+import { NewTripCountries, NewTripCurrency, NewTripDates, NewTripForm, NewTripName } from "@/components/new-trip-form";
 import { PageHeader } from "@/components/page-header";
 import { SeasonPreview } from "@/components/season-preview";
-import { TripDatesFields } from "@/components/trip-dates-fields";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
-import { createTrip } from "@/lib/actions/trips";
 import { CopyTripDialog } from "@/components/copy-trip-dialog";
 import { NewTripCarousel } from "@/components/new-trip-carousel";
 import { PlanBrief } from "@/components/plan-brief";
 import { formatDateRange } from "@/lib/dates";
+import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 
@@ -60,6 +58,7 @@ export default async function NewTripPage() {
   const tCopy = await getT("copy");
   const tPlanner = await getT("planner");
   const user = await requireUser();
+  const me = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, imageKey: true } });
   // Any trip can be the starting point for a new one: its places, plans, to-dos and lists at new dates.
   const earlier = await prisma.trip.findMany({
     where: { members: { some: { userId: user.id, status: "ACCEPTED" } } },
@@ -79,28 +78,27 @@ export default async function NewTripPage() {
           </div>
         }
         manual={
-          <ActionForm
-            action={createTrip}
+          <NewTripForm
+            canRead={documentReaderConfigured()}
+            person={{ id: user.id, label: <MemberTag userId={user.id} name={me.name} imageKey={me.imageKey} /> }}
             submitLabel={t("newTrip.create")}
             submitIcon={<PlaneTakeoff />}
-            submitVariant="cta"
-            className="grid gap-4"
           >
             <SeasonPreview />
             <FormSection id="trip-basics" step={1} icon={Sparkles} title={t("newTrip.basics")} hint={t("newTrip.basicsHint")}>
               <Field label={t("newTrip.tripName")}>
-                <Input name="name" placeholder={t("newTrip.namePlaceholder")} minLength={2} autoComplete="off" required />
+                <NewTripName placeholder={t("newTrip.namePlaceholder")} />
               </Field>
-              <TripDatesFields />
+              <NewTripDates />
             </FormSection>
 
             <FormSection id="trip-countries" step={2} icon={Globe2} title={t("newTrip.where")} hint={t("newTrip.whereHint")}>
-              <CountriesPicker />
+              <NewTripCountries />
             </FormSection>
 
             <FormSection id="trip-money" step={3} icon={Wallet} title={t("newTrip.money")} hint={t("newTrip.moneyHint")}>
               <Field label={t("newTrip.baseCurrency")}>
-                <CurrencySelect name="baseCurrency" withSymbols />
+                <NewTripCurrency />
               </Field>
             </FormSection>
 
@@ -123,7 +121,7 @@ export default async function NewTripPage() {
                 <Textarea name="coverNote" rows={3} aria-labelledby="trip-note" placeholder={t("newTrip.notePlaceholder")} />
               </div>
             </details>
-          </ActionForm>
+          </NewTripForm>
         }
       />
 

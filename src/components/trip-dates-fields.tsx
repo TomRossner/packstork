@@ -15,7 +15,15 @@ function daysBetween(start: string, end: string) {
 }
 
 /** The trip's period in one range picker, with the trip's length under it. Submits startDate / endDate. */
-export function TripDatesFields({ defaultStart = "", defaultEnd = "" }: { defaultStart?: string; defaultEnd?: string }) {
+export function TripDatesFields({
+  defaultStart = "",
+  defaultEnd = "",
+  onChange,
+}: {
+  defaultStart?: string;
+  defaultEnd?: string;
+  onChange?: (range: { start: string; end: string }) => void;
+}) {
   const t = useT("trips");
   const tCommon = useT("common");
   const [range, setRange] = useState({ start: defaultStart, end: defaultEnd });
@@ -24,7 +32,10 @@ export function TripDatesFields({ defaultStart = "", defaultEnd = "" }: { defaul
 
   return (
     <div className="grid gap-2">
-      <DateRangePicker startName="startDate" endName="endDate" required value={range} onChange={setRange} />
+      <DateRangePicker startName="startDate" endName="endDate" required value={range} onChange={(next) => {
+          setRange(next);
+          onChange?.(next);
+        }} />
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
         <CalendarDays className="size-3.5 shrink-0" />
         {nights === null

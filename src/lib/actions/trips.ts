@@ -5,11 +5,15 @@ import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { readTripCountries } from "@/lib/account-details";
+import { createPlan } from "@/lib/actions/schedule";
+import { MAX_TRIP_BOOKINGS } from "@/lib/booking-import";
 import { CURRENCIES } from "@/lib/constants";
 import { parseDate } from "@/lib/dates";
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { isSeason } from "@/lib/season";
+import { reportError } from "@/lib/errors";
+import { z } from "zod";
 import { claimPendingInvites } from "@/lib/invites";
 import { notifyTrip } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
@@ -18,6 +22,28 @@ import { tripFileKeys } from "@/lib/trip-files";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+const TripBookings = z.array(z.array(z.tuple([z.string().max(40), z.string().max(5000)])).max(60)).max(MAX_TRIP_BOOKINGS);
+
+/** The booking forms sent along with a new trip, as the plan form sends them. Null when they can't be read. */
+function readTripBookings(formData: FormData) {
+  const sent = String(formData.get("bookings") ?? "");
+  if (!sent) return [];
+  let list: unknown;
+  try {
+    list = JSON.parse(sent);
+  } catch {
+    return null;
+  }
+  const parsed = TripBookings.safeParse(list);
+  if (!parsed.success) return null;
+  const forms = parsed.data.map((entries) => {
+    const form = new FormData();
+    for (const [name, value] of entries) form.append(name, value);
+    return form;
+  });
+  return forms.every((form) => ["FLIGHT", "STAY", "TRANSIT"].includes(String(form.get("kind")))) ? forms : null;
+}
 
 export async function createTrip(_: unknown, formData: FormData) {
   const t = await getT("trips");
@@ -36,6 +62,9 @@ export async function createTrip(_: unknown, formData: FormData) {
     return { error: t("errors.currency") };
   }
 
+  const bookings = readTripBookings(formData);
+  if (!bookings) return { error: t("errors.bookings") };
+
   const trip = await prisma.trip.create({
     data: {
       name,
@@ -51,6 +80,18 @@ export async function createTrip(_: unknown, formData: FormData) {
       },
     },
   });
+
+  // The trip comes with its bookings or not at all, so trying again after a mistake can't make a second one.
+  for (const booking of bookings) {
+    const result: { ok?: boolean; error?: string } = await createPlan(trip.id, null, booking).catch((error) => {
+      reportError("trip-bookings", error, "Booking for a new trip failed");
+      return { error: t("errors.bookings") };
+    });
+    if (!result.error) continue;
+    await prisma.trip.delete({ where: { id: trip.id } });
+    const item = ["flightNumber", "name", "operator", "placeName"].map((field) => String(booking.get(field) ?? "").trim()).find(Boolean) ?? "";
+    return { error: item ? t("errors.booking", { item, error: result.error }) : result.error };
+  }
 
   recordEvent("tripCreated", { userId: user.id, tripId: trip.id }, { how: "manual" });
   redirect(`/trips/${trip.id}`);

@@ -170,6 +170,8 @@ const trips: Translation<Messages["trips"]> = {
     retry: "Kamera erneut versuchen",
   },
   errors: {
+    booking: "{item} konnte nicht gespeichert werden, deshalb wurde die Reise nicht erstellt. {error}",
+    bookings: "Die Buchungen konnten nicht gespeichert werden, deshalb wurde die Reise nicht erstellt. Versuch es noch einmal.",
     name: "Gib der Reise einen Namen.",
     dates: "Wähle Start- und Enddatum.",
     endBeforeStart: "Das Enddatum muss am oder nach dem Startdatum liegen.",

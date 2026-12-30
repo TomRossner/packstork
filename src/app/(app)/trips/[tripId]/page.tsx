@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BellRing, Plus, UserPlus } from "lucide-react";
 import { ChecklistFill, LuggageFill, PartlyCloudyFill, PeopleFill, PinFill, UpcomingFill, VoteFill, WalletFill } from "@/components/icons/filled";
 import { ActionForm } from "@/components/action-form";
+import { BookingStartCard } from "@/components/booking-start-card";
 import { DestinationRow } from "@/components/destination-card";
 import { Field } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
@@ -25,6 +26,7 @@ import { getT } from "@/i18n/server";
 import { PLAN_COLORS } from "@/lib/constants";
 import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
 import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDayRange, formatDateShort, formatTime } from "@/lib/dates";
+import { documentReaderConfigured } from "@/lib/document-reader";
 import { tripJoinUrl } from "@/lib/join-url";
 import { netBalances } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
@@ -90,7 +92,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const isAdmin = membership.role === "ADMIN";
 
-  const [members, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan] =
+  const [members, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings] =
     await Promise.all([
       acceptedMembers(tripId),
       prisma.tripInvite.findMany({ where: { tripId, status: "PENDING" }, orderBy: { createdAt: "desc" } }),
@@ -151,6 +153,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           votes: { where: { OR: [{ userId: null }, { userId: { not: membership.userId } }] }, orderBy: { createdAt: "asc" }, select: { name: true } },
         },
       }),
+      Promise.all([prisma.flight.findFirst({ where: { tripId }, select: { id: true } }), prisma.stay.findFirst({ where: { tripId }, select: { id: true } })]).then((some) => some.some(Boolean)),
     ]);
 
   // The next few things on the calendar, whatever kind they are.
@@ -265,6 +268,16 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         <TodayCard tripId={tripId} userId={membership.userId} day={timing.day} totalDays={timing.totalDays} />
       ) : null}
       {askVoters ? votesCard : null}
+      {documentReaderConfigured() ? (
+        <BookingStartCard
+          show={!hasBookings && timing.state !== "past"}
+          tripId={tripId}
+          currency={trip.baseCurrency}
+          people={members.map(({ userId, user }) => ({ id: userId, label: <MemberTag userId={userId} name={user.name} imageKey={user.imageKey} /> }))}
+          destinations={destinations.map(({ id, name }) => ({ id, name }))}
+          flightLookup={Boolean(process.env.AERODATABOX_API_KEY)}
+        />
+      ) : null}
       <HomeCard
         icon={<UpcomingFill />}
         tone="tone-sky"

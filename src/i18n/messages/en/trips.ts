@@ -167,6 +167,8 @@ const trips = {
     retry: "Try the camera again",
   },
   errors: {
+    booking: "{item} couldn't be saved, so the trip wasn't created. {error}",
+    bookings: "The bookings couldn't be saved, so the trip wasn't created. Try again.",
     name: "Give the trip a name.",
     dates: "Choose start and end dates.",
     endBeforeStart: "The end date must be on or after the start date.",

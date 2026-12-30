@@ -810,16 +810,18 @@ export function StayFields({
       <Field label={t("form.address")}>
         <Input name="address" defaultValue={address} />
       </Field>
-      <Field label={t("form.destination")}>
-        <Select name="destinationId" defaultValue={destinationId}>
-          <option value="">{t("form.none")}</option>
-          {destinations.map((destination) => (
-            <option key={destination.id} value={destination.id}>
-              {isolateName(destination.name)}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      {destinations.length > 0 ? (
+        <Field label={t("form.destination")}>
+          <Select name="destinationId" defaultValue={destinationId}>
+            <option value="">{t("form.none")}</option>
+            {destinations.map((destination) => (
+              <option key={destination.id} value={destination.id}>
+                {isolateName(destination.name)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
       <StayDatesFields
         checkInLabel={t("page.checkIn")}
         checkOutLabel={t("page.checkOut")}

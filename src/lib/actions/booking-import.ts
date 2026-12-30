@@ -1,8 +1,9 @@
 "use server";
 
 import { getT } from "@/i18n/server";
+import { airportInfo } from "@/lib/airports";
 import { takeAiRead } from "@/lib/allowances";
-import { cleanBookings, matchBookings, MAX_PASTE, travelersOn, type BookingMatch, type ImportKind, type SavedBooking } from "@/lib/booking-import";
+import { cleanBookings, matchBookings, MAX_PASTE, travelersOn, type BookingMatch, type ImportedBooking, type TripBooking, type SavedBooking } from "@/lib/booking-import";
 import { readBookingFacts } from "@/lib/booking-reader";
 import { CURRENCIES } from "@/lib/constants";
 import { formatDate } from "@/lib/dates";
@@ -10,13 +11,10 @@ import { documentReaderConfigured } from "@/lib/document-reader";
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { transportName } from "@/lib/transport";
-import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { acceptedMembers, requireTrip, requireUser } from "@/lib/trip-access";
 import { checkUpload, uploadErrorText } from "@/lib/uploads";
 
-export type FoundBooking = {
-  kind: ImportKind;
-  /** The plan form's fields, by name. */
-  fields: Record<string, string>;
+export type FoundBooking = TripBooking & {
   /** Trip members named on it, or null when none could be told. */
   travelerIds: string[] | null;
   destinationId: string;
@@ -25,27 +23,50 @@ export type FoundBooking = {
   outside: boolean;
 };
 
-/** Reads a confirmation, sent as a file or pasted text, into bookings to check. Nothing is saved, the file included. */
-export async function readBookings(tripId: string, formData: FormData): Promise<{ error: string } | { bookings: FoundBooking[] }> {
-  const { user, trip } = await requireTrip(tripId);
+/** What a confirmation says, sent as a file or pasted text. Nothing is saved, the file included. */
+async function readConfirmation(userId: string, formData: FormData, days: Parameters<typeof readBookingFacts>[2]): Promise<{ error: string } | { bookings: ImportedBooking[] }> {
   const t = await getT("bookingImport");
   const checked = checkUpload(formData.get("file"), { allowPdf: true });
   if (checked.status === "invalid") return { error: await uploadErrorText(checked.error) };
   const pasted = String(formData.get("text") ?? "").trim().slice(0, MAX_PASTE);
   if (checked.status === "empty" && !pasted) return { error: t("errors.empty") };
   if (!documentReaderConfigured()) return { error: t("errors.failed") };
-  if (!takeAiRead(user.id)) {
-    recordEvent("fileRead", { userId: user.id }, { kind: "booking", outcome: "limit" });
+  if (!takeAiRead(userId)) {
+    recordEvent("fileRead", { userId }, { kind: "booking", outcome: "limit" });
     return { error: (await getT("common"))("aiLimit") };
   }
 
   const source = checked.status === "ok" ? { bytes: new Uint8Array(await checked.file.arrayBuffer()), mediaType: checked.file.type } : { text: pasted };
-  const days = { start: formatDate(trip.startDate), end: formatDate(trip.endDate) };
   const read = await readBookingFacts(source, t.locale, days);
-  recordEvent("fileRead", { userId: user.id }, { kind: "booking", outcome: read ? "read" : "failed" });
+  recordEvent("fileRead", { userId }, { kind: "booking", outcome: read ? "read" : "failed" });
   if (!read) return { error: t("errors.failed") };
   const bookings = cleanBookings(read, CURRENCIES);
-  if (bookings.length === 0) return { error: t("errors.nothing") };
+  return bookings.length === 0 ? { error: t("errors.nothing") } : { bookings };
+}
+
+/** Where a booking is, with a flight's airports looked up: they're surer than what the AI made of them. */
+function whereabouts({ kind, fields, place, country }: ImportedBooking) {
+  const airport = (code: string) => (kind === "FLIGHT" && code ? (airportInfo(code)?.country ?? "") : "");
+  return { place, country: airport(fields.toAirport) || country, fromCountry: airport(fields.fromAirport) };
+}
+
+/** Reads a confirmation before there's a trip, to start one from it. */
+export async function readFirstBookings(formData: FormData): Promise<{ error: string } | { bookings: FoundBooking[] }> {
+  const user = await requireUser();
+  const read = await readConfirmation(user.id, formData, { today: formatDate(new Date()) });
+  if ("error" in read) return read;
+  return {
+    bookings: read.bookings.map((booking) => ({ kind: booking.kind, fields: booking.fields, ...whereabouts(booking), travelerIds: null, destinationId: "", match: null, outside: false })),
+  };
+}
+
+/** Reads a confirmation for a trip into bookings to check, each with what the trip already has of it. */
+export async function readBookings(tripId: string, formData: FormData): Promise<{ error: string } | { bookings: FoundBooking[] }> {
+  const { user, trip } = await requireTrip(tripId);
+  const days = { start: formatDate(trip.startDate), end: formatDate(trip.endDate) };
+  const read = await readConfirmation(user.id, formData, days);
+  if ("error" in read) return read;
+  const { bookings } = read;
 
   const [members, destinations, flights, stays, transports, tTransport] = await Promise.all([
     acceptedMembers(tripId),
@@ -97,6 +118,7 @@ export async function readBookings(tripId: string, formData: FormData): Promise<
       return {
         kind: booking.kind,
         fields,
+        ...whereabouts(booking),
         travelerIds: travelersOn(booking.people, people),
         destinationId: booking.kind === "STAY" ? (destinations.find(({ name }) => name.length > 2 && place.includes(name.toLowerCase()))?.id ?? "") : "",
         match: matches[index],

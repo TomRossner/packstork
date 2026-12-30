@@ -72,7 +72,7 @@ const guide: Translation<Messages["guide"]> = {
     steps: {
       create: {
         title: "Créez un voyage",
-        body: "Donnez-lui un nom, des dates, les pays visités et la devise du budget du groupe. Ou laissez Storbert le planifier : décrivez le voyage, cochez des extras comme des cours, une garderie ou une piscine, comparez trois plans chiffrés par destination et transformez l'un d'eux en voyage. Vous hésitez ? Partagez les plans par un lien et laissez le groupe voter, sans compte. Vos amis qui utilisent une autre langue verront les plans traduits. Avec une région, ou sans destination, vous en verrez trois différentes. Les tarifs des enfants dépendent de leur âge. Un trek en vue ? Choisissez refuges, camping ou les deux : chaque plan détaille la marche de chaque jour.",
+        body: "Donnez-lui un nom, des dates, les pays visités et la devise du budget du groupe. Ou laissez Storbert le planifier : décrivez le voyage, cochez des extras comme des cours, une garderie ou une piscine, comparez trois plans chiffrés par destination et transformez l'un d'eux en voyage. Vous hésitez ? Partagez les plans par un lien et laissez le groupe voter, sans compte. Vos amis qui utilisent une autre langue verront les plans traduits. Avec une région, ou sans destination, vous en verrez trois différentes. Les tarifs des enfants dépendent de leur âge. Un trek en vue ? Choisissez refuges, camping ou les deux : chaque plan détaille la marche de chaque jour. Déjà réservé un vol ou un hébergement ? Ajoutez les confirmations en créant le voyage vous-même, et Storbert remplit le nom, les dates, les pays et les réservations.",
       },
       group: {
         title: "Réunissez le groupe",

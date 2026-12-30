@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cleanBookings, matchBookings, needsDetails, travelersOn, type RawBooking, type SavedBooking } from "./booking-import.ts";
+import { cleanBookings, matchBookings, needsDetails, newBookings, travelersOn, tripFromBookings, type RawBooking, type SavedBooking, type TripBooking } from "./booking-import.ts";
 
 const raw = (change: Partial<RawBooking>): RawBooking => ({
   kind: "FLIGHT", company: "El Al", number: "LY 0315", from: "TLV", to: "LHR", fromTerminal: "3", toTerminal: null,
-  start: "2027-07-10T07:00", end: "2027-07-10T10:30", name: null, address: null, confirmation: "ABC123", seats: "14a 14b", people: [], price: null, currency: null, ...change,
+  start: "2027-07-10T07:00", end: "2027-07-10T10:30", name: null, address: null, confirmation: "ABC123", seats: "14a 14b", people: [], price: null, currency: null, place: null, country: null, ...change,
 });
 const clean = (...changes: Partial<RawBooking>[]) => cleanBookings(changes.map(raw), ["EUR", "ILS"]);
 const stay = { kind: "STAY", name: "Hôtel Le Nord", address: "1 Rue A, Paris", start: "2027-07-10T15:00", end: "2027-07-13T11:00", number: null, seats: null } as const;
@@ -77,4 +77,46 @@ test("travelers are told from printed names, whichever way round", () => {
   assert.deepEqual(travelersOn(["ROSSNER/TOM MR", "Jose Ruiz"], members), ["t", "j"]);
   assert.equal(travelersOn(["COHEN/AVI"], members), null);
   assert.equal(travelersOn([], members), null);
+});
+
+const flight = (from: string, to: string, start: string, end: string, change: Partial<TripBooking> = {}): TripBooking => ({
+  kind: "FLIGHT", place: to, country: { TLV: "IL", ETM: "IL", VCE: "IT", FRA: "DE", ATH: "GR", FCO: "IT" }[to] ?? "", fromCountry: { TLV: "IL", ETM: "IL", VCE: "IT", FRA: "DE", ATH: "GR", FCO: "IT" }[from] ?? "",
+  fields: { flightNumber: `${from}${to}`, fromAirport: from, toAirport: to, departAt: start, arriveAt: end }, ...change,
+});
+const hotel = (place: string, country: string, start: string, end: string): TripBooking => ({ kind: "STAY", place, country, fromCountry: "", fields: { name: `Hotel ${place}`, checkIn: start, checkOut: end } });
+
+test("a return flight with a connection gives the trip's days and country", () => {
+  const trip = tripFromBookings([
+    flight("VCE", "TLV", "2027-07-15T22:00", "2027-07-16T03:30"),
+    flight("TLV", "FRA", "2027-07-10T06:00", "2027-07-10T09:30"),
+    flight("FRA", "VCE", "2027-07-10T12:00", "2027-07-10T13:20"),
+  ]);
+  assert.deepEqual(trip, { start: "2027-07-10", end: "2027-07-16", countries: ["IT"], place: "VCE" });
+});
+
+test("only the way there leaves the end open, until something says when it is", () => {
+  const there = flight("TLV", "VCE", "2027-07-10T07:00", "2027-07-10T10:00");
+  assert.deepEqual(tripFromBookings([there]), { start: "2027-07-10", end: "", countries: ["IT"], place: "VCE" });
+  const withStay = tripFromBookings([hotel("Verona", "IT", "2027-07-10", "2027-07-14T11:00"), there]);
+  assert.deepEqual(withStay, { start: "2027-07-10", end: "2027-07-14", countries: ["IT"], place: "Verona" });
+});
+
+test("several countries are kept, and the longest stop names the trip", () => {
+  const trip = tripFromBookings([flight("TLV", "ATH", "2027-07-01T07:00", "2027-07-01T09:00"), flight("ATH", "FCO", "2027-07-03T07:00", "2027-07-03T08:00"), flight("FCO", "TLV", "2027-07-09T07:00", "2027-07-09T11:00")]);
+  assert.deepEqual(trip, { start: "2027-07-01", end: "2027-07-09", countries: ["GR", "IT"], place: "FCO" });
+});
+
+test("a trip within one country keeps that country", () => {
+  const trip = tripFromBookings([flight("TLV", "ETM", "2027-07-01T07:00", "2027-07-01T08:00"), flight("ETM", "TLV", "2027-07-04T07:00", "2027-07-04T08:00")]);
+  assert.deepEqual([trip?.end, trip?.countries, trip?.place], ["2027-07-04", ["IL"], "ETM"]);
+  // The way there alone hasn't come back, though it lands in the same country.
+  assert.equal(tripFromBookings([flight("TLV", "ETM", "2027-07-01T07:00", "2027-07-01T08:00")])?.end, "");
+  assert.equal(tripFromBookings([]), null);
+});
+
+test("a second confirmation adds only what's new, and one idea goes to one booking", () => {
+  const idea = { status: "idea" as const, id: "i1", label: "Hotel", sure: true };
+  const one = { ...hotel("Verona", "IT", "2027-07-10", "2027-07-14"), match: idea };
+  const two = { ...hotel("Venice", "IT", "2027-07-10", "2027-07-14"), match: idea };
+  assert.deepEqual(newBookings([one], [one, two]), [{ ...two, match: null }]);
 });

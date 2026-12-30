@@ -8,6 +8,8 @@ import { airportCodeOf, normalizeFlightNumber, normalizeSeats } from "./flight-l
 
 /** Bookings taken from one confirmation. A long multi-city trip has about this many. */
 export const MAX_BOOKINGS = 10;
+/** Bookings a new trip can start with, from all its confirmations. */
+export const MAX_TRIP_BOOKINGS = 20;
 /** Characters of a pasted email that are read. */
 export const MAX_PASTE = 30_000;
 
@@ -34,6 +36,8 @@ export const BookingReading = z.object({
       people: z.array(z.string()),
       price: z.number().nullable(),
       currency: text,
+      place: text,
+      country: text,
     }),
   ),
 });
@@ -46,6 +50,10 @@ export type ImportedBooking = {
   fields: Record<string, string>;
   /** Names printed on the booking. */
   people: string[];
+  /** The city it's in, or takes the traveler to, in their language. */
+  place: string;
+  /** That place's country code, or empty. */
+  country: string;
 };
 
 const line = (value: string | null, max: number) => (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -70,11 +78,13 @@ function cleanBooking(raw: RawBooking, currencies: readonly string[]): ImportedB
     currency: priced ? currency : "",
   };
   const people = raw.people.map((name) => line(name, 120)).filter(Boolean).slice(0, 20);
+  const code = line(raw.country, 3).toUpperCase();
+  const where = { place: line(raw.place, 60), country: /^[A-Z]{2}$/.test(code) ? code : "" };
 
   if (raw.kind === "STAY") {
     const name = line(raw.name ?? raw.company, 200);
     if (!name && !start) return null;
-    return { kind: "STAY", people, fields: { ...shared, name, address: line(raw.address, 300), checkIn: start, checkOut: end } };
+    return { kind: "STAY", people, ...where, fields: { ...shared, name, address: line(raw.address, 300), checkIn: start, checkOut: end } };
   }
   if (raw.kind === "FLIGHT") {
     const flightNumber = normalizeFlightNumber(raw.number ?? "") ?? line(raw.number, 12);
@@ -87,6 +97,7 @@ function cleanBooking(raw: RawBooking, currencies: readonly string[]): ImportedB
     return {
       kind: "FLIGHT",
       people,
+      ...where,
       fields: {
         ...shared,
         airline: line(raw.company, 80),
@@ -106,6 +117,7 @@ function cleanBooking(raw: RawBooking, currencies: readonly string[]): ImportedB
   return {
     kind: "TRANSIT",
     people,
+    ...where,
     fields: {
       ...shared,
       mode: raw.kind,
@@ -143,7 +155,7 @@ export function cleanBookings(raw: RawBooking[], currencies: readonly string[]) 
   return bookings.sort((a, b) => startOf(a.fields).localeCompare(startOf(b.fields))).slice(0, MAX_BOOKINGS);
 }
 
-function keyOf({ kind, fields }: ImportedBooking) {
+function keyOf({ kind, fields }: Pick<ImportedBooking, "kind" | "fields">) {
   return [kind, fields.flightNumber ?? fields.name ?? `${fields.mode} ${fields.number} ${fields.placeName}`, startOf(fields)].join("|").toLowerCase();
 }
 
@@ -259,4 +271,73 @@ export function travelersOn(people: string[], members: { id: string; name: strin
     return parts.length > 0 && printed.some((set) => parts.every((part) => set.has(part)));
   });
   return matched.length > 0 ? matched.map(({ id }) => id) : null;
+}
+
+/** What several confirmations gave, without the bookings that are in more than one of them. */
+export function newBookings<Booking extends { kind: ImportKind; fields: Record<string, string>; match: BookingMatch | null }>(known: Booking[], found: Booking[]) {
+  const added: Booking[] = [];
+  for (const booking of found) {
+    const others = [...known, ...added];
+    if (others.some((other) => keyOf(other) === keyOf(booking))) continue;
+    // Each confirmation is matched on its own, so two of them can point at the same idea.
+    const { match } = booking;
+    const taken = match?.status === "idea" && others.some((other) => other.match?.status === "idea" && other.match.id === match.id);
+    added.push(taken ? { ...booking, match: null } : booking);
+  }
+  return added;
+}
+
+export type TripBooking = {
+  kind: ImportKind;
+  fields: Record<string, string>;
+  place: string;
+  country: string;
+  /** Where a flight leaves from, or empty. */
+  fromCountry: string;
+};
+
+const HOUR_MS = 60 * 60 * 1000;
+const at = (value: string) => Date.parse(`${value.length === 10 ? `${value}T12:00` : value}:00Z`);
+
+/**
+ * The trip some bookings add up to: its days, countries and main place. `end` is empty when only the way there
+ * is booked, since nothing says when the traveler comes back.
+ */
+export function tripFromBookings(all: TripBooking[]) {
+  const bookings = all.filter(({ fields }) => startOf(fields)).sort((a, b) => startOf(a.fields).localeCompare(startOf(b.fields)));
+  if (bookings.length === 0) return null;
+  const legs = bookings.filter(({ kind, fields }) => kind !== "STAY" && fields.mode !== "CAR");
+  const home = legs[0]?.fromCountry ?? "";
+
+  const visits: { place: string; country: string; nights: number }[] = bookings
+    .filter(({ kind }) => kind === "STAY")
+    .map(({ place, country, fields }) => ({ place, country, nights: Math.max(0, (at(endOf(fields) || startOf(fields)) - at(startOf(fields))) / HOUR_MS / 24) }));
+  legs.forEach((leg, index) => {
+    const next = legs[index + 1];
+    const wait = next ? (at(startOf(next.fields)) - at(endOf(leg.fields) || startOf(leg.fields))) / HOUR_MS : null;
+    const sameAirport = leg.kind === "FLIGHT" && next?.kind === "FLIGHT" && leg.fields.toAirport === next.fields.fromAirport;
+    // Changing planes or trains isn't a visit.
+    if (wait !== null && wait < (sameAirport ? 24 : 6)) return;
+    visits.push({ place: leg.place, country: leg.country, nights: (wait ?? 0) / 24 });
+  });
+
+  // Landing back home isn't a visit either, unless the whole trip is within one country.
+  const abroad = visits.filter(({ country }) => country && country !== home);
+  const counted = abroad.length > 0 ? abroad : visits;
+  const longest = counted.filter(({ place }) => place).reduce<(typeof visits)[number] | null>((best, visit) => (best && best.nights >= visit.nights ? best : visit), null);
+
+  const [first, last] = [legs[0], legs.at(-1)];
+  const back =
+    legs.length > 1 &&
+    (last!.kind === "FLIGHT"
+      ? last!.fields.toAirport === first.fields.fromAirport || (abroad.length > 0 && home !== "" && last!.country === home)
+      : last!.fields.toName !== "" && last!.fields.toName === first.fields.placeName);
+  const endKnown = back || bookings.some(({ kind, fields }) => (kind === "STAY" || fields.mode === "CAR") && endOf(fields));
+  const days = bookings.flatMap(({ fields }) => [startOf(fields), endOf(fields)]).filter(Boolean).map((value) => value.slice(0, 10)).sort();
+  return {
+    start: startOf(bookings[0].fields).slice(0, 10),
+    end: endKnown ? days.at(-1)! : "",
+    countries: [...new Set(counted.map(({ country }) => country).filter(Boolean))],
+    place: longest?.place ?? "",
+  };
 }

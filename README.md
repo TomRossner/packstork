@@ -46,6 +46,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and everyone on board is told when times or terminals change.
 - **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers.
 - **Add from a confirmation.** Upload a PDF or picture, or paste the email, and AI fills in its flights, stays, trains and cars to check. A booking can replace the idea it was for. The file isn't kept.
+- **Start from bookings.** On the new trip form, confirmations fill in the name, dates, countries and bookings, and all are saved together. A trip without flights or stays offers the same on its home.
 - **Booked or not yet.** Flights, trains and stays stay marked as ideas until someone books them.
 
 ### 💸 Money

@@ -3,24 +3,22 @@
 import { ArrowLeft, Check, LoaderCircle, Pencil, Sparkles, TriangleAlert } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { CheckBox } from "@/components/checkbox";
-import { DocumentFileField } from "@/components/document-file-field";
-import { Field } from "@/components/fields";
+import { ConfirmationReader } from "@/components/confirmation-reader";
 import { useCloseFormDialog } from "@/components/form-dialog";
 import { KindIcon } from "@/components/kind-icon";
 import { FlightFields, StayFields, type PersonOption } from "@/components/plan-form";
 import { TransportFields } from "@/components/transport-form";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { useLocale, useT } from "@/i18n/client";
 import { INTL_LOCALES } from "@/i18n/config";
 import { readBookings, type FoundBooking } from "@/lib/actions/booking-import";
 import { bookIdea, createPlan } from "@/lib/actions/schedule";
-import { endOf, MAX_PASTE, needsDetails, startOf } from "@/lib/booking-import";
+import { endOf, needsDetails, startOf } from "@/lib/booking-import";
 import { planColor, planIconColor, type TransportMode } from "@/lib/constants";
 import { parseDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
-type Context = {
+export type BookingContext = {
   tripId: string;
   currency: string;
   people: PersonOption[];
@@ -32,7 +30,7 @@ type Context = {
  * Sits above a booking form in its dialog: a button that swaps the form for reading a confirmation instead.
  * Each booking found gets the same form, already filled in, and is saved the same way.
  */
-export function BookingImport({ enabled, children, ...context }: Context & { enabled: boolean; children: React.ReactNode }) {
+export function BookingImport({ enabled, children, ...context }: BookingContext & { enabled: boolean; children: React.ReactNode }) {
   const t = useT("bookingImport");
   const [open, setOpen] = useState(false);
   if (!enabled) return children;
@@ -68,89 +66,71 @@ export function BookingImport({ enabled, children, ...context }: Context & { ena
   );
 }
 
-function ImportSteps(context: Context) {
-  const t = useT("bookingImport");
-  const [found, setFound] = useState<FoundBooking[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-
-  if (found) return <FoundBookings {...context} found={found} onAgain={() => setFound(null)} />;
-
-  return (
-    <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        setError(null);
-        startTransition(async () => {
-          // A file over the server's limit, or no connection, rejects instead of returning an error.
-          const result = await readBookings(context.tripId, formData).catch(() => ({ error: t("errors.failed") }));
-          if ("error" in result) setError(result.error);
-          else setFound(result.bookings);
-        });
-      }}
-    >
-      <DocumentFileField label={t("file")} reader={null} />
-      <Field label={t("paste")}>
-        <Textarea name="text" rows={4} dir="auto" maxLength={MAX_PASTE} placeholder={t("pastePlaceholder")} className="max-h-48" />
-      </Field>
-      <p className="text-xs text-pretty text-muted-foreground">{t("privacy")}</p>
-      {error ? (
-        <p role="alert" className="animate-fade-in rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-      <Button type="submit" size="lg" disabled={pending}>
-        {pending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
-        {pending ? t("reading") : t("read")}
-      </Button>
-      {pending ? (
-        <p role="status" className="text-center text-xs text-muted-foreground">
-          {t("wait")}
-        </p>
-      ) : null}
-    </form>
-  );
+/** Reading confirmations for a trip, then adding what they say. */
+export function ImportSteps(context: BookingContext) {
+  const [found, setFound] = useState<{ bookings: FoundBooking[]; note: string | null } | null>(null);
+  if (found) return <FoundBookings {...context} found={found.bookings} note={found.note} onAgain={() => setFound(null)} />;
+  return <ConfirmationReader read={readBookings.bind(null, context.tripId)} onFound={(bookings, note) => setFound({ bookings, note })} />;
 }
 
 type Row = { chosen: boolean; open: boolean; replace: boolean; added: boolean; error: string | null; /** What the card's title shows, kept up to date with the form. */ shown: Record<string, string> };
 
-function FoundBookings({ found, onAgain, ...context }: Context & { found: FoundBooking[]; onAgain: () => void }) {
-  const t = useT("bookingImport");
-  const close = useCloseFormDialog();
+const firstRow = ({ kind, fields, match }: FoundBooking): Row => ({
+  chosen: match?.status !== "booked",
+  open: match?.status !== "booked" && needsDetails(kind, fields),
+  replace: match?.status === "idea" && match.sure,
+  added: false,
+  error: null,
+  shown: fields,
+});
+
+/** The bookings being checked and their forms, which hold what will be saved. */
+export function useFoundBookings(initial: FoundBooking[]) {
   const forms = useRef<(HTMLFormElement | null)[]>([]);
-  const [rows, setRows] = useState<Row[]>(() =>
-    found.map(({ kind, fields, match }) => ({
-      chosen: match?.status !== "booked",
-      open: match?.status !== "booked" && needsDetails(kind, fields),
-      replace: match?.status === "idea" && match.sure,
-      added: false,
-      error: null,
-      shown: fields,
-    })),
-  );
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const [found, setFound] = useState(initial);
+  const [rows, setRows] = useState<Row[]>(() => initial.map(firstRow));
   const change = (index: number, next: Partial<Row>) => setRows((all) => all.map((row, at) => (at === index ? { ...row, ...next } : row)));
 
-  /** The form's values as they are now, so a corrected card says what it will add. */
-  const valuesOf = (index: number) => {
-    const form = forms.current[index];
-    return form ? Object.fromEntries([...new FormData(form)].filter((entry): entry is [string, string] => typeof entry[1] === "string")) : {};
+  return {
+    forms,
+    found,
+    rows,
+    change,
+    append(more: FoundBooking[]) {
+      setFound((all) => [...all, ...more]);
+      setRows((all) => [...all, ...more.map(firstRow)]);
+    },
+    /** The form's values as they are now, so a corrected card says what it will add. */
+    valuesOf(index: number) {
+      const form = forms.current[index];
+      return form ? Object.fromEntries([...new FormData(form)].filter((entry): entry is [string, string] => typeof entry[1] === "string")) : {};
+    },
+    /** The chosen bookings, or null after pointing at the first one that isn't complete. */
+    ready() {
+      const picked = rows.flatMap((row, index) => (row.chosen && !row.added ? [index] : []));
+      const invalid = picked.filter((index) => !forms.current[index]?.checkValidity());
+      if (invalid.length === 0) return picked;
+      setRows((all) => all.map((row, index) => (invalid.includes(index) ? { ...row, open: true } : row)));
+      // Once the fields are on screen, the browser can point at the one that's missing.
+      window.setTimeout(() => forms.current[invalid[0]]?.reportValidity(), 50);
+      return null;
+    },
   };
+}
+
+function FoundBookings({ found, note, onAgain, ...context }: BookingContext & { found: FoundBooking[]; note: string | null; onAgain: () => void }) {
+  const t = useT("bookingImport");
+  const close = useCloseFormDialog();
+  const list = useFoundBookings(found);
+  const { forms, rows, change, valuesOf } = list;
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
   const waiting = rows.filter((row) => row.chosen && !row.added).length;
 
   function addAll() {
     setFailed(false);
-    const picked = rows.flatMap((row, index) => (row.chosen && !row.added ? [index] : []));
-    const invalid = picked.filter((index) => !forms.current[index]?.checkValidity());
-    if (invalid.length > 0) {
-      setRows((all) => all.map((row, index) => (invalid.includes(index) ? { ...row, open: true } : row)));
-      // Once the fields are on screen, the browser can point at the one that's missing.
-      window.setTimeout(() => forms.current[invalid[0]]?.reportValidity(), 50);
-      return;
-    }
+    const picked = list.ready();
+    if (!picked) return;
     startTransition(async () => {
       let allSaved = true;
       // One at a time: each converts its price and tells the group, and a failed one mustn't stop the others.
@@ -176,61 +156,8 @@ function FoundBookings({ found, onAgain, ...context }: Context & { found: FoundB
         </p>
         <p className="text-sm text-muted-foreground">{t("check")}</p>
       </div>
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
-        {found.map((booking, index) => {
-          const row = rows[index];
-          const { match } = booking;
-          return (
-            <li key={index} className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl bg-surface p-3", !row.chosen && !row.added && "opacity-70")}>
-              <BookingSummary
-                booking={booking}
-                shown={row.shown}
-                chosen={row.chosen}
-                added={row.added}
-                open={row.open}
-                disabled={pending}
-                onChoose={(chosen) => change(index, { chosen })}
-                onToggle={() => change(index, row.open ? { open: false, shown: valuesOf(index) } : { open: true })}
-              />
-              {row.added ? null : (
-                <>
-                  {match?.status === "booked" ? <Notice>{t("already")}</Notice> : null}
-                  {booking.outside ? <Notice>{t("outside")}</Notice> : null}
-                  {row.chosen && needsDetails(booking.kind, row.shown) ? <Notice>{t("missing")}</Notice> : null}
-                  {match?.status === "idea" ? (
-                    <label className="flex items-start gap-2 text-sm">
-                      <CheckBox checked={row.replace} disabled={pending} onChange={(event) => change(index, { replace: event.target.checked })} />
-                      <span className="min-w-0 wrap-anywhere">{t.rich("replace", { idea: <bdi className="font-medium">{match.label}</bdi> })}</span>
-                    </label>
-                  ) : null}
-                </>
-              )}
-              {/* Kept in the page while closed: its fields are what gets saved. */}
-              {row.added ? null : (
-                <form
-                  ref={(form) => {
-                    forms.current[index] = form;
-                  }}
-                  hidden={!row.open}
-                  className={row.open ? "grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-foreground/10 pt-3" : undefined}
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    change(index, { open: false, shown: valuesOf(index) });
-                  }}
-                >
-                  <input type="hidden" name="kind" value={booking.kind} />
-                  <BookingFields {...context} booking={booking} />
-                </form>
-              )}
-              {row.error ? (
-                <p role="alert" className="rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
-                  {row.error}
-                </p>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+      {note ? <Notice>{note}</Notice> : null}
+      <BookingCards {...context} list={list} disabled={pending} />
       {failed ? (
         <p role="alert" className="text-sm text-destructive">
           {t("errors.some")}
@@ -251,7 +178,79 @@ function FoundBookings({ found, onAgain, ...context }: Context & { found: FoundB
   );
 }
 
-function Notice({ children }: { children: React.ReactNode }) {
+/** A card for each booking found, with its form behind Edit. */
+export function BookingCards({
+  list: { found, rows, forms, change, valuesOf },
+  disabled = false,
+  outside,
+  ...context
+}: BookingContext & {
+  list: ReturnType<typeof useFoundBookings>;
+  disabled?: boolean;
+  /** Whether a booking is outside the trip, for a trip whose days can still change. */
+  outside?: (fields: Record<string, string>) => boolean;
+}) {
+  const t = useT("bookingImport");
+  return (
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
+      {found.map((booking, index) => {
+        const row = rows[index];
+        const { match } = booking;
+        return (
+          <li key={index} className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl bg-surface p-3", !row.chosen && !row.added && "opacity-70")}>
+            <BookingSummary
+              booking={booking}
+              shown={row.shown}
+              chosen={row.chosen}
+              added={row.added}
+              open={row.open}
+              disabled={disabled}
+              onChoose={(chosen) => change(index, { chosen })}
+              onToggle={() => change(index, row.open ? { open: false, shown: valuesOf(index) } : { open: true })}
+            />
+            {row.added ? null : (
+              <>
+                {match?.status === "booked" ? <Notice>{t("already")}</Notice> : null}
+                {(outside ? outside(booking.fields) : booking.outside) ? <Notice>{t("outside")}</Notice> : null}
+                {row.chosen && needsDetails(booking.kind, row.shown) ? <Notice>{t("missing")}</Notice> : null}
+                {match?.status === "idea" ? (
+                  <label className="flex items-start gap-2 text-sm">
+                    <CheckBox checked={row.replace} disabled={disabled} onChange={(event) => change(index, { replace: event.target.checked })} />
+                    <span className="min-w-0 wrap-anywhere">{t.rich("replace", { idea: <bdi className="font-medium">{match.label}</bdi> })}</span>
+                  </label>
+                ) : null}
+              </>
+            )}
+            {/* Kept in the page while closed: its fields are what gets saved. */}
+            {row.added ? null : (
+              <form
+                ref={(form) => {
+                  forms.current[index] = form;
+                }}
+                hidden={!row.open}
+                className={row.open ? "grid grid-cols-[minmax(0,1fr)] gap-3 border-t border-foreground/10 pt-3" : undefined}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  change(index, { open: false, shown: valuesOf(index) });
+                }}
+              >
+                <input type="hidden" name="kind" value={booking.kind} />
+                <BookingFields {...context} booking={booking} />
+              </form>
+            )}
+            {row.error ? (
+              <p role="alert" className="rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
+                {row.error}
+              </p>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function Notice({ children }: { children: React.ReactNode }) {
   return (
     <p className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300">
       <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
@@ -338,7 +337,7 @@ function BookingSummary({
 }
 
 /** The booking's own form, the same one used to add it by hand. */
-function BookingFields({ booking, tripId, currency, people, destinations, flightLookup }: Context & { booking: FoundBooking }) {
+function BookingFields({ booking, tripId, currency, people, destinations, flightLookup }: BookingContext & { booking: FoundBooking }) {
   const { fields } = booking;
   const travelerIds = booking.travelerIds ?? undefined;
   const cost = { showCost: true, currency, amount: fields.amount, amountCurrency: fields.currency };

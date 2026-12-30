@@ -170,6 +170,8 @@ const trips: Translation<Messages["trips"]> = {
     retry: "Réessayer l'appareil photo",
   },
   errors: {
+    booking: "Impossible d'enregistrer {item}, le voyage n'a donc pas été créé. {error}",
+    bookings: "Impossible d'enregistrer les réservations, le voyage n'a donc pas été créé. Réessayez.",
     name: "Donnez un nom au voyage.",
     dates: "Choisissez les dates de début et de fin.",
     endBeforeStart: "La date de fin doit être identique ou postérieure à la date de début.",
