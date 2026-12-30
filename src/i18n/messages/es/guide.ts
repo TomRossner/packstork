@@ -117,7 +117,7 @@ const guide: Translation<Messages["guide"]> = {
       schedule: {
         title: "Itinerario",
         body: "Cada día del viaje como lista o calendario, con vuelos y planes en orden.",
-        p1: "Los planes pueden tener horas, lugares, notas y etiquetas, durar todo el día o repetirse ciertos días.",
+        p1: "Los planes pueden tener horas, lugares, notas y etiquetas, durar todo el día o repetirse ciertos días. Lo que aún no tiene día, como un evento que encontró Storbert, espera arriba hasta que elijas uno.",
         p2: "Escribe un número de vuelo y una fecha y «Buscar» rellena la aerolínea, los aeropuertos, las terminales y las horas. Un vuelo con escala añade cada tramo.",
         p3: "Packstork sigue comprobando los próximos vuelos y avisa a todos los pasajeros cuando cambian las horas o las terminales. El día antes de un vuelo recuerda a todos los que viajan que facturen, con el número de confirmación.",
         p4: "Si introduces un vuelo a mano, Packstork calcula la duración del vuelo con las zonas horarias de ambos aeropuertos.",

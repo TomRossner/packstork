@@ -82,6 +82,9 @@ export function ScheduleWhenFields({
           setEndDate(range.end);
         }}
         required={required || allDay || startTime.length > 0}
+        // A plan on any other day would show nowhere in the Schedule.
+        min={tripDays[0]}
+        max={tripDays.at(-1)}
         openTo={tripDays[0]}
       />
       {!allDay ? (

@@ -26,6 +26,7 @@ import { ACTIVITY_COLORS, ActivityTagLabel, isActivityTag } from "@/lib/tag-meta
 import { useLocale, useT } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import type { Translator } from "@/i18n/translate";
+import { LinkedText } from "@/components/linked-text";
 import { cn } from "@/lib/utils";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -89,7 +90,7 @@ export function NotesRow({ notes }: { notes: string | null }) {
   if (!notes) return null;
   return (
     <DetailRow icon={StickyNote} label={t("details.notes")}>
-      <bdi className="whitespace-pre-wrap">{notes}</bdi>
+      <bdi className="whitespace-pre-wrap"><LinkedText>{notes}</LinkedText></bdi>
     </DetailRow>
   );
 }

@@ -41,6 +41,7 @@ const assistant = {
     discarded: "Dismissed",
   },
   ops: {
+    noDay: "No day set: choose one in the Schedule after adding it",
     addStay: "Stay",
     addFlight: "Flight",
     addTransport: "Getting around",

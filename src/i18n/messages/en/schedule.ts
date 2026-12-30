@@ -15,6 +15,12 @@ const schedule = {
     allDay: "All day",
     activityIn: "Activity in {place} · {date}",
   },
+  undated: {
+    outside: "{date} is outside the trip",
+    title: "No day yet",
+    hint: "These are on the trip, but not on a day.",
+    choose: "Choose a day",
+  },
   board: {
     nowLeft: "Now · {time} left",
     upNext: "Up next · in {time}",

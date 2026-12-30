@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, CalendarPlus } from "lucide-react";
 import { AddPlanButton, AddPlanProvider } from "@/components/add-plan";
 import { AirlineLogo } from "@/components/airline-logo";
 import { SectionStorbert } from "@/components/section-storbert";
@@ -7,6 +7,8 @@ import { AskStorbertButton } from "@/components/storbert-panel";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { BookingStatus } from "@/components/booking-status";
 import { bookingIdeaOf } from "@/lib/booking";
+import { FormDialog } from "@/components/form-dialog";
+import { LinkedText } from "@/components/linked-text";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { FlightDetails } from "@/components/flight-details";
@@ -164,6 +166,13 @@ export default async function SchedulePage({
   }));
   const days = eachDate(trip.startDate, trip.endDate);
   const tripDays = days.map(dateKey);
+  // Something to do at a place that hasn't been given a day (an event Storbert found
+  // without a programme, say), or whose day the trip no longer covers. The days below can't show either.
+  const undated = destinations.flatMap((destination) =>
+    destination.activities
+      .filter((activity) => !activity.startAt || !tripDays.includes(dateKey(activity.startAt)))
+      .map((activity) => ({ ...activity, place: destination.name })),
+  );
 
   // Days each repeating plan/activity is on, so its edit form can show (and manage) all of them.
   const seriesDays = new Map<string, string[]>();
@@ -317,6 +326,76 @@ export default async function SchedulePage({
         flightLookup={flightLookup}
         canRead={canRead}
       >
+        {undated.length > 0 ? (
+          <section className="grid gap-3" aria-labelledby="no-day-yet">
+            <div>
+              <h3 id="no-day-yet" className="font-heading text-lg font-semibold tracking-tight">
+                {t("undated.title")}
+              </h3>
+              <p className="text-sm text-muted-foreground">{t("undated.hint")}</p>
+            </div>
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
+              {undated.map((activity) => {
+                const fields = {
+                  id: activity.id,
+                  title: activity.title,
+                  notes: activity.notes ?? "",
+                  seriesDays: otherSeriesDays(activity.seriesId, activity.startAt),
+                };
+                return (
+                  <li
+                    key={activity.id}
+                    className="grid gap-3 rounded-2xl bg-card px-4 py-3 text-sm shadow-soft ring-1 ring-foreground/[0.05]"
+                  >
+                    <div className="flex items-start gap-3">
+                      <PlanIconTile kind="ACTIVITY" className="bg-primary/10 text-primary" />
+                      <div className="grid min-w-0 flex-1 gap-0.5">
+                        <p className="font-medium [overflow-wrap:anywhere]">
+                          <bdi>{activity.title}</bdi>
+                        </p>
+                        <p className="text-muted-foreground">{activity.place}</p>
+                        {activity.startAt ? (
+                          <p className="text-amber-800 dark:text-amber-300">
+                            {t("undated.outside", { date: formatDateLong(activity.startAt, locale) })}
+                          </p>
+                        ) : null}
+                        {activity.notes ? (
+                          <p dir="auto" className="text-start whitespace-pre-line text-muted-foreground">
+                            <LinkedText>{activity.notes}</LinkedText>
+                          </p>
+                        ) : null}
+                      </div>
+                      <ScheduleItemMenu
+                        label={activity.title}
+                        confirmMessage={tCommon("confirmRemove", { name: activity.title })}
+                        remove={deleteActivity.bind(null, tripId, activity.id)}
+                      >
+                        <ActivityEditor tripId={tripId} tripDays={tripDays} activity={{
+                            ...fields,
+                            startAt: activity.startAt ? localTime(activity.startAt) : "",
+                            endAt: activity.endAt ? localTime(activity.endAt) : "",
+                            allDay: activity.allDay,
+                          }}
+                        />
+                      </ScheduleItemMenu>
+                    </div>
+                    <FormDialog
+                      title={t("undated.choose")}
+                      description={activity.title}
+                      triggerIcon={<CalendarPlus />}
+                      triggerVariant="outline"
+                      triggerSize="sm"
+                      triggerClassName="w-full sm:w-fit sm:justify-self-end"
+                    >
+                      {/* Starts as all day, so a day is enough. */}
+                      <ActivityEditor tripId={tripId} tripDays={tripDays} activity={{ ...fields, startAt: "", endAt: "", allDay: true }} />
+                    </FormDialog>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
         <ScheduleBoard
           initialLayout={initialLayout}
           timeline={timeline}

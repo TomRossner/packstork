@@ -117,7 +117,7 @@ const guide: Translation<Messages["guide"]> = {
       schedule: {
         title: "Programme",
         body: "Chaque jour du voyage en liste ou en calendrier, avec vols et activités dans l'ordre.",
-        p1: "Les activités peuvent avoir horaires, lieux, notes et étiquettes, durer toute la journée ou se répéter certains jours.",
+        p1: "Les activités peuvent avoir horaires, lieux, notes et étiquettes, durer toute la journée ou se répéter certains jours. Ce qui n’a pas encore de jour, comme un événement trouvé par Storbert, attend en haut jusqu’à ce que vous en choisissiez un.",
         p2: "Saisissez un numéro de vol et une date, et « Rechercher » remplit la compagnie, les aéroports, les terminaux et les horaires. Un vol avec escale ajoute chaque segment.",
         p3: "Packstork surveille les vols à venir et prévient tous les passagers quand les horaires ou terminaux changent. La veille d'un vol, il rappelle à tous les passagers de s'enregistrer, avec le numéro de confirmation.",
         p4: "Saisissez un vol à la main et Packstork calcule la durée de vol à partir des fuseaux horaires des deux aéroports.",

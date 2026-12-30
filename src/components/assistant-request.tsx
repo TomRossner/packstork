@@ -122,7 +122,7 @@ function OperationView({ op, t, locale }: { op: SavedOperation; t: Translator<"a
       break;
     case "addActivity":
       title = `${op.title} · ${op.destination}`;
-      detail = op.date ? [formatDateLong(parseDate(op.date)!, locale), op.time].filter(Boolean).join(", ") : null;
+      detail = op.date ? [formatDateLong(parseDate(op.date)!, locale), op.time].filter(Boolean).join(", ") : t("ops.noDay");
       break;
     case "addTask":
       title = op.title;

@@ -2,6 +2,7 @@ import { ChevronRight, MapPin, Plus } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { ActivityComposer } from "@/components/activity-composer";
 import { ActivityEditor, ScheduleItemMenu } from "@/components/day-editor";
+import { LinkedText } from "@/components/linked-text";
 import { DirectionsButton } from "@/components/place-links";
 import { DestinationCard } from "@/components/destination-card";
 import { EmptyState } from "@/components/empty-state";
@@ -196,7 +197,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                                 </span>
                               ) : null}
                               {activity.notes && activity.notes.trim() !== activity.title.trim() ? (
-                                <span className="block text-muted-foreground"><bdi>{activity.notes}</bdi></span>
+                                <span className="block text-muted-foreground"><bdi><LinkedText>{activity.notes}</LinkedText></bdi></span>
                               ) : null}
                             </span>
                             <span className="flex shrink-0 items-center gap-0.5">

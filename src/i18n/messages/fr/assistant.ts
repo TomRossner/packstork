@@ -43,6 +43,7 @@ const assistant: Translation<Messages["assistant"]> = {
     discarded: "Ignorée",
   },
   ops: {
+    noDay: "Aucun jour fixé : choisissez-le dans le programme après l’ajout",
     addStay: "Hébergement",
     addFlight: "Vol",
     addTransport: "Déplacements",
