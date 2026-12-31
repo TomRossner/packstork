@@ -27,6 +27,13 @@ export type EventDetails = {
   /** Only votes by people with an account: a guest's vote isn't counted as anyone's action. */
   planVoted: Record<string, never>;
   votersInvited: Record<string, never>;
+  /** Someone without an account was added to a trip. */
+  guestAdded: Record<string, never>;
+  pollCreated: { kind: string; options: number };
+  pollVoted: Record<string, never>;
+  pollDecided: Record<string, never>;
+  /** `on` is what it was about: a kind of plan, or a vote. */
+  commentAdded: { on: string };
   familyLinkOn: Record<string, never>;
   calendarFeedOn: Record<string, never>;
   problemReported: Record<string, never>;

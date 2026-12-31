@@ -185,9 +185,20 @@ model User {
   calendarToken String?  @unique
   emailVerified  DateTime?
   sessionVersion Int       @default(0)
+  /// Set for a traveler without an account, like a child: the one trip they are on. They can never sign in.
+  guestTripId    String?
+  /// Who pays a guest's part. Null means the guest pays their own.
+  guestPayerId   String?
+  /// Who added a guest to the trip.
+  guestAddedById String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
+  guestTrip          Trip?              @relation("TripGuests", fields: [guestTripId], references: [id], onDelete: SetNull)
+  guestPayer         User?              @relation("GuestPayer", fields: [guestPayerId], references: [id], onDelete: SetNull)
+  guestsPaidFor      User[]             @relation("GuestPayer")
+  guestAddedBy       User?              @relation("GuestAdder", fields: [guestAddedById], references: [id], onDelete: SetNull)
+  guestsAdded        User[]             @relation("GuestAdder")
   authTokens         AuthToken[]
   ownedTrips         Trip[]             @relation("TripOwner")
   memberships        TripMember[]
@@ -218,6 +229,11 @@ model User {
   assistantRequests   AssistantRequest[]
   events              AppEvent[]
   problemReports      ProblemReport[]
+  pollsCreated        TripPoll[]
+  pollVotes           PollVote[]
+  comments            TripComment[]
+
+  @@index([guestTripId])
 }
 
 model AuthToken {
@@ -272,6 +288,9 @@ model Trip {
   plan                  TripPlan?
   assistantRequests     AssistantRequest[]
   events                AppEvent[]
+  guests                User[]     @relation("TripGuests")
+  polls                 TripPoll[]
+  comments              TripComment[]
 }
 
 model Notification {
@@ -373,6 +392,7 @@ model Activity {
   expenseId     String?   @unique
   destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
   expense       Expense?    @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+  comments TripComment[]
 
   @@index([destinationId])
   @@index([seriesId])
@@ -433,6 +453,7 @@ model Flight {
   travelers    FlightTraveler[]
   documents    Document[]
   checkInNotices CheckInNotice[]
+  comments TripComment[]
 
   @@index([tripId])
 }
@@ -496,6 +517,7 @@ model Transport {
   trip         Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   expense      Expense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
   travelers    TransportTraveler[]
+  comments TripComment[]
 
   @@index([tripId])
 }
@@ -535,6 +557,7 @@ model Stay {
   trip          Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
   destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
   expense       Expense?     @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+  comments TripComment[]
 
   @@index([tripId])
 }
@@ -560,6 +583,7 @@ model ScheduleItem {
   toLat       Float?
   toLng       Float?
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  comments TripComment[]
 
   @@index([tripId])
   @@index([seriesId])
@@ -1100,4 +1124,78 @@ model UsageCounter {
   count  Int    @default(0)
 
   @@id([key, period])
+}
+
+/// A question the travelers vote on, like "Which restaurant on Friday?". Everyone ticks each option that works for them.
+model TripPoll {
+  id          String       @id @default(cuid())
+  tripId      String
+  createdById String?
+  question    String
+  /// What it's about, which decides what the picked option can become: a POLL_KINDS id (src/lib/trip-polls.ts).
+  kind        String       @default("OTHER")
+  /// Set once an option is picked, together with winnerId. Voting is closed then.
+  closedAt    DateTime?
+  winnerId    String?      @unique
+  createdAt   DateTime     @default(now())
+  trip        Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdBy   User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  winner      PollOption?  @relation("PollWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  options     PollOption[] @relation("PollOptions")
+  comments    TripComment[]
+
+  @@index([tripId, createdAt])
+}
+
+model PollOption {
+  id        String     @id @default(cuid())
+  pollId    String
+  title     String
+  note      String?
+  link      String?
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  poll      TripPoll   @relation("PollOptions", fields: [pollId], references: [id], onDelete: Cascade)
+  wonPoll   TripPoll?  @relation("PollWinner")
+  votes     PollVote[]
+
+  @@index([pollId])
+}
+
+/// One traveler's tick on one option.
+model PollVote {
+  optionId  String
+  userId    String
+  createdAt DateTime   @default(now())
+  option    PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([optionId, userId])
+  @@index([userId])
+}
+
+/// What a traveler wrote about one plan or vote. Exactly one of the ids below is set (a check in the migration).
+model TripComment {
+  id             String        @id @default(cuid())
+  tripId         String
+  userId         String
+  body           String
+  activityId     String?
+  scheduleItemId String?
+  stayId         String?
+  flightId       String?
+  transportId    String?
+  pollId         String?
+  createdAt      DateTime      @default(now())
+  trip           Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activity       Activity?     @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  scheduleItem   ScheduleItem? @relation(fields: [scheduleItemId], references: [id], onDelete: Cascade)
+  stay           Stay?         @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  flight         Flight?       @relation(fields: [flightId], references: [id], onDelete: Cascade)
+  transport      Transport?    @relation(fields: [transportId], references: [id], onDelete: Cascade)
+  poll           TripPoll?     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, createdAt])
+  @@index([userId])
 }

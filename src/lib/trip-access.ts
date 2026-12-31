@@ -43,10 +43,11 @@ export async function requireTrip(tripId: string) {
   return { user, membership, trip: membership.trip };
 }
 
+/** Everyone on the trip, travelers without an account (`user.guestTripId` set) included. */
 export async function acceptedMembers(tripId: string) {
   return prisma.tripMember.findMany({
     where: { tripId, status: "ACCEPTED" },
-    include: { user: { select: { id: true, name: true, email: true, imageKey: true } } },
+    include: { user: { select: { id: true, name: true, email: true, imageKey: true, guestTripId: true, guestPayerId: true, guestAddedById: true } } },
     orderBy: { role: "asc" },
   });
 }

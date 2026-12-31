@@ -121,6 +121,7 @@ const guide = {
         p1: "While the trip is on, Trip home opens on Today: what's next with a countdown, tonight's stay, today's weather and your next flight. Above it are quick buttons to scan a receipt, add an expense, open tickets and documents, or ask Storbert.",
         p2: "Once the trip is over, Trip home changes: who still owes whom, the trip in numbers, what you did each day, and a button to copy it for next time.",
         p3: "Copy the trip from its banner to plan it again at new dates, choosing which places, plans, bookings and lists come along. Copied bookings show as Not booked yet until you tap Booked it.",
+        p4: "Add a child, or a friend who won't sign up, from the travelers list. They count in costs, seats and packing, and you choose who pays for them. If they join later, link them to their account.",
       },
       map: {
         title: "Map",
@@ -143,6 +144,12 @@ const guide = {
         title: "Stays",
         body: "Hotels and rentals with check-in and check-out dates, the address, and the confirmation number.",
         p1: "Save links with a stay, like its booking page. A stay whose dates fall outside the trip is flagged so you can fix it.",
+      },
+      votes: {
+        title: "Votes",
+        body: "Can't agree on a restaurant or a hotel? Let the group vote.",
+        p1: "Everyone ticks each option that works for them, and can suggest another. Whoever asked, or an admin, picks one and adds it to the schedule or the stays.",
+        p2: "You can comment on votes, stays and anything on the schedule. Open a plan to read its comments or add one.",
       },
       assistant: {
         title: "Ask Storbert",

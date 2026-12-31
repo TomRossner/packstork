@@ -9,6 +9,14 @@ const packing: Translation<Messages["packing"]> = {
     emptyTitle: "Aún no hay bolsas",
     emptyBody: "Añade una mochila, bolsa, maleta de cabina o maleta y llénala con tu armario o con lo que necesites. Sugerir ropa elige prendas según la previsión y tus planes.",
   },
+  guests: {
+    whose: "De quién son las maletas",
+    yours: "Tú",
+    bagsOf: "Maletas de {name}",
+    hint: "Cualquiera en el viaje puede ver y preparar estas maletas.",
+    emptyBody: "Añade una bolsa para esta persona y llénala.",
+    sharedHint: "Elige una bolsa y marca lo que ya está en el equipaje de {name}.",
+  },
   shared: {
     title: "Todos deben llevar",
     descBag: "Un recordatorio para todo el viaje. Cualquiera puede añadir algo. Al marcarlo, tu copia va a la bolsa que elijas y los demás siguen sin marcar.",

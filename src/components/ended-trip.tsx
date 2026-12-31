@@ -14,6 +14,8 @@ import { createExpense, scanReceipt } from "@/lib/actions/expenses";
 import { PLAN_COLORS } from "@/lib/constants";
 import { formatDateLong, formatDayRange } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
+import { guestPayers } from "@/lib/guest-records";
+import { coverGuests, withGuestsOf } from "@/lib/guests";
 import { netBalances, simplifyDebts, spendingTotals } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { activityLook } from "@/lib/tag-meta";
@@ -38,12 +40,13 @@ export async function EndedTrip({
   const tripId = trip.id;
   // Something they were on, or that was for everyone.
   const mine = { OR: [{ travelers: { none: {} } }, { travelers: { some: { userId } } }] };
-  const [t, tMoney, tTransport, tVotes, members, destinations, expenses, plans, activities, flights, transports, votedPlan] = await Promise.all([
+  const [t, tMoney, tTransport, tVotes, members, payers, destinations, expenses, plans, activities, flights, transports, votedPlan] = await Promise.all([
     getT("trips"),
     getT("money"),
     getT("transport"),
     getT("votes"),
     acceptedMembers(tripId),
+    guestPayers(prisma, tripId),
     prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
     prisma.expense.findMany({ where: { tripId, OR: [{ phase: "ACTUAL" }, { phase: "PLANNED", paid: true }] }, include: { shares: true } }),
     prisma.scheduleItem.findMany({ where: { tripId }, select: { id: true, title: true, kind: true, startAt: true, allDay: true } }),
@@ -68,18 +71,24 @@ export async function EndedTrip({
   const locale = t.locale;
   const base = `/trips/${tripId}`;
 
-  const people = members.map(({ userId: id, user }) => ({ id, name: user.name.trim().split(/\s+/)[0] || user.name, imageKey: user.imageKey }));
-  const balances = netBalances(
-    expenses.map((expense) => ({
-      paidById: expense.paidById,
-      amountInBase: Number(expense.amountInBase),
-      fxRate: Number(expense.fxRate),
-      shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
-    })),
+  const everyone = members.map(({ userId: id, user }) => ({ id, name: user.name.trim().split(/\s+/)[0] || user.name, imageKey: user.imageKey }));
+  // Guests someone pays for settle up through that person.
+  const people = everyone.filter((person) => !payers.has(person.id));
+  const covered = everyone.flatMap(({ id, name }) => (payers.has(id) ? [{ name, payerId: payers.get(id)! }] : []));
+  const balances = coverGuests(
+    netBalances(
+      expenses.map((expense) => ({
+        paidById: expense.paidById,
+        amountInBase: Number(expense.amountInBase),
+        fxRate: Number(expense.fxRate),
+        shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
+      })),
+    ),
+    payers,
   );
   const unsettled = simplifyDebts(balances).length > 0;
-  const group = people.length > 1;
-  const spent = spendingTotals(expenses, userId);
+  const group = everyone.length > 1;
+  const spent = spendingTotals(expenses, withGuestsOf(userId, payers));
   const payments =
     unsettled
       ? Object.fromEntries(
@@ -157,7 +166,7 @@ export async function EndedTrip({
           linkLabel={t("home.seeMoney")}
           className="lg:col-span-6"
         >
-          <BalanceSummary tripId={tripId} currency={trip.baseCurrency} people={people} balances={balances} viewerId={userId} payments={payments} />
+          <BalanceSummary tripId={tripId} currency={trip.baseCurrency} people={people} covered={covered} balances={balances} viewerId={userId} payments={payments} />
         </HomeCard>
       ) : null}
       {/* A last receipt often turns up at home, so adding it stays close until everyone is even. */}
@@ -166,7 +175,7 @@ export async function EndedTrip({
           tripId={tripId}
           moneyOnly
           currency={trip.baseCurrency}
-          members={people}
+          members={everyone}
           action={createExpense.bind(null, tripId, "ACTUAL")}
           scanReceipt={scanReceipt.bind(null, tripId)}
           canRead={documentReaderConfigured()}

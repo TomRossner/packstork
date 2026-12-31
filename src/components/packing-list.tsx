@@ -6,6 +6,7 @@ import { Check, CloudSun, EllipsisVertical, GripVertical, Luggage, Pencil, Plus,
 import { PeopleFill } from "@/components/icons/filled";
 import { Hanger } from "@/components/icons/hanger";
 import { useActionState, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -127,6 +128,8 @@ function moveItemBetweenBags(current: PackingBag[], move: { itemId: string; toBa
 export function PackingBoard({
   tripId,
   bags,
+  guest,
+  guests,
   closet,
   sharedItems,
   travelers,
@@ -135,6 +138,9 @@ export function PackingBoard({
 }: {
   tripId: string;
   bags: PackingBag[];
+  /** The traveler without an account whose bags are shown, or null for your own. */
+  guest: { id: string; name: string } | null;
+  guests: { id: string; name: string }[];
   closet: ClosetOption[];
   sharedItems: SharedListItem[];
   travelers: SharedTraveler[];
@@ -182,17 +188,40 @@ export function PackingBoard({
                 {Math.round((packed / total) * 100)}%
               </ProgressRing>
             ) : null}
-            <AddBagButton tripId={tripId} />
+            <AddBagButton tripId={tripId} forId={guest?.id} />
           </div>
         }
       />
-      <SuggestClothes tripId={tripId} bags={bags} />
+      {guests.length > 0 ? (
+        <nav aria-label={t("guests.whose")} className="flex flex-wrap gap-2">
+          {[{ id: "", name: t("guests.yours") }, ...guests].map((person) => {
+            const active = (guest?.id ?? "") === person.id;
+            return (
+              <Link
+                key={person.id}
+                href={person.id ? `/trips/${tripId}/packing?for=${person.id}` : `/trips/${tripId}/packing`}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium ring-1 transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/30",
+                  active ? "bg-primary text-primary-foreground ring-primary" : "bg-card text-foreground/80 ring-foreground/15 hover:bg-secondary/60",
+                )}
+              >
+                <bdi>{person.id ? firstName(person.name) : person.name}</bdi>
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
+      {guest ? null : <SuggestClothes tripId={tripId} bags={bags} />}
       <section className="grid gap-4">
-        <SectionHeading title={t("board.yourBags")} description={t("head.bagsHint")} />
+        <SectionHeading
+          title={guest ? t("guests.bagsOf", { name: firstName(guest.name) }) : t("board.yourBags")}
+          description={guest ? t("guests.hint", { name: firstName(guest.name) }) : t("head.bagsHint")}
+        />
         {moveError ? <p className="text-sm text-destructive">{moveError}</p> : null}
         {bags.length === 0 ? (
           <EmptyState icon={Luggage} title={t("board.emptyTitle")}>
-            {t("board.emptyBody")}
+            {guest ? t("guests.emptyBody") : t("board.emptyBody")}
           </EmptyState>
         ) : (
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 [&>*]:min-w-0">
@@ -204,6 +233,7 @@ export function PackingBoard({
                 bag={bag}
                 bags={optimisticBags}
                 closet={closet.filter((item) => !usedClosetIds.has(item.id))}
+                fromClosetToo={!guest}
                 dev={dev}
                 onMove={onMove}
               />
@@ -211,7 +241,11 @@ export function PackingBoard({
           </div>
         )}
       </section>
-      <SharedList tripId={tripId} items={sharedItems} bags={optimisticBags} travelers={travelers} />
+      <SharedList
+        tripId={tripId}
+        forId={guest?.id ?? ""}
+        hint={guest ? t("guests.sharedHint", { name: firstName(guest.name) }) : t("head.sharedHint")}
+        items={sharedItems} bags={optimisticBags} travelers={travelers} />
     </div>
   );
 }
@@ -222,11 +256,16 @@ function firstName(name: string) {
 
 function SharedList({
   tripId,
+  forId,
+  hint,
   items,
   bags,
   travelers,
 }: {
   tripId: string;
+  /** The traveler without an account being packed for, or "" for yourself. */
+  forId: string;
+  hint: string;
   items: SharedListItem[];
   bags: PackingBag[];
   travelers: SharedTraveler[];
@@ -245,7 +284,7 @@ function SharedList({
           </span>
           <div className="grid min-w-0 gap-0.5">
             <h3 className="font-heading text-lg leading-tight font-semibold tracking-tight">{t("shared.title")}</h3>
-            <p className="max-w-2xl text-sm text-muted-foreground">{t("head.sharedHint")}</p>
+            <p className="max-w-2xl text-sm text-muted-foreground">{hint}</p>
           </div>
         </div>
         <Button type="button" variant="outline" className="w-full shrink-0 rounded-full sm:w-auto" onClick={() => setAdding(true)}>
@@ -301,6 +340,7 @@ function SharedList({
             <SharedRow
               key={item.id}
               tripId={tripId}
+              forId={forId}
               item={item}
               bags={bags}
               defaultBagId={selectedBagId}
@@ -316,6 +356,7 @@ function SharedList({
         description={t("shared.addDescription")}
       >
         <ActionForm action={createSharedPackingItem.bind(null, tripId)} submitLabel={t("bag.addItem")} onSaved={() => setAdding(false)}>
+          <input type="hidden" name="forId" value={forId} />
           <ItemFields category="OTHER" quantity={1} luggageId="" bags={bags} defaultBagOption bagHint={t("shared.bagHint")} />
         </ActionForm>
       </EditorDialog>
@@ -325,12 +366,14 @@ function SharedList({
 
 function SharedRow({
   tripId,
+  forId,
   item,
   bags,
   defaultBagId,
   travelerCount,
 }: {
   tripId: string;
+  forId: string;
   item: SharedListItem;
   bags: PackingBag[];
   defaultBagId: string;
@@ -362,7 +405,7 @@ function SharedRow({
               setError(null);
               startTransition(async () => {
                 setOptimistic(next);
-                const result = await setSharedPackingChecked(tripId, item.id, next, defaultBagId);
+                const result = await setSharedPackingChecked(tripId, item.id, next, defaultBagId, forId);
                 if (result && "error" in result && result.error) setError(result.error);
               });
             }}
@@ -419,6 +462,7 @@ function SharedRow({
           submitLabel={tCommon("save")}
           onSaved={() => setEditing(false)}
         >
+          <input type="hidden" name="forId" value={forId} />
           <ItemFields
             name={item.name}
             category={item.category}
@@ -594,7 +638,7 @@ async function readSuggestEvents(body: ReadableStream<Uint8Array>, onStep: (step
   return result;
 }
 
-function AddBagButton({ tripId }: { tripId: string }) {
+function AddBagButton({ tripId, forId = "" }: { tripId: string; forId?: string }) {
   const t = useT("packing");
   const [open, setOpen] = useState(false);
   return (
@@ -605,6 +649,7 @@ function AddBagButton({ tripId }: { tripId: string }) {
       </Button>
       <EditorDialog open={open} onOpenChange={setOpen} title={t("bag.add")} description={t("bag.addDescription")}>
         <ActionForm action={createLuggage.bind(null, tripId)} submitLabel={t("bag.addSubmit")} onSaved={() => setOpen(false)}>
+          <input type="hidden" name="forId" value={forId} />
           <BagFields />
         </ActionForm>
       </EditorDialog>
@@ -618,6 +663,7 @@ function BagCard({
   bag,
   bags,
   closet,
+  fromClosetToo,
   dev,
   onMove,
 }: {
@@ -626,6 +672,8 @@ function BagCard({
   bag: PackingBag;
   bags: PackingBag[];
   closet: ClosetOption[];
+  /** Whether it can be filled from the closet, which only holds your own clothes. */
+  fromClosetToo: boolean;
   dev: boolean;
   onMove: (itemId: string, toBagId: string) => void;
 }) {
@@ -774,10 +822,12 @@ function BagCard({
             <Plus />
             {t("bag.addItem")}
           </Button>
-          <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => setFromCloset(true)}>
-            <Hanger />
-            {t("bag.addFromCloset")}
-          </Button>
+          {fromClosetToo ? (
+            <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => setFromCloset(true)}>
+              <Hanger />
+              {t("bag.addFromCloset")}
+            </Button>
+          ) : null}
         </div>
       </div>
       <EditorDialog

@@ -124,6 +124,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Durante el viaje, el inicio del viaje se abre en Hoy: lo siguiente con cuenta atrás, el alojamiento de esta noche, el tiempo de hoy y tu próximo vuelo. Encima hay botones rápidos para escanear un recibo, añadir un gasto, abrir billetes y documentos o preguntar a Storbert.",
         p2: "Cuando el viaje termina, su inicio cambia: quién debe todavía a quién, el viaje en cifras, lo que hicisteis cada día y un botón para copiarlo la próxima vez.",
         p3: "Copia el viaje desde su banner para planearlo otra vez en otras fechas, eligiendo qué lugares, planes, reservas y listas se copian. Las reservas copiadas aparecen como Aún sin reservar hasta que pulses Ya reservado.",
+        p4: "Añade a un niño, o a alguien que no quiera registrarse, desde la lista de viajeros. Cuenta en los gastos, los asientos y el equipaje, y tú eliges quién paga. Si se une más tarde, vincúlalo a su cuenta.",
       },
       map: {
         title: "Mapa",
@@ -146,6 +147,12 @@ const guide: Translation<Messages["guide"]> = {
         title: "Alojamientos",
         body: "Hoteles y alquileres con fechas de entrada y salida, dirección y número de confirmación.",
         p1: "Guarda enlaces con un alojamiento, como su página de reserva. Si sus fechas quedan fuera del viaje, se marca para que lo corrijas.",
+      },
+      votes: {
+        title: "Votaciones",
+        body: "¿No os ponéis de acuerdo con el restaurante o el hotel? Que vote el grupo.",
+        p1: "Cada uno marca las opciones que le van bien y puede proponer otra. Quien preguntó, o un admin, elige una y la añade a la agenda o a los alojamientos.",
+        p2: "Puedes comentar las votaciones, los alojamientos y todo lo de la agenda. Abre un plan para leer sus comentarios o añadir uno.",
       },
       assistant: {
         title: "Pregunta a Storbert",

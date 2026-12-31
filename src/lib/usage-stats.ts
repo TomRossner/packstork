@@ -71,7 +71,7 @@ export async function usageStats(period: Period, timeZone: string, /** Leaves th
     prisma.$queryRaw<{ votes: number; guests: number; plans: number }[]>`
       SELECT count(*)::int AS votes, count(*) FILTER (WHERE "userId" IS NULL)::int AS guests, count(DISTINCT "planId")::int AS plans
       FROM "PlanVote" WHERE ${since}`,
-    Promise.all([prisma.user.count(), prisma.trip.count()]),
+    Promise.all([prisma.user.count({ where: { guestTripId: null } }), prisma.trip.count()]),
     monthlySearches(),
     prisma.appError.findMany({ where: { lastSeenAt: { gte: new Date(`${start.replace(" ", "T")}Z`) } }, orderBy: { lastSeenAt: "desc" }, take: 30 }),
     // Everything still open, however old, then what was fixed in this period.

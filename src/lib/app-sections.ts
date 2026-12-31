@@ -2,7 +2,7 @@
 export const APP_SECTIONS = [
   "trips", "newTrip", "planner", "plan", "closet", "documents", "profile", "guide",
   "trip", "trip:schedule", "trip:map", "trip:stays", "trip:assistant", "trip:weather", "trip:packing",
-  "trip:todos", "trip:money", "trip:documents", "trip:insurance",
+  "trip:todos", "trip:money", "trip:documents", "trip:insurance", "trip:votes",
 ] as const;
 export type AppSection = (typeof APP_SECTIONS)[number];
 

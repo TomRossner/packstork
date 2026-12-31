@@ -32,7 +32,7 @@ export async function sendCheckInReminders(now = new Date()) {
     include: {
       travelers: { select: { userId: true } },
       checkInNotices: { select: { userId: true, departOn: true } },
-      trip: { select: { id: true, members: { where: { status: "ACCEPTED" }, select: { user: { select: { id: true, timeZone: true } } } } } },
+      trip: { select: { id: true, members: { where: { status: "ACCEPTED", user: { guestTripId: null } }, select: { user: { select: { id: true, timeZone: true } } } } } },
     },
   });
 

@@ -4,8 +4,8 @@ import { Popover } from "@base-ui/react/popover";
 import { Bell, BellOff, BellRing, Smartphone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
+import { timeAgo } from "@/lib/time-ago";
 import { cn } from "@/lib/utils";
 
 type Notice = {
@@ -274,29 +274,6 @@ export function NotificationBell() {
       </Popover.Portal>
     </Popover.Root>
   );
-}
-
-const relativeFormats = new Map<Locale, Intl.RelativeTimeFormat>();
-
-function timeAgo(iso: string, locale: Locale, justNow: string) {
-  let relative = relativeFormats.get(locale);
-  if (!relative) {
-    relative = new Intl.RelativeTimeFormat(INTL_LOCALES[locale], { numeric: "auto", style: "short" });
-    relativeFormats.set(locale, relative);
-  }
-  const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
-  const steps: [Intl.RelativeTimeFormatUnit, number][] = [
-    ["year", 31536000],
-    ["month", 2592000],
-    ["week", 604800],
-    ["day", 86400],
-    ["hour", 3600],
-    ["minute", 60],
-  ];
-  for (const [unit, size] of steps) {
-    if (Math.abs(seconds) >= size) return relative.format(Math.round(seconds / size), unit);
-  }
-  return justNow;
 }
 
 function NoticeGroup({

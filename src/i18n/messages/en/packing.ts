@@ -6,6 +6,14 @@ const packing = {
     emptyTitle: "No bags yet",
     emptyBody: "Add a pack, bag, trolley or suitcase, then fill it from your closet or with anything else you need. Suggest clothes picks pieces for the forecast and your plans.",
   },
+  guests: {
+    whose: "Whose bags",
+    yours: "You",
+    bagsOf: "{name}'s bags",
+    hint: "Anyone on the trip can see and pack these bags.",
+    emptyBody: "Add a bag for them, then fill it.",
+    sharedHint: "Pick a bag and check off what {name} has packed.",
+  },
   shared: {
     title: "Everyone should bring",
     descBag: "A reminder for the whole trip. Anyone can add an item. Checking one packs your own copy into the bag you choose and leaves everyone else unchecked.",

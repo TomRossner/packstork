@@ -14,6 +14,7 @@ const money: Translation<Messages["money"]> = {
     },
     yourShare: "Votre part",
     yourShareHint: "Votre part de tout ce qui a été dépensé",
+    yourShareGuests: "Avec toutes les personnes pour qui vous payez",
     getBack: "On vous doit",
     owe: "Vous devez",
     balance: "Votre solde",
@@ -55,6 +56,7 @@ const money: Translation<Messages["money"]> = {
     inBase: "{amount} en {currency}",
   },
   balance: {
+    including: "avec {names}",
     traveler: "Voyageur",
     empty: "Dès que quelqu'un paie quelque chose, vous verrez ici qui doit quoi à qui.",
     settledUp: "Tout le monde est quitte.",

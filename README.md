@@ -29,6 +29,9 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 - **Invites.** Admins invite people by email or with a join link.
 - **Admins.** Admins manage travelers, other admins and the family link. Only the trip’s creator can delete it, and anyone else can leave once they’re settled up.
+- **Travelers without an account.** Add a child, or a friend who won’t sign up. They count in costs, seats and packing, you choose who pays for them, and they can be linked to an account later.
+- **Votes.** Ask the group which restaurant, stay or day suits them. Everyone ticks what works and can suggest more, and the option you pick goes to the schedule or the stays.
+- **Comments.** Talk about a vote, a stay or anything on the schedule right where it is.
 - **Notifications.** Travelers hear about trip changes in the app, and by push if they turn it on.
 - **To-dos.** Set them for everyone or one person, due a number of days before the trip, with reminders.
 - **Family link.** Share a read-only page that needs no account and leaves out money, documents, notes, confirmation numbers, seats and addresses.
@@ -66,7 +69,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **AI reading.** Fill in document and insurance details from an uploaded image or PDF.
 - **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon. Always check the official rules before you travel.
 - **Closet.** Photograph several clothes at once or tick off the basics you own, and get packing suggestions from the forecast and the day's plans.
-- **Packing lists.** Pack items into your own bags and keep a shared list for the group.
+- **Packing lists.** Pack items into your own bags, keep a shared list for the group, and pack for travelers without an account.
 
 ### 📱 Your account and device
 

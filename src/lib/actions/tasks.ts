@@ -29,7 +29,7 @@ async function readTaskForm(tripId: string, formData: FormData) {
   const dayOneNudge = formData.get("dayOne") === "on";
   const reminders = { daysBefore, earlyReminders, dayOneNudge };
   if (who === "everyone") return { data: { title, note, ...reminders, forEveryone: true, assigneeId: null } };
-  const member = await prisma.tripMember.findFirst({ where: { tripId, userId: who, status: "ACCEPTED" } });
+  const member = await prisma.tripMember.findFirst({ where: { tripId, userId: who, status: "ACCEPTED", user: { guestTripId: null } } });
   if (!member) return { error: t("errors.who") };
   return { data: { title, note, ...reminders, forEveryone: false, assigneeId: member.userId } };
 }

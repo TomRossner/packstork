@@ -36,12 +36,16 @@ import assistant from "./assistant";
 import storbert from "./storbert";
 import report from "./report";
 import votes from "./votes";
+import polls from "./polls";
+import comments from "./comments";
 
 export const messages: Translation<Messages> = {
   assistant,
   storbert,
   report,
   votes,
+  polls,
+  comments,
   booking,
   bookingImport,
   planner,

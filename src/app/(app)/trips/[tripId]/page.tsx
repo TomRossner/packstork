@@ -24,11 +24,15 @@ import { PLAN_COLORS } from "@/lib/constants";
 import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
 import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDayRange, formatDateShort, formatTime } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
+import { coverGuests } from "@/lib/guests";
+import { guestPayers } from "@/lib/guest-records";
 import { netBalances } from "@/lib/money";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
 import { activityLook } from "@/lib/tag-meta";
 import { loadTaskViews } from "@/lib/task-views";
+import { loadPolls } from "@/lib/poll-views";
+import { unansweredPolls } from "@/lib/trip-polls";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
 import { transportName } from "@/lib/transport";
@@ -42,7 +46,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export default async function TripOverviewPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const { trip, membership } = await requireTrip(tripId);
-  const [t, tLabels, tTodos, tTransport, tVotes] = await Promise.all([getT("trips"), getT("labels"), getT("todos"), getT("transport"), getT("votes")]);
+  const [t, tLabels, tTodos, tTransport, tVotes, tPolls] = await Promise.all([getT("trips"), getT("labels"), getT("todos"), getT("transport"), getT("votes"), getT("polls")]);
   const timing = tripTiming(trip.startDate, trip.endDate);
   const locale = t.locale;
   const me = await prisma.user.findUnique({ where: { id: membership.userId }, select: { timeZone: true } });
@@ -58,9 +62,10 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const nextUpFrom = timing.state === "now" ? new Date(today.getTime() + DAY_MS) : now;
   const upcoming = { OR: [{ startAt: { gte: nextUpFrom } }, { allDay: true, startAt: { gte: timing.state === "now" ? nextUpFrom : today } }] };
 
-  const [members, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings] =
+  const [members, payers, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings, polls] =
     await Promise.all([
       acceptedMembers(tripId),
+      guestPayers(prisma, tripId),
       prisma.tripInvite.findMany({ where: { tripId, status: "PENDING" }, orderBy: { createdAt: "desc" } }),
       prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
       prisma.expense.findMany({
@@ -120,6 +125,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         },
       }),
       Promise.all([prisma.flight.findFirst({ where: { tripId }, select: { id: true } }), prisma.stay.findFirst({ where: { tripId }, select: { id: true } })]).then((some) => some.some(Boolean)),
+      loadPolls(tripId, { id: membership.userId, admin: isAdmin }),
     ]);
 
   // The next few things on the calendar, whatever kind they are.
@@ -191,13 +197,16 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const items = bags.flatMap((bag) => bag.items);
   const packed = items.filter((item) => item.packed).length;
 
-  const balances = netBalances(
-    expenses.map((expense) => ({
-      paidById: expense.paidById,
-      amountInBase: Number(expense.amountInBase),
-      fxRate: Number(expense.fxRate),
-      shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
-    })),
+  const balances = coverGuests(
+    netBalances(
+      expenses.map((expense) => ({
+        paidById: expense.paidById,
+        amountInBase: Number(expense.amountInBase),
+        fxRate: Number(expense.fxRate),
+        shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
+      })),
+    ),
+    payers,
   );
   const myNet = balances.find((row) => row.userId === membership.userId)?.net ?? 0;
 
@@ -224,6 +233,8 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       {askVoters ? <LetVotersJoin planId={voted.id} allowed={null} /> : null}
     </HomeCard>
   ) : null;
+
+  const waiting = unansweredPolls(polls, membership.userId);
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
@@ -252,6 +263,24 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           destinations={destinations.map(({ id, name }) => ({ id, name }))}
           flightLookup={Boolean(process.env.AERODATABOX_API_KEY)}
         />
+      ) : null}
+      {/* Only while an answer is missing: a vote everyone waits on shouldn't be easy to miss. */}
+      {waiting.length > 0 ? (
+        <HomeCard icon={<VoteFill />} tone="tone-green" title={tPolls("home.title", { count: waiting.length })} href={`${base}/votes`} linkLabel={tPolls("home.seeAll")} className="lg:col-span-6">
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {waiting.slice(0, 4).map((poll) => (
+              <li key={poll.id} className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-surface p-3 ps-4">
+                <span className="grid min-w-0">
+                  <bdi className="font-medium [overflow-wrap:anywhere]">{poll.question}</bdi>
+                  <span className="text-sm text-muted-foreground">{tPolls("card.answered", { count: poll.answered, total: poll.total })}</span>
+                </span>
+                <Button nativeButton={false} size="sm" render={<Link href={`${base}/votes?poll=${poll.id}`} />}>
+                  {tPolls("home.vote")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </HomeCard>
       ) : null}
       <HomeCard
         icon={<UpcomingFill />}

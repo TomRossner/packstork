@@ -13,6 +13,7 @@ import { dateKey, formatDayRange } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { loadComments } from "@/lib/trip-comments";
 import { formatMoney } from "@/lib/utils";
 
 const DAY_MS = 86_400_000;
@@ -30,11 +31,11 @@ function nightsFrom(first: string, last: string) {
 
 export default async function StaysPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
-  const { trip } = await requireTrip(tripId);
+  const { trip, membership } = await requireTrip(tripId);
   const t = await getT("schedule");
   const tCommon = await getT("common");
   const locale = t.locale;
-  const [members, destinations, stays] = await Promise.all([
+  const [members, destinations, stays, comments] = await Promise.all([
     acceptedMembers(tripId),
     prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
     prisma.stay.findMany({
@@ -42,6 +43,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
       include: { expense: { select: { amount: true, currency: true } } },
       orderBy: { checkIn: "asc" },
     }),
+    loadComments(tripId, { id: membership.userId, admin: membership.role === "ADMIN" }),
   ]);
   const destinationOptions = destinations.map(({ id, name }) => ({ id, name }));
   // Stay times are the place's local wall-clock time, so compare by calendar day rather than to the minute.
@@ -73,6 +75,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
         <StayCard
           tripId={tripId}
           destinations={destinationOptions}
+          thread={{ tripId, target: `stay-${stay.id}`, comments: comments.get(`stay-${stay.id}`) ?? [] }}
           remove={deleteStay.bind(null, tripId, stay.id)}
           details={{
             lat: stay.lat,

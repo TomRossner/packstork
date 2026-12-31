@@ -19,11 +19,14 @@ export async function BalanceSummary({
   balances,
   viewerId,
   payments = {},
+  covered = [],
 }: {
   tripId: string;
   currency: string;
   people: Person[];
   balances: BalanceRow[];
+  /** Guests counted in with whoever pays for them. */
+  covered?: { name: string; payerId: string }[];
   viewerId: string;
   /** Each traveler's PayPal.me, Bit and PayBox details, offered to whoever owes them. */
   payments?: Record<string, PaymentHandles & { hiddenPaymentOptions: string[] }>;
@@ -115,6 +118,7 @@ export async function BalanceSummary({
             const owes = row.net < -0.009;
             // "You get back", "Sam gets back": the viewer's own row takes the second-person verb.
             const self = row.userId === viewerId;
+            const guests = covered.filter((guest) => guest.payerId === row.userId).map((guest) => guest.name);
             const verb = owed ? (self ? "balance.youGetBack" : "balance.getsBack") : self ? "balance.youOwe" : "balance.owes";
             return (
               <li
@@ -135,6 +139,11 @@ export async function BalanceSummary({
                 ) : (
                   <span className="text-muted-foreground">{t("balance.settled")}</span>
                 )}
+                {guests.length > 0 ? (
+                  <span className="text-xs opacity-80">
+                    {t("balance.including", { names: new Intl.ListFormat(t.locale, { type: "conjunction" }).format(guests) })}
+                  </span>
+                ) : null}
               </li>
             );
           })}

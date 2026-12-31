@@ -11,6 +11,7 @@ const money = {
     },
     yourShare: "Your share",
     yourShareHint: "Your part of everything spent",
+    yourShareGuests: "Including everyone you pay for",
     getBack: "You get back",
     owe: "You owe",
     balance: "Your balance",
@@ -52,6 +53,7 @@ const money = {
     inBase: "{amount} in {currency}",
   },
   balance: {
+    including: "with {names}",
     traveler: "Traveler",
     empty: "Once someone pays for something, you'll see who owes whom here.",
     settledUp: "Everyone is settled up.",

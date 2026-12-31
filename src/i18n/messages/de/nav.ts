@@ -19,6 +19,7 @@ const nav: Translation<Messages["nav"]> = {
   assistantHint: "Dein KI-Reiseguide",
   schedule: "Zeitplan",
   stays: "Unterkünfte",
+  votes: "Abstimmungen",
   money: "Geld",
   tripDocuments: "Dokumente",
   insurance: "Versicherung",

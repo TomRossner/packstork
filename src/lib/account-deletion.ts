@@ -1,5 +1,6 @@
 import type { Prisma, User } from "@/generated/prisma/client";
 import { pickSuccessor } from "@/lib/account-departure";
+import { deleteTripRecords } from "@/lib/guest-records";
 import { tripFileKeys } from "@/lib/trip-files";
 import { forgetVotes } from "@/lib/vote-notices";
 
@@ -27,6 +28,9 @@ const ERASED = {
   hiddenPaymentOptions: [],
   calendarToken: null,
   emailVerified: null,
+  guestTripId: null,
+  guestPayerId: null,
+  guestAddedById: null,
 } satisfies Omit<User, "id" | "email" | "sessionVersion" | "createdAt" | "updatedAt">;
 
 async function handOffTrip(tx: Prisma.TransactionClient, tripId: string, userId: string, successorId: string) {
@@ -45,13 +49,14 @@ export async function releaseOwnedTrips(tx: Prisma.TransactionClient, userId: st
   const owned = await tx.trip.findMany({ where: { ownerId: userId }, select: { id: true } });
   for (const trip of owned) {
     const others = await tx.tripMember.findMany({
-      where: { tripId: trip.id, userId: { not: userId }, status: "ACCEPTED" },
+      // A traveler without an account can't run a trip.
+      where: { tripId: trip.id, userId: { not: userId }, status: "ACCEPTED", user: { guestTripId: null } },
       select: { id: true, userId: true, role: true },
     });
     const successor = pickSuccessor(others);
     if (!successor) {
       files.push(...(await tripFileKeys(tx, trip.id)));
-      await tx.trip.delete({ where: { id: trip.id } });
+      await deleteTripRecords(tx, trip.id);
       continue;
     }
     await handOffTrip(tx, trip.id, userId, successor.userId);
@@ -108,6 +113,10 @@ async function wipePrivateRows(tx: Prisma.TransactionClient, userId: string) {
   await forgetVotes(tx, await tx.planVote.findMany({ where: { userId }, select: { id: true, planId: true } }));
   await tx.planVote.deleteMany({ where: { userId } });
   await tx.tripPlan.deleteMany({ where: { ownerId: userId } });
+  await tx.pollVote.deleteMany({ where: { userId } });
+  await tx.tripComment.deleteMany({ where: { userId } });
+  // Votes they asked stay for the group, without their name.
+  await tx.tripPoll.updateMany({ where: { createdById: userId }, data: { createdById: null } });
   await tx.planRun.deleteMany({ where: { userId } });
   await tx.authToken.deleteMany({ where: { userId } });
   await tx.appEvent.deleteMany({ where: { userId } });

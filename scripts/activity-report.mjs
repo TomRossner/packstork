@@ -24,8 +24,8 @@ const since = `now() - make_interval(days => $1)`;
 
 console.log(`The last ${days} days`);
 await show("People and trips", `
-  SELECT (SELECT count(*)::int FROM "User") AS accounts,
-         (SELECT count(*)::int FROM "User" WHERE "createdAt" > ${since}) AS "new accounts",
+  SELECT (SELECT count(*)::int FROM "User" WHERE "guestTripId" IS NULL) AS accounts,
+         (SELECT count(*)::int FROM "User" WHERE "guestTripId" IS NULL AND "createdAt" > ${since}) AS "new accounts",
          (SELECT count(DISTINCT "userId")::int FROM "AppEvent" WHERE "createdAt" > ${since}) AS "active people",
          (SELECT count(*)::int FROM "Trip") AS trips,
          (SELECT count(*)::int FROM "Trip" WHERE "createdAt" > ${since}) AS "new trips"`);

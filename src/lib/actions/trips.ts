@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { readTripCountries } from "@/lib/account-details";
+import { removeGuest } from "@/lib/actions/guests";
 import { createPlan } from "@/lib/actions/schedule";
 import { MAX_TRIP_BOOKINGS } from "@/lib/booking-import";
 import { CURRENCIES } from "@/lib/constants";
@@ -15,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { isSeason } from "@/lib/season";
 import { reportError } from "@/lib/errors";
 import { z } from "zod";
+import { deleteTripRecords } from "@/lib/guest-records";
 import { claimPendingInvites } from "@/lib/invites";
 import { notifyTrip, notifyUsers } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
@@ -176,7 +178,7 @@ export async function deleteTrip(tripId: string) {
   const { user, trip } = await requireTrip(tripId);
   if (user.id !== trip.ownerId) return { error: t("errors.adminDelete") };
   const files = await tripFileKeys(prisma, tripId);
-  await prisma.trip.delete({ where: { id: tripId } });
+  await prisma.$transaction((tx) => deleteTripRecords(tx, tripId));
   await deleteFiles(files);
   redirect("/trips");
 }
@@ -298,8 +300,9 @@ export async function makeAdmin(tripId: string, userId: string) {
   const { user, membership, trip } = await requireTrip(tripId);
   if (membership.role !== "ADMIN") return { error: t("errors.adminPromote") };
 
-  const member = await prisma.tripMember.findUnique({ where: { tripId_userId: { tripId, userId } }, select: { status: true } });
-  if (member?.status !== "ACCEPTED") return { error: t("errors.notOnTrip") };
+  const member = await prisma.tripMember.findUnique({ where: { tripId_userId: { tripId, userId } }, select: { status: true, user: { select: { guestTripId: true } } } });
+  // Nobody can sign in as a traveler without an account.
+  if (member?.status !== "ACCEPTED" || member.user.guestTripId) return { error: t("errors.notOnTrip") };
   // Only the tap that changed something tells them, not a second one.
   const { count } = await prisma.tripMember.updateMany({
     where: { tripId, userId, status: "ACCEPTED", role: "MEMBER" },
@@ -336,6 +339,8 @@ export async function removeMember(tripId: string, userId: string) {
   if (membership.role !== "ADMIN") return { error: t("errors.adminRemove") };
   if (userId === trip.ownerId) return { error: t("errors.ownerStays") };
   if (userId === user.id) return leaveTrip(tripId);
+  // A traveler without an account has records of their own to clear.
+  if (await prisma.user.findFirst({ where: { id: userId, guestTripId: tripId }, select: { id: true } })) return removeGuest(tripId, userId);
 
   await prisma.$transaction((tx) => departTrip(tx, tripId, userId));
   revalidatePath(`/trips/${tripId}`);

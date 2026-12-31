@@ -2,6 +2,7 @@ import { UserPlus } from "lucide-react";
 import { ActionForm, InlineAction } from "@/components/action-form";
 import { Field } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
+import { AddGuestButton, GuestMenu } from "@/components/guest-menu";
 import { HomeCard } from "@/components/home-card";
 import { PeopleFill } from "@/components/icons/filled";
 import { MemberMenu } from "@/components/member-menu";
@@ -11,8 +12,11 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { getT } from "@/i18n/server";
 import { createInvite, leaveTrip, makeAdmin, removeAdmin, removeMember } from "@/lib/actions/trips";
+import { canManageGuest } from "@/lib/guests";
 import { tripJoinUrl } from "@/lib/join-url";
 import type { acceptedMembers } from "@/lib/trip-access";
+
+const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 /** Who's on the trip, managed by its admins. Without `invites` (once the trip is over) nobody new is asked along. */
 export async function TravelersCard({
@@ -33,17 +37,37 @@ export async function TravelersCard({
   className?: string;
 }) {
   const t = await getT("trips");
+  const accounts = members.filter((member) => !member.user.guestTripId).map((member) => ({ id: member.userId, name: member.user.name }));
+  const payerOf = (payerId: string | null) => accounts.find((account) => account.id === payerId);
   return (
     <HomeCard icon={<PeopleFill />} tone="tone-orange" title={t("overview.travelers")} className={className}>
       <ul className="grid gap-2">
         {members.map((member) => (
           <li key={member.id} className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-2.5 ps-3 text-sm">
             <span className="flex min-w-0 items-center gap-2">
-              <MemberTag userId={member.userId} name={member.user.name} imageKey={member.user.imageKey} className="shrink-0" />
+              <MemberTag userId={member.userId} name={member.user.name} imageKey={member.user.imageKey} className={member.user.guestTripId ? "min-w-0" : "shrink-0"} />
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
+              {member.user.guestTripId ? (
+                <Badge variant="outline" className="max-w-36 sm:max-w-none">
+                  <span className="truncate">
+                    {member.user.guestPayerId && payerOf(member.user.guestPayerId)
+                      ? member.user.guestPayerId === viewerId
+                        ? t("guest.youPay")
+                        : t("guest.paidBy", { name: firstName(payerOf(member.user.guestPayerId)!.name) })
+                      : t("guest.badge")}
+                  </span>
+                </Badge>
+              ) : null}
+              {canManageGuest({ id: viewerId, admin: isAdmin }, member.user) ? (
+                <GuestMenu
+                  tripId={tripId}
+                  guest={{ id: member.userId, name: member.user.name, payerId: member.user.guestPayerId }}
+                  accounts={accounts}
+                />
+              ) : null}
               {member.role === "ADMIN" ? <Badge variant="secondary">{t("roles.admin")}</Badge> : null}
-              {isAdmin && member.userId !== trip.ownerId && member.userId !== viewerId ? (
+              {isAdmin && !member.user.guestTripId && member.userId !== trip.ownerId && member.userId !== viewerId ? (
                 <MemberMenu
                   name={member.user.name ?? member.user.email}
                   admin={member.role === "ADMIN"}
@@ -75,6 +99,7 @@ export async function TravelersCard({
               </ActionForm>
             </FormDialog>
           ) : null}
+          <AddGuestButton tripId={tripId} accounts={accounts} />
         </div>
       ) : null}
       {isAdmin && invites?.length ? (

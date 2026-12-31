@@ -9,6 +9,26 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "מטייל חדש",
     body: "{name} הצטרף/ה ל{trip}.",
   },
+  guestAdded: {
+    title: "מטייל חדש",
+    body: "{name} הוסיף/ה את {guest} אל {trip}.",
+  },
+  guestLinked: {
+    title: "חיברו אתכם אל {guest}",
+    body: "{name} חיבר/ה את {guest} לחשבון שלכם. ההוצאות, המושבים והתיקים עברו אליכם.",
+  },
+  pollCreated: {
+    title: "הצבעה חדשה",
+    body: "{name}: {question}",
+  },
+  pollDecided: {
+    title: "ההצבעה הוכרעה",
+    body: "{name} בחר/ה ב{option} עבור ״{question}״",
+  },
+  commentAdded: {
+    title: "תגובה חדשה על {item}",
+    body: "{name}: ״{comment}״",
+  },
   madeAdmin: {
     title: "קיבלתם תפקיד מנהל",
     body: "מינוי מאת {name} בטיול: {trip}.",

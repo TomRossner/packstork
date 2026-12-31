@@ -6,6 +6,26 @@ const notifications = {
     title: "New traveler",
     body: "{name} joined {trip}.",
   },
+  guestAdded: {
+    title: "New traveler",
+    body: "{name} added {guest} to {trip}.",
+  },
+  guestLinked: {
+    title: "You're linked to {guest}",
+    body: "{name} linked {guest} to your account. Their costs, seats and bags are yours now.",
+  },
+  pollCreated: {
+    title: "New vote",
+    body: "{name} asks: {question}",
+  },
+  pollDecided: {
+    title: "The vote is decided",
+    body: "{name} picked {option} for “{question}”",
+  },
+  commentAdded: {
+    title: "New comment on {item}",
+    body: "{name}: “{comment}”",
+  },
   madeAdmin: {
     title: "You're an admin now",
     body: "{name} made you an admin of {trip}.",

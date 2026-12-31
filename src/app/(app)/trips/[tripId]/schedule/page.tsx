@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { CalendarDays, CalendarPlus } from "lucide-react";
 import { AddPlanButton, AddPlanProvider } from "@/components/add-plan";
 import { AirlineLogo } from "@/components/airline-logo";
+import { CommentCount, CommentsFold, type Thread } from "@/components/comments";
 import { SectionStorbert } from "@/components/section-storbert";
 import { AskStorbertButton } from "@/components/storbert-panel";
 import { plannerConfigured } from "@/lib/planner-agent";
@@ -56,10 +57,12 @@ import {
   seatList,
   terminalLabel,
 } from "@/lib/flight-lookup";
+import type { CommentKey } from "@/lib/comment-targets";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
 import { activityLook } from "@/lib/tag-meta";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { loadComments } from "@/lib/trip-comments";
 import { formatMoney } from "@/lib/utils";
 
 export default async function SchedulePage({
@@ -70,13 +73,13 @@ export default async function SchedulePage({
   const { tripId } = await params;
   const layoutCookie = (await cookies()).get("duffle-schedule-layout")?.value;
   const initialLayout = layoutCookie === "calendar" ? "calendar" : "list";
-  const { trip } = await requireTrip(tripId);
+  const { trip, membership } = await requireTrip(tripId);
   const t = await getT("schedule");
   const tCommon = await getT("common");
   const tLabels = await getT("labels");
   const tTransport = await getT("transport");
   const locale = t.locale;
-  const [members, destinations, flights, transports, stays, items, weatherDays] =
+  const [members, destinations, flights, transports, stays, items, weatherDays, comments] =
     await Promise.all([
       acceptedMembers(tripId),
       prisma.destination.findMany({
@@ -118,6 +121,7 @@ export default async function SchedulePage({
         orderBy: { startAt: "asc" },
       }),
       prisma.weatherDay.findMany({ where: { destination: { tripId } } }),
+      loadComments(tripId, { id: membership.userId, admin: membership.role === "ADMIN" }),
     ]);
 
   const flightLookup = Boolean(process.env.AERODATABOX_API_KEY);
@@ -281,14 +285,17 @@ export default async function SchedulePage({
       allDay: item.allDay,
     })),
   ];
+  const threadOf = (target: CommentKey): Thread => ({ tripId, target, comments: comments.get(target) ?? [] });
   // The directions icon beside a card's menu. The full Maps and directions buttons are in its details dialog,
   // and calendar cells are too small for an extra button.
   const cardActions = (
+    target: CommentKey,
     places: { label?: string; place: PlaceTarget }[],
     menu: React.ReactNode,
     route?: { from: PlaceTarget; to: PlaceTarget } | null,
   ) => (
     <div className="flex shrink-0 items-center gap-0.5">
+      <CommentCount count={comments.get(target)?.length ?? 0} className={detailClass} />
       <DirectionsButton places={places} route={route} className={detailClass} />
       {menu}
     </div>
@@ -501,6 +508,7 @@ export default async function SchedulePage({
                   />
                 </div>
                 {cardActions(
+                  `flight-${flight.id}`,
                   [
                     {
                       label: t("page.toAirport", { airport: flight.fromAirport }),
@@ -529,6 +537,7 @@ export default async function SchedulePage({
                 <ScheduleItem
                   key={flight.id}
                   timeId={`flight-${flight.id}`}
+                  thread={threadOf(`flight-${flight.id}`)}
                   label={flightLabel}
                   opensInList
                   wide
@@ -680,6 +689,7 @@ export default async function SchedulePage({
                   />
                 </div>
                 {cardActions(
+                  `transport-${transport.id}`,
                   to
                     ? [
                         { label: t("details.from"), place: from },
@@ -697,6 +707,7 @@ export default async function SchedulePage({
                 <ScheduleItem
                   key={transport.id}
                   timeId={`transport-${transport.id}`}
+                  thread={threadOf(`transport-${transport.id}`)}
                   label={label}
                   opensInList
                   wide
@@ -794,6 +805,7 @@ export default async function SchedulePage({
                   ) : null}
                 </div>
                 {cardActions(
+                  `stay-${stay.id}`,
                   [
                     {
                       place: {
@@ -816,6 +828,7 @@ export default async function SchedulePage({
                 <ScheduleItem
                   key={`${stay.id}-${key}`}
                   timeId={`stay-${stay.id}-${checkingIn ? "in" : "out"}`}
+                  thread={threadOf(`stay-${stay.id}`)}
                   label={stay.name}
                   opensInList
                   wide
@@ -894,7 +907,7 @@ export default async function SchedulePage({
                         : ""}
                   </p>
                 </div>
-                {cardActions([{ place: activity.target }], menu)}
+                {cardActions(`activity-${activity.id}`, [{ place: activity.target }], menu)}
               </div>
             );
             // The filter above keeps only activities with a start time.
@@ -905,6 +918,7 @@ export default async function SchedulePage({
                 <div key={activity.id} className="grid min-w-0 gap-2">
                   <ScheduleItem
                     timeId={`activity-${activity.id}`}
+                    thread={threadOf(`activity-${activity.id}`)}
                     label={activity.title}
                     opensInList
                     wide
@@ -1032,7 +1046,7 @@ export default async function SchedulePage({
                     </p>
                   ) : null}
                 </div>
-                {cardActions(itemPlaces, menu, itemRoute)}
+                {cardActions(`plan-${item.id}`, itemPlaces, menu, itemRoute)}
               </div>
             );
             return {
@@ -1041,6 +1055,7 @@ export default async function SchedulePage({
                 <div key={item.id} className="grid min-w-0 gap-2">
                   <ScheduleItem
                     timeId={`item-${item.id}`}
+                    thread={threadOf(`plan-${item.id}`)}
                     label={item.title}
                     opensInList
                     wide
@@ -1201,6 +1216,7 @@ export default async function SchedulePage({
                         />
                       </ScheduleItemMenu>
                     </div>
+                    <CommentsFold thread={threadOf(`activity-${activity.id}`)} />
                     {/* Starts as all day, so a day is enough. */}
                     {chooseDay(
                       activity.title,

@@ -40,7 +40,8 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
       endDate: true,
       countries: true,
       banner: true,
-      members: { where: { status: "ACCEPTED" }, select: { user: { select: { name: true } } } },
+      // The names of travelers without an account, often children, stay off a page anyone with the link can open.
+      members: { where: { status: "ACCEPTED", user: { guestTripId: null } }, select: { user: { select: { name: true } } } },
       destinations: {
         orderBy: [{ startDate: "asc" }, { sortOrder: "asc" }],
         select: {

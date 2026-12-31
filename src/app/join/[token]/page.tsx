@@ -41,7 +41,8 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   });
   if (membership?.status === "ACCEPTED") redirect(`/trips/${trip.id}`);
 
-  const members = await acceptedMembers(trip.id);
+  // Travelers without an account, often children, aren't named to people who only have a link.
+  const members = (await acceptedMembers(trip.id)).filter((member) => !member.user.guestTripId);
 
   return (
     <TripInviteCard

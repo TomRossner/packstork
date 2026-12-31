@@ -1,0 +1,96 @@
+import type { Messages } from "@/i18n/messages/en";
+import type { Translation } from "@/i18n/translate";
+
+const polls: Translation<Messages["polls"]> = {
+  page: {
+    title: "Abstimmungen",
+    intro: "Frag die Gruppe, sieh, was allen passt, und entscheide.",
+    emptyTitle: "Noch keine Abstimmungen",
+    emptyBody: "Uneinig beim Restaurant oder Hotel? Füge ein paar Optionen hinzu, und alle haken an, was ihnen passt.",
+    decided: "Entschieden",
+  },
+  form: {
+    trigger: "Neue Abstimmung",
+    title: "Neue Abstimmung",
+    description: "Alle auf der Reise können jede Option anhaken, die ihnen passt.",
+    question: "Was wollt ihr entscheiden?",
+    questionPlaceholder: "Wo essen wir am Freitag?",
+    kind: "Worum es geht",
+    options: "Optionen",
+    option: "Option {number}",
+    removeOption: "Option {number} entfernen",
+    addOption: "Option hinzufügen",
+    more: "Notiz oder Link hinzufügen",
+    note: "Notiz",
+    notePlaceholder: "Preis, Gegend oder was dir daran gefällt",
+    link: "Link",
+    name: "Name",
+    submit: "Abstimmung starten",
+  },
+  kinds: {
+    FOOD: "Essen",
+    ACTIVITY: "Aktivität",
+    STAY: "Unterkunft",
+    OTHER: "Etwas anderes",
+  },
+  card: {
+    askedBy: "Gefragt von {name}",
+    answered: "{count} von {total} haben abgestimmt",
+    hint: "Hake alle Optionen an, die dir passen.",
+    votes: {
+      zero: "Keine Stimmen",
+      one: "{count} Stimme",
+      other: "{count} Stimmen",
+    },
+    leading: "Vorn",
+    picked: "Gewählt",
+    decided: "Entschieden",
+    delete: "Abstimmung „{question}“ löschen",
+    confirmDelete: "Diese Abstimmung mit ihren Optionen und Kommentaren löschen?",
+    removeOption: "{name} entfernen",
+    confirmRemoveOption: "{name} und die Stimmen dafür entfernen?",
+    reopen: "Wieder öffnen",
+  },
+  suggest: {
+    trigger: "Option vorschlagen",
+    title: "Option vorschlagen",
+    submit: "Option hinzufügen",
+  },
+  decide: {
+    trigger: "Entscheiden",
+    title: "Eine Option wählen",
+    description: "Das beendet die Abstimmung und benachrichtigt alle. Du kannst sie später wieder öffnen.",
+    option: "Option",
+    submit: "Wählen",
+  },
+  add: {
+    plan: "Zum Zeitplan hinzufügen",
+    planTitle: "Zum Zeitplan hinzufügen",
+    stay: "Als Unterkunft hinzufügen",
+    stayTitle: "Als Unterkunft hinzufügen",
+  },
+  home: {
+    title: {
+      one: "Eine Abstimmung wartet auf dich",
+      other: "{count} Abstimmungen warten auf dich",
+    },
+    vote: "Abstimmen",
+    seeAll: "Alle Abstimmungen",
+  },
+  errors: {
+    gone: "Diese Abstimmung gibt es nicht mehr.",
+    closed: "Diese Abstimmung ist beendet.",
+    optionGone: "Diese Option gibt es nicht mehr.",
+    manage: "Das kann nur, wer gefragt hat, oder ein Admin.",
+    question: "Schreib, was ihr entscheiden wollt.",
+    kind: "Wähle, worum es geht.",
+    optionTitle: "Gib jeder Option einen Namen.",
+    optionLink: "Gib einen vollständigen Link ein, etwa booking.com/hotel.",
+    twoOptions: "Füge mindestens zwei Optionen hinzu.",
+    maxOptions: "Eine Abstimmung kann bis zu {max} Optionen haben.",
+    maxPolls: "Eine Reise kann bis zu {max} Abstimmungen haben. Lösche eine, die du nicht mehr brauchst.",
+    sameOption: "Diese Option gibt es schon.",
+  },
+};
+
+export default polls;

@@ -27,6 +27,8 @@ import { MONEY_TAB_COOKIE } from "@/lib/constants";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
 import { storedSplit } from "@/lib/budget-split";
 import { convertToBase } from "@/lib/fx";
+import { guestPayers } from "@/lib/guest-records";
+import { coverGuests, withGuestsOf } from "@/lib/guests";
 import { netBalances, spendingTotals } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
@@ -56,8 +58,9 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
   const t = await getT("money");
   const tCommon = await getT("common");
   const tLabels = await getT("labels");
-  const [members, expenses, budgetTables] = await Promise.all([
+  const [members, payers, expenses, budgetTables] = await Promise.all([
     acceptedMembers(tripId),
+    guestPayers(prisma, tripId),
     prisma.expense.findMany({
       where: { tripId },
       include: { shares: { include: { user: true } }, paidBy: true },
@@ -80,6 +83,8 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
       }),
     ),
   );
+  // You and the guests you pay for.
+  const yours = withGuestsOf(user.id, payers);
   const people = members.map((member) => ({
     id: member.userId,
     name: firstName(member.user.name),
@@ -93,15 +98,20 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
   const ledger = [...spending, ...settlements].sort(
     (a, b) => a.date.getTime() - b.date.getTime() || a.createdAt.getTime() - b.createdAt.getTime(),
   );
-  const balances = netBalances(
-    ledger.map((expense) => ({
-      paidById: expense.paidById,
-      amountInBase: Number(expense.amountInBase),
-      fxRate: Number(expense.fxRate),
-      shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
-    })),
+  const balances = coverGuests(
+    netBalances(
+      ledger.map((expense) => ({
+        paidById: expense.paidById,
+        amountInBase: Number(expense.amountInBase),
+        fxRate: Number(expense.fxRate),
+        shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
+      })),
+    ),
+    payers,
   );
-  const { group: groupTotal, yours: yourShare } = spendingTotals(spending, user.id);
+  const { group: groupTotal, yours: yourShare } = spendingTotals(spending, yours);
+  // Guests someone pays for settle up through that person.
+  const settlers = people.filter((person) => !payers.has(person.id));
   const viewerName = (person: { id: string; name: string }) =>
     person.id === user.id ? tCommon("you") : firstName(person.name);
   const searchEntries = ledger.map((expense) => {
@@ -187,7 +197,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
               >
                 <Money amount={groupTotal} />
               </Stat>
-              <Stat icon={<PieFill />} iconTone="tone-violet" label={t("stats.yourShare")} hint={t("stats.yourShareHint")}>
+              <Stat icon={<PieFill />} iconTone="tone-violet" label={t("stats.yourShare")} hint={yours.length > 1 ? t("stats.yourShareGuests") : t("stats.yourShareHint")}>
                 <Money amount={yourShare} />
               </Stat>
               <Stat
@@ -229,7 +239,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                 />
               </div>
               <div className="grid gap-2 sm:contents">
-                <SettlementFormToggle tripId={tripId} members={people} currency={trip.baseCurrency} />
+                <SettlementFormToggle tripId={tripId} members={settlers} currency={trip.baseCurrency} />
                 <div className="sm:ms-auto">
                   <ConvertCurrencyButton />
                 </div>
@@ -246,7 +256,11 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
               <BalanceSummary
                 tripId={tripId}
                 currency={trip.baseCurrency}
-                people={people}
+                people={settlers}
+                covered={members.flatMap(({ user: { id, name } }) => {
+                  const payerId = payers.get(id);
+                  return payerId ? [{ name: firstName(name), payerId }] : [];
+                })}
                 balances={balances}
                 viewerId={user.id}
                 payments={Object.fromEntries(
@@ -268,6 +282,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                 currency={trip.baseCurrency}
                 members={people}
                 viewerId={user.id}
+                yours={yours}
                 rows={ledger}
               />
             </section>
@@ -345,12 +360,14 @@ async function ExpenseList({
   currency,
   members,
   viewerId,
+  yours,
   rows,
 }: {
   tripId: string;
   currency: string;
   members: { id: string; name: string; imageKey?: string | null }[];
   viewerId: string;
+  yours: string[];
   rows: LedgerRow[];
 }) {
   const t = await getT("money");
@@ -391,6 +408,7 @@ async function ExpenseList({
                   currency={currency}
                   members={members}
                   viewerId={viewerId}
+                  yours={yours}
                   row={row}
                 />
               ))}
@@ -407,12 +425,15 @@ async function ExpenseItem({
   currency,
   members,
   viewerId,
+  yours,
   row,
 }: {
   tripId: string;
   currency: string;
   members: { id: string; name: string; imageKey?: string | null }[];
   viewerId: string;
+  /** The viewer and the guests they pay for. */
+  yours: string[];
   row: LedgerRow;
 }) {
   const t = await getT("money");
@@ -429,8 +450,8 @@ async function ExpenseItem({
     undefined,
     EXPENSE_CATEGORY_LABELS[row.category as keyof typeof EXPENSE_CATEGORY_LABELS] ?? row.category,
   );
-  const viewerShare = row.shares.find((share) => share.user.id === viewerId);
-  const yourPart = viewerShare ? roundMoney(Number(viewerShare.amount) * fxRate) : null;
+  const yourShares = row.shares.filter((share) => yours.includes(share.user.id));
+  const yourPart = yourShares.length > 0 ? roundMoney(yourShares.reduce((sum, share) => sum + Number(share.amount) * fxRate, 0)) : null;
 
   return (
     <li

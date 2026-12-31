@@ -15,6 +15,7 @@ import {
   Map,
   Grip,
   ShieldCheck,
+  Vote,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import {
   LuggageFill,
   MapFill,
   PartlyCloudyFill,
+  VoteFill,
   WalletFill,
 } from "@/components/icons/filled";
 import { StorbertIcon } from "@/components/storbert";
@@ -50,6 +52,7 @@ const groups: { label: NavKey; sections: Section[] }[] = [
       { href: "/schedule", label: "schedule", icon: CalendarDays, filled: CalendarFill, tone: "tone-indigo" },
       { href: "/map", label: "map", icon: Map, filled: MapFill, tone: "tone-teal" },
       { href: "/stays", label: "stays", icon: BedDouble, filled: BedFill, tone: "tone-violet" },
+      { href: "/votes", label: "votes", icon: Vote, filled: VoteFill, tone: "tone-green" },
     ],
   },
   {

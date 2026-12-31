@@ -30,6 +30,8 @@ const en: LegalText = {
             "<b>Your account:</b> name, email address and, if you use one, your password in scrambled (hashed) form. When you sign up, we ask for your birth date to check that you’re old enough. Signing up by email also asks for your gender, phone number, country, city and address.",
             "<b>Optional details:</b> a profile photo, the countries of your passports, and your PayPal, Bit or PayBox details so friends can pay you back.",
             "<b>Your trips:</b> places, dates, flights, stays, transport, activities, costs and who owes whom, to-dos, packing lists, and the email addresses you invite.",
+            "<b>Votes and comments inside a trip:</b> the questions and options you add, what you tick, and what you write.",
+            "<b>Travelers you add without an account,</b> such as children: the name you give them, who pays for them, and their part in the trip’s costs, seats and packing.",
             "<b>Files you upload:</b> passports, IDs, visas and other documents, insurance policies, receipts and closet photos, along with details such as document numbers and expiry dates.",
             "<b>What you ask Storbert,</b> our AI trip planner and assistant, and what he answers.",
             "<b>Votes on shared plans:</b> the name you enter, the plans you pick and your comment. Voting doesn’t need an account.",
@@ -61,9 +63,9 @@ const en: LegalText = {
         title: "Who can see it",
         body: [
           [
-            "<b>People on your trip</b> see your name, photo, passport countries, the payment details you haven’t hidden, and everything added to the trip, including its documents, receipts and costs. They don’t see your phone number, home address or date of birth.",
+            "<b>People on your trip</b> see your name, photo, passport countries, the payment details you haven’t hidden, and everything added to the trip, including its documents, receipts, costs, votes and comments. They can also see and pack the bags of travelers without an account. They don’t see your phone number, home address or date of birth.",
             "<b>Your own documents and closet</b> are private to you. A document you add to a trip can be opened by everyone on that trip.",
-            "<b>Anyone with a trip’s family link</b> can see a read-only page with first names, places, booked flights and stays, and daily plans. It leaves out costs, documents, notes and confirmation numbers. A trip admin can turn it off.",
+            "<b>Anyone with a trip’s family link</b> can see a read-only page with first names, places, booked flights and stays, and daily plans. It leaves out travelers without an account, costs, documents, notes, comments and confirmation numbers. A trip admin can turn it off.",
             "<b>Anyone with a plan’s voting link</b> can see its plans, prices and dates, where you leave from, children’s ages and your first name. Once they vote, they also see everyone’s names, votes and comments. Your budget and note aren’t shown, though a plan can mention something from the note. You can turn the link off.",
             "<b>Anyone with your calendar link</b> can see the events in it, so keep it to yourself.",
             "<b>Whoever runs the server</b> can technically reach stored data, and does so only to fix problems, see how the app is used, answer your requests or meet a legal duty.",
@@ -91,7 +93,7 @@ const en: LegalText = {
         body: [
           [
             "<b>Reading files:</b> when you add an identity document, insurance policy, receipt or clothing photo, the whole file may be sent to an AI model to fill in the form for you. That includes passport scans. The same goes for a budget spreadsheet you import, and for a booking confirmation you upload or paste, with any names and prices in it. Packstork doesn’t keep the confirmation itself, only the details you add, unless you choose to keep the file with the trip’s documents.",
-            "<b>Planning:</b> when Storbert plans a trip, the AI gets the trip you describe. When someone opens plans in another language, the AI gets the plans’ text to translate. When you ask Storbert about a trip, it gets your question and the trip’s places, dates, plans, bookings and prices, weather, to-dos, shared packing list, budget plan, spending totals by category, and the types and dates of insurance. It gets the number of travelers but not their names or emails, unless someone typed one into a title. It doesn’t get anyone’s own bags, documents or policy details.",
+            "<b>Planning:</b> when Storbert plans a trip, the AI gets the trip you describe. When someone opens plans in another language, the AI gets the plans’ text to translate. When you ask Storbert about a trip, it gets your question and the trip’s places, dates, plans, bookings and prices, weather, to-dos, shared packing list, budget plan, spending totals by category, and the types and dates of insurance. It gets the number of travelers but not their names or emails, unless someone typed one into a title. It doesn’t get anyone’s own bags, documents, policy details, votes or comments.",
             "<b>Packing:</b> clothing suggestions use your closet list, the weather and your plans.",
           ],
           "AI only fills in forms and makes suggestions. You decide what to save, and it makes no decisions about you.",
@@ -120,7 +122,7 @@ const en: LegalText = {
         title: "Deleting your account",
         body: [
           "You can delete your account from the menu on your profile. Trips you own pass to another traveler, along with the documents and policies you added to them. If nobody else is on a trip, it’s deleted.",
-          "Your profile, documents, closet, packing lists, saved trip plans, questions to the assistant, usage records and problem reports are erased, along with their files. If you shared costs with others, those costs stay so their balances still add up, under the name “Deleted traveler” and without any of your profile details. Your votes on other people’s plans are erased too.",
+          "Your profile, documents, closet, packing lists, saved trip plans, questions to the assistant, usage records and problem reports are erased, along with their files. If you shared costs with others, those costs stay so their balances still add up, under the name “Deleted traveler” and without any of your profile details. Your votes and comments are erased too. Questions you asked the group and travelers you added without an account stay on the trip for the others.",
         ],
       },
       {
@@ -138,7 +140,7 @@ const en: LegalText = {
       {
         title: "Children",
         body: [
-          "Accounts are for people aged 16 and over, and we check this against the birth date you give when you sign up. If you add details or documents for a child on your trip, do it as their parent or guardian, or with that person’s permission.",
+          "Accounts are for people aged 16 and over, and we check this against the birth date you give when you sign up. If you add a child to your trip, or a child’s details or documents, do it as their parent or guardian, or with that person’s permission.",
         ],
       },
       {

@@ -1,0 +1,96 @@
+import type { Messages } from "@/i18n/messages/en";
+import type { Translation } from "@/i18n/translate";
+
+const polls: Translation<Messages["polls"]> = {
+  page: {
+    title: "Votaciones",
+    intro: "Pregunta al grupo, mira qué les va bien a todos y elige.",
+    emptyTitle: "Aún no hay votaciones",
+    emptyBody: "¿No os ponéis de acuerdo con el restaurante o el hotel? Añade unas opciones y que cada uno marque las que le van bien.",
+    decided: "Decidido",
+  },
+  form: {
+    trigger: "Nueva votación",
+    title: "Nueva votación",
+    description: "Todos en el viaje pueden marcar cada opción que les vaya bien.",
+    question: "¿Qué hay que decidir?",
+    questionPlaceholder: "¿Dónde cenamos el viernes?",
+    kind: "De qué se trata",
+    options: "Opciones",
+    option: "Opción {number}",
+    removeOption: "Quitar la opción {number}",
+    addOption: "Añadir una opción",
+    more: "Añadir una nota o un enlace",
+    note: "Nota",
+    notePlaceholder: "Precio, zona o por qué te gusta",
+    link: "Enlace",
+    name: "Nombre",
+    submit: "Empezar la votación",
+  },
+  kinds: {
+    FOOD: "Comida",
+    ACTIVITY: "Actividad",
+    STAY: "Alojamiento",
+    OTHER: "Otra cosa",
+  },
+  card: {
+    askedBy: "Pregunta de {name}",
+    answered: "Han votado {count} de {total}",
+    hint: "Marca todas las opciones que te vayan bien.",
+    votes: {
+      zero: "Sin votos",
+      one: "{count} voto",
+      other: "{count} votos",
+    },
+    leading: "En cabeza",
+    picked: "Elegida",
+    decided: "Decidido",
+    delete: "Eliminar la votación «{question}»",
+    confirmDelete: "¿Eliminar esta votación, con sus opciones y comentarios?",
+    removeOption: "Quitar {name}",
+    confirmRemoveOption: "¿Quitar {name} y sus votos?",
+    reopen: "Reabrir",
+  },
+  suggest: {
+    trigger: "Proponer una opción",
+    title: "Proponer una opción",
+    submit: "Añadir opción",
+  },
+  decide: {
+    trigger: "Elegir una",
+    title: "Elegir una opción",
+    description: "Esto cierra la votación y avisa a todos. Puedes reabrirla después.",
+    option: "Opción",
+    submit: "Elegirla",
+  },
+  add: {
+    plan: "Añadir a la agenda",
+    planTitle: "Añadir a la agenda",
+    stay: "Añadir como alojamiento",
+    stayTitle: "Añadir como alojamiento",
+  },
+  home: {
+    title: {
+      one: "Una votación espera tu respuesta",
+      other: "{count} votaciones esperan tu respuesta",
+    },
+    vote: "Votar",
+    seeAll: "Todas las votaciones",
+  },
+  errors: {
+    gone: "Esta votación ya no está.",
+    closed: "Esta votación está cerrada.",
+    optionGone: "Esa opción ya no está.",
+    manage: "Solo quien preguntó o un admin puede hacer eso.",
+    question: "Escribe qué hay que decidir.",
+    kind: "Elige de qué se trata.",
+    optionTitle: "Pon un nombre a cada opción.",
+    optionLink: "Escribe un enlace completo, como booking.com/hotel.",
+    twoOptions: "Añade al menos dos opciones.",
+    maxOptions: "Una votación puede tener hasta {max} opciones.",
+    maxPolls: "Un viaje puede tener hasta {max} votaciones. Elimina una que ya no necesites.",
+    sameOption: "Esa opción ya está.",
+  },
+};
+
+export default polls;

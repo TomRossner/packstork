@@ -7,13 +7,29 @@ import { requireTrip } from "@/lib/trip-access";
 
 export const maxDuration = 60;
 
-export default async function PackingPage({ params }: { params: Promise<{ tripId: string }> }) {
+export default async function PackingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tripId: string }>;
+  searchParams: Promise<{ for?: string | string[] }>;
+}) {
   const { tripId } = await params;
   const { user } = await requireTrip(tripId);
+  const { for: forId } = await searchParams;
+  const members = await prisma.tripMember.findMany({
+    where: { tripId, status: "ACCEPTED" },
+    orderBy: { role: "asc" },
+    select: { user: { select: { id: true, name: true, guestTripId: true } } },
+  });
+  // Travelers without an account can't pack for themselves here, so anyone on the trip can pack for them.
+  const guests = members.map((member) => member.user).filter((member) => member.guestTripId);
+  const guest = guests.find((member) => member.id === forId) ?? null;
+  const packerId = guest?.id ?? user.id;
   const tMoney = await getT("money");
-  const [bags, closet, shared, members] = await Promise.all([
+  const [bags, closet, shared] = await Promise.all([
     prisma.luggage.findMany({
-      where: { tripId, userId: user.id },
+      where: { tripId, userId: packerId },
       include: {
         items: {
           orderBy: { createdAt: "asc" },
@@ -23,7 +39,7 @@ export default async function PackingPage({ params }: { params: Promise<{ tripId
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
     prisma.closetItem.findMany({
-      where: { userId: user.id },
+      where: { userId: packerId },
       orderBy: { name: "asc" },
       select: { id: true, name: true, slot: true },
     }),
@@ -39,11 +55,6 @@ export default async function PackingPage({ params }: { params: Promise<{ tripId
         },
       },
     }),
-    prisma.tripMember.findMany({
-      where: { tripId, status: "ACCEPTED" },
-      orderBy: { role: "asc" },
-      select: { user: { select: { id: true, name: true } } },
-    }),
   ]);
 
   const packedByUser = new Map<string, number>();
@@ -56,7 +67,11 @@ export default async function PackingPage({ params }: { params: Promise<{ tripId
 
   return (
     <PackingBoard
+      // Another person's bags start from a clean slate: no half-open dialogs or picked bags carried over.
+      key={packerId}
       tripId={tripId}
+      guest={guest ? { id: guest.id, name: guest.name } : null}
+      guests={guests.map(({ id, name }) => ({ id, name }))}
       storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="packing" /> : null}
       bags={bags.map((bag) => ({
         id: bag.id,
@@ -75,7 +90,7 @@ export default async function PackingPage({ params }: { params: Promise<{ tripId
       }))}
       closet={closet}
       sharedItems={shared.map((item) => {
-        const mine = item.checks.find((check) => check.user.id === user.id);
+        const mine = item.checks.find((check) => check.user.id === packerId);
         return {
           id: item.id,
           name: item.name,
@@ -83,7 +98,7 @@ export default async function PackingPage({ params }: { params: Promise<{ tripId
           quantity: item.quantity,
           packed: Boolean(mine?.packingItem?.packed),
           packedCount: item.checks.filter((check) => check.packingItem?.packed).length,
-          // Your own bag for this item: where your copy is, or the bag you picked for it.
+          // The bag for this item: where your copy is, or the bag you picked for it.
           bagId: mine?.packingItem?.luggageId ?? mine?.luggageId ?? null,
           inBag: Boolean(mine?.packingItem),
         };

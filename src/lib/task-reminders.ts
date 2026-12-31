@@ -46,7 +46,7 @@ export async function sendDueTaskReminders(now = new Date()) {
           startDate: true,
           endDate: true,
           members: {
-            where: { status: "ACCEPTED" },
+            where: { status: "ACCEPTED", user: { guestTripId: null } },
             select: { user: { select: { id: true, timeZone: true } } },
           },
         },

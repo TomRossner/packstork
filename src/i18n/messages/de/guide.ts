@@ -124,6 +124,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Während der Reise öffnet die Reise-Startseite mit Heute: was als Nächstes kommt mit Countdown, die Unterkunft für heute Nacht, das Wetter und dein nächster Flug. Darüber sind Schnelltasten: Beleg scannen, Ausgabe hinzufügen, Tickets und Dokumente öffnen oder Storbert fragen.",
         p2: "Ist die Reise vorbei, ändert sich die Reise-Startseite: wer wem noch etwas schuldet, die Reise in Zahlen, was ihr an jedem Tag gemacht habt und eine Taste, um sie fürs nächste Mal zu kopieren.",
         p3: "Kopiere die Reise über ihr Banner, um sie zu neuen Daten noch einmal zu planen, und wähle, welche Orte, Pläne, Buchungen und Listen mitkommen. Kopierte Buchungen stehen auf „Noch nicht gebucht“, bis du auf „Gebucht“ tippst.",
+        p4: "Füge ein Kind oder jemanden, der sich nicht registrieren möchte, über die Liste der Reisenden hinzu. Die Person zählt bei Kosten, Sitzplätzen und beim Packen mit, und du wählst, wer für sie zahlt. Tritt sie später bei, verknüpfe sie mit ihrem Konto.",
       },
       map: {
         title: "Karte",
@@ -146,6 +147,12 @@ const guide: Translation<Messages["guide"]> = {
         title: "Unterkünfte",
         body: "Hotels und Ferienwohnungen mit An- und Abreise, Adresse und Bestätigungsnummer.",
         p1: "Speichere Links zu einer Unterkunft, etwa ihre Buchungsseite. Liegen ihre Daten außerhalb der Reise, wird sie markiert, damit du sie korrigieren kannst.",
+      },
+      votes: {
+        title: "Abstimmungen",
+        body: "Uneinig beim Restaurant oder Hotel? Lass die Gruppe abstimmen.",
+        p1: "Alle haken jede Option an, die ihnen passt, und können weitere vorschlagen. Wer gefragt hat oder ein Admin wählt eine aus und fügt sie dem Zeitplan oder den Unterkünften hinzu.",
+        p2: "Du kannst Abstimmungen, Unterkünfte und alles im Zeitplan kommentieren. Öffne einen Eintrag, um die Kommentare zu lesen oder einen zu schreiben.",
       },
       assistant: {
         title: "Frag Storbert",

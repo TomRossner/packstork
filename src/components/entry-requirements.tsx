@@ -42,7 +42,8 @@ export async function EntryRequirements({
   const t = await getT("entry");
   const [members, passports] = await Promise.all([
     prisma.tripMember.findMany({
-      where: { tripId, status: "ACCEPTED" },
+      // Nobody can give a passport for a traveler without an account.
+      where: { tripId, status: "ACCEPTED", user: { guestTripId: null } },
       select: { user: { select: { id: true, name: true, imageKey: true, country: true, passportCountries: true } } },
     }),
     prisma.personalDocument.findMany({

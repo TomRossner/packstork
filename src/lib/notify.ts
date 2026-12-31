@@ -25,13 +25,14 @@ export type TripNotice = {
 
 const localeOf = (locale: string | null | undefined): Locale => (isLocale(locale) ? locale : DEFAULT_LOCALE);
 
+/** Travelers without an account have no bell or phone to reach. */
 async function recipients(userIds: string[]) {
-  return prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, locale: true } });
+  return prisma.user.findMany({ where: { id: { in: userIds }, guestTripId: null }, select: { id: true, locale: true } });
 }
 
 export async function notifyTrip(tripId: string, actorId: string, notice: TripNotice) {
   const members = await prisma.tripMember.findMany({
-    where: { tripId, status: "ACCEPTED", userId: { not: actorId } },
+    where: { tripId, status: "ACCEPTED", userId: { not: actorId }, user: { guestTripId: null } },
     select: { user: { select: { id: true, locale: true } } },
   });
   if (members.length === 0) return;

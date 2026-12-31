@@ -24,6 +24,8 @@ const fr: LegalText = {
             "<b>Votre compte :</b> nom, adresse e-mail et, si vous en utilisez un, votre mot de passe sous une forme illisible (hachée). À l’inscription, nous demandons votre date de naissance pour vérifier que vous avez l’âge requis. L’inscription par e-mail demande aussi votre genre, votre téléphone, votre pays, votre ville et votre adresse.",
             "<b>Informations facultatives :</b> une photo de profil, les pays de vos passeports et vos coordonnées PayPal, Bit ou PayBox pour qu’on puisse vous rembourser.",
             "<b>Vos voyages :</b> lieux, dates, vols, hébergements, transports, activités, dépenses et qui doit quoi à qui, choses à faire, listes de bagages et adresses e-mail des personnes que vous invitez.",
+            "<b>Votes et commentaires dans un voyage :</b> les questions et options que vous ajoutez, ce que vous cochez et ce que vous écrivez.",
+            "<b>Les voyageurs que vous ajoutez sans compte,</b> comme des enfants : le nom que vous leur donnez, qui paie pour eux, et leur part dans les dépenses, les sièges et les bagages du voyage.",
             "<b>Les fichiers que vous importez :</b> passeports, pièces d’identité, visas et autres documents, contrats d’assurance, reçus et photos de la garde-robe, avec des informations comme les numéros de document et les dates d’expiration.",
             "<b>Ce que vous demandez à Storbert,</b> notre planificateur et assistant de voyage par IA, et ses réponses.",
             "<b>Votes sur les plans partagés :</b> le nom que vous indiquez, les plans que vous choisissez et votre commentaire. Voter ne demande pas de compte.",
@@ -55,9 +57,9 @@ const fr: LegalText = {
         title: "Qui peut les voir",
         body: [
           [
-            "<b>Les personnes de votre voyage</b> voient votre nom, votre photo, les pays de vos passeports, les moyens de paiement que vous n’avez pas masqués et tout ce qui est ajouté au voyage, y compris les documents, les reçus et les dépenses. Elles ne voient ni votre téléphone, ni votre adresse, ni votre date de naissance.",
+            "<b>Les personnes de votre voyage</b> voient votre nom, votre photo, les pays de vos passeports, les moyens de paiement que vous n’avez pas masqués et tout ce qui est ajouté au voyage, y compris les documents, les reçus, les dépenses, les votes et les commentaires. Elles peuvent aussi voir et préparer les bagages des voyageurs sans compte. Elles ne voient ni votre téléphone, ni votre adresse, ni votre date de naissance.",
             "<b>Vos propres documents et votre garde-robe</b> sont privés. Un document que vous ajoutez à un voyage peut être ouvert par toutes les personnes de ce voyage.",
-            "<b>Toute personne ayant le lien famille d’un voyage</b> peut voir une page en lecture seule avec les prénoms, les lieux, les vols et hébergements réservés et le programme de chaque jour. Les dépenses, documents, notes et numéros de confirmation n’y figurent pas. Un administrateur du voyage peut le désactiver.",
+            "<b>Toute personne ayant le lien famille d’un voyage</b> peut voir une page en lecture seule avec les prénoms, les lieux, les vols et hébergements réservés et le programme de chaque jour. Les voyageurs sans compte, dépenses, documents, notes, commentaires et numéros de confirmation n’y figurent pas. Un administrateur du voyage peut le désactiver.",
             "<b>Toute personne ayant le lien de vote d’un plan</b> peut voir les plans, leurs prix et leurs dates, votre lieu de départ, l’âge des enfants et votre prénom. Après avoir voté, elle voit aussi les noms, votes et commentaires de tous. Votre budget et votre note ne sont pas affichés, mais un plan peut reprendre un détail de la note. Vous pouvez désactiver le lien.",
             "<b>Toute personne ayant le lien de votre agenda</b> peut voir les événements qu’il contient : gardez-le pour vous.",
             "<b>La personne qui gère le serveur</b> a techniquement accès aux données conservées, et n’y accède que pour résoudre des problèmes, voir comment l’application est utilisée, répondre à vos demandes ou respecter une obligation légale.",
@@ -85,7 +87,7 @@ const fr: LegalText = {
         body: [
           [
             "<b>Lire des fichiers :</b> quand vous ajoutez une pièce d’identité, un contrat d’assurance, un reçu ou une photo de vêtement, le fichier entier peut être envoyé à un modèle d’IA qui remplit le formulaire pour vous. Cela comprend les passeports numérisés. Il en va de même pour un tableau de budget que vous importez, et pour une confirmation de réservation que vous importez ou collez, avec les noms et prix qu’elle contient. Packstork ne garde pas la confirmation elle-même, seulement les détails que vous ajoutez, sauf si vous choisissez de garder le fichier avec les documents du voyage.",
-            "<b>Organiser :</b> quand Storbert planifie un voyage, l’IA reçoit le voyage que vous décrivez. Quand quelqu’un ouvre des plans dans une autre langue, l’IA reçoit leur texte pour le traduire. Quand vous interrogez Storbert sur un voyage, elle reçoit votre question ainsi que les lieux, dates, programme, réservations et prix du voyage, la météo, les tâches, la liste de bagages partagée, le budget, les totaux dépensés par catégorie, et les types et dates d’assurance. Elle reçoit le nombre de voyageurs mais ni leurs noms ni leurs e-mails, sauf si quelqu’un les a écrits dans un titre. Elle ne reçoit ni les bagages, ni les documents, ni les détails des contrats de qui que ce soit.",
+            "<b>Organiser :</b> quand Storbert planifie un voyage, l’IA reçoit le voyage que vous décrivez. Quand quelqu’un ouvre des plans dans une autre langue, l’IA reçoit leur texte pour le traduire. Quand vous interrogez Storbert sur un voyage, elle reçoit votre question ainsi que les lieux, dates, programme, réservations et prix du voyage, la météo, les tâches, la liste de bagages partagée, le budget, les totaux dépensés par catégorie, et les types et dates d’assurance. Elle reçoit le nombre de voyageurs mais ni leurs noms ni leurs e-mails, sauf si quelqu’un les a écrits dans un titre. Elle ne reçoit ni les bagages, ni les documents, ni les détails des contrats, ni les votes, ni les commentaires de qui que ce soit.",
             "<b>Faire les bagages :</b> les suggestions de vêtements utilisent la liste de votre garde-robe, la météo et votre programme.",
           ],
           "L’IA ne fait que remplir des formulaires et proposer des idées. Vous choisissez ce qui est enregistré, et elle ne prend aucune décision à votre sujet.",
@@ -114,7 +116,7 @@ const fr: LegalText = {
         title: "Supprimer votre compte",
         body: [
           "Vous pouvez supprimer votre compte depuis le menu de votre profil. Les voyages qui vous appartiennent passent à un autre voyageur, avec les documents et contrats que vous y avez ajoutés. Si personne d’autre ne participe à un voyage, il est supprimé.",
-          "Votre profil, vos documents, votre garde-robe, vos listes de bagages, vos projets de voyage enregistrés, vos questions à l’assistant, les relevés d’utilisation et vos signalements de problèmes sont effacés, avec leurs fichiers. Si vous avez partagé des dépenses, elles sont conservées pour que les soldes restent justes, sous le nom « Deleted traveler » (voyageur supprimé) et sans aucune information de votre profil. Vos votes sur les plans d’autres personnes sont aussi effacés.",
+          "Votre profil, vos documents, votre garde-robe, vos listes de bagages, vos projets de voyage enregistrés, vos questions à l’assistant, les relevés d’utilisation et vos signalements de problèmes sont effacés, avec leurs fichiers. Si vous avez partagé des dépenses, elles sont conservées pour que les soldes restent justes, sous le nom « Deleted traveler » (voyageur supprimé) et sans aucune information de votre profil. Vos votes et vos commentaires sont aussi effacés. Les questions que vous avez posées au groupe et les voyageurs que vous avez ajoutés sans compte restent dans le voyage pour les autres.",
         ],
       },
       {
@@ -132,7 +134,7 @@ const fr: LegalText = {
       {
         title: "Enfants",
         body: [
-          "Les comptes sont réservés aux personnes de 16 ans et plus, ce que nous vérifions avec la date de naissance donnée à l’inscription. Si vous ajoutez des informations ou des documents concernant un enfant qui voyage avec vous, faites-le en tant que parent ou tuteur, ou avec l’accord de cette personne.",
+          "Les comptes sont réservés aux personnes de 16 ans et plus, ce que nous vérifions avec la date de naissance donnée à l’inscription. Si vous ajoutez un enfant à votre voyage, ou des informations ou documents le concernant, faites-le en tant que parent ou tuteur, ou avec l’accord de cette personne.",
         ],
       },
       {

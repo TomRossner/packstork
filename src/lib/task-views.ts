@@ -38,7 +38,8 @@ export async function loadTaskViews(tripId: string, userId: string, locale: Loca
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
     prisma.tripMember.findMany({
-      where: { tripId, status: "ACCEPTED" },
+      // To-dos are ticked by the person themselves, so only travelers with an account count.
+      where: { tripId, status: "ACCEPTED", user: { guestTripId: null } },
       orderBy: { role: "asc" },
       select: { user: { select: { id: true, name: true } } },
     }),

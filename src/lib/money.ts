@@ -79,14 +79,16 @@ export function buildShares(
 /** What was spent on the trip in its own currency, by everyone and as one traveler's part. Payments between travelers aren't spending. */
 export function spendingTotals(
   expenses: { category: string; amountInBase: unknown; fxRate: unknown; shares: { userId: string; amount: unknown }[] }[],
-  userId: string,
+  /** One traveler, or one and everyone they pay for. */
+  userIds: string | string[],
 ) {
+  const mine = new Set(typeof userIds === "string" ? [userIds] : userIds);
   let group = 0;
   let yours = 0;
   for (const expense of expenses) {
     if (expense.category === "SETTLEMENT") continue;
     group += Number(expense.amountInBase);
-    for (const share of expense.shares) if (share.userId === userId) yours += Number(share.amount) * Number(expense.fxRate);
+    for (const share of expense.shares) if (mine.has(share.userId)) yours += Number(share.amount) * Number(expense.fxRate);
   }
   return { group: roundMoney(group), yours: roundMoney(yours) };
 }

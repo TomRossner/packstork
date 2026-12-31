@@ -36,7 +36,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     );
   }
 
-  const members = await acceptedMembers(invite.tripId);
+  // Travelers without an account, often children, aren't named to people who only have a link.
+  const members = (await acceptedMembers(invite.tripId)).filter((member) => !member.user.guestTripId);
   const emailMatches = invite.email === session.user.email?.toLowerCase();
 
   return (

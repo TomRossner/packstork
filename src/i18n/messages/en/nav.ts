@@ -16,6 +16,7 @@ const nav = {
   assistantHint: "Your AI travel guide",
   schedule: "Schedule",
   stays: "Stays",
+  votes: "Votes",
   money: "Money",
   tripDocuments: "Documents",
   insurance: "Insurance",

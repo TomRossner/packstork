@@ -9,6 +9,26 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Новый участник",
     body: "{name} присоединяется к поездке «{trip}».",
   },
+  guestAdded: {
+    title: "Новый участник",
+    body: "{name} добавляет {guest} в поездку {trip}.",
+  },
+  guestLinked: {
+    title: "Вас связали: {guest}",
+    body: "{name} связывает {guest} с вашим аккаунтом. Расходы, места и сумки теперь ваши.",
+  },
+  pollCreated: {
+    title: "Новое голосование",
+    body: "{name} спрашивает: {question}",
+  },
+  pollDecided: {
+    title: "Голосование завершено",
+    body: "{name} выбирает {option}: «{question}»",
+  },
+  commentAdded: {
+    title: "Новый комментарий: {item}",
+    body: "{name}: «{comment}»",
+  },
   madeAdmin: {
     title: "Теперь вы админ",
     body: "{name} назначает вас админом. Поездка: {trip}.",

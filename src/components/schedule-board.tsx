@@ -3,6 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { CalendarDays, List, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CommentSection, type Thread, useAskedFor } from "@/components/comments";
 import { DaySection } from "@/components/day-editor";
 import {
   formatSpan,
@@ -47,6 +48,7 @@ export function ScheduleItem({
   actions,
   wide = false,
   timeId,
+  thread,
 }: {
   /** The item's id in the board's timeline, to highlight it while it's happening or up next. */
   timeId?: string;
@@ -61,11 +63,16 @@ export function ScheduleItem({
   /** Buttons beside the close button in the dialog header. */
   actions?: React.ReactNode;
   wide?: boolean;
+  /** The comments on it, under the details. */
+  thread?: Thread;
 }) {
   const t = useT("schedule");
   const tCommon = useT("common");
   const locale = useLocale();
-  const [open, setOpen] = useState(false);
+  const [opened, setOpen] = useState(false);
+  // A notice about its comments opens it. A stay's lead to the Stays page, since it's here twice.
+  const [asked, clearAsked] = useAskedFor(thread?.target.startsWith("stay-") ? undefined : thread?.target);
+  const open = opened || asked;
   const state = useEntryState(timeId);
   const inCalendar = (element: HTMLElement) =>
     element.closest("[data-layout]")?.getAttribute("data-layout") === "calendar";
@@ -141,7 +148,10 @@ export function ScheduleItem({
         open={open}
         onOpenChange={(next) => {
           setOpen(next);
-          if (!next) suppressDayOpen();
+          if (!next) {
+            clearAsked();
+            suppressDayOpen();
+          }
         }}
       >
         <Dialog.Portal>
@@ -171,6 +181,7 @@ export function ScheduleItem({
                 </div>
               </div>
               {details}
+              {thread ? <CommentSection thread={thread} /> : null}
             </Dialog.Popup>
           </Dialog.Viewport>
         </Dialog.Portal>

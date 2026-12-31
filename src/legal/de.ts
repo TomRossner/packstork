@@ -24,6 +24,8 @@ const de: LegalText = {
             "<b>Dein Konto:</b> Name, E-Mail-Adresse und, falls du eines nutzt, dein Passwort in unkenntlicher (gehashter) Form. Bei der Registrierung fragen wir nach deinem Geburtsdatum, um zu prüfen, ob du alt genug bist. Bei der Registrierung per E-Mail fragen wir außerdem nach Geschlecht, Telefonnummer, Land, Stadt und Adresse.",
             "<b>Freiwillige Angaben:</b> ein Profilfoto, die Länder deiner Reisepässe und deine Angaben zu PayPal, Bit oder PayBox, damit andere dir Geld zurückzahlen können.",
             "<b>Deine Reisen:</b> Orte, Daten, Flüge, Unterkünfte, Transport, Aktivitäten, Kosten und wer wem etwas schuldet, To-dos, Packlisten und die E-Mail-Adressen, die du einlädst.",
+            "<b>Abstimmungen und Kommentare innerhalb einer Reise:</b> die Fragen und Optionen, die du hinzufügst, was du anhakst und was du schreibst.",
+            "<b>Mitreisende, die du ohne Konto hinzufügst,</b> etwa Kinder: der Name, den du angibst, wer für sie zahlt, und ihr Anteil an Kosten, Sitzplätzen und Gepäck der Reise.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",
             "<b>Was du Storbert fragst,</b> unseren KI-Reiseplaner und Assistenten, und was er antwortet.",
             "<b>Stimmen zu geteilten Plänen:</b> der Name, den du angibst, die Pläne, die du auswählst, und dein Kommentar. Zum Abstimmen brauchst du kein Konto.",
@@ -55,9 +57,9 @@ const de: LegalText = {
         title: "Wer sie sehen kann",
         body: [
           [
-            "<b>Alle auf deiner Reise</b> sehen deinen Namen, dein Foto, deine Passländer, die Zahlungsangaben, die du nicht ausgeblendet hast, und alles, was zur Reise hinzugefügt wurde, auch Dokumente, Belege und Kosten. Deine Telefonnummer, deine Privatadresse und dein Geburtsdatum sehen sie nicht.",
+            "<b>Alle auf deiner Reise</b> sehen deinen Namen, dein Foto, deine Passländer, die Zahlungsangaben, die du nicht ausgeblendet hast, und alles, was zur Reise hinzugefügt wurde, auch Dokumente, Belege, Kosten, Abstimmungen und Kommentare. Sie können auch die Taschen von Mitreisenden ohne Konto sehen und packen. Deine Telefonnummer, deine Privatadresse und dein Geburtsdatum sehen sie nicht.",
             "<b>Deine eigenen Dokumente und dein Kleiderschrank</b> sind privat. Ein Dokument, das du zu einer Reise hinzufügst, können alle auf dieser Reise öffnen.",
-            "<b>Alle mit dem Familienlink einer Reise</b> sehen eine Seite nur zum Lesen, mit Vornamen, Orten, gebuchten Flügen und Unterkünften und den Tagesplänen. Kosten, Dokumente, Notizen und Buchungsnummern fehlen dort. Admins der Reise können den Link abschalten.",
+            "<b>Alle mit dem Familienlink einer Reise</b> sehen eine Seite nur zum Lesen, mit Vornamen, Orten, gebuchten Flügen und Unterkünften und den Tagesplänen. Mitreisende ohne Konto, Kosten, Dokumente, Notizen, Kommentare und Buchungsnummern fehlen dort. Admins der Reise können den Link abschalten.",
             "<b>Alle mit dem Link zur Abstimmung über einen Plan</b> sehen die Pläne, Preise und Daten, den Abreiseort, das Alter der Kinder und deinen Vornamen. Wer abgestimmt hat, sieht auch die Namen, Stimmen und Kommentare aller. Dein Budget und deine Notiz werden nicht gezeigt, ein Plan kann aber etwas aus der Notiz erwähnen. Du kannst den Link abschalten.",
             "<b>Alle mit deinem Kalenderlink</b> sehen die Termine darin. Behalte ihn also für dich.",
             "<b>Wer den Server betreibt,</b> hat technisch Zugriff auf gespeicherte Daten und nutzt ihn nur, um Probleme zu beheben, zu sehen, wie die App genutzt wird, deine Anliegen zu bearbeiten oder gesetzliche Pflichten zu erfüllen.",
@@ -85,7 +87,7 @@ const de: LegalText = {
         body: [
           [
             "<b>Dateien lesen:</b> Wenn du ein Ausweisdokument, eine Versicherungspolice, einen Beleg oder ein Kleidungsfoto hinzufügst, kann die ganze Datei an ein KI-Modell gehen, das das Formular für dich ausfüllt. Das gilt auch für Scans von Reisepässen und für Budget-Tabellen, die du importierst, sowie für Buchungsbestätigungen, die du hochlädst oder einfügst, samt Namen und Preisen darin. Die Bestätigung selbst speichert Packstork nicht, nur die Angaben, die du hinzufügst, außer du behältst die Datei bei den Reisedokumenten.",
-            "<b>Planen:</b> Wenn Storbert eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn jemand Pläne in einer anderen Sprache öffnet, erhält die KI deren Text, um ihn zu übersetzen. Wenn du Storbert zu einer Reise fragst, erhält sie deine Frage sowie Orte, Daten, Pläne, Buchungen und Preise der Reise, das Wetter, die To-dos, die gemeinsame Packliste, das Budget, die Ausgabensummen nach Kategorie und die Arten und Daten der Versicherungen. Sie erhält die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen, außer jemand hat sie in einen Titel geschrieben. Sie erhält weder die eigenen Taschen noch Dokumente oder Policendetails von irgendwem.",
+            "<b>Planen:</b> Wenn Storbert eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn jemand Pläne in einer anderen Sprache öffnet, erhält die KI deren Text, um ihn zu übersetzen. Wenn du Storbert zu einer Reise fragst, erhält sie deine Frage sowie Orte, Daten, Pläne, Buchungen und Preise der Reise, das Wetter, die To-dos, die gemeinsame Packliste, das Budget, die Ausgabensummen nach Kategorie und die Arten und Daten der Versicherungen. Sie erhält die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen, außer jemand hat sie in einen Titel geschrieben. Sie erhält weder die eigenen Taschen noch Dokumente, Policendetails, Stimmen oder Kommentare von irgendwem.",
             "<b>Packen:</b> Kleidungsvorschläge nutzen die Liste deines Kleiderschranks, das Wetter und deine Pläne.",
           ],
           "Die KI füllt nur Formulare aus und macht Vorschläge. Du entscheidest, was gespeichert wird, und sie trifft keine Entscheidungen über dich.",
@@ -114,7 +116,7 @@ const de: LegalText = {
         title: "Dein Konto löschen",
         body: [
           "Du kannst dein Konto über das Menü in deinem Profil löschen. Reisen, die dir gehören, gehen an eine andere Person auf der Reise über, zusammen mit den Dokumenten und Policen, die du dort hinzugefügt hast. Ist sonst niemand auf einer Reise, wird sie gelöscht.",
-          "Dein Profil, deine Dokumente, dein Kleiderschrank, deine Packlisten, gespeicherte Reisepläne, Fragen an den Assistenten, Aufzeichnungen zur Nutzung und gemeldete Probleme werden samt ihren Dateien gelöscht. Hast du Kosten mit anderen geteilt, bleiben diese Kosten erhalten, damit die Salden stimmen, unter dem Namen „Deleted traveler“ (gelöschte Person) und ohne deine Profilangaben. Auch deine Stimmen zu Plänen anderer werden gelöscht.",
+          "Dein Profil, deine Dokumente, dein Kleiderschrank, deine Packlisten, gespeicherte Reisepläne, Fragen an den Assistenten, Aufzeichnungen zur Nutzung und gemeldete Probleme werden samt ihren Dateien gelöscht. Hast du Kosten mit anderen geteilt, bleiben diese Kosten erhalten, damit die Salden stimmen, unter dem Namen „Deleted traveler“ (gelöschte Person) und ohne deine Profilangaben. Auch deine Stimmen und Kommentare werden gelöscht. Fragen, die du der Gruppe gestellt hast, und Mitreisende, die du ohne Konto hinzugefügt hast, bleiben für die anderen auf der Reise.",
         ],
       },
       {
@@ -132,7 +134,7 @@ const de: LegalText = {
       {
         title: "Kinder",
         body: [
-          "Konten sind für Personen ab 16 Jahren. Das prüfen wir anhand des Geburtsdatums, das du bei der Registrierung angibst. Wenn du Angaben oder Dokumente eines Kindes hinzufügst, das mitreist, dann nur als Elternteil oder sorgeberechtigte Person oder mit deren Erlaubnis.",
+          "Konten sind für Personen ab 16 Jahren. Das prüfen wir anhand des Geburtsdatums, das du bei der Registrierung angibst. Wenn du ein Kind zu deiner Reise hinzufügst oder dessen Angaben oder Dokumente, dann nur als Elternteil oder sorgeberechtigte Person oder mit deren Erlaubnis.",
         ],
       },
       {

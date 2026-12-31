@@ -1,0 +1,98 @@
+import type { Messages } from "@/i18n/messages/en";
+import type { Translation } from "@/i18n/translate";
+
+const polls: Translation<Messages["polls"]> = {
+  page: {
+    title: "הצבעות",
+    intro: "שאלו את הקבוצה, ראו מה מתאים לכולם ובחרו.",
+    emptyTitle: "עוד אין הצבעות",
+    emptyBody: "לא מצליחים להחליט על מסעדה או מלון? הוסיפו כמה אפשרויות, וכל אחד יסמן מה מתאים לו.",
+    decided: "הוחלט",
+  },
+  form: {
+    trigger: "הצבעה חדשה",
+    title: "הצבעה חדשה",
+    description: "כל מי שבטיול יכול לסמן כל אפשרות שמתאימה לו.",
+    question: "על מה מחליטים?",
+    questionPlaceholder: "איפה אוכלים ביום שישי?",
+    kind: "במה מדובר",
+    options: "אפשרויות",
+    option: "אפשרות {number}",
+    removeOption: "הסרת אפשרות {number}",
+    addOption: "הוספת אפשרות",
+    more: "הוספת הערה או קישור",
+    note: "הערה",
+    notePlaceholder: "מחיר, אזור או למה זה מוצא חן בעיניכם",
+    link: "קישור",
+    name: "שם",
+    submit: "פתיחת ההצבעה",
+  },
+  kinds: {
+    FOOD: "אוכל",
+    ACTIVITY: "פעילות",
+    STAY: "לינה",
+    OTHER: "משהו אחר",
+  },
+  card: {
+    askedBy: "השאלה של {name}",
+    answered: "הצביעו {count} מתוך {total}",
+    hint: "סמנו כל אפשרות שמתאימה לכם.",
+    votes: {
+      zero: "אין הצבעות",
+      one: "הצבעה אחת",
+      two: "{count} הצבעות",
+      other: "{count} הצבעות",
+    },
+    leading: "מובילה",
+    picked: "נבחרה",
+    decided: "הוחלט",
+    delete: "מחיקת ההצבעה ״{question}״",
+    confirmDelete: "למחוק את ההצבעה, עם האפשרויות והתגובות שלה?",
+    removeOption: "הסרת {name}",
+    confirmRemoveOption: "להסיר את {name} ואת ההצבעות עליה?",
+    reopen: "פתיחה מחדש",
+  },
+  suggest: {
+    trigger: "הצעת אפשרות",
+    title: "הצעת אפשרות",
+    submit: "הוספת האפשרות",
+  },
+  decide: {
+    trigger: "בחירה",
+    title: "בחירת אפשרות",
+    description: "הבחירה סוגרת את ההצבעה וכולם מקבלים הודעה. אפשר לפתוח אותה שוב אחר כך.",
+    option: "אפשרות",
+    submit: "בחירה",
+  },
+  add: {
+    plan: "הוספה ללוח הזמנים",
+    planTitle: "הוספה ללוח הזמנים",
+    stay: "הוספה כלינה",
+    stayTitle: "הוספה כלינה",
+  },
+  home: {
+    title: {
+      one: "הצבעה אחת מחכה לכם",
+      two: "{count} הצבעות מחכות לכם",
+      other: "{count} הצבעות מחכות לכם",
+    },
+    vote: "להצבעה",
+    seeAll: "כל ההצבעות",
+  },
+  errors: {
+    gone: "ההצבעה הזו כבר לא כאן.",
+    closed: "ההצבעה הזו סגורה.",
+    optionGone: "האפשרות הזו כבר לא כאן.",
+    manage: "רק מי שפתח את ההצבעה או מנהל יכולים לעשות את זה.",
+    question: "כתבו על מה מחליטים.",
+    kind: "בחרו במה מדובר.",
+    optionTitle: "תנו שם לכל אפשרות.",
+    optionLink: "הזינו קישור מלא, למשל booking.com/hotel.",
+    twoOptions: "הוסיפו לפחות שתי אפשרויות.",
+    maxOptions: "בהצבעה יכולות להיות עד {max} אפשרויות.",
+    maxPolls: "בטיול יכולות להיות עד {max} הצבעות. מחקו אחת שכבר לא צריך.",
+    sameOption: "האפשרות הזו כבר קיימת.",
+  },
+};
+
+export default polls;

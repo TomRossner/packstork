@@ -8,6 +8,7 @@ import { BedDouble, CalendarX2, Clock, EllipsisVertical, MapPin, Moon, Pencil, P
 import { BedFill } from "@/components/icons/filled";
 import { ActionForm } from "@/components/action-form";
 import { BookingImport } from "@/components/booking-import";
+import { CommentsFold, type Thread } from "@/components/comments";
 import { CopyButton } from "@/components/copy-button";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { FormDialog } from "@/components/form-dialog";
@@ -87,6 +88,7 @@ export function StayCard({
   stay,
   details,
   destinations,
+  thread,
   remove,
 }: {
   tripId: string;
@@ -105,6 +107,7 @@ export function StayCard({
     idea?: BookingIdea;
   };
   destinations: { id: string; name: string }[];
+  thread: Thread;
   remove: () => Promise<{ error?: string } | void>;
 }) {
   const t = useT("schedule");
@@ -262,6 +265,7 @@ export function StayCard({
         ) : null}
 
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        <CommentsFold thread={thread} />
       </div>
 
       <DeleteDialog

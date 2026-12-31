@@ -124,6 +124,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Pendant le voyage, l'accueil du voyage s'ouvre sur Aujourd'hui : la suite avec un compte à rebours, l'hébergement du soir, la météo du jour et votre prochain vol. Au-dessus, des boutons rapides pour scanner un reçu, ajouter une dépense, ouvrir billets et documents ou demander à Storbert.",
         p2: "Une fois le voyage terminé, son accueil change : qui doit encore quoi à qui, le voyage en chiffres, ce que vous avez fait chaque jour et un bouton pour le copier la prochaine fois.",
         p3: "Copiez le voyage depuis sa bannière pour le refaire à d'autres dates, en choisissant les lieux, projets, réservations et listes à reprendre. Les réservations copiées restent « Pas encore réservé » jusqu'à ce que vous touchiez « C'est réservé ».",
+        p4: "Ajoutez un enfant, ou quelqu'un qui ne veut pas s'inscrire, depuis la liste des voyageurs. Il compte dans les dépenses, les sièges et les bagages, et vous choisissez qui paie. S'il s'inscrit plus tard, associez-le à son compte.",
       },
       map: {
         title: "Carte",
@@ -146,6 +147,12 @@ const guide: Translation<Messages["guide"]> = {
         title: "Hébergements",
         body: "Hôtels et locations avec dates d'arrivée et de départ, adresse et numéro de confirmation.",
         p1: "Enregistrez des liens avec un hébergement, comme sa page de réservation. Un hébergement dont les dates sortent du voyage est signalé pour que vous le corrigiez.",
+      },
+      votes: {
+        title: "Votes",
+        body: "Pas d'accord sur un restaurant ou un hôtel ? Faites voter le groupe.",
+        p1: "Chacun coche les options qui lui conviennent et peut en proposer une autre. La personne qui a posé la question, ou un admin, en choisit une et l'ajoute au programme ou aux hébergements.",
+        p2: "Vous pouvez commenter les votes, les hébergements et tout ce qui est au programme. Ouvrez un élément pour lire ses commentaires ou en ajouter un.",
       },
       assistant: {
         title: "Demander à Storbert",

@@ -12,7 +12,7 @@ import { DateRangePicker } from "@/components/date-range-picker";
 import { CheckList, CostFields, Field, FieldGroup, Select } from "@/components/fields";
 import { AirlineInput, AirportInput, AirportLabel } from "@/components/flight-autocomplete";
 import { KindIcon } from "@/components/kind-icon";
-import { PlanPlaceFields } from "@/components/place-field";
+import { EMPTY_PLACE, PlanPlaceFields } from "@/components/place-field";
 import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -840,17 +840,32 @@ export function StayFields({
   );
 }
 
-function ScheduleFields({ kind, startAt = "", tripDays }: { kind: string; startAt?: string; tripDays: string[] }) {
+export function ScheduleFields({
+  kind,
+  startAt = "",
+  tripDays,
+  title,
+  place,
+  notes,
+}: {
+  kind: string;
+  startAt?: string;
+  tripDays: string[];
+  /** What to open with, for a plan that comes from a vote. */
+  title?: string;
+  place?: string;
+  notes?: string;
+}) {
   const t = useT("schedule");
   return (
     <>
       <Field label={t("form.title")}>
-        <Input name="title" required />
+        <Input name="title" defaultValue={title} required />
       </Field>
       <ScheduleWhenFields tripDays={tripDays} defaultStart={startAt} required />
-      <PlanPlaceFields kind={kind} />
+      <PlanPlaceFields kind={kind} from={place ? { ...EMPTY_PLACE, name: place } : undefined} />
       <Field label={t("form.notes")}>
-        <Textarea name="notes" rows={2} />
+        <Textarea name="notes" rows={2} defaultValue={notes} />
       </Field>
     </>
   );

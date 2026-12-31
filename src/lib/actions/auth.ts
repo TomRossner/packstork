@@ -30,7 +30,8 @@ function emailOf(formData: FormData) {
 }
 
 function validEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  // "@users.invalid" stands in for the email of a deleted account or a traveler without one.
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !email.endsWith("@users.invalid");
 }
 
 /** The language for an email: the account's saved one, or else the language of the page that sent it. */
