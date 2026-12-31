@@ -90,6 +90,16 @@ function useActive(tripId: string) {
   };
 }
 
+/** A section's own color, fading in behind its icon or name while the pointer is on the link. */
+function HoverColor({ tone, className }: { tone: string; className: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("absolute inset-0 opacity-0 transition-[opacity,transform] duration-300 ease-[var(--ease-spring)] group-hover:opacity-100", tone, className)}
+    />
+  );
+}
+
 /** Grouped section links down the side of a trip, on large screens. */
 export function TripSidebar({ tripId }: { tripId: string }) {
   const t = useT("nav");
@@ -101,11 +111,11 @@ export function TripSidebar({ tripId }: { tripId: string }) {
           href={`/trips/${tripId}${storbertSection.href}`}
           aria-current={isActive(storbertSection) ? "page" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-2xl p-2 ring-1 transition-[background-color,box-shadow] duration-200",
-            isActive(storbertSection) ? "bg-secondary ring-primary/25" : "bg-surface ring-foreground/[0.05] hover:bg-secondary/60",
+            "group flex items-center gap-3 rounded-2xl p-2 ring-1 transition-[background-color,box-shadow] duration-200",
+            isActive(storbertSection) ? "bg-secondary ring-primary/25" : "bg-surface ring-foreground/[0.05] hover:ring-primary/35",
           )}
         >
-          <StorbertIcon className="size-11" />
+          <StorbertIcon className={cn("size-11 transition-transform duration-300 ease-[var(--ease-spring)]", !isActive(storbertSection) && "group-hover:-rotate-6")} />
           <span className="grid min-w-0">
             <span className="text-sm font-semibold">{t("assistant")}</span>
             <span className="text-xs text-muted-foreground">{t("assistantHint")}</span>
@@ -125,19 +135,21 @@ export function TripSidebar({ tripId }: { tripId: string }) {
                   href={`/trips/${tripId}${section.href}`}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group flex items-center gap-3 rounded-2xl px-2 py-1.5 text-sm font-medium transition-[background-color,color] duration-200",
-                    active ? "bg-secondary text-foreground" : "text-foreground/70 hover:bg-secondary/60 hover:text-foreground",
+                    "group flex items-center gap-3 rounded-2xl px-2 py-1.5 text-sm font-medium transition-colors duration-200",
+                    active ? "bg-secondary text-foreground" : "text-foreground/70 hover:text-foreground",
                   )}
                 >
                   <span
                     className={cn(
-                      "grid size-8 place-items-center rounded-xl transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-105",
-                      active ? section.tone : "bg-transparent [&_svg]:text-muted-foreground",
+                      "relative grid size-8 place-items-center rounded-xl",
+                      section.tone,
+                      !active && "bg-transparent [&_svg]:text-muted-foreground group-hover:[&_svg]:text-[var(--tone-icon)]",
                     )}
                   >
-                    <Icon className="size-[1.05rem]" aria-hidden />
+                    {active ? null : <HoverColor tone={section.tone} className="scale-50 rounded-xl group-hover:scale-100" />}
+                    <Icon className="relative size-[1.05rem] transition-colors duration-200" aria-hidden />
                   </span>
-                  {t(section.label)}
+                  <span className={cn("transition-transform duration-300 ease-[var(--ease-out-soft)]", !active && "group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5")}>{t(section.label)}</span>
                 </Link>
               );
             })}
@@ -181,12 +193,13 @@ export function TripTabs({ tripId }: { tripId: string }) {
               href={`/trips/${tripId}${section.href}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200",
-                active ? "bg-secondary text-foreground" : "text-foreground/65 hover:bg-secondary/60 hover:text-foreground",
+                "group relative inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-200",
+                active ? "bg-secondary text-foreground" : "text-foreground/65 hover:text-foreground",
               )}
             >
-              <Icon className={cn(section === storbertSection ? "size-6" : "size-4", active ? "text-primary" : "")} aria-hidden />
-              {t(section.label)}
+              {active ? null : <HoverColor tone={section.tone} className="rounded-full" />}
+              <Icon className={cn("relative", section === storbertSection ? "size-6" : "size-4", active ? "text-primary" : "")} aria-hidden />
+              <span className="relative">{t(section.label)}</span>
             </Link>
           );
         })}
