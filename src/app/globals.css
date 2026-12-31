@@ -1204,6 +1204,10 @@
   transform: scale(1.12);
   box-shadow: 0 0 0 4px color-mix(in oklch, var(--pin) 50%, transparent);
 }
+/* They already say its name. */
+.map-pin[data-open] .map-pin-name {
+  display: none;
+}
 /* A stop picked in the list or on the map. */
 .map-pin[data-active] {
   --pin: var(--cta);

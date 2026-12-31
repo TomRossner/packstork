@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PlaneLanding, PlaneTakeoff } from "@/components/icons/planes";
 import { KindIcon } from "@/components/kind-icon";
@@ -31,6 +31,7 @@ type MapsLibrary = {
   ) => {
     fitBounds: (bounds: unknown, padding?: number) => void;
     panTo: (position: Point) => void;
+    panBy: (x: number, y: number) => void;
     setCenter: (position: Point) => void;
     setZoom: (zoom: number) => void;
   };
@@ -198,6 +199,7 @@ export function MapView({
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [sketchPin, setSketchPin] = useState<HTMLElement | null>(null);
   const days = daysWithPins(pins, tripDays);
   const shownDay = day && days.includes(day) ? day : null;
   // Tracks what the pins say, so a render with the same pins doesn't draw them again.
@@ -354,14 +356,22 @@ export function MapView({
       {days.length > 1 ? <DayStrip days={days} value={shownDay} onChange={(next) => { setDay(next); setOpenKey(null); }} /> : null}
       <div className="relative">
         {sketch ? (
-          <Sketch groups={groups} missingKey={!apiKey} nameOf={nameOf} choose={choose} className={className} />
+          <Sketch groups={groups} missingKey={!apiKey} nameOf={nameOf} choose={(group, pin) => { setSketchPin(pin); choose(group); }} className={className} />
         ) : (
           <div
             ref={ref}
             className={cn("h-64 w-full overflow-hidden rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[480px]", className)}
           />
         )}
-        {open ? <PinDetails group={open} close={() => setOpenKey(null)} /> : null}
+        {open ? (
+          <PinDetails
+            key={open.key}
+            group={open}
+            pin={drawn.find(({ group }) => group === open)?.element ?? sketchPin}
+            map={sketch ? null : (loaded?.map ?? null)}
+            close={() => setOpenKey(null)}
+          />
+        ) : null}
       </div>
       {sketch && pins.length > 0 ? (
         <p className="text-sm text-muted-foreground">{apiKey ? t("view.sketchFailed") : t("view.sketchNoKey")}</p>
@@ -414,41 +424,123 @@ function DayStrip({ days, value, onChange }: { days: string[]; value: string | n
   );
 }
 
-/** What is at the tapped pin: over the bottom of the map, but clear of Google's logo, which has to stay in view. */
-function PinDetails({ group, close }: { group: PinGroup; close: () => void }) {
+/** How far the details stay from the map's edges, clear of Google's logo below. */
+const DETAILS_EDGE = { side: 12, top: 12, bottom: 32 };
+/** From a pin's middle to its details, past its rounded top or the tip below it. */
+const PIN_REACH = { up: 32, down: 37 };
+/** How near its corners the tail may sit. */
+const TAIL_INSET = 20;
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+
+/**
+ * Keeps the details right above their pin on wider screens, or below it where there's more room, and has them
+ * follow it as the map moves. When they fit on neither side, the map moves just enough.
+ */
+function useByPin(pin: HTMLElement | null, map: LoadedMap["map"] | null) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const card = ref.current;
+    const frame = card?.parentElement;
+    if (!card || !frame) return;
+    const wide = window.matchMedia("(min-width: 640px)");
+    let placed: { left: number; top: number; size: string } | null = null;
+    let next = 0;
+
+    const follow = () => {
+      next = requestAnimationFrame(follow);
+      if (!wide.matches) {
+        // Phones keep them at the bottom of the map, where the styles put them.
+        placed = null;
+        card.style.translate = card.style.visibility = "";
+        return;
+      }
+      // Google can take a pin away while it's out of view.
+      const shown = Boolean(pin?.isConnected && pin.offsetWidth);
+      card.style.visibility = shown ? "" : "hidden";
+      if (!pin || !shown) return;
+
+      const [at, box] = [pin.getBoundingClientRect(), frame.getBoundingClientRect()];
+      const x = at.left + at.width / 2 - box.left;
+      // From its foot, which stays put while the pin grows.
+      const y = at.bottom - pin.offsetHeight / 2 - box.top;
+
+      // Placed once, then moved along with the pin; again only if the map's size changes.
+      const size = `${box.width}x${box.height}`;
+      if (placed?.size !== size) {
+        const [width, height] = [card.offsetWidth, card.offsetHeight];
+        const { side, top, bottom } = DETAILS_EDGE;
+        const missingAbove = Math.max(top + height + PIN_REACH.up - y, 0);
+        const missingBelow = Math.max(y + PIN_REACH.down + height + bottom - box.height, 0);
+        const above = missingAbove <= missingBelow;
+        const panY = above ? -missingAbove : missingBelow;
+        const insideX = clamp(x, side + TAIL_INSET, box.width - side - TAIL_INSET);
+        const left = clamp(insideX - width / 2, side, box.width - side - width);
+        placed = {
+          left: left - insideX,
+          // The sketch can't move, so there they cover the pin a little instead.
+          top: (above ? -PIN_REACH.up - height : PIN_REACH.down) - (map ? 0 : panY),
+          size,
+        };
+        card.dataset.side = above ? "above" : "below";
+        card.style.setProperty("--tail", `${Math.round(clamp(insideX - left, TAIL_INSET, width - TAIL_INSET))}px`);
+        if (map && (x !== insideX || panY)) map.panBy(Math.round(x - insideX), Math.round(panY));
+      }
+      const translate = `${Math.round(x + placed.left)}px ${Math.round(y + placed.top)}px`;
+      if (card.style.translate !== translate) card.style.translate = translate;
+    };
+    follow();
+    return () => cancelAnimationFrame(next);
+  }, [pin, map]);
+  return ref;
+}
+
+/** What is at the tapped pin: right by it, or on phones over the bottom of the map. Google's logo has to stay in view. */
+function PinDetails({ group, pin: element, map, close }: { group: PinGroup; pin: HTMLElement | null; map: LoadedMap["map"] | null; close: () => void }) {
   const t = useT("map");
+  const ref = useByPin(element, map);
   return (
-    <div
-      role="status"
-      className="absolute inset-x-2 bottom-8 z-10 max-h-[calc(100%-2.5rem)] animate-fade-up overflow-y-auto rounded-2xl bg-card p-3.5 shadow-lift ring-1 ring-foreground/[0.08] sm:inset-x-auto sm:start-3 sm:w-80"
-    >
-      <ul className="grid gap-4">
-        {group.pins.map((pin, index) => (
-          <li key={pin.id} className="grid min-w-0 gap-2.5">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", pin.kind === "stop" ? "bg-primary text-primary-foreground" : pin.tone)}>
-                {pin.kind === "stop" ? pin.number : <KindIcon kind={pin.icon} className="size-4.5 text-[var(--tone-icon)]" />}
-              </span>
-              <p className="min-w-0 flex-1 font-heading text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]"><bdi>{pin.label}</bdi></p>
-              <span className="-me-1.5 flex shrink-0 items-center self-start">
-                <DirectionsButton places={[{ place: { name: pin.label, lat: pin.lat, lng: pin.lng, placeId: pin.placeId } }]} />
-                {index === 0 ? (
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("pins.close")} onClick={close}>
-                    <X />
-                  </Button>
+    // Cut off at the map's edge, so they leave the map together with their pin.
+    <div className="pointer-events-none absolute inset-0 z-10 sm:overflow-clip sm:rounded-3xl">
+      <div
+        ref={ref}
+        role="status"
+        className="group/details pointer-events-auto absolute inset-x-2 bottom-8 flex max-h-[calc(100%-2.75rem)] animate-fade-up flex-col rounded-2xl bg-card shadow-lift ring-1 ring-foreground/[0.08] sm:inset-auto sm:top-0 sm:left-0 sm:max-h-[min(20rem,calc(100%-6.5rem))] sm:w-80 sm:animate-fade-in"
+      >
+        <span
+          aria-hidden
+          className="absolute left-(--tail) hidden size-3.5 -translate-x-1/2 rotate-45 rounded-[3px] bg-card group-data-[side=above]/details:-bottom-1.5 group-data-[side=below]/details:-top-1.5 sm:block"
+        />
+        <div className="relative min-h-0 overflow-y-auto rounded-2xl p-3.5">
+          <ul className="grid gap-4">
+            {group.pins.map((pin, index) => (
+              <li key={pin.id} className="grid min-w-0 gap-2.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", pin.kind === "stop" ? "bg-primary text-primary-foreground" : pin.tone)}>
+                    {pin.kind === "stop" ? pin.number : <KindIcon kind={pin.icon} className="size-4.5 text-[var(--tone-icon)]" />}
+                  </span>
+                  <p className="min-w-0 flex-1 font-heading text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]"><bdi>{pin.label}</bdi></p>
+                  <span className="-me-1.5 flex shrink-0 items-center self-start">
+                    <DirectionsButton places={[{ place: { name: pin.label, lat: pin.lat, lng: pin.lng, placeId: pin.placeId } }]} />
+                    {index === 0 ? (
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label={t("pins.close")} onClick={close}>
+                        <X />
+                      </Button>
+                    ) : null}
+                  </span>
+                </div>
+                {pin.times.length > 0 ? (
+                  <ul className="grid divide-y divide-foreground/[0.07] rounded-xl bg-surface px-3 text-sm">
+                    {pin.times.map((time) => (
+                      <PinTimeRow key={`${time.title}${time.way}${time.day}${time.time}`} time={time} />
+                    ))}
+                  </ul>
                 ) : null}
-              </span>
-            </div>
-            {pin.times.length > 0 ? (
-              <ul className="grid divide-y divide-foreground/[0.07] rounded-xl bg-surface px-3 text-sm">
-                {pin.times.map((time) => (
-                  <PinTimeRow key={`${time.title}${time.way}${time.day}${time.time}`} time={time} />
-                ))}
-              </ul>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
   );
 }
@@ -488,7 +580,7 @@ function Sketch({
   groups: PinGroup[];
   missingKey: boolean;
   nameOf: (pin: MapPin) => string;
-  choose: (group: PinGroup) => void;
+  choose: (group: PinGroup, pin: HTMLElement) => void;
   className?: string;
 }) {
   const t = useT("map");
@@ -526,7 +618,7 @@ function Sketch({
             type="button"
             title={group.pins.map((pin) => pin.label).join(", ")}
             aria-label={group.pins.map(nameOf).join(", ")}
-            onClick={() => choose(group)}
+            onClick={(event) => choose(group, event.currentTarget)}
             className={cn(
               "absolute inline-flex max-w-40 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full bg-card p-1 text-xs font-medium shadow-soft outline-none focus-visible:ring-4 focus-visible:ring-ring/40",
               stops.length > 0 && "z-[1] pe-2.5",
