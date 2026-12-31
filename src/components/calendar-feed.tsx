@@ -26,10 +26,11 @@ export function CalendarFeed({ url }: { url: string | null }) {
   }
   const webcal = url.replace(/^https?:\/\//, "webcal://");
   const links = [
-    { label: t("profile.google"), href: `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}` },
-    { label: t("profile.apple"), href: webcal },
+    { label: t("profile.google"), icon: "/calendars/google.svg", href: `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}` },
+    { label: t("profile.apple"), icon: "/calendars/apple.svg", href: webcal },
     {
       label: t("profile.outlook"),
+      icon: "/calendars/outlook.svg",
       href: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=Packstork`,
     },
   ];
@@ -50,6 +51,8 @@ export function CalendarFeed({ url }: { url: string | null }) {
             className="w-full sm:w-auto"
             render={<a href={link.href} target="_blank" rel="noreferrer" />}
           >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={link.icon} alt="" width={20} height={20} className="size-5 shrink-0" />
             {link.label}
           </Button>
         ))}

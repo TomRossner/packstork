@@ -89,7 +89,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Report a problem** from the account menu or an error page. Reports are saved and emailed to whoever runs the app.
 - **Privacy and terms** are public at [`/privacy`](https://packstork.com/privacy) and [`/terms`](https://packstork.com/terms).
 
-Some features need optional API keys, listed under [Run it locally](#-run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset). Emergency numbers come from Android's emergency number table and [libphonenumber](https://github.com/google/libphonenumber) (both Apache 2.0), checked against Wikipedia's [list of emergency telephone numbers](https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers) (CC BY-SA 4.0). Numbers the sources disagree on are left out.
+Some features need optional API keys, listed under [Run it locally](#-run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset). Emergency numbers come from Android's emergency number table and [libphonenumber](https://github.com/google/libphonenumber) (both Apache 2.0), checked against Wikipedia's [list of emergency telephone numbers](https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers) (CC BY-SA 4.0). Numbers the sources disagree on are left out. The Google Calendar and Outlook icons are from [selfh.st/icons](https://selfh.st/icons) (CC BY 4.0).
 
 ## 🛠️ Stack
 
