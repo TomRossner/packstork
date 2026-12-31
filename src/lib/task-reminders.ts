@@ -58,16 +58,17 @@ export async function sendDueTaskReminders(now = new Date()) {
   for (const task of tasks) {
     const schedule = reminderSchedule({
       startDate: task.trip.startDate,
+      endDate: task.trip.endDate,
       daysBefore: task.daysBefore,
       earlyReminders: task.earlyReminders,
       dayOneNudge: task.dayOneNudge,
     });
-    const due = taskDueDate(task.trip.startDate, task.daysBefore!);
+    const due = taskDueDate(task.trip.startDate, task.daysBefore!, task.trip.endDate);
     const members = task.trip.members.map((member) => member.user);
     const people = task.forEveryone ? members : members.filter((member) => member.id === task.assigneeId);
 
     // People to remind, grouped by which reminder it is and how many days until the trip for them.
-    const groups = new Map<string, { kind: ReminderKind; daysLeft: number; userIds: string[] }>();
+    const groups = new Map<string, { message: NoticeMessage; daysLeft: number; userIds: string[] }>();
     for (const person of people) {
       const check = task.checks.find((entry) => entry.userId === person.id);
       if (check?.doneAt) continue;
@@ -94,18 +95,22 @@ export async function sendDueTaskReminders(now = new Date()) {
             .then(() => ({ count: 1 }))
             .catch(() => ({ count: 0 }));
       if (claimed.count === 0) continue;
-      const daysLeft = Math.max(0, daysBetween(localDateAndHour(now, person.timeZone).date, task.trip.startDate));
-      const groupKey = `${picked.reminder.kind}:${daysLeft}`;
-      const group = groups.get(groupKey) ?? { kind: picked.reminder.kind, daysLeft, userIds: [] };
+      const today = localDateAndHour(now, person.timeZone).date;
+      const daysLeft = Math.max(0, daysBetween(today, task.trip.startDate));
+      // One due during the trip says when it's due; "the trip starts today" would be wrong by then.
+      const message: NoticeMessage =
+        due > task.trip.startDate ? (daysBetween(today, due) === 0 ? "taskToday" : "taskOnTrip") : MESSAGES[picked.reminder.kind];
+      const groupKey = `${message}:${daysLeft}`;
+      const group = groups.get(groupKey) ?? { message, daysLeft, userIds: [] };
       group.userIds.push(person.id);
       groups.set(groupKey, group);
     }
 
-    for (const { kind, daysLeft, userIds } of groups.values()) {
+    for (const { message, daysLeft, userIds } of groups.values()) {
       await notifyUsers(task.trip.id, userIds, {
         kind: "TASK_DUE",
         href: `/trips/${task.trip.id}/todos`,
-        message: MESSAGES[kind],
+        message,
         values: (locale) => ({ item: task.title, trip: task.trip.name, count: daysLeft, date: formatDateShort(due, locale) }),
       });
       sent += userIds.length;

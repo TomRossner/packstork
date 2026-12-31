@@ -7,6 +7,8 @@ import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { login } from "@/lib/actions/auth";
 
+export const generateMetadata = async () => ({ title: (await getT("auth"))("login.title") });
+
 function googleErrorMessage(t: Translator<"auth">, error?: string) {
   if (!error) return null;
   // Auth.js reports every server-side failure as "Configuration"; the real cause is in the server log.

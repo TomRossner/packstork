@@ -37,6 +37,9 @@ const todos = {
     dayOne: "Nudge on the first day of the trip if it's still not done",
     alsoRemindHint: "Earlier reminders count back from the due date.",
     alsoRemindNeedsDue: "Pick a due date to add reminders.",
+    beforeTrip: "Before the trip",
+    duringTrip: "During the trip",
+    onDay: "Day {day} · {date}",
   },
   sections: {
     open: "To do",
@@ -78,11 +81,12 @@ const todos = {
   },
   errors: {
     title: "Say what needs doing.",
-    daysBefore: "Choose when to remind, up to 90 days before the trip.",
+    daysBefore: "Choose when it's due: up to 90 days before the trip, or a day of the trip.",
     who: "Choose someone on the trip.",
     notFound: "That to-do is not on this trip.",
     notYours: "Only the person it's for can tick this off.",
   },
+  onDay: "on day {day} of the trip",
 };
 
 export default todos;

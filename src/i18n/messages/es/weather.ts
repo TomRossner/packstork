@@ -9,8 +9,8 @@ const weather: Translation<Messages["weather"]> = {
   emptyBody: "La previsión sigue a tus destinos. Añade en el mapa los lugares a los que vas, con sus fechas, y aquí aparecerá su tiempo diario.",
   mm: "{value} mm",
   kmh: "{value} km/h",
-  load: "Cargar previsión",
-  loading: "Cargando previsión...",
+  load: "Actualizar previsión",
+  loading: "Actualizando la previsión…",
   saved: {
     one: "Se guardó {count} día.",
     other: "Se guardaron {count} días.",
@@ -90,6 +90,7 @@ const weather: Translation<Messages["weather"]> = {
     source: "De Open-Meteo. Los pronósticos cambian, vuelve a mirar cuando se acerque el día.",
     hourlyKey: "% es la probabilidad de lluvia o nieve; mm, la cantidad prevista.",
   },
+  unit: "Unidad de temperatura",
 };
 
 export default weather;

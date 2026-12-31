@@ -10,6 +10,8 @@ import { formatDate } from "@/lib/dates";
 import { safePath } from "@/lib/safe-path";
 import { currentUser } from "@/lib/trip-access";
 
+export const generateMetadata = async () => ({ title: (await getT("auth"))("welcome.title") });
+
 /** Where Google sign-in lands: new accounts give their birth date here, and everyone else goes straight on. */
 export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
   const destination = safePath((await searchParams).callbackUrl);

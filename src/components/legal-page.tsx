@@ -72,7 +72,7 @@ export async function LegalPage({ page }: { page: "privacy" | "terms" }) {
 
 export async function legalMetadata(page: "privacy" | "terms") {
   const { title, description } = LEGAL_TEXTS[await getLocale()][page];
-  return { title: `${title} · Packstork`, description };
+  return { title, description };
 }
 
 function Missing({ children }: { children: React.ReactNode }) {

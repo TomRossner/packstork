@@ -40,6 +40,9 @@ const todos: Translation<Messages["todos"]> = {
     dayOne: "Relancer le premier jour du voyage si ce n’est toujours pas fait",
     alsoRemindHint: "Les rappels anticipés se comptent à partir de l’échéance.",
     alsoRemindNeedsDue: "Choisissez une échéance pour ajouter des rappels.",
+    beforeTrip: "Avant le voyage",
+    duringTrip: "Pendant le voyage",
+    onDay: "Jour {day} · {date}",
   },
   sections: {
     open: "À faire",
@@ -81,11 +84,12 @@ const todos: Translation<Messages["todos"]> = {
   },
   errors: {
     title: "Indiquez ce qu’il faut faire.",
-    daysBefore: "Choisissez quand rappeler, jusqu’à 90 jours avant le voyage.",
+    daysBefore: "Choisissez une échéance : jusqu’à 90 jours avant le voyage, ou un jour du voyage.",
     who: "Choisissez une personne du voyage.",
     notFound: "Cette tâche ne fait pas partie de ce voyage.",
     notYours: "Seule la personne concernée peut la cocher.",
   },
+  onDay: "le jour {day} du voyage",
 };
 
 export default todos;

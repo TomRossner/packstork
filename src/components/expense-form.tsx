@@ -1,13 +1,14 @@
 "use client";
 
 import { SavedLabel, useSavedFlash } from "@/components/action-form";
-import { FileText, Trash2 } from "lucide-react";
+import { ChevronDown, FileText, Trash2 } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import { DocumentFileField, type ScanResult } from "@/components/document-file-field";
 import { CheckBox } from "@/components/checkbox";
 import { DateRangePicker } from "@/components/date-range-picker";
 import { ExpenseCategoryPicker } from "@/components/expense-category";
-import { CurrencyRateFields } from "@/components/currency-rate-fields";
+import { CurrencyPicker } from "@/components/currency-picker";
+import { RateField } from "@/components/currency-rate-fields";
 import { Field, FieldGroup, Select } from "@/components/fields";
 import { useCloseFormDialog } from "@/components/form-dialog";
 import { MemberTag } from "@/components/member-tag";
@@ -19,6 +20,7 @@ import { useT } from "@/i18n/client";
 import { isolateName } from "@/lib/bidi";
 import { groupBy } from "@/lib/households";
 import { useKeptForm } from "@/lib/use-kept-form";
+import { cn } from "@/lib/utils";
 
 /** `settlerId` is who they settle up through: the same for everyone in a household. */
 type Member = { id: string; name: string; imageKey?: string | null; settlerId?: string };
@@ -47,6 +49,12 @@ export type ExpenseFormDefaults = {
 
 /** Reads a receipt for the expense form; the trip is bound on the server. */
 export type ReceiptScan = (body: FormData) => Promise<ScanResult>;
+
+/** Today where the person is, "2027-01-02". */
+function todayHere() {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+}
 
 export function ExpenseForm({
   action,
@@ -86,10 +94,21 @@ export function ExpenseForm({
   const shown = { ...defaults, ...read };
   const tCommon = useT("common");
   const tHouseholds = useT("households");
+  const tUi = useT("ui");
+  const [chosenCurrency, setChosenCurrency] = useState(defaults?.currency ?? currency);
   const [splitType, setSplitType] = useState(defaults?.splitType ?? "EQUAL");
   const [byHousehold, setByHousehold] = useState(defaults?.byHousehold ?? false);
   const [selected, setSelected] = useState<string[]>(defaults?.participantIds ?? members.map((member) => member.id));
   const [state, formAction, pending] = useActionState(action, null);
+  // What's rarely needed stays folded away, unless this expense uses it or the save was refused.
+  const [more, setMore] = useState(
+    Boolean(defaults && (defaults.manualRate || defaults.notes || defaults.byHousehold || defaults.splitType !== "EQUAL")),
+  );
+  const [handled, setHandled] = useState(state);
+  if (state !== handled) {
+    setHandled(state);
+    if (state?.error) setMore(true);
+  }
   const [keptRef, keptSubmit] = useKeptForm(formAction, state);
   const savedText = useSavedFlash(state, tCommon("saved"));
 
@@ -154,6 +173,7 @@ export function ExpenseForm({
                 }
                 if (filled.length > 0) {
                   setRead((current) => ({ ...current, ...next }));
+                  if (next.currency) setChosenCurrency(next.currency);
                   setReadCount((count) => count + 1);
                 }
                 return filled;
@@ -166,15 +186,15 @@ export function ExpenseForm({
         <Field label={t("form.title")}>
           <Input name="title" defaultValue={shown.title} required />
         </Field>
-        <Field label={t("form.amount")}>
-          <Input name="amount" type="number" min="0.01" step="0.01" defaultValue={shown.amount} required />
-        </Field>
-        <CurrencyRateFields
-          defaultValue={shown.currency ?? currency}
-          baseCurrency={currency}
-          defaultRate={shown.manualRate}
-        />
-        <DateRangePicker single label={t("form.date")} startName="date" defaultStart={shown.date} required />
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t("form.amount")}>
+            <Input name="amount" type="number" inputMode="decimal" min="0.01" step="0.01" defaultValue={shown.amount} required />
+          </Field>
+          <Field label={tUi("currency")}>
+            <CurrencyPicker name="currency" defaultValue={shown.currency ?? currency} onValueChange={setChosenCurrency} />
+          </Field>
+        </div>
+        <DateRangePicker single label={t("form.date")} startName="date" defaultStart={shown.date ?? todayHere()} required />
         {includeCategory ? (
           <ExpenseCategoryPicker defaultValue={shown.category ?? defaultCategory} />
         ) : (
@@ -189,25 +209,9 @@ export function ExpenseForm({
             ))}
           </Select>
         </Field>
-        <FieldGroup label={t("form.split")}>
-          <SplitTypePicker name="splitType" value={splitType} onValueChange={setSplitType} />
-        </FieldGroup>
       </div>
-      {splitType === "EQUAL" && households.length > 0 ? (
-        <label className="flex items-start gap-3 rounded-2xl bg-surface p-3.5 text-sm">
-          <CheckBox name="byHousehold" value="1" checked={byHousehold} onChange={(event) => setByHousehold(event.target.checked)} />
-          <span className="grid min-w-0 gap-0.5">
-            <span className="font-medium">{tHouseholds("split.option")}</span>
-            {households.map((household) => (
-              <span key={household[0].id} className="text-xs text-muted-foreground">
-                {tHouseholds("split.asOne", { names: names.format(household.map((member) => isolateName(member.name))) })}
-              </span>
-            ))}
-          </span>
-        </label>
-      ) : null}
-      <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium">{t("form.travelers")}</legend>
+      <fieldset className={cn("gap-2", splitType === "EQUAL" ? "flex flex-wrap" : "grid")}>
+        <legend className="mb-2 text-sm font-medium">{t("form.travelers")}</legend>
         {members.map((member) => (
           <label key={member.id} className="flex flex-wrap items-center gap-2 text-sm">
             <span className="inline-flex items-center gap-2 rounded-full bg-muted py-1 pe-3 ps-1.5">
@@ -245,9 +249,41 @@ export function ExpenseForm({
           </label>
         ))}
       </fieldset>
-      <Field label={t("form.notes")}>
-        <Textarea name="notes" rows={2} defaultValue={defaults?.notes} />
-      </Field>
+      <button
+        type="button"
+        aria-expanded={more}
+        aria-controls="expense-more"
+        onClick={() => setMore((open) => !open)}
+        className="flex w-fit max-w-full cursor-pointer items-center gap-1.5 rounded-full py-1 text-start text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <ChevronDown className={cn("size-4 shrink-0 transition-transform", more && "rotate-180")} aria-hidden />
+        {t("form.more")}
+      </button>
+      {/* Hidden rather than left out, so what's in it is still sent. */}
+      <div id="expense-more" hidden={!more} className={cn("gap-3", more && "grid")}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FieldGroup label={t("form.split")}>
+            <SplitTypePicker name="splitType" value={splitType} onValueChange={setSplitType} />
+          </FieldGroup>
+          <RateField currency={chosenCurrency} baseCurrency={currency} defaultRate={shown.manualRate} />
+        </div>
+        {splitType === "EQUAL" && households.length > 0 ? (
+          <label className="flex items-start gap-3 rounded-2xl bg-surface p-3.5 text-sm">
+            <CheckBox name="byHousehold" value="1" checked={byHousehold} onChange={(event) => setByHousehold(event.target.checked)} />
+            <span className="grid min-w-0 gap-0.5">
+              <span className="font-medium">{tHouseholds("split.option")}</span>
+              {households.map((household) => (
+                <span key={household[0].id} className="text-xs text-muted-foreground">
+                  {tHouseholds("split.asOne", { names: names.format(household.map((member) => isolateName(member.name))) })}
+                </span>
+              ))}
+            </span>
+          </label>
+        ) : null}
+        <Field label={t("form.notes")}>
+          <Textarea name="notes" rows={2} defaultValue={defaults?.notes} />
+        </Field>
+      </div>
       {state?.error ? <p className="text-sm text-destructive">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>
         {pending ? tCommon("saving") : savedText ? <SavedLabel text={savedText} /> : submitLabel}

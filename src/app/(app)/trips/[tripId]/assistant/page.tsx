@@ -4,15 +4,17 @@ import { StorbertIcon } from "@/components/storbert";
 import { StorbertSays } from "@/components/storbert-says";
 import { AskAssistantForm, AssistantPoller, PrefillButton } from "@/components/trip-assistant";
 import { getT } from "@/i18n/server";
-import type { Translator } from "@/i18n/translate";
-import { tripGaps, type TripGap } from "@/lib/assistant";
-import { formatDateLong, formatDateRange, parseDate } from "@/lib/dates";
+import { tripGaps } from "@/lib/assistant";
+import { followedQuestions } from "@/lib/follow-ups";
+import { gapText } from "@/lib/gap-text";
 import { tripSnapshot } from "@/lib/plan-runs";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { runIsStale } from "@/lib/planner";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
-import type { Locale } from "@/i18n/config";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("assistant");
 
 /** Ask Storbert: what's missing, a question about the whole trip, and every section's questions and answers. */
 export default async function AssistantPage({ params }: { params: Promise<{ tripId: string }> }) {
@@ -21,7 +23,6 @@ export default async function AssistantPage({ params }: { params: Promise<{ trip
   const t = await getT("assistant");
   const tStorbert = await getT("storbert");
   const tNav = await getT("nav");
-  const locale = t.locale;
   const [snapshot, requests] = await Promise.all([
     tripSnapshot(tripId),
     prisma.assistantRequest.findMany({
@@ -31,6 +32,7 @@ export default async function AssistantPage({ params }: { params: Promise<{ trip
       include: { run: { select: { progress: true, startedAt: true } }, user: { select: { name: true } } },
     }),
   ]);
+  const followed = await followedQuestions(requests);
   const today = new Date().toISOString().slice(0, 10);
   const gaps = snapshot ? tripGaps(snapshot, today) : [];
   const configured = plannerConfigured();
@@ -54,7 +56,7 @@ export default async function AssistantPage({ params }: { params: Promise<{ trip
               {gaps.map((gap, index) => (
                 <li key={index} className="flex gap-2">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
-                  <span>{gapText(gap, t, locale)}</span>
+                  <span>{gapText(gap, t)}</span>
                 </li>
               ))}
             </ul>
@@ -81,30 +83,10 @@ export default async function AssistantPage({ params }: { params: Promise<{ trip
             {t("requests.title")}
           </h2>
           {requests.map((request) => (
-            <AssistantRequestCard key={request.id} request={request} t={t} tNav={tNav} />
+            <AssistantRequestCard key={request.id} request={request} t={t} tNav={tNav} canFollow={configured} follows={followed.get(request.followsId ?? "")} />
           ))}
         </section>
       ) : null}
     </div>
   );
 }
-
-function gapText(gap: TripGap, t: Translator<"assistant">, locale: Locale) {
-  const day = (value: string) => formatDateLong(parseDate(value)!, locale);
-  switch (gap.kind) {
-    case "nights": {
-      // The nights run up to the morning of `to`, so the last night is the day before.
-      const last = new Date(parseDate(gap.to)!.getTime() - 86_400_000);
-      return t("missing.nights", { range: formatDateRange(parseDate(gap.from)!, last, locale) });
-    }
-    case "fromAirport":
-      return t("missing.fromAirport", { airport: gap.airport, flight: gap.flight, date: day(gap.date) });
-    case "toAirport":
-      return t("missing.toAirport", { airport: gap.airport, flight: gap.flight, date: day(gap.date) });
-    case "unbooked":
-      return t("missing.unbooked", { count: gap.count, days: gap.days });
-    case "insurance":
-      return t("missing.insurance");
-  }
-}
-

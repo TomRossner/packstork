@@ -18,6 +18,7 @@ import { settlerOf, settlesWith } from "@/lib/households";
 import { simplifyDebts, spendingTotals } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { balancesOf, loadSettlers, recentReminders, SETTLED_BY } from "@/lib/settle-up";
+import { forPeople } from "@/lib/who-goes";
 import { activityLook } from "@/lib/tag-meta";
 import { transportName } from "@/lib/transport";
 import { acceptedMembers, type requireTrip } from "@/lib/trip-access";
@@ -39,7 +40,7 @@ export async function EndedTrip({
 }) {
   const tripId = trip.id;
   // Something they were on, or that was for everyone.
-  const mine = { OR: [{ travelers: { none: {} } }, { travelers: { some: { userId } } }] };
+  const mine = forPeople([userId]);
   const [t, tMoney, tTransport, tVotes, members, settlers, destinations, expenses, plans, activities, flights, transports, votedPlan] = await Promise.all([
     getT("trips"),
     getT("money"),
@@ -49,9 +50,9 @@ export async function EndedTrip({
     loadSettlers(prisma, tripId, userId),
     prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
     prisma.expense.findMany({ where: { tripId, ...SETTLED_BY }, include: { shares: true } }),
-    prisma.scheduleItem.findMany({ where: { tripId }, select: { id: true, title: true, kind: true, startAt: true, allDay: true } }),
+    prisma.scheduleItem.findMany({ where: { tripId, ...mine }, select: { id: true, title: true, kind: true, startAt: true, allDay: true } }),
     prisma.activity.findMany({
-      where: { destination: { tripId }, startAt: { not: null } },
+      where: { destination: { tripId }, startAt: { not: null }, ...mine },
       select: { id: true, title: true, tags: true, startAt: true, allDay: true },
     }),
     // Ideas that were never booked didn't happen.

@@ -66,6 +66,11 @@ const insurance: Translation<Messages["insurance"]> = {
     cost: "Coût",
     file: "Fichier de la police",
   },
+  cover: {
+    none: "Pas encore d'assurance voyage ou santé : {names}",
+    partial: "Pas d'assurance pour tout le voyage : {names}",
+    all: "Tout le monde est assuré aux dates du voyage",
+  },
 };
 
 export default insurance;

@@ -63,6 +63,11 @@ const insurance = {
     cost: "Cost",
     file: "Policy file",
   },
+  cover: {
+    none: "No travel or health insurance yet: {names}",
+    partial: "Not insured for the whole trip: {names}",
+    all: "Everyone has insurance for the trip's dates",
+  },
 };
 
 export default insurance;

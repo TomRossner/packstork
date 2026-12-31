@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
-import { requireTrip } from "@/lib/trip-access";
+import { requireTrip, requireUser } from "@/lib/trip-access";
 import { FORECAST_DAYS_AHEAD, fetchDayDetail, type DayDetail } from "@/lib/weather";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
 import { loadForecast } from "@/lib/weather-refresh";
@@ -30,6 +30,13 @@ export async function refreshWeather(tripId: string): Promise<{ error?: string; 
     return { error: t("errors.failed") };
   }
   return { ok: true, saved };
+}
+
+/** Whether this person reads temperatures in °F. */
+export async function setTemperatureUnit(fahrenheit: boolean) {
+  const user = await requireUser();
+  await prisma.user.update({ where: { id: user.id }, data: { fahrenheit: fahrenheit === true } });
+  revalidatePath("/trips", "layout");
 }
 
 /** Hour-by-hour detail for one day at one stop, fetched when someone opens that day. */

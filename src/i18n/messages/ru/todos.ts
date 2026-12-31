@@ -42,6 +42,9 @@ const todos: Translation<Messages["todos"]> = {
     dayOne: "Напомнить в первый день поездки, если ещё не сделано",
     alsoRemindHint: "Ранние напоминания отсчитываются от срока.",
     alsoRemindNeedsDue: "Укажите срок, чтобы добавить напоминания.",
+    beforeTrip: "До поездки",
+    duringTrip: "Во время поездки",
+    onDay: "День {day} · {date}",
   },
   sections: {
     open: "Сделать",
@@ -89,11 +92,12 @@ const todos: Translation<Messages["todos"]> = {
   },
   errors: {
     title: "Напишите, что нужно сделать.",
-    daysBefore: "Выберите, когда напомнить, не раньше чем за 90 дней до поездки.",
+    daysBefore: "Выберите срок: не раньше чем за 90 дней до поездки или день во время поездки.",
     who: "Выберите участника поездки.",
     notFound: "Этого дела нет в этой поездке.",
     notYours: "Отметить может только тот, кому поручено.",
   },
+  onDay: "в день {day} поездки",
 };
 
 export default todos;

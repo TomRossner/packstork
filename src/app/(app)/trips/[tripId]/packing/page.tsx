@@ -4,6 +4,9 @@ import { plannerConfigured } from "@/lib/planner-agent";
 import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("packing");
 
 export const maxDuration = 60;
 

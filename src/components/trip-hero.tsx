@@ -36,6 +36,7 @@ export function TripHero({
   const pathname = usePathname();
   const home = pathname === `/trips/${tripId}`;
   const shown = travelers.slice(0, 5);
+  const pill = cn("inline-flex items-center gap-1.5 rounded-full", home ? "px-3 py-1.5 text-sm" : "px-2.5 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-sm");
 
   return (
     // Only when it morphs from the trip's card. Without default="none" it also replays on every refresh of the
@@ -62,30 +63,31 @@ export function TripHero({
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--atmo-from)_0%,color-mix(in_oklch,var(--atmo-from)_50%,transparent)_35%,transparent_60%)]"
         />
-        <div className={cn("relative flex flex-col gap-3 p-5 sm:p-7", home && "min-h-56 justify-between sm:min-h-64")}>
+        <div className={cn("relative flex flex-col sm:gap-3 sm:p-7", home ? "min-h-56 justify-between gap-3 p-5 sm:min-h-64" : "gap-1.5 px-4 py-3")}>
           {/* Phones: the flags and buttons share the top row and the name gets the full width below.
-              Wider: the buttons sit beside the flags and the name. */}
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
+              Wider: the buttons sit beside the flags and the name. Other sections on phones: one line for both. */}
+          <div className={cn("items-start gap-x-3 gap-y-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto]", home ? "grid grid-cols-[minmax(0,1fr)_auto]" : "flex max-sm:items-center")}>
             {flags ? <div className="col-start-1 row-start-1 flex">{flags}</div> : null}
             {/* Edit and Share live on the trip home; the other sections keep a slim banner. */}
             {home && action ? <div className="col-start-2 row-start-1 flex items-center gap-2 sm:row-span-2">{action}</div> : null}
             <h1
               className={cn(
                 "col-span-2 col-start-1 min-w-0 font-heading font-semibold tracking-tight text-balance break-words [text-shadow:0_1px_2px_var(--atmo-from),0_0_18px_var(--atmo-from)] sm:col-span-1 sm:col-start-1",
-                home ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl",
+                home ? "text-3xl sm:text-4xl" : "text-lg leading-tight sm:text-3xl",
               )}
             >
               <bdi>{name}</bdi>
             </h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-foreground shadow-[0_1px_2px_var(--shadow-color-1)]">
+          <div className={cn("flex flex-wrap items-center", home ? "gap-2" : "gap-1.5 sm:gap-2")}>
+            <span className={cn(pill, "glass font-medium text-foreground shadow-[0_1px_2px_var(--shadow-color-1)]")}>
               <CalendarDays className="size-4 text-atmo-tint" aria-hidden />
               {dates}
             </span>
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold",
+                pill,
+                "font-semibold",
                 live ? "bg-cta text-cta-foreground shadow-[0_6px_16px_-8px_var(--cta)]" : "glass text-foreground",
               )}
             >

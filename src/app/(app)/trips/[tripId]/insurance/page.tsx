@@ -3,8 +3,13 @@ import { SectionStorbert } from "@/components/section-storbert";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { getLocale } from "@/i18n/server";
 import { dateKey, formatDate, formatDateLong } from "@/lib/dates";
+import { isolateName } from "@/lib/bidi";
+import { insuranceCover } from "@/lib/insurance-cover";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("insurance");
 
 export default async function InsurancePage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
@@ -19,8 +24,13 @@ export default async function InsurancePage({ params }: { params: Promise<{ trip
     }),
   ]);
 
+  const cover = insuranceCover(members.map((member) => member.userId), policies, trip);
+  const names = new Intl.ListFormat(locale, { type: "conjunction" });
+  const namesOf = (ids: string[]) => names.format(members.filter((member) => ids.includes(member.userId)).map((member) => isolateName(member.user.name)));
+
   return (
     <InsuranceBoard
+      uninsured={{ none: namesOf(cover.none), partial: namesOf(cover.partial) }}
       tripId={tripId}
       storbert={plannerConfigured() ? <SectionStorbert tripId={tripId} section="insurance" /> : null}
       currency={trip.baseCurrency}

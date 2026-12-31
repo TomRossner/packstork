@@ -293,6 +293,26 @@ const notifications: Translation<Messages["notifications"]> = {
     turnOff: "Desactivar",
     justNow: "ahora",
   },
+  passportExpired: {
+    title: "Renueva tu pasaporte antes de {trip}",
+    body: "Es válido hasta el {date}, antes de que acabe el viaje. Renovarlo puede tardar meses, así que empieza pronto.",
+  },
+  passportSoon: {
+    title: "Revisa tu pasaporte para {trip}",
+    body: "Es válido hasta el {date}. Muchos países piden 6 meses de validez después del viaje, y renovarlo puede tardar meses.",
+  },
+  passportDate: {
+    title: "Tu pasaporte caduca el {date}",
+    body: "Renovarlo puede tardar meses, así que conviene empezar antes de tu próximo viaje.",
+  },
+  taskToday: {
+    title: "{item}",
+    body: "Vence hoy, durante {trip}.",
+  },
+  taskOnTrip: {
+    title: "{item}",
+    body: "Vence el {date}, durante {trip}.",
+  },
 };
 
 export default notifications;

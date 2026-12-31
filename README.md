@@ -22,7 +22,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Plans in everyone's language.** Someone who reads another language gets the plans translated the first time they open them, and can switch back to the original. Each language is translated once and saved. Prices, dates and links stay as they were.
 - **Keep plans for later.** Plans that aren't a trip yet stay on the Trips page.
 - **Turn a plan into a trip.** Its bookings arrive as ideas marked "Not booked yet", with a budget and to-dos.
-- **Ask Storbert.** Storbert, the stork from the logo, is on every trip. He finds what's missing and suggests changes. In Stays, Schedule, Map, Packing, Money, Insurance and To-dos, a button by the title asks him about that section. He can also suggest replacing or removing items, but never booked ones or ones with a cost. Nothing changes until a traveler approves it.
+- **Ask Storbert.** Storbert, the stork from the logo, is on every trip. He finds what's missing and suggests changes. In Stays, Schedule, Map, Packing, Money, Insurance and To-dos, a button by the title asks him about that section. He can also suggest replacing or removing items, but never booked ones or ones with a cost. Nothing changes until a traveler approves it. Ask a follow-up, such as "cheaper than that", and he remembers the earlier answer. What's missing is on Trip home too.
 - **Copy a trip.** Reuse an earlier trip on new dates and choose what comes along.
 
 ### 👥 Travel together
@@ -33,7 +33,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Votes.** Ask the group which restaurant, stay or day suits them. Everyone ticks what works and can suggest more, and the option you pick goes to the schedule or the stays.
 - **Comments.** Talk about a vote, a stay or anything on the schedule right where it is.
 - **Notifications.** Travelers hear about trip changes in the app, and by push if they turn it on. Each person chooses what they hear about, can mute a trip, and can get one push summary in the evening instead.
-- **To-dos.** Set them for everyone or one person, due a number of days before the trip, with reminders.
+- **To-dos.** Set them for everyone or one person, due a number of days before the trip or on a day during it, with reminders.
 - **Family link.** Share a read-only page that needs no account and leaves out money, documents, notes, confirmation numbers, seats and addresses.
 
 ### 🗺️ Places, schedule and weather
@@ -41,7 +41,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Map.** See stops, stays, activities, plans and airports on one map, for the whole trip or one day. Search places with Google Maps, and tap a pin for details and directions.
 - **Schedule.** Lay the days out as a timeline or a board, with all-day and repeating plans. Plans that clash for the same people are pointed out, and a trip can start a day earlier when a flight leaves the night before.
 - **Today.** During the trip, see what's next, tonight's stay, the weather and the next flight, with quick buttons to scan a receipt, add an expense, open tickets or ask Storbert.
-- **Weather.** Get a daily forecast for each destination from [Open-Meteo](https://open-meteo.com/), or typical weather for dates further out. Forecasts refresh by themselves.
+- **Weather.** Get a daily forecast for each destination from [Open-Meteo](https://open-meteo.com/), or typical weather for dates further out. Forecasts refresh by themselves. Choose °C or °F.
 - **Calendar feed.** Subscribe to your trips from Google Calendar, Apple Calendar or Outlook with a private link.
 
 ### ✈️ Flights, stays and transport
@@ -50,6 +50,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and in the last three days before departure even when nobody does. Everyone on board is told when times or terminals change.
 - **Check-in reminders.** The day before a flight, everyone on board is reminded to check in, with the confirmation number and a link to the airline.
 - **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers. Nights without a stay, and nights with two, are pointed out.
+- **Who's going.** When the group splits up, choose who goes to a plan or activity and who sleeps at each stay. Warnings and new costs then only count them.
 - **Add from a confirmation.** Upload a PDF or picture, or paste the email, and AI fills in its flights, stays, trains and cars to check. A booking can replace the idea it was for. The file is kept under Documents only if you ask.
 - **Start from bookings.** On the new trip form, confirmations fill in the name, dates, countries and bookings, and all are saved together. A trip without flights or stays offers the same on its home.
 - **Booked or not yet.** Flights, trains and stays stay marked as ideas until someone books them.
@@ -70,9 +71,9 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **After the trip.** Trip home switches from planning to settling up: who owes whom, the trip in numbers, what happened each day, and a button to copy the trip to new dates.
 - **Tickets on flight day.** From the day before a flight, its card tops the trip home with the seats, terminal and confirmation number. A tap shows each ticket full screen, ready to scan.
 - **Documents.** Keep passports on your account and attach them to the trips that need them. Share trip files and insurance policies with the group.
-- **AI reading.** Fill in document and insurance details, including the insurer's emergency number, from an uploaded image or PDF.
+- **AI reading.** Fill in document and insurance details, including the insurer's emergency number, from an uploaded image or PDF. Insurance shows who isn't covered for the whole trip.
 - **Emergency.** Tap to call the police, an ambulance or the fire brigade in each country on the trip. Save the embassies your group needs and your insurers' emergency numbers, and see everyone's allergies and medical needs, for those who add them. It opens offline too.
-- **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon. Always check the official rules before you travel.
+- **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon and a reminder months ahead. Always check the official rules before you travel.
 - **Closet.** Photograph several clothes at once or tick off the basics you own, and get packing suggestions from the forecast and the day's plans.
 - **Packing lists.** Pack items into your own bags, keep a shared list of what everyone brings, choose who brings the things the group needs once, and pack for travelers without an account.
 
@@ -131,7 +132,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `UPLOADS_DIR` | Upload directory when `S3_*` is unset. On a server, put this outside the app directory |
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |
 | `VAPID_*` | Optional web push. Generate keys with `npx web-push generate-vapid-keys`. The in-app bell works without them |
-| `CRON_SECRET` | Optional. Lets a cron job send to-do and flight check-in reminders and refresh forecasts with `POST /api/cron/reminders` and `Authorization: Bearer <secret>`. Without it the endpoint refuses every call and no reminders go out. Generate with `openssl rand -hex 32` |
+| `CRON_SECRET` | Optional. Lets a cron job send to-do, passport expiry and flight check-in reminders and refresh forecasts with `POST /api/cron/reminders` and `Authorization: Bearer <secret>`. Without it the endpoint refuses every call and no reminders go out. Generate with `openssl rand -hex 32` |
 | `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Optional AI features: the packing agent, the Excel import agent, and the document, insurance, booking confirmation, and closet photo readers. `neon deploy` writes these after `aiGateway` is enabled in `neon.ts`. When they are unset, suggestions use the scored list, Excel imports use the built-in table detector, and forms are filled in by hand |
 | `PACKING_AGENT_MODEL` | Optional gateway model id for clothing suggestions. Defaults to `gemini-3-flash` |
 | `DOCUMENT_AGENT_MODEL` | Optional model for reading documents, insurance policies, receipts and booking confirmations. Must accept images and PDFs. Defaults to `gemini-3-flash` |
@@ -178,7 +179,7 @@ Password sign-up and password reset send email, so set the `SMTP_*` variables be
 
 Leave `S3_*` unset to store files on disk. Set `UPLOADS_DIR` to a folder outside the release directory, and back it up with the database. Bind Postgres to localhost and use a password other than the local Compose default. The Compose file publishes `5432` on `127.0.0.1` only. Point the reverse proxy at the app and send `X-Real-IP` so sign-in rate limits see the visitor address. `GET /api/health` checks the database.
 
-To send to-do and check-in reminders, refresh forecasts and delete old usage records, have a cron job call `POST /api/cron/reminders` every 15 minutes with your `CRON_SECRET`.
+To send to-do, passport expiry and check-in reminders, refresh forecasts and delete old usage records, have a cron job call `POST /api/cron/reminders` every 15 minutes with your `CRON_SECRET`.
 
 If you run your own copy, put your name, contact email and country in `src/lib/legal.ts`, and change the policy text in `src/legal` to match the services you use.
 

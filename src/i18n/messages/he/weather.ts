@@ -9,8 +9,8 @@ const weather: Translation<Messages["weather"]> = {
   emptyBody: "התחזית עוקבת אחרי היעדים שלכם. הוסיפו על המפה את המקומות שאליהם אתם נוסעים, עם התאריכים, ומזג האוויר היומי יופיע כאן.",
   mm: "{value} מ״מ",
   kmh: "{value} קמ״ש",
-  load: "טעינת תחזית",
-  loading: "טוען תחזית...",
+  load: "רענון התחזית",
+  loading: "מרעננים את התחזית…",
   saved: {
     one: "נשמר יום אחד.",
     other: "נשמרו {count} ימים.",
@@ -93,6 +93,7 @@ const weather: Translation<Messages["weather"]> = {
     source: "מ-Open-Meteo. תחזיות משתנות, כדאי לבדוק שוב קרוב יותר ליום.",
     hourlyKey: "% הוא הסיכוי לגשם או שלג, מ\"מ הוא הכמות הצפויה.",
   },
+  unit: "יחידת טמפרטורה",
 };
 
 export default weather;

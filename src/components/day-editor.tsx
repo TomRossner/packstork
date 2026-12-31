@@ -14,6 +14,7 @@ import { CheckList, Field, FieldGroup } from "@/components/fields";
 import { PlaceField, PlanPlaceFields, type PlaceValue } from "@/components/place-field";
 import { KindTags } from "@/components/plan-form";
 import { ScheduleWhenFields } from "@/components/schedule-when-fields";
+import { WhoField } from "@/components/trip-people";
 import { WeatherMark } from "@/components/weather-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,8 @@ export type DayPlan = {
   /** Where a transfer goes. */
   to: PlaceValue;
   notes: string;
+  /** Who's going. Empty for everyone. */
+  who: string[];
 };
 
 export type DayActivity = {
@@ -50,6 +53,8 @@ export type DayActivity = {
   seriesDays: string[];
   /** Where it happens. */
   place: PlaceValue;
+  /** Who's going. Empty for everyone. */
+  who: string[];
   /** When given, the editor shows the tag picker and saves the chosen tags. */
   tags?: string[];
 };
@@ -271,6 +276,7 @@ export function ActivityEditor({
         editing
       />
       <PlaceField label={t("form.where")} prefix="place" defaultValue={activity.place} placeholder={t("form.wherePlaceholder")} />
+      <WhoField who={activity.who} />
       {activity.tags ? (
         <FieldGroup label={t("form.tags")}>
           <input type="hidden" name="editTags" value="on" />
@@ -323,6 +329,7 @@ function PlanFields({
         editing
       />
       <PlanPlaceFields kind={kind} from={defaults.from} to={defaults.to} />
+      <WhoField who={defaults.who} />
       <Field label={t("form.notes")}>
         <Textarea name="notes" rows={2} defaultValue={defaults.notes} />
       </Field>

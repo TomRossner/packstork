@@ -5,6 +5,9 @@ import { getT } from "@/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { closetReaderConfigured } from "@/lib/closet-reader";
 import { requireUser } from "@/lib/trip-access";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("closet");
 
 export default async function ClosetPage() {
   const user = await requireUser();

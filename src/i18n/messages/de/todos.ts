@@ -40,6 +40,9 @@ const todos: Translation<Messages["todos"]> = {
     dayOne: "Am ersten Reisetag nachhaken, falls es noch offen ist",
     alsoRemindHint: "Frühere Erinnerungen zählen vom Fälligkeitsdatum zurück.",
     alsoRemindNeedsDue: "Wähle ein Fälligkeitsdatum, um Erinnerungen hinzuzufügen.",
+    beforeTrip: "Vor der Reise",
+    duringTrip: "Während der Reise",
+    onDay: "Tag {day} · {date}",
   },
   sections: {
     open: "Zu erledigen",
@@ -81,11 +84,12 @@ const todos: Translation<Messages["todos"]> = {
   },
   errors: {
     title: "Schreib, was zu tun ist.",
-    daysBefore: "Wähle, wann erinnert wird, bis zu 90 Tage vor der Reise.",
+    daysBefore: "Wähle, wann es fällig ist: bis zu 90 Tage vor der Reise oder ein Tag der Reise.",
     who: "Wähle jemanden auf der Reise.",
     notFound: "Dieses To-do gehört nicht zu dieser Reise.",
     notYours: "Nur die Person, für die es ist, kann es abhaken.",
   },
+  onDay: "an Tag {day} der Reise",
 };
 
 export default todos;

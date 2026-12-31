@@ -290,6 +290,26 @@ const notifications = {
     turnOff: "Turn off",
     justNow: "just now",
   },
+  passportExpired: {
+    title: "Renew your passport before {trip}",
+    body: "It's valid until {date}, which is before the trip ends. Renewing can take months, so start soon.",
+  },
+  passportSoon: {
+    title: "Check your passport for {trip}",
+    body: "It's valid until {date}. Many countries ask for 6 months left after the trip, and renewing can take months.",
+  },
+  passportDate: {
+    title: "Your passport runs out on {date}",
+    body: "Renewing can take months, so it's worth starting before your next trip.",
+  },
+  taskToday: {
+    title: "{item}",
+    body: "Due today, during {trip}.",
+  },
+  taskOnTrip: {
+    title: "{item}",
+    body: "Due {date}, during {trip}.",
+  },
 };
 
 export default notifications;

@@ -122,6 +122,8 @@ export async function updatePersonalDocument(documentId: string, _: unknown, for
       documentNumber: details.documentNumber,
       issuedOn: details.issuedOn,
       expiresOn: details.expiresOn,
+      // A new date gets its own reminders.
+      ...(details.expiresOn?.getTime() === document.expiresOn?.getTime() ? {} : { expiryNotices: [] }),
       ...("key" in stored ? { storageKey: stored.key, mimeType: stored.mimeType } : {}),
     },
   });

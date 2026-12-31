@@ -37,12 +37,12 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
     orderBy: { startDate: "asc" },
     include: {
       members: { where: { status: "ACCEPTED" }, select: { user: { select: { id: true, name: true } } } },
-      destinations: { orderBy: { startDate: "asc" }, include: { activities: { where: { startAt: { not: null } } } } },
+      destinations: { orderBy: { startDate: "asc" }, include: { activities: { where: { startAt: { not: null } }, include: { travelers: { select: { user: { select: { name: true } } } } } } } },
       // The offline copy is what's booked; planner ideas need a connection to book anyway.
       flights: { where: { status: "BOOKED" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
       transports: { where: { status: "BOOKED" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
-      stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" } },
-      scheduleItems: true,
+      stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
+      scheduleItems: { include: { travelers: { select: { user: { select: { name: true } } } } } },
       luggage: { where: { userId }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], include: { items: { orderBy: { createdAt: "asc" } } } },
       sharedPackingItems: {
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -134,13 +134,15 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
         const key = dateKey(at);
         days.set(key, [...(days.get(key) ?? []), { ...entry, at: allDay ? 0 : at.getTime() }]);
       };
+      const names = (thing: { travelers: { user: { name: string } }[] }) => thing.travelers.map((traveler) => traveler.user.name).join(", ") || null;
       const code = (value: string | null) => (value ? t("confirmation", { code: value }) : null);
+      const lines = (...parts: (string | null)[]) => parts.filter((line): line is string => Boolean(line));
       for (const flight of trip.flights) {
         add(flight.departAt, {
           time: formatTime(flight.departAt),
           title: `${flight.airline} ${flight.flightNumber}`,
           detail: `${flight.fromAirport}${flight.fromTerminal ? ` T${flight.fromTerminal}` : ""} → ${flight.toAirport}${flight.toTerminal ? ` T${flight.toTerminal}` : ""} · ${t("arrives", { time: formatTime(flight.arriveAt) })}`,
-          lines: [code(flight.confirmation), flight.seats ? t("seats", { seats: flight.seats }) : null, flight.travelers.map((x) => x.user.name).join(", ") || null].filter(
+          lines: [code(flight.confirmation), flight.seats ? t("seats", { seats: flight.seats }) : null, names(flight)].filter(
             (line): line is string => Boolean(line),
           ),
         });
@@ -156,8 +158,8 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
         });
       }
       for (const stay of trip.stays) {
-        add(stay.checkIn, { time: formatTime(stay.checkIn), title: t("checkIn", { name: stay.name }), detail: stay.address, lines: [] });
-        add(stay.checkOut, { time: formatTime(stay.checkOut), title: t("checkOut", { name: stay.name }), detail: stay.address, lines: [] });
+        add(stay.checkIn, { time: formatTime(stay.checkIn), title: t("checkIn", { name: stay.name }), detail: stay.address, lines: lines(names(stay)) });
+        add(stay.checkOut, { time: formatTime(stay.checkOut), title: t("checkOut", { name: stay.name }), detail: stay.address, lines: lines(names(stay)) });
       }
       for (const item of trip.scheduleItems) {
         add(
@@ -168,7 +170,7 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
             detail: [tLabels.dynamic(`planKinds.${item.kind}`, undefined, item.kind), [item.placeName, item.toPlaceName].filter(Boolean).join(" → ")]
               .filter(Boolean)
               .join(" · "),
-            lines: item.notes ? [item.notes] : [],
+            lines: lines(names(item), item.notes),
           },
           item.allDay,
         );
@@ -181,7 +183,7 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
               time: activity.allDay ? t("allDay") : `${formatTime(activity.startAt!)}${activity.endAt ? `–${formatTime(activity.endAt)}` : ""}`,
               title: activity.title,
               detail: activity.placeName ?? destination.name,
-              lines: activity.notes ? [activity.notes] : [],
+              lines: lines(names(activity), activity.notes),
             },
             activity.allDay,
           );

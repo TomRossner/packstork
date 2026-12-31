@@ -15,6 +15,8 @@ import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 
+export const generateMetadata = async () => ({ title: (await getT("trips"))("newTrip.title") });
+
 function FormSection({
   id,
   step,

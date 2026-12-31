@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { after } from "next/server";
 import { FlagStack } from "@/components/country-flag";
 import { CopyTripDialog } from "@/components/copy-trip-dialog";
@@ -5,6 +6,7 @@ import { resetShareLink, turnOffShareLink } from "@/lib/actions/share-link";
 import { EditTripDialog } from "@/components/edit-trip-dialog";
 import { ShareTrip } from "@/components/share-trip";
 import { TripHero } from "@/components/trip-hero";
+import { TripPeopleProvider } from "@/components/trip-people";
 import { TripBottomBar, TripSidebar, TripTabs } from "@/components/trip-nav";
 import { getT } from "@/i18n/server";
 import { countryList } from "@/lib/account-details";
@@ -14,10 +16,21 @@ import { reportError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { timingLabel } from "@/lib/timing-label";
-import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { acceptedMembers, currentUser, requireTrip } from "@/lib/trip-access";
 import { addTripCountries } from "@/lib/trip-countries";
 import { tripTiming } from "@/lib/trip-timing";
 import { refreshTripForecasts } from "@/lib/weather-refresh";
+
+/** Browser tabs read "Money · Lisbon week", and "Lisbon week · Packstork" on the trip home. */
+export async function generateMetadata({ params }: { params: Promise<{ tripId: string }> }): Promise<Metadata> {
+  const { tripId } = await params;
+  const user = await currentUser();
+  // Only for its travelers: anyone else gets a page that doesn't exist.
+  const trip = user
+    ? await prisma.trip.findFirst({ where: { id: tripId, members: { some: { userId: user.id, status: "ACCEPTED" } } }, select: { name: true } })
+    : null;
+  return trip ? { title: { default: trip.name, template: `%s · ${trip.name}` } } : {};
+}
 
 export default async function TripLayout({
   children,
@@ -88,7 +101,9 @@ export default async function TripLayout({
           }
         />
         <TripTabs tripId={tripId} />
-        <div className="min-w-0 animate-fade-up">{children}</div>
+        <TripPeopleProvider people={members.map(({ user }) => ({ id: user.id, name: user.name, imageKey: user.imageKey }))}>
+          <div className="min-w-0 animate-fade-up">{children}</div>
+        </TripPeopleProvider>
       </div>
       <TripBottomBar tripId={tripId} />
     </div>

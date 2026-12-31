@@ -136,6 +136,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Una previsión diaria para cada destino: temperatura, lluvia, viento y estado del cielo.",
         p1: "Las paradas a las que aún no llega la previsión muestran cómo suelen ser sus fechas, según los últimos cinco años.",
         p2: "Abre un día para verlo hora a hora: temperatura, lluvia, viento, amanecer y atardecer, y UV.",
+        p3: "Lee las temperaturas en °C o °F: cámbialo arriba en Tiempo y se aplica en toda la app.",
       },
       schedule: {
         title: "Itinerario",
@@ -143,6 +144,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Lo que aún no tiene día, como un evento que encontró Storbert, espera arriba hasta que elijas uno. Si acortas un viaje, los planes de los días quitados también aparecen ahí.",
         p2: "Packstork sigue comprobando los próximos vuelos y avisa a todos los pasajeros cuando cambian las horas o las terminales. El día antes de un vuelo recuerda a todos los que viajan que facturen, con el número de confirmación.",
         p3: "Si dos planes de las mismas personas coinciden en hora, el itinerario te avisa. Si tu vuelo sale la noche anterior, puedes empezar el viaje un día antes con un toque.",
+        p4: "¿No van todos? Elige quién va a cada plan o actividad y quién se aloja en cada sitio. Los avisos solo cuentan a esas personas, y un coste nuevo se reparte entre ellas.",
       },
       stays: {
         title: "Alojamientos",
@@ -159,10 +161,11 @@ const guide: Translation<Messages["guide"]> = {
       assistant: {
         title: "Pregunta a Storbert",
         body: "Un asistente para el viaje: pide un alojamiento más barato, una excursión de un día o un traslado al aeropuerto, y añade los cambios que te gusten.",
-        p1: "Qué falta muestra noches sin alojamiento, vuelos sin forma de llegar o salir del aeropuerto, ideas sin reservar con el viaje cerca y la falta de seguro. No necesita IA.",
+        p1: "Qué falta muestra noches sin alojamiento, vuelos sin forma de llegar o salir del aeropuerto, ideas sin reservar con el viaje cerca y viajeros sin seguro. No necesita IA, y también está en el inicio del viaje.",
         p2: "Pregunta con tus palabras. Storbert lee los planes, las reservas, el presupuesto, los pendientes y la lista de equipaje compartida del viaje (nunca los nombres ni los correos de los viajeros), busca cuando puede y sugiere cambios con precios y enlaces.",
         p3: "Nada cambia hasta que alguien del viaje marca los cambios y los aprueba. Las reservas nuevas llegan como Sin reservar, y todos reciben un aviso.",
         p4: "También puede sugerir sustituir o quitar algo. Nunca toca lo que está reservado o tiene un coste, y ves qué se quitará antes de aprobarlo. Las maletas de cada uno siguen siendo privadas: solo ve la lista compartida.",
+        p5: "Sigue preguntando bajo una respuesta, por ejemplo «algo más barato», y recuerda de qué hablabais.",
       },
       money: {
         title: "Dinero",
@@ -179,11 +182,13 @@ const guide: Translation<Messages["guide"]> = {
         body: "Billetes, reservas y otros archivos para todo el grupo, más los documentos personales que adjuntan los viajeros.",
         p1: "Tu pasaporte y tu DNI solo se comparten con el grupo cuando los adjuntas a este viaje.",
         p2: "Entrada y visados muestra lo que cada país pide al pasaporte de cada viajero y avisa si el tuyo caduca demasiado pronto.",
+        p3: "Guarda la caducidad de tu pasaporte en Documentos y Packstork te avisa con meses de antelación si no basta para un viaje o está por caducar. Solo te llega a ti.",
       },
       insurance: {
         title: "Seguro",
         body: "La póliza de cada viajero: aseguradora, fechas, número, coste y el archivo.",
         p1: "Sube la póliza y Packstork lee la aseguradora, las fechas, el número y la prima.",
+        p2: "Encima de las pólizas ves quién aún no tiene seguro, o no para todo el viaje.",
       },
       emergency: {
         title: "Emergencias",
@@ -203,6 +208,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Lo que hay que resolver antes del viaje, como la eSIM o el seguro, con recordatorios.",
         p1: "Un pendiente puede ser para todos, y cada uno marca el suyo, o para una sola persona.",
         p2: "Packstork avisa a quien aún no lo ha hecho el día que vence, y antes si añades recordatorios, a las 9:00 de su hora. Quien siga sin hacerlo recibe un último aviso el primer día del viaje.",
+        p3: "Ponle fecha antes del viaje o en un día del viaje, como reservar el museo el día 3.",
       },
     },
     yourAccount: "En tu cuenta",

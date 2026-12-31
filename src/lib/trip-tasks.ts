@@ -1,32 +1,39 @@
 /**
  * Due dates and reminder timing for trip to-dos. Kept free of imports so the tests can run it directly.
  *
- * A to-do is due a number of days before the trip starts. Trip dates are calendar days (stored as UTC
+ * A to-do is due a number of days before the trip starts; a negative number is a day during it (-2 is day 3).
+ * Trip dates are calendar days (stored as UTC
  * midnight), so a due date is a calendar day too. The reminder goes out at REMINDER_HOUR on that day in
  * the person's own time zone (UTC until their browser has told us theirs).
  */
 
 export const MAX_DAYS_BEFORE = 90;
+/** The latest day of a trip a to-do can be due on, counted from its first. */
+export const MAX_DAYS_DURING = 90;
 export const REMINDER_HOUR = 9;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The choices offered in the form; any whole number from 0 to MAX_DAYS_BEFORE is accepted. */
+/** The choices before the trip offered in the form; any whole number from 0 to MAX_DAYS_BEFORE is accepted. */
 export const DAYS_BEFORE_PRESETS = [0, 1, 2, 3, 5, 7, 14, 21, 30, 60] as const;
 
 const key = (date: Date) => date.toISOString().slice(0, 10);
 
-/** Reads "", "none" or a whole number from 0 to MAX_DAYS_BEFORE. Undefined means it is not valid. */
-export function readDaysBefore(value: unknown): number | null | undefined {
+/** Reads "", "none", or a whole number from MAX_DAYS_BEFORE down to minus `lastDay`, the trip's last day. Undefined means it is not valid. */
+export function readDaysBefore(value: unknown, lastDay = 0): number | null | undefined {
   const text = String(value ?? "").trim();
   if (text === "" || text === "none") return null;
-  if (!/^\d{1,3}$/.test(text)) return undefined;
+  if (!/^-?\d{1,3}$/.test(text)) return undefined;
   const days = Number(text);
-  return days <= MAX_DAYS_BEFORE ? days : undefined;
+  return days <= MAX_DAYS_BEFORE && days >= -lastDay ? days : undefined;
 }
 
-/** The calendar day a to-do is due: `daysBefore` days before the trip's first day. */
-export function taskDueDate(startDate: Date, daysBefore: number) {
-  return new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), startDate.getUTCDate() - daysBefore));
+/**
+ * The calendar day a to-do is due: `daysBefore` days before the trip's first day. With the trip's end, one due
+ * on a day the trip no longer has (it was made shorter) is due on the last.
+ */
+export function taskDueDate(startDate: Date, daysBefore: number, endDate?: Date) {
+  const due = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), startDate.getUTCDate() - daysBefore));
+  return endDate && due > endDate ? new Date(key(endDate)) : due;
 }
 
 export function isValidTimeZone(timeZone: unknown): timeZone is string {
@@ -83,17 +90,19 @@ const KIND_RANK: Record<ReminderKind, number> = { early: 0, due: 1, dayOne: 2 };
  */
 export function reminderSchedule({
   startDate,
+  endDate,
   daysBefore,
   earlyReminders,
   dayOneNudge,
 }: {
   startDate: Date;
+  endDate?: Date;
   daysBefore: number | null;
   earlyReminders: number[];
   dayOneNudge: boolean;
 }): Reminder[] {
   if (daysBefore == null) return [];
-  const due = taskDueDate(startDate, daysBefore);
+  const due = taskDueDate(startDate, daysBefore, endDate);
   const all: Reminder[] = [
     ...earlyReminders.map((days) => ({ date: taskDueDate(due, days), kind: "early" as const })),
     { date: due, kind: "due" },

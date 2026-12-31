@@ -17,6 +17,14 @@ const assistant: Translation<Messages["assistant"]> = {
     insurance: "El viaje aún no tiene seguro de viaje.",
     ask: "Pedir a Storbert que lo complete",
     askText: "¿Qué nos falta? Sugiere cómo cubrir lo que falta.",
+    beds: {
+      one: "{count} viajero no tiene alojamiento para algunas noches.",
+      other: "{count} viajeros no tienen alojamiento para algunas noches.",
+    },
+    uninsured: {
+      one: "{count} viajero no tiene seguro para todo el viaje.",
+      other: "{count} viajeros no tienen seguro para todo el viaje.",
+    },
   },
   ask: {
     label: "¿Qué necesitas?",
@@ -63,6 +71,7 @@ const assistant: Translation<Messages["assistant"]> = {
     dueFirstDay: "Para el primer día del viaje",
     forEveryone: "Para todos",
     open: "Abrir",
+    dueOnDay: "Para el día {day} del viaje",
   },
   actions: {
     add: {
@@ -85,6 +94,12 @@ const assistant: Translation<Messages["assistant"]> = {
     changed: "«{item}» se reservó o recibió un coste desde que Storbert lo sugirió, así que no se cambió nada. Quítalo a mano si aún quieres.",
     place: "No encontramos {item} en el mapa. Añádelo a mano en Mapa.",
     generic: "Algo salió mal. Vuelve a intentarlo.",
+  },
+  follow: {
+    button: "Seguir preguntando",
+    about: "Continuación de «{question}»",
+    cancel: "Preguntar otra cosa",
+    placeholder: "Algo más barato, o más cerca del centro",
   },
 };
 

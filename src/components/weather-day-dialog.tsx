@@ -8,6 +8,7 @@ import { weatherLook } from "@/components/weather-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
 import { getWeatherDayDetail } from "@/lib/actions/weather";
+import { formatDegrees } from "@/lib/temperature";
 import { cn } from "@/lib/utils";
 import type { DayDetail } from "@/lib/weather";
 
@@ -18,9 +19,6 @@ export type WeatherDaySummary = {
   windSpeed: number;
   condition: string;
 };
-
-/** A temperature kept left-to-right, so a minus sign stays in front of the number in Hebrew too. */
-const degrees = (value: number) => `⁦${Math.round(value)}°⁩`;
 
 const COMPASS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
 
@@ -111,6 +109,7 @@ export function WeatherDayDialog({
   dateKey,
   dateLabel,
   summary,
+  fahrenheit,
   className,
   children,
 }: {
@@ -120,6 +119,8 @@ export function WeatherDayDialog({
   dateKey: string;
   dateLabel: string;
   summary: WeatherDaySummary;
+  /** The reader prefers °F. */
+  fahrenheit: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -127,6 +128,7 @@ export function WeatherDayDialog({
   const tLabels = useT("labels");
   const tCommon = useT("common");
   const locale = useLocale();
+  const degrees = (value: number) => formatDegrees(value, fahrenheit);
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<DayDetail | null | undefined>(undefined);
   const [, startLoading] = useTransition();

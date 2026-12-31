@@ -24,6 +24,7 @@ const trip: TripSnapshot = {
   spent: [],
   insurance: [],
   travelersInsured: 0,
+  travelersWithoutBed: 0,
   weather: [],
 };
 
@@ -38,6 +39,21 @@ test("what are we missing: uncovered nights, a ride to the airport, unbooked ide
   // Far from the trip, an unbooked idea isn't a gap yet; after the trip nothing is.
   assert.ok(!tripGaps(trip, "2026-12-20").some((gap) => gap.kind === "unbooked"));
   assert.deepEqual(tripGaps(trip, "2027-04-01"), []);
+});
+
+test("some without insurance or a bed is a gap too, and what's behind the group isn't", () => {
+  const some = { ...trip, insurance: [{ type: "TRAVEL", startDate: "2027-03-13", endDate: "2027-03-20" }], travelersInsured: 1, travelersWithoutBed: 1 };
+  const kinds = tripGaps(some, "2026-12-20").map((gap) => gap.kind);
+  assert.deepEqual(kinds, ["nights", "beds", "toAirport", "uninsured"]);
+  assert.ok(!tripGaps({ ...some, travelersInsured: 2 }, "2026-12-20").some((gap) => gap.kind === "uninsured" || gap.kind === "insurance"));
+  // On the 18th, the night of the 17th is over.
+  assert.deepEqual(tripGaps(trip, "2027-03-18")[0], { kind: "nights", from: "2027-03-18", to: "2027-03-20" });
+});
+
+test("a to-do can be due during the trip, not after it", () => {
+  const task = (daysBefore: number) => ({ op: "addTask" as const, title: "Book the museum", daysBefore, forEveryone: false });
+  assert.deepEqual(operationProblems(task(-2), trip), []);
+  assert.equal(operationProblems(task(-30), trip).length, 1);
 });
 
 test("a ride counts only after landing, and a night flight covers its night", () => {

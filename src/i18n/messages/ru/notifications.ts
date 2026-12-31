@@ -307,6 +307,26 @@ const notifications: Translation<Messages["notifications"]> = {
     turnOff: "Выключить",
     justNow: "только что",
   },
+  passportExpired: {
+    title: "Замените паспорт до поездки «{trip}»",
+    body: "Он действует до {date}, а поездка закончится позже. Замена может занять месяцы, начните заранее.",
+  },
+  passportSoon: {
+    title: "Проверьте паспорт для поездки «{trip}»",
+    body: "Он действует до {date}. Многие страны требуют 6 месяцев действия после поездки, а замена может занять месяцы.",
+  },
+  passportDate: {
+    title: "Срок вашего паспорта истекает {date}",
+    body: "Замена может занять месяцы, лучше начать до следующей поездки.",
+  },
+  taskToday: {
+    title: "{item}",
+    body: "Срок сегодня, во время поездки {trip}.",
+  },
+  taskOnTrip: {
+    title: "{item}",
+    body: "Срок {date}, во время поездки {trip}.",
+  },
 };
 
 export default notifications;

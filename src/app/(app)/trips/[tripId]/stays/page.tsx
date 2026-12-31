@@ -9,13 +9,18 @@ import { PageHeader, SectionHeading } from "@/components/page-header";
 import { StayCard, StayFormToggle, type StayStatus } from "@/components/stay-form";
 import { deleteStay } from "@/lib/actions/schedule";
 import { getT } from "@/i18n/server";
+import { isolateName } from "@/lib/bidi";
 import { dateKey, formatDayRange } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
-import { nightsBetween, stayOverlaps } from "@/lib/overlaps";
+import { missingBeds, nightsBetween, stayOverlaps } from "@/lib/overlaps";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { loadComments } from "@/lib/trip-comments";
 import { formatMoney } from "@/lib/utils";
+import { idsOf } from "@/lib/who-goes";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("stays");
 
 /** Missing nights named one by one before the rest are counted. */
 const GAP_DATES_SHOWN = 3;
@@ -26,18 +31,20 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
   const t = await getT("schedule");
   const tCommon = await getT("common");
   const locale = t.locale;
-  const [members, destinations, stays, comments, flights, transports] = await Promise.all([
+  const [members, destinations, savedStays, comments, flights, transports] = await Promise.all([
     acceptedMembers(tripId),
     prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
     prisma.stay.findMany({
       where: { tripId },
-      include: { expense: { select: { amount: true, currency: true } } },
+      include: { expense: { select: { amount: true, currency: true } }, travelers: { select: { userId: true } } },
       orderBy: { checkIn: "asc" },
     }),
     loadComments(tripId, { id: membership.userId, admin: membership.role === "ADMIN" }),
-    prisma.flight.findMany({ where: { tripId }, select: { departAt: true, arriveAt: true } }),
-    prisma.transport.findMany({ where: { tripId, mode: { not: "CAR" } }, select: { departAt: true, arriveAt: true } }),
+    prisma.flight.findMany({ where: { tripId }, select: { departAt: true, arriveAt: true, travelers: { select: { userId: true } } } }),
+    prisma.transport.findMany({ where: { tripId, mode: { not: "CAR" } }, select: { departAt: true, arriveAt: true, travelers: { select: { userId: true } } } }),
   ]);
+  const stays = savedStays.map((stay) => ({ ...stay, people: idsOf(stay.travelers) }));
+  const rides = [...flights, ...transports].map((ride) => ({ ...ride, people: idsOf(ride.travelers) }));
   const destinationOptions = destinations.map(({ id, name }) => ({ id, name }));
   // Stay times are the place's local wall-clock time, so compare by calendar day rather than to the minute.
   const today = dateKey(new Date());
@@ -46,13 +53,16 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
   const nightsOf = (stay: (typeof stays)[number]) => nightsBetween(stay.checkIn, stay.checkOut);
   const nights = stays.reduce((sum, stay) => sum + nightsOf(stay).length, 0);
 
-  // Nights of the trip that no stay covers, and that aren't spent on the way.
-  const covered = new Set([...stays.flatMap(nightsOf), ...[...flights, ...transports].flatMap((ride) => nightsBetween(ride.departAt, ride.arriveAt))]);
+  // Nights of the trip without a stay, for everyone or for some, that aren't spent on the way.
   const tripNights = nightsBetween(trip.startDate, trip.endDate);
-  const gaps = tripNights.filter((night) => !covered.has(night));
-  const shownGaps = gaps.slice(0, GAP_DATES_SHOWN).map((night) => formatDayRange(new Date(night), new Date(night), locale));
-  if (gaps.length > GAP_DATES_SHOWN) shownGaps.push(t("staysPage.more", { count: gaps.length - GAP_DATES_SHOWN }));
-  const gapDates = new Intl.ListFormat(locale, { type: "conjunction" }).format(shownGaps);
+  const { nobody: gaps, some: someGaps } = missingBeds(tripNights, members.map((member) => member.userId), stays, rides);
+  const list = new Intl.ListFormat(locale, { type: "conjunction" });
+  const datesOf = (missing: string[]) => {
+    const shown = missing.slice(0, GAP_DATES_SHOWN).map((night) => formatDayRange(new Date(night), new Date(night), locale));
+    if (missing.length > GAP_DATES_SHOWN) shown.push(t("staysPage.more", { count: missing.length - GAP_DATES_SHOWN }));
+    return list.format(shown);
+  };
+  const namesOf = (ids: string[]) => list.format(members.filter((member) => ids.includes(member.userId)).map((member) => isolateName(member.user.name)));
 
   // Two booked stays for the same nights: a double booking, or a group that splits up. Ideas are there to choose from.
   const doubles = stayOverlaps(stays.filter((stay) => stay.status === "BOOKED" && dateKey(stay.checkOut) >= today));
@@ -91,6 +101,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
             confirmation: stay.confirmation ?? "",
             notes: stay.notes ?? "",
             links: stay.links,
+            who: stay.people,
             checkIn: stay.checkIn.toISOString().slice(0, 16),
             checkOut: stay.checkOut.toISOString().slice(0, 16),
           }}
@@ -131,7 +142,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
               <BedDouble className="size-3.5" aria-hidden />
               {t("stays.count", { count: stays.length })} · {tCommon("nights", { count: nights })}
             </span>
-            {tripNights.length > 0 && gaps.length === 0 && doubles.length === 0 ? (
+            {tripNights.length > 0 && gaps.length === 0 && someGaps.length === 0 && doubles.length === 0 ? (
               <span className="tone-green inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
                 <CircleCheck className="size-3.5 text-[var(--tone-icon)]" aria-hidden />
                 {t("staysPage.covered")}
@@ -142,8 +153,20 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
           {gaps.length > 0 ? (
             <p className="tone-amber flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium">
               <CalendarX2 className="mt-0.5 size-4 shrink-0 text-[var(--tone-icon)]" aria-hidden />
-              {t("staysPage.gap", { count: gaps.length, dates: gapDates })}
+              {t("staysPage.gap", { count: gaps.length, dates: datesOf(gaps) })}
             </p>
+          ) : null}
+          {someGaps.length > 0 ? (
+            <div className="tone-amber flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium">
+              <CalendarX2 className="mt-0.5 size-4 shrink-0 text-[var(--tone-icon)]" aria-hidden />
+              <div className="grid min-w-0 gap-0.5">
+                {someGaps.map((gap) => (
+                  <p key={gap.people.join()} className="[overflow-wrap:anywhere]">
+                    {t("staysPage.gapFor", { names: namesOf(gap.people), count: gap.nights.length, dates: datesOf(gap.nights) })}
+                  </p>
+                ))}
+              </div>
+            </div>
           ) : null}
           {doubles.length > 0 ? (
             <div className="tone-amber flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm">

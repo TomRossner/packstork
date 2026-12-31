@@ -1,8 +1,11 @@
 import { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/config";
 import { searchBudgetFor } from "@/lib/allowances";
-import { savedOperations, type TripSnapshot } from "@/lib/assistant";
-import { runAssistant, type AssistantProgress } from "@/lib/assistant-agent";
+import { SavedOperation, savedOperations, type TripSnapshot } from "@/lib/assistant";
+import { insuranceCover } from "@/lib/insurance-cover";
+import { missingBeds, nightsBetween } from "@/lib/overlaps";
+import { idsOf } from "@/lib/who-goes";
+import { runAssistant, type AssistantProgress, type EarlierAnswer } from "@/lib/assistant-agent";
 import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
 import { linksOnlyOptions, TripBrief, type PlanProgress } from "@/lib/planner";
@@ -88,14 +91,36 @@ export type AssistantRunJob = {
   request: string;
   section: StorbertSection | null;
   locale: Locale;
+  /** The question it follows up on. */
+  followsId: string | null;
 };
 
-export async function finishAssistantRun({ requestId, runId, userId, tripId, request, section, locale }: AssistantRunJob) {
+/** How many earlier questions and answers a follow-up brings along. */
+const EARLIER = 4;
+
+/** The questions and answers a follow-up is about, oldest first. */
+async function earlierAnswers(tripId: string, followsId: string | null) {
+  const earlier: EarlierAnswer[] = [];
+  for (let id = followsId; id && earlier.length < EARLIER; ) {
+    const one = await prisma.assistantRequest.findFirst({ where: { id, tripId, summary: { not: null } } });
+    if (!one) break;
+    const operations = SavedOperation.array().safeParse(one.operations);
+    earlier.unshift({
+      question: one.request,
+      answer: one.summary!,
+      suggestions: (operations.success ? operations.data : []).map((operation, index) => ({ ...operation, added: one.applied.includes(index) })),
+    });
+    id = one.followsId;
+  }
+  return earlier;
+}
+
+export async function finishAssistantRun({ requestId, runId, userId, tripId, request, section, locale, followsId }: AssistantRunJob) {
   const started = Date.now();
-  const [snapshot, budget] = await Promise.all([tripSnapshot(tripId), searchBudgetFor(userId)]);
+  const [snapshot, budget, earlier] = await Promise.all([tripSnapshot(tripId), searchBudgetFor(userId), earlierAnswers(tripId, followsId)]);
   const progress = saveProgress<AssistantProgress>(runId, budget);
   const result = snapshot
-    ? await runAssistant(snapshot, request, section, locale, budget, progress.report).finally(progress.stop)
+    ? await runAssistant(snapshot, request, earlier, section, locale, budget, progress.report).finally(progress.stop)
     : { proposal: null, toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "Trip not found" };
   await progress.stop();
   await prisma.$transaction([
@@ -144,6 +169,7 @@ export async function resumeRuns() {
                 request: run.request!.request,
                 section: storbertSection(run.request!.section),
                 locale: run.request!.locale as Locale,
+                followsId: run.request!.followsId,
               })
           : null;
     if (job && recent && run.attempts < MAX_ATTEMPTS) {
@@ -196,15 +222,15 @@ export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null>
         orderBy: [{ startDate: "asc" }, { sortOrder: "asc" }],
         include: { activities: true, weatherDays: { orderBy: { date: "asc" }, take: 16 } },
       },
-      flights: { orderBy: { departAt: "asc" }, include: cost },
-      stays: { orderBy: { checkIn: "asc" }, include: cost },
-      transports: { orderBy: { departAt: "asc" }, include: cost },
+      flights: { orderBy: { departAt: "asc" }, include: { ...cost, travelers: { select: { userId: true } } } },
+      stays: { orderBy: { checkIn: "asc" }, include: { ...cost, travelers: { select: { userId: true } } } },
+      transports: { orderBy: { departAt: "asc" }, include: { ...cost, travelers: { select: { userId: true } } } },
       scheduleItems: { orderBy: { startAt: "asc" }, take: 100 },
       tasks: { orderBy: { sortOrder: "asc" }, take: 60 },
       sharedPackingItems: { orderBy: { sortOrder: "asc" }, take: 150 },
       budgetTables: { orderBy: { sortOrder: "asc" }, include: { rows: { orderBy: { sortOrder: "asc" }, take: 60 } } },
       policies: { select: { type: true, startDate: true, endDate: true, userId: true } },
-      _count: { select: { members: { where: { status: "ACCEPTED" } } } },
+      members: { where: { status: "ACCEPTED" }, select: { userId: true } },
     },
   });
   if (!trip) return null;
@@ -213,12 +239,21 @@ export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null>
     where: { tripId, category: { not: "SETTLEMENT" }, OR: [{ phase: "ACTUAL" }, { paid: true }] },
     _sum: { amountInBase: true },
   });
+  const memberIds = trip.members.map((member) => member.userId);
+  const cover = insuranceCover(memberIds, trip.policies, trip);
+  const nights = nightsBetween(new Date(Math.max(trip.startDate.getTime(), Date.parse(dateOnly(new Date())))), trip.endDate);
+  const beds = missingBeds(
+    nights,
+    memberIds,
+    trip.stays.map((stay) => ({ ...stay, people: idsOf(stay.travelers) })),
+    [...trip.flights, ...trip.transports.filter((ride) => ride.mode !== "CAR")].map((ride) => ({ ...ride, people: idsOf(ride.travelers) })),
+  );
   return {
     name: trip.name,
     startDate: dateOnly(trip.startDate),
     endDate: dateOnly(trip.endDate),
     currency: trip.baseCurrency,
-    travelers: trip._count.members,
+    travelers: memberIds.length,
     purpose: trip.purpose,
     destinations: trip.destinations.map((place) => ({ name: place.name, startDate: dateOnly(place.startDate), endDate: dateOnly(place.endDate) })),
     flights: trip.flights.map((flight) => ({
@@ -267,7 +302,8 @@ export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null>
     ),
     spent: spent.map((row) => ({ category: row.category, amount: Number(row._sum.amountInBase ?? 0) })),
     insurance: trip.policies.map((policy) => ({ type: policy.type, startDate: dateOnly(policy.startDate), endDate: dateOnly(policy.endDate) })),
-    travelersInsured: new Set(trip.policies.map((policy) => policy.userId)).size,
+    travelersInsured: memberIds.length - cover.none.length - cover.partial.length,
+    travelersWithoutBed: new Set(beds.some.flatMap((gap) => gap.people)).size,
     weather: trip.destinations.flatMap((place) =>
       place.weatherDays.map((weather) => ({
         place: place.name,

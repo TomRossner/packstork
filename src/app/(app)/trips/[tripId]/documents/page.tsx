@@ -16,6 +16,9 @@ import { cn } from "@/lib/utils";
 import { bringDocumentsCopy, suggestedPersonalKinds, tripCountryScope } from "@/lib/personal-documents";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("tripDocuments");
 
 export default async function DocumentsPage({
   params,

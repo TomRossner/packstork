@@ -25,6 +25,19 @@ test("readDaysBefore accepts none and whole days up to 90", () => {
   assert.equal(readDaysBefore("2.5"), undefined);
 });
 
+test("a to-do can be due on a day of the trip, but not after it", () => {
+  // A trip of 8 days: day 8 is -7.
+  assert.equal(readDaysBefore("-2", 7), -2);
+  assert.equal(readDaysBefore("-7", 7), -7);
+  assert.equal(readDaysBefore("-8", 7), undefined);
+  assert.equal(taskDueDate(day("2026-12-29"), -2).toISOString(), "2026-12-31T00:00:00.000Z");
+  // The trip was made shorter: the last day.
+  assert.equal(taskDueDate(day("2026-12-29"), -7, day("2027-01-02")).toISOString(), "2027-01-02T00:00:00.000Z");
+  // No first-day nudge for what's due later in the trip.
+  const during = reminderSchedule({ startDate: day("2026-12-29"), endDate: day("2027-01-05"), daysBefore: -2, earlyReminders: [7], dayOneNudge: true });
+  assert.deepEqual(iso(during), ["2026-12-24 early", "2026-12-31 due"]);
+});
+
 test("taskDueDate counts back calendar days across months", () => {
   assert.equal(taskDueDate(day("2027-01-05"), 0).toISOString(), "2027-01-05T00:00:00.000Z");
   assert.equal(taskDueDate(day("2027-01-05"), 7).toISOString(), "2026-12-29T00:00:00.000Z");

@@ -281,6 +281,7 @@ export function InsuranceBoard({
   today,
   members,
   policies,
+  uninsured,
   storbert,
 }: {
   tripId: string;
@@ -292,6 +293,8 @@ export function InsuranceBoard({
   today: string;
   members: Member[];
   policies: InsurancePolicyItem[];
+  /** The names of travelers without insurance, and of those with too little of it for the trip's dates. */
+  uninsured: { none: string; partial: string };
   /** Storbert's button for this section, or null when the AI isn't set up. */
   storbert: React.ReactNode;
 }) {
@@ -334,20 +337,36 @@ export function InsuranceBoard({
           {t("emptyBody")}
         </EmptyState>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          {policies.map((policy, index) => (
-            <PolicyCard
-              key={policy.id}
-              index={index}
-              tripId={tripId}
-              policy={policy}
-              members={members}
-              currency={currency}
-              trip={{ start: defaultStart, end: defaultEnd }}
-              today={today}
-            />
-          ))}
-        </div>
+        <>
+          {uninsured.none || uninsured.partial ? (
+            <div className="tone-amber flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium">
+              <CircleAlert className="mt-0.5 size-4 shrink-0 text-[var(--tone-icon)]" aria-hidden />
+              <div className="grid min-w-0 gap-0.5 [overflow-wrap:anywhere]">
+                {uninsured.none ? <p>{t("cover.none", { names: uninsured.none })}</p> : null}
+                {uninsured.partial ? <p>{t("cover.partial", { names: uninsured.partial })}</p> : null}
+              </div>
+            </div>
+          ) : (
+            <p className="tone-green flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium">
+              <CircleCheck className="size-3.5 shrink-0 text-[var(--tone-icon)]" aria-hidden />
+              {t("cover.all")}
+            </p>
+          )}
+          <div className="grid items-start gap-4 lg:grid-cols-2">
+            {policies.map((policy, index) => (
+              <PolicyCard
+                key={policy.id}
+                index={index}
+                tripId={tripId}
+                policy={policy}
+                members={members}
+                currency={currency}
+                trip={{ start: defaultStart, end: defaultEnd }}
+                today={today}
+              />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

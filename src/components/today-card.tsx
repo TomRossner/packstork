@@ -15,7 +15,11 @@ import { prisma } from "@/lib/prisma";
 import { activityLook } from "@/lib/tag-meta";
 import { transportName } from "@/lib/transport";
 import { wallClockNow } from "@/lib/wall-clock";
+import { formatDegrees } from "@/lib/temperature";
+import { readsFahrenheit } from "@/lib/temperature-unit";
+import { withTheirGuests } from "@/lib/trip-access";
 import { cn } from "@/lib/utils";
+import { forPeople } from "@/lib/who-goes";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -53,12 +57,16 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
   const dayStart = new Date(`${todayKey}T00:00:00Z`);
   const dayEnd = new Date(dayStart.getTime() + DAY);
 
+  // What the group does without them, or their children, stays on the Schedule.
+  const fahrenheit = await readsFahrenheit();
+  const mine = forPeople(await withTheirGuests(tripId, userId));
+
   // Today is about what is booked: an unbooked idea from the planner gets no check-in nudge or "tonight".
   const [destinations, flights, transports, stays, items, weather] = await Promise.all([
     prisma.destination.findMany({
       where: { tripId },
       orderBy: [{ startDate: "asc" }, { sortOrder: "asc" }],
-      include: { activities: { where: { startAt: { gte: dayStart, lt: dayEnd } } } },
+      include: { activities: { where: { startAt: { gte: dayStart, lt: dayEnd }, ...mine } } },
     }),
     prisma.flight.findMany({
       where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: new Date(dayStart.getTime() + 3 * DAY) } },
@@ -66,8 +74,8 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
       include: { travelers: { select: { userId: true } }, checkInNotices: { where: { userId }, select: { departOn: true } } },
     }),
     prisma.transport.findMany({ where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: dayEnd } }, orderBy: { departAt: "asc" } }),
-    prisma.stay.findMany({ where: { tripId, status: "BOOKED", checkIn: { lt: dayEnd }, checkOut: { gte: dayStart } }, orderBy: { checkIn: "asc" } }),
-    prisma.scheduleItem.findMany({ where: { tripId, startAt: { gte: dayStart, lt: dayEnd } }, orderBy: { startAt: "asc" } }),
+    prisma.stay.findMany({ where: { tripId, status: "BOOKED", checkIn: { lt: dayEnd }, checkOut: { gte: dayStart }, ...mine }, orderBy: { checkIn: "asc" } }),
+    prisma.scheduleItem.findMany({ where: { tripId, startAt: { gte: dayStart, lt: dayEnd }, ...mine }, orderBy: { startAt: "asc" } }),
     prisma.weatherDay.findMany({ where: { destination: { tripId }, date: dayStart }, include: { destination: { select: { id: true } } } }),
   ]);
 
@@ -185,7 +193,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
             <WeatherArt condition={todaysWeather.condition} className="size-7" />
             <span>{tLabels.dynamic(`weather.${todaysWeather.condition}`, undefined, todaysWeather.condition)}</span>
             <span dir="ltr" className="font-medium tabular-nums">
-              {Math.round(todaysWeather.tempMax)}° / {Math.round(todaysWeather.tempMin)}°
+              {formatDegrees(todaysWeather.tempMax, fahrenheit)} / {formatDegrees(todaysWeather.tempMin, fahrenheit)}
             </span>
           </span>
         ) : null}

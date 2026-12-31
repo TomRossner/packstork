@@ -48,13 +48,14 @@ export async function suggestPackingWithAgent(
   days: PackingDayContext[],
   ruleSuggestions: PackingSuggestion[],
   locale: Locale,
+  fahrenheit: boolean,
 ): Promise<PackingSuggestion[] | null> {
   if (!packingAgentConfigured() || items.length === 0 || days.length === 0) return null;
   const closet = closetForPrompt(items, days);
   if (closet.length === 0) return null;
 
   try {
-    const suggestions = await runPackingAgent(closet, days, ruleSuggestions, locale);
+    const suggestions = await runPackingAgent(closet, days, ruleSuggestions, locale, fahrenheit);
     return suggestions.length > 0 ? suggestions : null;
   } catch (error) {
     reportError("packing", error, "Agent failed, using the scored list");
@@ -67,6 +68,7 @@ async function runPackingAgent(
   days: PackingDayContext[],
   ruleSuggestions: PackingSuggestion[],
   locale: Locale,
+  fahrenheit: boolean,
 ) {
   const allowed = new Set(closet.map((item) => item.id));
   let packed: PackingSuggestion[] = [];
@@ -75,7 +77,7 @@ async function runPackingAgent(
   const agent = new ToolLoopAgent({
     id: "packing",
     model: neon(modelId),
-    instructions: `${PACKING_INSTRUCTIONS}\n\n${agentLanguageRule(locale, "each reason")}`,
+    instructions: `${PACKING_INSTRUCTIONS}\n\n${agentLanguageRule(locale, "each reason")}${fahrenheit ? "\n\nGive temperatures in a reason in °F." : ""}`,
     maxRetries: 0,
     toolChoice: "required",
     stopWhen: ({ steps }) => {

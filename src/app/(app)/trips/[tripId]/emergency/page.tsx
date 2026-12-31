@@ -14,6 +14,9 @@ import { placesConfigured } from "@/lib/places";
 import { requireTrip } from "@/lib/trip-access";
 import { tripEmergency } from "@/lib/trip-emergency";
 import { cn } from "@/lib/utils";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("emergency");
 
 const cardClass = "grid gap-4 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05] sm:p-5";
 const linkClass = "font-medium text-primary underline-offset-4 hover:underline";

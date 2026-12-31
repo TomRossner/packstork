@@ -21,6 +21,7 @@ const ERASED = {
   postalCode: null,
   locale: null,
   timeZone: null,
+  fahrenheit: false,
   passportCountries: [],
   paypalMe: null,
   bit: null,

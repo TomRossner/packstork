@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { notifyTrip, notifyUsers } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
-import { isValidTimeZone, readDaysBefore, readEarlyReminders } from "@/lib/trip-tasks";
+import { daysBetween, isValidTimeZone, MAX_DAYS_DURING, readDaysBefore, readEarlyReminders } from "@/lib/trip-tasks";
 
 type ActionState = { error?: string; ok?: boolean } | null;
 
@@ -21,7 +21,9 @@ async function readTaskForm(tripId: string, formData: FormData) {
   const title = String(formData.get("title") ?? "").trim().slice(0, 120);
   const note = String(formData.get("note") ?? "").trim().slice(0, 500) || null;
   const who = String(formData.get("who") ?? "everyone");
-  const daysBefore = readDaysBefore(formData.get("daysBefore"));
+  const trip = await prisma.trip.findUniqueOrThrow({ where: { id: tripId }, select: { startDate: true, endDate: true } });
+  const lastDay = Math.min(MAX_DAYS_DURING, daysBetween(trip.startDate.toISOString().slice(0, 10), trip.endDate));
+  const daysBefore = readDaysBefore(formData.get("daysBefore"), lastDay);
   if (!title) return { error: t("errors.title") };
   if (daysBefore === undefined) return { error: t("errors.daysBefore") };
   // Early nudges count back from the due date, so a to-do without one has none.

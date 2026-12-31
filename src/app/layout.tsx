@@ -63,7 +63,7 @@ const description = "Plan a shared trip: map, weather, schedule, money, document
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.AUTH_URL ?? "http://localhost:3000"),
-  title: "Packstork",
+  title: { default: "Packstork", template: "%s · Packstork" },
   description,
   applicationName: "Packstork",
   appleWebApp: { capable: true, title: "Packstork", statusBarStyle: "default" },

@@ -108,6 +108,7 @@ const money = {
     to: "To",
     category: "Category",
     recordPayment: "Record payment",
+    more: "More: split, exchange rate, notes",
   },
   editor: {
     markPaid: "Mark paid",

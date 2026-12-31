@@ -62,12 +62,19 @@ import {
 import type { CommentKey } from "@/lib/comment-targets";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { startTripEarlier } from "@/lib/actions/trips";
+import { WhoLine } from "@/components/trip-people";
 import { leavesNightBefore, planOverlaps, type TimedPlan } from "@/lib/overlaps";
 import { prisma } from "@/lib/prisma";
+import { formatDegreeRange } from "@/lib/temperature";
+import { readsFahrenheit } from "@/lib/temperature-unit";
 import { activityLook } from "@/lib/tag-meta";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { loadComments } from "@/lib/trip-comments";
 import { formatMoney } from "@/lib/utils";
+import { idsOf } from "@/lib/who-goes";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("schedule");
 
 /** Clashing plans named one by one before the rest are counted. */
 const CLASHES_SHOWN = 3;
@@ -78,6 +85,7 @@ export default async function SchedulePage({
   params: Promise<{ tripId: string }>;
 }) {
   const { tripId } = await params;
+  const fahrenheit = await readsFahrenheit();
   const layoutCookie = (await cookies()).get("duffle-schedule-layout")?.value;
   const initialLayout = layoutCookie === "calendar" ? "calendar" : "list";
   const { trip, membership } = await requireTrip(tripId);
@@ -93,7 +101,7 @@ export default async function SchedulePage({
         where: { tripId },
         include: {
           activities: {
-            include: { expense: { select: { amount: true, currency: true } } },
+            include: { expense: { select: { amount: true, currency: true } }, travelers: { select: { userId: true } } },
           },
         },
         orderBy: [
@@ -120,11 +128,12 @@ export default async function SchedulePage({
       }),
       prisma.stay.findMany({
         where: { tripId },
-        include: { expense: { select: { amount: true, currency: true } } },
+        include: { expense: { select: { amount: true, currency: true } }, travelers: { select: { userId: true } } },
         orderBy: { checkIn: "asc" },
       }),
       prisma.scheduleItem.findMany({
         where: { tripId },
+        include: { travelers: { select: { userId: true } } },
         orderBy: { startAt: "asc" },
       }),
       prisma.weatherDay.findMany({ where: { destination: { tripId } } }),
@@ -303,7 +312,7 @@ export default async function SchedulePage({
     title,
     start: ride.departAt,
     end: ride.arriveAt,
-    people: ride.travelers.map((traveler) => traveler.userId),
+    people: idsOf(ride.travelers),
   });
   const clashes = planOverlaps(
     [
@@ -313,11 +322,11 @@ export default async function SchedulePage({
         .map((transport) => ridePlan(`transport-${transport.id}`, transportName(transport, tTransport), transport)),
       ...items
         .filter((item) => !item.allDay)
-        .map((item) => ({ id: `item-${item.id}`, title: item.title, start: item.startAt, end: item.endAt, people: [] })),
+        .map((item) => ({ id: `item-${item.id}`, title: item.title, start: item.startAt, end: item.endAt, people: idsOf(item.travelers) })),
       ...destinations.flatMap((destination) =>
         destination.activities.flatMap((activity) =>
           activity.startAt && !activity.allDay
-            ? [{ id: `activity-${activity.id}`, title: activity.title, start: activity.startAt, end: activity.endAt, people: [] }]
+            ? [{ id: `activity-${activity.id}`, title: activity.title, start: activity.startAt, end: activity.endAt, people: idsOf(activity.travelers) }]
             : [],
         ),
       ),
@@ -816,6 +825,7 @@ export default async function SchedulePage({
                     confirmation: stay.confirmation ?? "",
                     notes: stay.notes ?? "",
                     links: stay.links,
+                    who: idsOf(stay.travelers),
                     checkIn: stay.checkIn.toISOString().slice(0, 16),
                     checkOut: stay.checkOut.toISOString().slice(0, 16),
                   }}
@@ -849,6 +859,7 @@ export default async function SchedulePage({
                     )}
                     {stay.address ? ` · ${stay.address}` : ""}
                   </p>
+                  <WhoLine who={idsOf(stay.travelers)} staying className={detailClass} />
                   {dateKey(stay.checkIn) === key ? (
                     <BookingStatus
                       tripId={tripId}
@@ -904,6 +915,7 @@ export default async function SchedulePage({
                         confirmation: stay.confirmation,
                         notes: stay.notes,
                         links: stay.links,
+                        who: idsOf(stay.travelers),
                         cost: costOf(stay.expense),
                       }}
                     />
@@ -920,6 +932,7 @@ export default async function SchedulePage({
               title: activity.title,
               notes: activity.notes ?? "",
               place: activityPlace(activity),
+              who: idsOf(activity.travelers),
               startAt: activity.startAt
                 ? activity.startAt.toISOString().slice(0, 16)
                 : "",
@@ -962,6 +975,7 @@ export default async function SchedulePage({
                         ? ` · ${formatTime(activity.startAt)}${activity.endAt ? `–${formatTime(activity.endAt)}` : ""}`
                         : ""}
                   </p>
+                  <WhoLine who={idsOf(activity.travelers)} className={detailClass} />
                   {clashNote(`activity-${activity.id}`)}
                 </div>
                 {cardActions(`activity-${activity.id}`, [{ place: activity.target }], menu)}
@@ -993,6 +1007,7 @@ export default async function SchedulePage({
                           placeName: activity.placeName,
                           destination: activity.place,
                           tags: activity.tags,
+                          who: idsOf(activity.travelers),
                           seriesDays: otherSeriesDays(
                             activity.seriesId,
                             activity.startAt,
@@ -1040,6 +1055,7 @@ export default async function SchedulePage({
                 lng: item.toLng,
               },
               notes: item.notes ?? "",
+              who: idsOf(item.travelers),
             };
             const menu = (
               <ScheduleItemMenu
@@ -1102,6 +1118,7 @@ export default async function SchedulePage({
                       {placeLine}
                     </p>
                   ) : null}
+                  <WhoLine who={idsOf(item.travelers)} className={detailClass} />
                   {clashNote(`item-${item.id}`)}
                 </div>
                 {cardActions(`plan-${item.id}`, itemPlaces, menu, itemRoute)}
@@ -1130,6 +1147,7 @@ export default async function SchedulePage({
                           toPlaceName: item.toPlaceName,
                           destination: null,
                           tags: [],
+                          who: idsOf(item.travelers),
                           seriesDays: otherSeriesDays(
                             item.seriesId,
                             item.startAt,
@@ -1170,7 +1188,7 @@ export default async function SchedulePage({
       countLabel: t("head.plans", { count }),
       condition: weather?.condition ?? null,
       forecast: weather
-        ? `${tLabels.dynamic(`weather.${weather.condition}`, undefined, weather.condition)} · ${Math.round(weather.tempMin)}–${Math.round(weather.tempMax)}°C`
+        ? `${tLabels.dynamic(`weather.${weather.condition}`, undefined, weather.condition)} · ${formatDegreeRange(weather.tempMin, weather.tempMax, fahrenheit)}`
         : null,
       content,
     };
@@ -1240,6 +1258,7 @@ export default async function SchedulePage({
                   title: activity.title,
                   notes: activity.notes ?? "",
                   place: activityPlace(activity),
+                  who: idsOf(activity.travelers),
                   seriesDays: otherSeriesDays(activity.seriesId, activity.startAt),
                 };
                 return (
@@ -1254,6 +1273,7 @@ export default async function SchedulePage({
                           <bdi>{activity.title}</bdi>
                         </p>
                         <p className="text-muted-foreground">{activity.place}</p>
+                        <WhoLine who={idsOf(activity.travelers)} />
                         {activity.notes ? (
                           <p dir="auto" className="text-start whitespace-pre-line text-muted-foreground">
                             <LinkedText>{activity.notes}</LinkedText>

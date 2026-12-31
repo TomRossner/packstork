@@ -18,6 +18,7 @@ import { acceptedMembers, currentUser, requireTrip } from "@/lib/trip-access";
 import { addTripCountries } from "@/lib/trip-countries";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
 import { refreshTripForecasts } from "@/lib/weather-refresh";
+import { idsOf, readWho } from "@/lib/who-goes";
 
 /** Once the form is answered, gets the forecast of a stop that is new or moved. */
 const loadForecastLater = (tripId: string) =>
@@ -165,13 +166,17 @@ export async function createActivity(tripId: string, destinationId: string, _: u
   const allDay = "empty" in when ? false : when.allDay;
   const seriesId = times.length > 1 ? randomUUID() : null;
 
+  const memberIds = (await acceptedMembers(tripId)).map((member) => member.userId);
+  const going = readWho(formData, memberIds);
+  if ("error" in going) return { error: (await getT("schedule"))(`errors.${going.error}`) };
+  const who = going.who ?? [];
+
   const amountRaw = String(formData.get("amount") ?? "").trim();
   let expenseId: string | undefined;
   if (amountRaw) {
     const amount = Number(amountRaw);
     const currency = String(formData.get("currency") ?? "").toUpperCase();
     const manualRaw = String(formData.get("manualRate") ?? "").trim();
-    const members = await acceptedMembers(tripId);
     const created = await createSimplePlannedExpense({
       tripId,
       title,
@@ -181,7 +186,7 @@ export async function createActivity(tripId: string, destinationId: string, _: u
       // The day it is on decides its exchange rate.
       date: times[0].startAt ? asDateOnly(times[0].startAt) : destination.startDate,
       paidById: user.id,
-      memberIds: members.map((member) => member.userId),
+      memberIds: who.length > 0 ? who : memberIds,
       manualRate: manualRaw ? Number(manualRaw) : null,
       notes,
     });
@@ -192,18 +197,22 @@ export async function createActivity(tripId: string, destinationId: string, _: u
   const place = await readActivityPlace(formData, destination.name);
 
   // The cost (if any) belongs to the first day only, so it isn't counted once per copy.
-  await prisma.activity.createMany({
-    data: times.map((timing, index) => ({
-      destinationId,
-      title,
-      notes,
-      tags,
-      ...place,
-      ...timing,
-      allDay,
-      seriesId,
-      expenseId: index === 0 ? expenseId : undefined,
-    })),
+  await prisma.$transaction(async (tx) => {
+    const added = await tx.activity.createManyAndReturn({
+      data: times.map((timing, index) => ({
+        destinationId,
+        title,
+        notes,
+        tags,
+        ...place,
+        ...timing,
+        allDay,
+        seriesId,
+        expenseId: index === 0 ? expenseId : undefined,
+      })),
+      select: { id: true },
+    });
+    await tx.activityTraveler.createMany({ data: added.flatMap(({ id }) => who.map((userId) => ({ activityId: id, userId }))) });
   });
 
   revalidatePath(`/trips/${tripId}`);
@@ -246,6 +255,8 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
   const place = formData.has("placeName")
     ? await readActivityPlace(formData, activity.destination.name)
     : { placeName: activity.placeName, placeId: activity.placeId, lat: activity.lat, lng: activity.lng };
+  const going = readWho(formData, (await acceptedMembers(tripId)).map((member) => member.userId));
+  if ("error" in going) return { error: (await getT("schedule"))(`errors.${going.error}`) };
   const tell = (count: number) =>
     notifyTrip(tripId, user.id, {
       kind: "SCHEDULE",
@@ -257,7 +268,9 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
     // Unscheduling only affects this activity; its series copies keep their days.
     await prisma.activity.update({
       where: { id: activityId },
-      data: { title, notes, ...place, ...(tags ? { tags } : {}), startAt: null, endAt: null, allDay: false },
+      data: { title, notes, ...place, ...(tags ? { tags } : {}), startAt: null, endAt: null, allDay: false,
+        ...(going.who ? { travelers: { deleteMany: {}, create: going.who.map((userId) => ({ userId })) } } : {}),
+      },
     });
     revalidatePath(`/trips/${tripId}`);
     await tell(1);
@@ -279,16 +292,17 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
   const removed = members.filter((member) => plan.remove.includes(member.id));
   const orphanExpense = activity.expenseId ? null : (removed.find((member) => member.expenseId)?.expenseId ?? null);
 
-  await prisma.$transaction([
-    prisma.activity.deleteMany({ where: { id: { in: plan.remove }, destination: { tripId } } }),
-    ...plan.update.map(({ id, startAt, endAt }) =>
-      prisma.activity.update({
+  await prisma.$transaction(async (tx) => {
+    const who = going.who ?? idsOf(await tx.activityTraveler.findMany({ where: { activityId: activity.id }, select: { userId: true } }));
+    await tx.activity.deleteMany({ where: { id: { in: plan.remove }, destination: { tripId } } });
+    for (const { id, startAt, endAt } of plan.update) {
+      await tx.activity.update({
         where: { id },
         data: { ...shared, startAt, endAt, ...(id === activity.id && orphanExpense ? { expenseId: orphanExpense } : {}) },
-      }),
-    ),
+      });
+    }
     // New days share the place and tags; the cost stays on one activity only.
-    prisma.activity.createMany({
+    const added = await tx.activity.createManyAndReturn({
       data: plan.create.map((timing) => ({
         destinationId: activity.destinationId,
         // `shared` overrides these when this form edits them.
@@ -296,8 +310,13 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
         ...shared,
         ...timing,
       })),
-    }),
-  ]);
+      select: { id: true },
+    });
+    // Like the rest of the form, who's going is the same on every day of a series.
+    const activityIds = [...plan.update, ...added].map(({ id }) => id);
+    await tx.activityTraveler.deleteMany({ where: { activityId: { in: activityIds } } });
+    await tx.activityTraveler.createMany({ data: activityIds.flatMap((activityId) => who.map((userId) => ({ activityId, userId }))) });
+  });
   for (const member of removed) {
     if (member.expenseId && member.expenseId !== orphanExpense) await deleteExpenseById(member.expenseId);
   }

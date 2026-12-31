@@ -2,15 +2,16 @@ import { Droplets, Thermometer } from "lucide-react";
 import { WeatherArt } from "@/components/weather-art";
 import { weatherLook } from "@/components/weather-mark";
 import { getT } from "@/i18n/server";
+import { formatDegrees } from "@/lib/temperature";
+import { readsFahrenheit } from "@/lib/temperature-unit";
 import { cn } from "@/lib/utils";
 import { fetchTypicalWeather } from "@/lib/weather";
-
-/** A temperature kept left-to-right, so a minus sign stays in front of the number in Hebrew too. */
-const degrees = (value: number) => `⁦${Math.round(value)}°⁩`;
 
 /** What a stop's dates have usually been like in past years, for a stop the forecast doesn't reach yet. */
 export async function TypicalWeather({ lat, lng, start, end }: { lat: number; lng: number; start: Date; end: Date }) {
   const t = await getT("weather");
+  const fahrenheit = await readsFahrenheit();
+  const degrees = (value: number) => formatDegrees(value, fahrenheit);
   const typical = await fetchTypicalWeather(lat, lng, start, end);
   if (!typical) return <p className="text-xs text-muted-foreground">{t("typical.unavailable")}</p>;
   const wetDays = Math.round(typical.wetDays);

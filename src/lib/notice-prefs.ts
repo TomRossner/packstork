@@ -27,6 +27,7 @@ const KIND_GROUPS: Record<string, NoticeGroup> = {
   TASK: "reminders",
   TASK_DUE: "reminders",
   CHECK_IN: "reminders",
+  PASSPORT: "reminders",
   PACKING: "reminders",
 };
 

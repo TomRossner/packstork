@@ -15,6 +15,14 @@ const assistant = {
     insurance: "No travel insurance on the trip yet.",
     ask: "Ask Storbert to fill these",
     askText: "What are we missing? Suggest how to fill the gaps.",
+    beds: {
+      one: "{count} traveler has no stay for some of the nights.",
+      other: "{count} travelers have no stay for some of the nights.",
+    },
+    uninsured: {
+      one: "{count} traveler isn't insured for the whole trip.",
+      other: "{count} travelers aren't insured for the whole trip.",
+    },
   },
   ask: {
     label: "What do you need?",
@@ -61,6 +69,7 @@ const assistant = {
     dueFirstDay: "Due on the trip's first day",
     forEveryone: "For everyone",
     open: "Open",
+    dueOnDay: "Due on day {day} of the trip",
   },
   actions: {
     add: {
@@ -83,6 +92,12 @@ const assistant = {
     changed: "“{item}” was booked or given a cost since Storbert suggested this, so nothing was changed. Take it out by hand if you still want to.",
     place: "Couldn't find {item} on the map. Add it by hand under Map.",
     generic: "Something went wrong. Try again.",
+  },
+  follow: {
+    button: "Ask a follow-up",
+    about: "Following up on “{question}”",
+    cancel: "Ask something new instead",
+    placeholder: "Cheaper than that, or closer to the center",
   },
 };
 

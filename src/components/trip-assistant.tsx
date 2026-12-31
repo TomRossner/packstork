@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Send } from "lucide-react";
+import { Check, Loader2, MessageCircleReply, Send, X } from "lucide-react";
 import { Storbert } from "@/components/storbert";
 import { Button } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
@@ -36,9 +36,13 @@ export function AskAssistantForm({
 }) {
   const t = useT("assistant");
   const [text, setText] = useState(initialText);
+  const [follows, setFollows] = useState<Followed | null>(null);
   const [state, action, pending] = useActionState(async (previous: unknown, formData: FormData) => {
     const result = await askAssistant(tripId, previous, formData);
-    if ("ok" in result) setText("");
+    if ("ok" in result) {
+      setText("");
+      setFollows(null);
+    }
     return result;
   }, null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -48,8 +52,16 @@ export function AskAssistantForm({
       setText((event as CustomEvent<string>).detail);
       box.current?.focus();
     };
+    const follow = (event: Event) => {
+      setFollows((event as CustomEvent<Followed>).detail);
+      box.current?.focus();
+    };
     window.addEventListener("assistant:prefill", fill);
-    return () => window.removeEventListener("assistant:prefill", fill);
+    window.addEventListener("assistant:follow", follow);
+    return () => {
+      window.removeEventListener("assistant:prefill", fill);
+      window.removeEventListener("assistant:follow", follow);
+    };
   }, []);
   return (
     <form action={action} className="grid gap-3">
@@ -57,6 +69,22 @@ export function AskAssistantForm({
       <label htmlFor="assistant-request" className="text-sm font-medium">
         {t("ask.label")}
       </label>
+      {follows ? (
+        <p className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-xs text-secondary-foreground">
+          <input type="hidden" name="follows" value={follows.id} />
+          <MessageCircleReply className="size-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1 truncate">{t("follow.about", { question: follows.question })}</span>
+          <button
+            type="button"
+            onClick={() => setFollows(null)}
+            aria-label={t("follow.cancel")}
+            title={t("follow.cancel")}
+            className="-me-1.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <X className="size-3.5" aria-hidden />
+          </button>
+        </p>
+      ) : null}
       <textarea
         ref={box}
         id="assistant-request"
@@ -70,7 +98,7 @@ export function AskAssistantForm({
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) event.currentTarget.form?.requestSubmit();
         }}
-        placeholder={section ? examples[0] : t("ask.placeholder")}
+        placeholder={follows ? t("follow.placeholder") : section ? examples[0] : t("ask.placeholder")}
         className="w-full resize-y rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
       />
       <div className="flex flex-wrap items-center gap-2">
@@ -103,6 +131,28 @@ export function AskAssistantForm({
         </p>
       ) : null}
     </form>
+  );
+}
+
+type Followed = { id: string; question: string };
+
+/** Asks the next question about an answer, in the question box on the same page or panel. */
+export function FollowUpButton({ request }: { request: Followed }) {
+  const t = useT("assistant");
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="w-fit"
+      onClick={() => {
+        window.dispatchEvent(new CustomEvent("assistant:follow", { detail: request }));
+        document.getElementById("assistant-request")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }}
+    >
+      <MessageCircleReply aria-hidden />
+      {t("follow.button")}
+    </Button>
   );
 }
 

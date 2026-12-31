@@ -17,9 +17,30 @@ export function CostAmountField({ amount }: { amount?: string }) {
 }
 
 /**
- * The currency of an amount and an optional exchange rate into the trip's currency. The rate's placeholder spells
- * the conversion out for the chosen currency ("1 EUR = ? USD"); left empty, the rate of the expense's day is used.
+ * An optional exchange rate into the trip's currency. Its placeholder spells the conversion out for the chosen
+ * currency ("1 EUR = ? USD"); left empty, the rate of the expense's day is used.
  */
+export function RateField({ currency, baseCurrency, defaultRate }: { currency: string; baseCurrency: string; defaultRate?: string }) {
+  const t = useT("ui");
+  const same = currency === baseCurrency;
+  return (
+    <Field label={t("rateOptional")}>
+      <Input
+        name="manualRate"
+        type="number"
+        min="0"
+        step="any"
+        inputMode="decimal"
+        defaultValue={defaultRate}
+        disabled={same}
+        placeholder={same ? t("rateNotNeeded") : t("ratePlaceholder", { currency, base: baseCurrency })}
+        title={same ? t("rateSame", { base: baseCurrency }) : t("rateHint", { base: baseCurrency, currency })}
+      />
+    </Field>
+  );
+}
+
+/** The currency of an amount and its exchange rate. */
 export function CurrencyRateFields({
   name = "currency",
   defaultValue,
@@ -34,30 +55,13 @@ export function CurrencyRateFields({
 }) {
   const t = useT("ui");
   const [currency, setCurrency] = useState(defaultValue);
-  const same = currency === baseCurrency;
 
   return (
     <>
       <Field label={t("currency")}>
         <CurrencyPicker name={name} defaultValue={defaultValue} onValueChange={setCurrency} />
       </Field>
-      <Field label={t("rateOptional")}>
-        <Input
-          name="manualRate"
-          type="number"
-          min="0"
-          step="any"
-          inputMode="decimal"
-          defaultValue={defaultRate}
-          disabled={same}
-          placeholder={same ? t("rateNotNeeded") : t("ratePlaceholder", { currency, base: baseCurrency })}
-          title={
-            same
-              ? t("rateSame", { base: baseCurrency })
-              : t("rateHint", { base: baseCurrency, currency })
-          }
-        />
-      </Field>
+      <RateField currency={currency} baseCurrency={baseCurrency} defaultRate={defaultRate} />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { CalendarClock, CloudRain, CloudSun, Droplets, MapPin, Thermometer, Ther
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { RefreshWeather } from "@/components/refresh-weather";
+import { TemperatureUnit } from "@/components/temperature-unit";
 import { TypicalWeather, TypicalWeatherSkeleton } from "@/components/typical-weather";
 import { WeatherArt } from "@/components/weather-art";
 import { WeatherDayDialog } from "@/components/weather-day-dialog";
@@ -13,14 +14,16 @@ import { getT } from "@/i18n/server";
 import { asDateOnly, dayOfWeek, formatDate, formatDateLong, formatDateRange, weekdayNames, formatDayRange } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
+import { formatDegrees } from "@/lib/temperature";
+import { readsFahrenheit } from "@/lib/temperature-unit";
 import { cn } from "@/lib/utils";
 import { TYPICAL_YEARS, WET_DAY_MM } from "@/lib/weather";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("weather");
 
 /** Warmest and coldest day tags only say something on stops at least this long. */
 const EXTREMES_FROM_DAYS = 3;
-
-/** A temperature kept left-to-right, so a minus sign stays in front of the number in Hebrew too. */
-const degrees = (value: number) => `⁦${Math.round(value)}°⁩`;
 
 /** The condition seen on most days, for the stop's icon. */
 function mostCommon(conditions: string[]) {
@@ -35,6 +38,8 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
   const t = await getT("weather");
   const tLabels = await getT("labels");
   const locale = t.locale;
+  const fahrenheit = await readsFahrenheit();
+  const degrees = (value: number) => formatDegrees(value, fahrenheit);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const weekdays = weekdayNames(locale);
   // The stop's dates are shown above its days, so each day only needs its day and month.
@@ -60,7 +65,14 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
         as="h2"
         title={t("page.title")}
         description={t("page.intro")}
-        actions={destinations.length > 0 ? <RefreshWeather tripId={tripId} /> : null}
+        actions={
+          destinations.length > 0 ? (
+            <div className="flex items-center gap-2">
+              <TemperatureUnit fahrenheit={fahrenheit} />
+              <RefreshWeather tripId={tripId} />
+            </div>
+          ) : null
+        }
       />
       {destinations.length === 0 ? (
         <EmptyState
@@ -128,6 +140,7 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                       destinationId={destination.id}
                       place={destination.name}
                       dateKey={formatDate(day.date)}
+                      fahrenheit={fahrenheit}
                       dateLabel={formatDateLong(day.date, locale)}
                       summary={{
                         tempMax: day.tempMax,
@@ -144,8 +157,8 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <p className="flex min-w-0 items-baseline gap-1 tabular-nums">
-                        <span dir="ltr" className="font-heading text-xl font-semibold">{Math.round(day.tempMax)}°</span>
-                        <span dir="ltr" className="text-sm opacity-70">{Math.round(day.tempMin)}°</span>
+                        <span dir="ltr" className="font-heading text-xl font-semibold">{degrees(day.tempMax)}</span>
+                        <span dir="ltr" className="text-sm opacity-70">{degrees(day.tempMin)}</span>
                       </p>
                       {/* Still until the day is hovered or focused, so a long stay doesn't move all at once. */}
                       <WeatherArt condition={day.condition} animate="hover" className="-my-1 size-8 shrink-0" />

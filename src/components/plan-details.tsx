@@ -12,6 +12,7 @@ import {
   StickyNote,
   Tag,
   Ticket,
+  Users,
   Wallet,
 } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
@@ -26,6 +27,7 @@ import { ACTIVITY_COLORS, ActivityTagLabel, isActivityTag } from "@/lib/tag-meta
 import { useLocale, useT } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import type { Translator } from "@/i18n/translate";
+import { useWhoNames } from "@/components/trip-people";
 import { LinkedText } from "@/components/linked-text";
 import { cn } from "@/lib/utils";
 
@@ -218,6 +220,8 @@ export type StayDetailsData = {
   confirmation: string | null;
   notes: string | null;
   links: string[];
+  /** Who sleeps there. Empty for everyone. */
+  who: string[];
   cost: string | null;
 };
 
@@ -225,6 +229,7 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
   const t = useT("schedule");
   const tCommon = useT("common");
   const nights = nightsBetween(stay.checkIn, stay.checkOut);
+  const who = useWhoNames(stay.who);
   const hasPlace = Boolean(stay.address) || (stay.lat != null && stay.lng != null);
 
   return (
@@ -241,6 +246,11 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
         <DetailRow icon={MapPin} label={t("details.address")}>
           {stay.address ?? <span className="text-muted-foreground">{tCommon("notAdded")}</span>}
         </DetailRow>
+        {who ? (
+          <DetailRow icon={Users} label={t("who.staying")}>
+            {who}
+          </DetailRow>
+        ) : null}
         {stay.destination ? (
           <DetailRow icon={Navigation} label={t("details.destination")}>
             {stay.destination}
@@ -280,6 +290,8 @@ export type PlanDetailsData = {
   /** The trip destination it belongs to (activities). */
   destination: string | null;
   tags: string[];
+  /** Who's going. Empty for everyone. */
+  who: string[];
   /** The other days a repeating plan is on (YYYY-MM-DD). */
   seriesDays: string[];
   cost: string | null;
@@ -301,6 +313,7 @@ export function PlanDetails({ plan }: { plan: PlanDetailsData }) {
   const t = useT("schedule");
   const locale = useLocale();
   const tags = plan.tags.filter(isActivityTag);
+  const who = useWhoNames(plan.who);
 
   return (
     <div className="grid gap-5">
@@ -330,6 +343,11 @@ export function PlanDetails({ plan }: { plan: PlanDetailsData }) {
             {plan.destination}
           </DetailRow>
         ) : null}
+        {who ? (
+          <DetailRow icon={Users} label={t("who.going")}>
+            {who}
+          </DetailRow>
+        ) : null}
         {plan.seriesDays.length > 0 ? (
           <DetailRow icon={Repeat} label={t("details.repeats", { count: plan.seriesDays.length })}>
             {seriesText(plan.seriesDays, locale, t)}
@@ -341,7 +359,7 @@ export function PlanDetails({ plan }: { plan: PlanDetailsData }) {
           </DetailRow>
         ) : null}
         <NotesRow notes={plan.notes} />
-        {!plan.placeName && !plan.toPlaceName && !plan.destination && plan.seriesDays.length === 0 && !plan.cost && !plan.notes ? (
+        {!plan.placeName && !plan.toPlaceName && !plan.destination && plan.seriesDays.length === 0 && !plan.cost && !plan.notes && !who ? (
           <DetailRow icon={Tag} label={t("details.details")}>
             <span className="text-muted-foreground">{t("details.nothingElse")}</span>
           </DetailRow>

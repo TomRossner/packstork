@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
-import { formatDateShort } from "@/lib/dates";
+import { dateKey, formatDateShort } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
-import { localDateAndHour, taskDueDate, taskStatus, type TaskStatus } from "@/lib/trip-tasks";
+import { daysBetween, localDateAndHour, MAX_DAYS_DURING, taskDueDate, taskStatus, type TaskStatus } from "@/lib/trip-tasks";
 
 export type TaskView = {
   id: string;
@@ -27,6 +27,9 @@ export type TaskView = {
   total: number;
 };
 
+/** A day of the trip a to-do can be due on, after the first. */
+export type TripDay = { daysBefore: number; day: number; date: string };
+
 export type TaskMember = { id: string; name: string };
 
 /** The trip's to-dos as one traveler sees them, open ones first by due date, then the done ones. */
@@ -45,7 +48,7 @@ export async function loadTaskViews(tripId: string, userId: string, locale: Loca
     }),
     prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } }),
   ]);
-  const trip = await prisma.trip.findUniqueOrThrow({ where: { id: tripId }, select: { startDate: true } });
+  const trip = await prisma.trip.findUniqueOrThrow({ where: { id: tripId }, select: { startDate: true, endDate: true } });
   const todayKey = localDateAndHour(new Date(), me?.timeZone).date;
   const memberIds = new Set(members.map((member) => member.user.id));
   const names = new Map(members.map((member) => [member.user.id, member.user.name]));
@@ -53,7 +56,7 @@ export async function loadTaskViews(tripId: string, userId: string, locale: Loca
   const views: TaskView[] = tasks.map((task) => {
     const doneBy = new Set(task.checks.filter((check) => check.doneAt).map((check) => check.userId));
     const assigneeId = !task.forEveryone && task.assigneeId && memberIds.has(task.assigneeId) ? task.assigneeId : null;
-    const due = task.daysBefore == null ? null : taskDueDate(trip.startDate, task.daysBefore);
+    const due = task.daysBefore == null ? null : taskDueDate(trip.startDate, task.daysBefore, trip.endDate);
     const done = task.forEveryone ? doneBy.has(userId) : assigneeId ? doneBy.has(assigneeId) : false;
     const doneCount = task.forEveryone
       ? members.filter((member) => doneBy.has(member.user.id)).length
@@ -84,5 +87,11 @@ export async function loadTaskViews(tripId: string, userId: string, locale: Loca
 
   const order = (view: TaskView) => (view.dueTime ?? Number.MAX_SAFE_INTEGER);
   views.sort((a, b) => Number(a.done) - Number(b.done) || order(a) - order(b));
-  return { tasks: views, members: members.map((member) => ({ id: member.user.id, name: member.user.name })) };
+  // Day 2 on: the first day is one of the choices before the trip.
+  const tripDays = Array.from({ length: Math.min(MAX_DAYS_DURING, daysBetween(dateKey(trip.startDate), trip.endDate)) }, (_, index) => ({
+    daysBefore: -(index + 1),
+    day: index + 2,
+    date: formatDateShort(taskDueDate(trip.startDate, -(index + 1)), locale),
+  }));
+  return { tripDays, tasks: views, members: members.map((member) => ({ id: member.user.id, name: member.user.name })) };
 }

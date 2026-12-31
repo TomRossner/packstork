@@ -90,7 +90,7 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     op: z.literal("addTask"),
     title: z.string().trim().min(2).max(120),
     note: z.string().trim().max(400).optional(),
-    daysBefore: z.number().int().min(0).max(365).describe("due this many days before the trip starts"),
+    daysBefore: z.number().int().min(-90).max(365).describe("due this many days before the trip starts; 0 is the first day, and a negative number is a day during the trip (-2 is day 3)"),
     forEveryone: z.boolean().describe("true when every traveler must do it (insurance), false for one person"),
     replaces: Replaces,
   }),
@@ -159,7 +159,10 @@ export type TripSnapshot = {
   /** Expenses so far, added up by category in the trip's currency: no titles, and not who paid. */
   spent: { category: string; amount: number }[];
   insurance: { type: string; startDate: string; endDate: string }[];
+  /** Insured for all of the trip's days. */
   travelersInsured: number;
+  /** Without a stay on some night others have one. */
+  travelersWithoutBed: number;
   weather: { place: string; date: string; minC: number; maxC: number; rainMm: number; condition: string }[];
 };
 
@@ -267,6 +270,8 @@ export function operationProblems(op: AssistantOperation, trip: TripSnapshot): s
       }
       break;
     case "addTask":
+      if (addDays(trip.startDate, -op.daysBefore) > trip.endDate) problems.push(`daysBefore ${op.daysBefore} is after the trip's last day (${trip.endDate}).`);
+      break;
     case "addBudgetRow":
     case "removeItem":
       break;
@@ -287,8 +292,12 @@ export type TripGap =
   | { kind: "toAirport"; flight: string; airport: string; date: string }
   /** Ideas still not booked with the trip close. */
   | { kind: "unbooked"; count: number; days: number }
+  /** Travelers without a stay on nights that others have one. */
+  | { kind: "beds"; people: number }
   /** No insurance policy on the trip. */
-  | { kind: "insurance" };
+  | { kind: "insurance" }
+  /** Travelers without a policy, or with one that leaves out some of the trip. */
+  | { kind: "uninsured"; people: number };
 
 /** Days before the trip from which an unbooked idea is worth a nudge. */
 const SOON_DAYS = 30;
@@ -297,9 +306,9 @@ export function tripGaps(trip: TripSnapshot, today: string): TripGap[] {
   const gaps: TripGap[] = [];
   if (today > trip.endDate) return gaps;
 
-  // Nights: each date from the first day to the night before the last, covered by a stay or a night flight.
+  // Nights: each date from the first day (or today) to the night before the last, covered by a stay or a night flight.
   let from: string | null = null;
-  for (let night = trip.startDate; night < trip.endDate; night = addDays(night, 1)) {
+  for (let night = today > trip.startDate ? today : trip.startDate; night < trip.endDate; night = addDays(night, 1)) {
     const covered =
       trip.stays.some((stay) => day(stay.checkIn) <= night && night < day(stay.checkOut)) ||
       trip.flights.some((flight) => day(flight.departAt) === night && day(flight.arriveAt) > night);
@@ -310,6 +319,7 @@ export function tripGaps(trip: TripSnapshot, today: string): TripGap[] {
     }
   }
   if (from !== null) gaps.push({ kind: "nights", from, to: trip.endDate });
+  if (trip.travelersWithoutBed > 0) gaps.push({ kind: "beds", people: trip.travelersWithoutBed });
 
   // A flight that carries on from where another landed, within a day, is a connection: nobody leaves that airport.
   // Flying straight back where the first one came from is a short visit instead.
@@ -326,6 +336,7 @@ export function tripGaps(trip: TripSnapshot, today: string): TripGap[] {
     transfers.some((ride) => day(ride.startAt) === date && (!after || ride.startAt >= after) && (!before || ride.startAt <= before));
   for (const flight of trip.flights) {
     const outbound = Date.parse(day(flight.departAt)) <= middle;
+    if (day(outbound ? flight.arriveAt : flight.departAt) < today) continue;
     const label = `${flight.flightNumber}`.trim() || `${flight.fromAirport} → ${flight.toAirport}`;
     if (outbound && !trip.flights.some((next) => connects(flight, next)) && !rideOn(day(flight.arriveAt), flight.arriveAt)) {
       gaps.push({ kind: "fromAirport", flight: label, airport: flight.toAirport, date: day(flight.arriveAt) });
@@ -340,6 +351,8 @@ export function tripGaps(trip: TripSnapshot, today: string): TripGap[] {
   const ideas = [...trip.flights, ...trip.stays, ...trip.transports].filter((item) => !item.booked).length;
   if (ideas > 0 && daysAway <= SOON_DAYS && daysAway >= 0) gaps.push({ kind: "unbooked", count: ideas, days: daysAway });
 
-  if (trip.insurance.length === 0 && today <= trip.startDate) gaps.push({ kind: "insurance" });
+  if (today > trip.startDate) return gaps;
+  if (trip.insurance.length === 0) gaps.push({ kind: "insurance" });
+  else if (trip.travelersInsured < trip.travelers) gaps.push({ kind: "uninsured", people: trip.travelers - trip.travelersInsured });
   return gaps;
 }

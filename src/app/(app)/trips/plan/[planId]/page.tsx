@@ -23,6 +23,8 @@ import { webSearchConfigured } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
 
+export const generateMetadata = async () => ({ title: (await getT("planner"))("plan.title") });
+
 /** How Storbert looks at each stage of the planning. What he says is `storbert.work.<stage>`. */
 const STORBERT_AT_WORK: Record<PlanProgress["stage"], StorbertMood> = { thinking: "thinking", searching: "searching", writing: "found", fixing: "thinking" };
 

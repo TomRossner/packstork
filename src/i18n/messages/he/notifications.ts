@@ -295,6 +295,26 @@ const notifications: Translation<Messages["notifications"]> = {
     turnOff: "כיבוי",
     justNow: "עכשיו",
   },
+  passportExpired: {
+    title: "חדשו את הדרכון לפני {trip}",
+    body: "הוא בתוקף עד {date}, לפני סוף הטיול. החידוש יכול לקחת חודשים, אז כדאי להתחיל בקרוב.",
+  },
+  passportSoon: {
+    title: "בדקו את הדרכון לקראת {trip}",
+    body: "הוא בתוקף עד {date}. מדינות רבות דורשות 6 חודשי תוקף אחרי הטיול, והחידוש יכול לקחת חודשים.",
+  },
+  passportDate: {
+    title: "הדרכון שלכם פג ב־{date}",
+    body: "החידוש יכול לקחת חודשים, אז כדאי להתחיל לפני הטיול הבא.",
+  },
+  taskToday: {
+    title: "{item}",
+    body: "להיום, במהלך {trip}.",
+  },
+  taskOnTrip: {
+    title: "{item}",
+    body: "עד {date}, במהלך {trip}.",
+  },
 };
 
 export default notifications;

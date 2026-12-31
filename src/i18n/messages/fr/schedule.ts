@@ -274,7 +274,7 @@ const schedule: Translation<Messages["schedule"]> = {
       one: "{first} et {second} sont tous deux réservés pour la nuit du {dates}",
       other: "{first} et {second} sont tous deux réservés pour les nuits du {dates}",
     },
-    doubleHint: "Rien d'anormal si le groupe se sépare. Sinon, annulez-en un tant que c'est possible.",
+    doubleHint: "Si le groupe se sépare, modifiez chaque hébergement et choisissez qui y dort. Sinon, annulez-en un tant que c'est possible.",
     more: {
       one: "{count} de plus",
       other: "{count} de plus",
@@ -282,6 +282,15 @@ const schedule: Translation<Messages["schedule"]> = {
     night: "Nuit {current} sur {total}",
     checkoutToday: "Départ aujourd'hui",
     past: "Hébergements passés",
+    gapFor: {
+      one: "{names} : aucun hébergement pour la nuit du {dates}",
+      other: "{names} : aucun hébergement pour les nuits du {dates}",
+    },
+  },
+  who: {
+    going: "Qui y va",
+    staying: "Qui y dort",
+    left: "Quelqu'un qui a quitté le voyage",
   },
 };
 

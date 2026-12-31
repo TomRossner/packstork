@@ -12,18 +12,15 @@ import { CommentsFold, type Thread } from "@/components/comments";
 import { CopyButton } from "@/components/copy-button";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { FormDialog } from "@/components/form-dialog";
-import { CostFields, Field, Select } from "@/components/fields";
 import { DirectionsButton } from "@/components/place-links";
-import { StayDatesFields, StayEditor, type PersonOption, type StayDraft } from "@/components/plan-form";
-import { StayLinkChips, StayLinksField } from "@/components/stay-links";
+import { StayEditor, StayFields, type PersonOption, type StayDraft } from "@/components/plan-form";
+import { StayLinkChips } from "@/components/stay-links";
+import { WhoLine } from "@/components/trip-people";
 import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { createStay } from "@/lib/actions/schedule";
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import type { Translator } from "@/i18n/translate";
-import { isolateName } from "@/lib/bidi";
 import { cn } from "@/lib/utils";
 
 const menuItemClass =
@@ -152,6 +149,7 @@ export function StayCard({
               </span>
             </p>
           ) : null}
+          <WhoLine who={stay.who} staying className="text-sm text-current opacity-80" />
           {details.idea ? (
             <BookingStatus tripId={tripId} kind="stay" id={stay.id} name={stay.name} idea={details.idea} className="mt-1" />
           ) : null}
@@ -323,31 +321,7 @@ export function StayFormToggle({
     >
       <BookingImport enabled={canRead} tripId={tripId} currency={currency} people={people} destinations={destinations} flightLookup={flightLookup}>
         <ActionForm action={createStay.bind(null, tripId)} submitLabel={t("form.addStay")}>
-          <Field label={t("form.name")}>
-            <Input name="name" required />
-          </Field>
-          <Field label={t("form.address")}>
-            <Input name="address" />
-          </Field>
-          <Field label={t("form.destination")}>
-            <Select name="destinationId" defaultValue="">
-              <option value="">{t("form.none")}</option>
-              {destinations.map((destination) => (
-                <option key={destination.id} value={destination.id}>
-                  {isolateName(destination.name)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <StayDatesFields checkInLabel={t("page.checkIn")} checkOutLabel={t("page.checkOut")} />
-          <Field label={t("form.confirmation")}>
-            <Input name="confirmation" />
-          </Field>
-          <StayLinksField />
-          <Field label={t("form.notes")}>
-            <Textarea name="notes" rows={2} />
-          </Field>
-          <CostFields currency={currency} />
+          <StayFields destinations={destinations} currency={currency} showCost />
         </ActionForm>
       </BookingImport>
     </FormDialog>

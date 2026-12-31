@@ -40,6 +40,9 @@ const todos: Translation<Messages["todos"]> = {
     dayOne: "Insistir el primer día del viaje si aún no está hecho",
     alsoRemindHint: "Los recordatorios previos se cuentan desde la fecha límite.",
     alsoRemindNeedsDue: "Elige una fecha límite para añadir recordatorios.",
+    beforeTrip: "Antes del viaje",
+    duringTrip: "Durante el viaje",
+    onDay: "Día {day} · {date}",
   },
   sections: {
     open: "Por hacer",
@@ -81,11 +84,12 @@ const todos: Translation<Messages["todos"]> = {
   },
   errors: {
     title: "Escribe qué hay que hacer.",
-    daysBefore: "Elige cuándo recordar, hasta 90 días antes del viaje.",
+    daysBefore: "Elige la fecha límite: hasta 90 días antes del viaje o un día del viaje.",
     who: "Elige a alguien del viaje.",
     notFound: "Ese pendiente no es de este viaje.",
     notYours: "Solo la persona a la que se asignó puede marcarlo.",
   },
+  onDay: "el día {day} del viaje",
 };
 
 export default todos;

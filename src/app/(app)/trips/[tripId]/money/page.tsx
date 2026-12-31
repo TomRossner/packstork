@@ -31,12 +31,16 @@ import { storedSplit } from "@/lib/budget-split";
 import { BUDGET_TABLE_CATEGORY } from "@/lib/budget-sheet";
 import { convertToBase } from "@/lib/fx";
 import { settlerOf, settlesWith } from "@/lib/households";
+import { sharesInBase } from "@/lib/base-shares";
 import { spendingTotals } from "@/lib/money";
 import { budgetTotal, categoryTotals } from "@/lib/spending";
 import { balancesOf, loadSettlers, recentReminders } from "@/lib/settle-up";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { cn, formatMoney, roundMoney } from "@/lib/utils";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("money");
 
 function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || name;
@@ -457,7 +461,7 @@ async function ExpenseItem({
   const settlement = row.category === "SETTLEMENT";
   const name = (person: { id: string; name: string }) =>
     person.id === viewerId ? tCommon("you") : firstName(person.name);
-  const fxRate = Number(row.fxRate);
+  const parts = sharesInBase({ ...row, shares: row.shares.map((share) => ({ userId: share.user.id, amount: share.amount })) });
   const recipient = settlement ? row.shares[0]?.user : null;
   const tLabels = await getT("labels");
   const categoryLabel = tLabels.dynamic(
@@ -466,7 +470,7 @@ async function ExpenseItem({
     EXPENSE_CATEGORY_LABELS[row.category as keyof typeof EXPENSE_CATEGORY_LABELS] ?? row.category,
   );
   const yourShares = row.shares.filter((share) => yours.includes(share.user.id));
-  const yourPart = yourShares.length > 0 ? roundMoney(yourShares.reduce((sum, share) => sum + Number(share.amount) * fxRate, 0)) : null;
+  const yourPart = yourShares.length > 0 ? roundMoney(yourShares.reduce((sum, share) => sum + (parts.get(share.user.id) ?? 0), 0)) : null;
 
   return (
     <li
@@ -520,7 +524,7 @@ async function ExpenseItem({
               {row.shares.map((share) => (
                 <li key={share.user.id} className="inline-flex items-center gap-1.5 rounded-full bg-surface py-0.5 ps-0.5 pe-2.5">
                   <Avatar name={share.user.name} userId={share.user.id} imageKey={share.user.imageKey} />
-                  {name(share.user)} <Money amount={roundMoney(Number(share.amount) * fxRate)} className="font-medium text-foreground" />
+                  {name(share.user)} <Money amount={parts.get(share.user.id) ?? 0} className="font-medium text-foreground" />
                 </li>
               ))}
             </ul>

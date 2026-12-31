@@ -5,6 +5,7 @@ import { CountryFlag } from "@/components/country-flag";
 import { getT } from "@/i18n/server";
 import { countryName } from "@/lib/account-details";
 import { formatDateText } from "@/lib/dates";
+import { passportProblem } from "@/lib/passport-expiry";
 import { prisma } from "@/lib/prisma";
 import { bestEntry, type EntryRequirement } from "@/lib/visa";
 import { cn } from "@/lib/utils";
@@ -18,9 +19,6 @@ const TONE: Record<EntryRequirement["kind"], string> = {
   visa: "tone-rose",
   refused: "tone-rose",
 };
-
-/** Six months is the most common rule for how long a passport must stay valid after a trip. */
-const SIX_MONTHS_MS = 183 * 86_400_000;
 
 /** IATA's Travel Centre: the entry rules airlines check passengers against. */
 const OFFICIAL_SOURCE = "https://www.iatatravelcentre.com/";
@@ -65,12 +63,7 @@ export async function EntryRequirements({
 
   // The passport the viewer will most likely travel on: the one that lasts longest.
   const latest = passports[0]?.expiresOn ?? null;
-  const expiry =
-    latest && latest.getTime() < trip.endDate.getTime()
-      ? ("expired" as const)
-      : latest && latest.getTime() < trip.endDate.getTime() + SIX_MONTHS_MS
-        ? ("soon" as const)
-        : null;
+  const expiry = latest && passportProblem(latest, trip.endDate);
 
   const describe = (requirement: EntryRequirement) =>
     requirement.kind === "free" && requirement.days

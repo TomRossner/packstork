@@ -8,6 +8,9 @@ import { loadPolls } from "@/lib/poll-views";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
 import { loadComments } from "@/lib/trip-comments";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("votes");
 
 /** Votes inside the trip: open ones to answer, then what was decided. */
 export default async function VotesPage({ params }: { params: Promise<{ tripId: string }> }) {

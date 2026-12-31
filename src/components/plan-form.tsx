@@ -32,6 +32,7 @@ import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import { StayLinksField } from "@/components/stay-links";
 import { TransportFields } from "@/components/transport-form";
+import { WhoField } from "@/components/trip-people";
 import { isolateName } from "@/lib/bidi";
 import { cn } from "@/lib/utils";
 
@@ -780,6 +781,7 @@ export function StayFields({
   confirmation = "",
   notes = "",
   links = [],
+  who,
   checkIn = "",
   checkOut = "",
   showCost = false,
@@ -794,6 +796,8 @@ export function StayFields({
   confirmation?: string;
   notes?: string;
   links?: string[];
+  /** Who sleeps there. Empty for everyone. */
+  who?: string[];
   checkIn?: string;
   checkOut?: string;
   showCost?: boolean;
@@ -828,6 +832,7 @@ export function StayFields({
         defaultCheckIn={checkIn}
         defaultCheckOut={checkOut}
       />
+      <WhoField who={who} staying />
       <Field label={t("form.confirmation")}>
         <Input name="confirmation" defaultValue={confirmation} />
       </Field>
@@ -864,6 +869,7 @@ export function ScheduleFields({
       </Field>
       <ScheduleWhenFields tripDays={tripDays} defaultStart={startAt} required />
       <PlanPlaceFields kind={kind} from={place ? { ...EMPTY_PLACE, name: place } : undefined} />
+      <WhoField />
       <Field label={t("form.notes")}>
         <Textarea name="notes" rows={2} defaultValue={notes} />
       </Field>
@@ -879,6 +885,8 @@ export type StayDraft = {
   confirmation: string;
   notes: string;
   links: string[];
+  /** Who sleeps there. Empty for everyone. */
+  who: string[];
   checkIn: string;
   checkOut: string;
 };
@@ -905,6 +913,7 @@ export function StayEditor({
         confirmation={stay.confirmation}
         notes={stay.notes}
         links={stay.links}
+        who={stay.who}
         checkIn={stay.checkIn}
         checkOut={stay.checkOut}
       />

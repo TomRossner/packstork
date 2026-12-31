@@ -18,6 +18,9 @@ import { seasonToday, tripSeason } from "@/lib/season";
 import { timingLabel } from "@/lib/timing-label";
 import { requireUser } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("trips");
 
 export default async function TripsPage() {
   const user = await requireUser();

@@ -11,6 +11,7 @@ import { packingAgentConfigured, suggestPackingWithAgent } from "@/lib/packing-a
 import { suggestPacking, type PackingDayContext } from "@/lib/packing";
 import type { SuggestClothesStep } from "@/lib/suggest-clothes-steps";
 import { prisma } from "@/lib/prisma";
+import { readsFahrenheit } from "@/lib/temperature-unit";
 import { requireTrip } from "@/lib/trip-access";
 import { refreshTripForecasts } from "@/lib/weather-refresh";
 
@@ -77,13 +78,14 @@ export async function collectPackingSuggestions(
     driFit: item.driFit,
   }));
   await onStep?.("match");
-  const rules = suggestPacking(closet, days);
+  const fahrenheit = await readsFahrenheit();
+  const rules = suggestPacking(closet, days, fahrenheit);
   let suggestions = rules;
   recordEvent("clothesSuggested", { userId: user.id, tripId }, {});
   // Past the day's limit, the scored list stands.
   if (packingAgentConfigured() && takeAiRead(user.id)) {
     await onStep?.("choose");
-    suggestions = (await suggestPackingWithAgent(closet, days, rules, await getLocale())) ?? rules;
+    suggestions = (await suggestPackingWithAgent(closet, days, rules, await getLocale(), fahrenheit)) ?? rules;
   }
 
   return { user, suggestions, items };

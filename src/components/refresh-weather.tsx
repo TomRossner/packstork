@@ -38,10 +38,17 @@ export function RefreshWeather({ tripId }: { tripId: string }) {
   const Icon = message?.tone === "error" ? CircleAlert : message?.tone === "notice" ? CalendarClock : CircleCheck;
 
   return (
-    <form action={formAction} className="w-full sm:w-auto">
-      <Button type="submit" variant="cta" disabled={pending} className="w-full sm:w-auto">
+    <form action={formAction}>
+      <Button
+        type="submit"
+        variant="outline"
+        size="icon"
+        disabled={pending}
+        className="rounded-full"
+        aria-label={pending ? t("loading") : t("load")}
+        title={t("load")}
+      >
         <RefreshCw className={cn("size-4", pending && "animate-spin")} />
-        {pending ? t("loading") : t("load")}
       </Button>
       {/* The result floats at the bottom of the screen, so showing it never moves the page. */}
       {showing

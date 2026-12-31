@@ -9,6 +9,7 @@ import { DestinationRow } from "@/components/destination-card";
 import { FlightDayCard } from "@/components/flight-day-card";
 import { IconTile } from "@/components/icon-tile";
 import { KindIcon } from "@/components/kind-icon";
+import { MissingCard } from "@/components/missing-card";
 import { MemberTag } from "@/components/member-tag";
 import { Money } from "@/components/money-view";
 import { LetVotersJoin } from "@/components/plan-share";
@@ -32,10 +33,13 @@ import { activityLook } from "@/lib/tag-meta";
 import { loadTaskViews } from "@/lib/task-views";
 import { loadPolls } from "@/lib/poll-views";
 import { unansweredPolls } from "@/lib/trip-polls";
-import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { acceptedMembers, requireTrip, withTheirGuests } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
 import { transportName } from "@/lib/transport";
+import { formatDegrees } from "@/lib/temperature";
+import { readsFahrenheit } from "@/lib/temperature-unit";
 import { wallClockNow } from "@/lib/wall-clock";
+import { forPeople } from "@/lib/who-goes";
 import { createExpense, scanReceipt } from "@/lib/actions/expenses";
 import { deleteDestination } from "@/lib/actions/destinations";
 import { cn } from "@/lib/utils";
@@ -61,6 +65,10 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const nextUpFrom = timing.state === "now" ? new Date(today.getTime() + DAY_MS) : now;
   const upcoming = { OR: [{ startAt: { gte: nextUpFrom } }, { allDay: true, startAt: { gte: timing.state === "now" ? nextUpFrom : today } }] };
 
+  const fahrenheit = await readsFahrenheit();
+  // What the group does without them, or their children, stays on the Schedule.
+  const mine = forPeople(await withTheirGuests(tripId, membership.userId));
+
   const [members, settlers, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings, polls] =
     await Promise.all([
       acceptedMembers(tripId),
@@ -72,13 +80,13 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         include: { shares: true },
       }),
       prisma.scheduleItem.findMany({
-        where: { tripId, ...upcoming },
+        where: { tripId, AND: [upcoming, mine] },
         orderBy: { startAt: "asc" },
         take: 4,
         select: { id: true, title: true, kind: true, startAt: true, allDay: true, placeName: true },
       }),
       prisma.activity.findMany({
-        where: { destination: { tripId }, ...upcoming },
+        where: { destination: { tripId }, AND: [upcoming, mine] },
         orderBy: { startAt: "asc" },
         take: 4,
         select: { id: true, title: true, tags: true, startAt: true, allDay: true, placeName: true, destination: { select: { name: true } } },
@@ -406,6 +414,8 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         </HomeCard>
       </div>
 
+      <MissingCard tripId={tripId} trip={trip} userId={membership.userId} />
+
       <HomeCard
         icon={<PartlyCloudyFill />}
         tone="tone-cyan"
@@ -445,6 +455,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
                     destinationId={day.destination.id}
                     place={day.destination.name}
                     dateKey={formatDate(day.date)}
+                    fahrenheit={fahrenheit}
                     dateLabel={formatDateLong(day.date, locale)}
                     summary={{
                       tempMax: day.tempMax,
@@ -458,8 +469,8 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
                     <span className="text-xs font-medium">{weekday(day.date)}</span>
                     <WeatherArt condition={day.condition} animate="hover" className="size-9" />
                     <span className="sr-only">{tLabels(`weather.${day.condition}` as "weather.Clear")}</span>
-                    <span dir="ltr" className="text-sm font-semibold tabular-nums">{Math.round(day.tempMax)}°</span>
-                    <span dir="ltr" className="text-xs tabular-nums opacity-70">{Math.round(day.tempMin)}°</span>
+                    <span dir="ltr" className="text-sm font-semibold tabular-nums">{formatDegrees(day.tempMax, fahrenheit)}</span>
+                    <span dir="ltr" className="text-xs tabular-nums opacity-70">{formatDegrees(day.tempMin, fahrenheit)}</span>
                   </WeatherDayDialog>
                 </li>
               );

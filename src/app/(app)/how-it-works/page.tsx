@@ -37,7 +37,7 @@ import { getT } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("guide");
-  return { title: `${t("how.metaTitle")} · Packstork`, description: t("how.metaDescription") };
+  return { title: t("how.metaTitle"), description: t("how.metaDescription") };
 }
 
 /** A card's copy lives at `<group>.<id>.title`, `.body`, and `.p1`…`.p<points>` in the guide messages. */
@@ -54,17 +54,17 @@ const steps: { id: string; icon: LucideIcon; tone: string }[] = [
 const tripSections: Feature[] = [
   { id: "overview", icon: HomeFill, points: 4, tone: "tone-emerald" },
   { id: "map", icon: MapFill, points: 1, tone: "tone-teal" },
-  { id: "weather", icon: PartlyCloudyFill, points: 2, tone: "tone-sky" },
-  { id: "schedule", icon: CalendarFill, points: 3, tone: "tone-indigo" },
+  { id: "weather", icon: PartlyCloudyFill, points: 3, tone: "tone-sky" },
+  { id: "schedule", icon: CalendarFill, points: 4, tone: "tone-indigo" },
   { id: "stays", icon: BedFill, points: 2, tone: "tone-violet" },
   { id: "votes", icon: VoteFill, points: 2, tone: "tone-green" },
-  { id: "assistant", icon: StorbertIcon, points: 4, tone: "tone-cyan" },
+  { id: "assistant", icon: StorbertIcon, points: 5, tone: "tone-cyan" },
   { id: "money", icon: WalletFill, points: 6, tone: "tone-lime" },
-  { id: "documents", icon: DocumentFill, points: 2, tone: "tone-orange" },
-  { id: "insurance", icon: InsuranceFill, points: 1, tone: "tone-rose" },
+  { id: "documents", icon: DocumentFill, points: 3, tone: "tone-orange" },
+  { id: "insurance", icon: InsuranceFill, points: 2, tone: "tone-rose" },
   { id: "emergency", icon: SirenFill, points: 2, tone: "tone-red" },
   { id: "packing", icon: LuggageFill, points: 3, tone: "tone-amber" },
-  { id: "todos", icon: ChecklistFill, points: 2, tone: "tone-fuchsia" },
+  { id: "todos", icon: ChecklistFill, points: 3, tone: "tone-fuchsia" },
 ];
 
 /** What people would otherwise miss, at `tips.<id>`. Everything else is found by using the app. */

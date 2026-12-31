@@ -1,3 +1,4 @@
+import { formatDegreeRange } from "./temperature.ts";
 import type { ClothingSlot } from "@/generated/prisma/client";
 import { slotFamily, type SlotFamily } from "@/lib/constants";
 import { dateKey } from "@/lib/dates";
@@ -91,16 +92,16 @@ function neededSlots(day: PackingDayContext, conditions: Set<string>): SlotFamil
   return slots;
 }
 
-function reasonFor(day: PackingDayContext, slot: SlotFamily) {
+function reasonFor(day: PackingDayContext, slot: SlotFamily, fahrenheit: boolean) {
   const weather =
     day.tempMin != null && day.tempMax != null
-      ? `${Math.round(day.tempMin)}–${Math.round(day.tempMax)}°C`
+      ? formatDegreeRange(day.tempMin, day.tempMax, fahrenheit)
       : "no forecast";
   const activity = day.activityTags.length > 0 ? day.activityTags.join(", ").toLowerCase() : day.condition ?? "day";
   return `${weather}, ${activity}: ${slot.toLowerCase()}`;
 }
 
-export function suggestPacking(items: PackingClosetItem[], days: PackingDayContext[]): PackingSuggestion[] {
+export function suggestPacking(items: PackingClosetItem[], days: PackingDayContext[], fahrenheit = false): PackingSuggestion[] {
   const suggestions: PackingSuggestion[] = [];
 
   for (const day of days) {
@@ -117,7 +118,7 @@ export function suggestPacking(items: PackingClosetItem[], days: PackingDayConte
         closetItemId: best.item.id,
         date: dateKey(new Date(`${day.date}T00:00:00.000Z`)),
         slot,
-        reason: reasonFor(day, slot),
+        reason: reasonFor(day, slot, fahrenheit),
         quantity: 1,
         note: null,
       });

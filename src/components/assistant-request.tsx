@@ -2,7 +2,7 @@ import { ExternalLink, Replace, Trash2 } from "lucide-react";
 import { BedFill, CarFill, ChecklistFill, LuggageFill, PinFill, TicketFill, WalletFill } from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
 import { Storbert, type StorbertMood } from "@/components/storbert";
-import { DismissButton, ProposalChanges } from "@/components/trip-assistant";
+import { DismissButton, FollowUpButton, ProposalChanges } from "@/components/trip-assistant";
 import type { AssistantRequest } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/config";
 import type { Translator } from "@/i18n/translate";
@@ -37,11 +37,17 @@ export function AssistantRequestCard({
   t,
   tNav,
   inSection = false,
+  follows,
+  canFollow = false,
 }: {
   request: RequestWithRun;
   t: Translator<"assistant">;
   tNav: Translator<"nav">;
   inSection?: boolean;
+  /** The question it follows up on. */
+  follows?: string;
+  /** Whether a follow-up can be asked here: there's a question box on the page. */
+  canFollow?: boolean;
 }) {
   const locale = t.locale;
   const section = inSection ? null : storbertSection(request.section);
@@ -51,6 +57,7 @@ export function AssistantRequestCard({
   return (
     <article className={cn("grid gap-3 rounded-xl border bg-card p-4 shadow-xs", request.status === "DISCARDED" && "opacity-60")}>
       <header className="grid gap-0.5">
+        {follows ? <p className="truncate text-xs text-muted-foreground">{t("follow.about", { question: follows })}</p> : null}
         <p className="font-medium">{request.request}</p>
         <p className="text-xs text-muted-foreground">
           {[request.user.name, formatDateLong(request.createdAt, locale), section ? tNav(section) : null].filter(Boolean).join(" · ")}
@@ -81,6 +88,7 @@ export function AssistantRequestCard({
           <DismissButton requestId={request.id} />
         </div>
       ) : null}
+      {canFollow && (request.status === "READY" || request.status === "APPLIED") ? <FollowUpButton request={{ id: request.id, question: request.request }} /> : null}
     </article>
   );
 }
@@ -126,7 +134,7 @@ function OperationView({ op, t, locale }: { op: SavedOperation; t: Translator<"a
       break;
     case "addTask":
       title = op.title;
-      detail = [op.daysBefore === 0 ? t("ops.dueFirstDay") : t("ops.due", { count: op.daysBefore }), op.forEveryone ? t("ops.forEveryone") : null].filter(Boolean).join(" · ");
+      detail = [op.daysBefore < 0 ? t("ops.dueOnDay", { day: 1 - op.daysBefore }) : op.daysBefore === 0 ? t("ops.dueFirstDay") : t("ops.due", { count: op.daysBefore }), op.forEveryone ? t("ops.forEveryone") : null].filter(Boolean).join(" · ");
       break;
     case "addBudgetRow":
       title = op.label;

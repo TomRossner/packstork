@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { getT } from "@/i18n/server";
 import { register } from "@/lib/actions/auth";
 
+export const generateMetadata = async () => ({ title: (await getT("auth"))("register.title") });
+
 export default async function RegisterPage() {
   const t = await getT("auth");
   return (

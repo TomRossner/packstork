@@ -1,3 +1,4 @@
+import { sharesInBase } from "@/lib/base-shares";
 import { equalShares, type Settlers } from "@/lib/households";
 import { roundMoney } from "@/lib/utils";
 
@@ -84,7 +85,7 @@ export function spendingTotals(
   for (const expense of expenses) {
     if (expense.category === "SETTLEMENT") continue;
     group += Number(expense.amountInBase);
-    for (const share of expense.shares) if (mine.has(share.userId)) yours += Number(share.amount) * Number(expense.fxRate);
+    for (const [userId, amount] of sharesInBase(expense)) if (mine.has(userId)) yours += amount;
   }
   return { group: roundMoney(group), yours: roundMoney(yours) };
 }
@@ -116,10 +117,9 @@ export function netBalances(
   for (const expense of expenses) {
     touch(expense.paidById);
     nets.set(expense.paidById, (nets.get(expense.paidById) ?? 0) + expense.amountInBase);
-    for (const share of expense.shares) {
-      touch(share.userId);
-      const shareBase = roundMoney(share.amount * expense.fxRate);
-      nets.set(share.userId, (nets.get(share.userId) ?? 0) - shareBase);
+    for (const [userId, amount] of sharesInBase(expense)) {
+      touch(userId);
+      nets.set(userId, (nets.get(userId) ?? 0) - amount);
     }
   }
 

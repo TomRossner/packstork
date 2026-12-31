@@ -271,7 +271,7 @@ const schedule = {
       one: "{first} and {second} are both booked for the night of {dates}",
       other: "{first} and {second} are both booked for the nights of {dates}",
     },
-    doubleHint: "Fine if the group splits up. If not, cancel one while you still can.",
+    doubleHint: "If the group splits up, edit each stay and choose who's staying there. If not, cancel one while you still can.",
     more: {
       one: "{count} more",
       other: "{count} more",
@@ -279,6 +279,15 @@ const schedule = {
     night: "Night {current} of {total}",
     checkoutToday: "Check-out today",
     past: "Past stays",
+    gapFor: {
+      one: "{names}: no stay for the night of {dates}",
+      other: "{names}: no stay for the nights of {dates}",
+    },
+  },
+  who: {
+    going: "Who's going",
+    staying: "Who's staying",
+    left: "Someone who has left the trip",
   },
 };
 

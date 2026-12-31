@@ -6,8 +6,8 @@ const weather = {
   emptyBody: "The forecast follows your destinations. Add the places you're going on the map, with their dates, and their daily weather shows up here.",
   mm: "{value} mm",
   kmh: "{value} km/h",
-  load: "Load forecast",
-  loading: "Loading forecast...",
+  load: "Refresh forecast",
+  loading: "Refreshing the forecast…",
   saved: {
     one: "Saved {count} day.",
     other: "Saved {count} days.",
@@ -87,6 +87,7 @@ const weather = {
     source: "From Open-Meteo. Forecasts change, so check again closer to the day.",
     hourlyKey: "% is the chance of rain or snow, mm the amount expected.",
   },
+  unit: "Temperature unit",
 };
 
 export default weather;

@@ -35,6 +35,11 @@ export async function removeGuestRecords(tx: Db, tripId: string, guestId: string
   await tx.luggage.deleteMany({ where: { userId: guestId } });
   await tx.flightTraveler.deleteMany({ where: { userId: guestId } });
   await tx.transportTraveler.deleteMany({ where: { userId: guestId } });
+  // Something only for them stays theirs: with nobody named, it would be for everyone.
+  const alsoFor = { travelers: { some: { userId: { not: guestId } } } };
+  await tx.stayTraveler.deleteMany({ where: { userId: guestId, stay: alsoFor } });
+  await tx.activityTraveler.deleteMany({ where: { userId: guestId, activity: alsoFor } });
+  await tx.planTraveler.deleteMany({ where: { userId: guestId, plan: alsoFor } });
   await tx.tripMember.deleteMany({ where: { tripId, userId: guestId } });
   // What stays is only there for the balances.
   await tx.user.update({ where: { id: guestId }, data: { allergies: null } });
@@ -85,6 +90,12 @@ export async function linkGuestRecords(tx: Db, tripId: string, guestId: string, 
   await tx.flightTraveler.createMany({ data: flights.map(({ flightId }) => ({ flightId, userId })), skipDuplicates: true });
   const rides = await tx.transportTraveler.findMany({ where: { userId: guestId }, select: { transportId: true } });
   await tx.transportTraveler.createMany({ data: rides.map(({ transportId }) => ({ transportId, userId })), skipDuplicates: true });
+  const beds = await tx.stayTraveler.findMany({ where: { userId: guestId }, select: { stayId: true } });
+  await tx.stayTraveler.createMany({ data: beds.map(({ stayId }) => ({ stayId, userId })), skipDuplicates: true });
+  const activities = await tx.activityTraveler.findMany({ where: { userId: guestId }, select: { activityId: true } });
+  await tx.activityTraveler.createMany({ data: activities.map(({ activityId }) => ({ activityId, userId })), skipDuplicates: true });
+  const plans = await tx.planTraveler.findMany({ where: { userId: guestId }, select: { planId: true } });
+  await tx.planTraveler.createMany({ data: plans.map(({ planId }) => ({ planId, userId })), skipDuplicates: true });
 
   await tx.luggage.updateMany({ where: { tripId, userId: guestId }, data: { userId } });
   const ticked = await tx.sharedPackingCheck.findMany({ where: { userId }, select: { sharedItemId: true } });

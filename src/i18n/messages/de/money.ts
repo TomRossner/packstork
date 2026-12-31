@@ -111,6 +111,7 @@ const money: Translation<Messages["money"]> = {
     to: "An",
     category: "Kategorie",
     recordPayment: "Zahlung erfassen",
+    more: "Mehr: Aufteilung, Wechselkurs, Notizen",
   },
   editor: {
     markPaid: "Als bezahlt markieren",

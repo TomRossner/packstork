@@ -29,6 +29,9 @@ import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { requireUser } from "@/lib/trip-access";
 import { notFound } from "next/navigation";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("profile");
 
 function Detail({
   icon: Icon,

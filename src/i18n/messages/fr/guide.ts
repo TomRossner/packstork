@@ -136,6 +136,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Une prévision quotidienne pour chaque destination : température, pluie, vent et conditions.",
         p1: "Les étapes que les prévisions n'atteignent pas encore montrent le temps habituel à ces dates, d'après les cinq dernières années.",
         p2: "Ouvrez un jour pour le voir heure par heure : température, pluie, vent, lever et coucher du soleil, et UV.",
+        p3: "Lisez les températures en °C ou en °F : changez en haut de Météo, et toute l'application suit.",
       },
       schedule: {
         title: "Programme",
@@ -143,6 +144,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Ce qui n’a pas encore de jour, comme un événement trouvé par Storbert, attend en haut jusqu’à ce que vous en choisissiez un. Si vous raccourcissez un voyage, ce qui était prévu les jours retirés y apparaît aussi.",
         p2: "Packstork surveille les vols à venir et prévient tous les passagers quand les horaires ou terminaux changent. La veille d'un vol, il rappelle à tous les passagers de s'enregistrer, avec le numéro de confirmation.",
         p3: "Quand deux activités des mêmes personnes tombent en même temps, le programme le signale. Si votre vol part la veille, vous pouvez commencer le voyage un jour plus tôt d'un seul geste.",
+        p4: "Tout le monde n'y va pas ? Choisissez qui participe à une activité et qui dort dans chaque hébergement. Les alertes ne concernent alors que ces personnes, et un nouveau coût est partagé entre elles.",
       },
       stays: {
         title: "Hébergements",
@@ -159,10 +161,11 @@ const guide: Translation<Messages["guide"]> = {
       assistant: {
         title: "Demander à Storbert",
         body: "Un assistant pour le voyage : demandez un hébergement moins cher, une excursion d'une journée ou un transfert vers l'aéroport, et ajoutez les changements qui vous plaisent.",
-        p1: "Ce qui manque liste les nuits sans hébergement, les vols sans moyen d'aller à l'aéroport ou d'en partir, les idées pas encore réservées à l'approche du voyage, et l'absence d'assurance. Pas besoin d'IA.",
+        p1: "Ce qui manque liste les nuits sans hébergement, les vols sans moyen d'aller à l'aéroport ou d'en partir, les idées pas encore réservées à l'approche du voyage, et les voyageurs sans assurance. Pas besoin d'IA, et la liste est aussi sur l'accueil du voyage.",
         p2: "Demandez avec vos mots. Storbert lit le programme, les réservations, le budget, les tâches et la liste de bagages partagée du voyage (jamais les noms ni les e-mails des voyageurs), cherche quand il le peut et propose des changements avec prix et liens.",
         p3: "Rien ne change tant que quelqu'un du voyage n'a pas coché et approuvé les changements. Les nouvelles réservations arrivent comme Pas encore réservé, et tout le monde est prévenu.",
         p4: "Il peut aussi proposer de remplacer ou de retirer quelque chose. Il ne touche jamais à ce qui est réservé ou a un coût, et vous voyez ce qui partira avant d'approuver. Les bagages de chacun restent privés : il ne voit que la liste partagée.",
+        p5: "Posez une question de suivi sous une réponse, comme « moins cher que ça », et il se souvient de quoi vous parliez.",
       },
       money: {
         title: "Argent",
@@ -179,11 +182,13 @@ const guide: Translation<Messages["guide"]> = {
         body: "Billets, réservations et autres fichiers pour tout le groupe, plus les documents personnels joints par les voyageurs.",
         p1: "Votre passeport et votre pièce d'identité ne sont partagés avec le groupe que si vous les joignez à ce voyage.",
         p2: "Entrée et visas montre ce que chaque pays demande au passeport de chaque voyageur et prévient si le vôtre expire trop tôt.",
+        p3: "Enregistrez la date d'expiration de votre passeport dans Documents : Packstork vous prévient des mois à l'avance s'il est trop court pour un voyage ou expire bientôt. Vous seul recevez ce rappel.",
       },
       insurance: {
         title: "Assurance",
         body: "La police de chaque voyageur : assureur, dates, numéro, coût et fichier.",
         p1: "Importez la police et Packstork lit l'assureur, les dates, le numéro et la prime.",
+        p2: "Au-dessus des polices, vous voyez qui n'est pas encore assuré, ou pas pour tout le voyage.",
       },
       emergency: {
         title: "Urgences",
@@ -203,6 +208,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Ce qu’il faut régler avant le voyage, comme l’eSIM ou l’assurance, avec des rappels.",
         p1: "Une tâche est pour tout le monde, chacun cochant la sienne, ou pour une seule personne.",
         p2: "Packstork rappelle la tâche à ceux qui ne l’ont pas faite le jour de l’échéance, et plus tôt si vous ajoutez des rappels, à 9 h heure locale. Ceux qui ne l’ont toujours pas faite reçoivent une dernière relance le premier jour du voyage.",
+        p3: "Fixez l’échéance avant le voyage ou pendant, par exemple réserver le musée le jour 3.",
       },
     },
     yourAccount: "Sur votre compte",

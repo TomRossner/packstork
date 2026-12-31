@@ -2,7 +2,7 @@ import { neon } from "@neon/ai-sdk-provider";
 import { ToolLoopAgent, tool } from "ai";
 import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
-import { AssistantProposal, proposalProblems, tripGaps, type TripSnapshot } from "@/lib/assistant";
+import { AssistantProposal, proposalProblems, tripGaps, type SavedOperation, type TripSnapshot } from "@/lib/assistant";
 import { reportError } from "@/lib/errors";
 import { flightScheduleAvailable, nonstopFlights } from "@/lib/flight-schedule";
 import { plannerConfigured, PLANNER_EFFORT, plannerModel, tavilySearch, webSearchConfigured } from "@/lib/planner-agent";
@@ -28,6 +28,9 @@ export type AssistantRun = {
   error: string | null;
 };
 
+/** An earlier question in the same conversation, with his answer and which suggestions were added to the trip. */
+export type EarlierAnswer = { question: string; answer: string; suggestions: (SavedOperation & { added: boolean })[] };
+
 const INSTRUCTIONS = `You are Storbert, the trip assistant in Packstork, a group trip planner. Travelers on a trip ask you for help with it: a cheaper stay, a day trip, a ride to the airport, what they're missing. You read the trip and propose changes; a traveler then applies the ones they want. You never change the trip yourself, so write "I suggest", never "I've added" or "I've removed".
 
 1. Read the trip and the request. "gaps" lists what a rule check found missing; use it when the request is about what's missing, or when it matters to the request.
@@ -47,13 +50,14 @@ const SECTION_FOCUS: Record<StorbertSection, string> = {
   packing: "Packing: the list everyone shares. Suggest items with addPackingItem from the weather, the purpose and the plans, and skip what's already on it. You can't see anyone's own bags; say so if asked about them.",
   money: "Money: the budget plan (budget) and what's been spent by category (spent). Use addBudgetRow for a missing cost. Expenses can't be changed by you, and you don't know who paid or who owes whom.",
   insurance: "Insurance: the policies' types and dates, and how many travelers have one. You can't read the policies themselves, so explain what cover to look for on this trip and tell travelers to confirm it with the insurer. You can't add a policy; addTask or addBudgetRow can help. Don't call any cover sufficient.",
-  todos: "To-dos: what to sort out before leaving. Suggest what this trip really needs, with sensible days before the start, and skip what's already listed.",
+  todos: "To-dos: what to sort out before leaving, or on a day of the trip (a museum to book). Suggest what this trip really needs, with sensible due days, and skip what's already listed.",
 };
 
 /** Asks the assistant about one trip. The proposal is checked against the trip before it's kept. */
 export async function runAssistant(
   trip: TripSnapshot,
   request: string,
+  earlier: EarlierAnswer[],
   section: StorbertSection | null,
   locale: Locale,
   budget: SearchBudget,
@@ -130,6 +134,9 @@ export async function runAssistant(
       ...(section
         ? [`The traveler asked from one section of the trip, so read an unclear request ("something cheaper", "what's missing?") as about it. Still answer about another section when the request is clearly about that. Otherwise keep to this section: don't change items of another one or list gaps there, unless this change needs it (a swapped stay's budget row). ${SECTION_FOCUS[section]}`]
         : []),
+      ...(earlier.length > 0
+        ? ['The request is a follow-up. "earlier" holds the conversation so far, oldest first: what was asked, your answer, and your suggestions. Read words like "that", "the second one" or "cheaper" as about it, and don\'t repeat what you already suggested unless asked. A suggestion with added: true was added to the trip, so find it there and use its id to replace it. The others were only suggested and aren\'t in the trip: leave them, and propose the new one on its own.']
+        : []),
       agentLanguageRule(locale, "the summary, titles and each change's why"),
       ...(locale === "en" ? ['Write dates in text with an ordinal day and the month after it: "2nd May", "13th March".'] : []),
     ].join("\n\n"),
@@ -145,6 +152,7 @@ export async function runAssistant(
         today,
         webSearchAvailable: canSearch,
         flightSchedulesAvailable: canCheckSchedules,
+        ...(earlier.length > 0 ? { earlier } : {}),
         request,
         trip,
         gaps: tripGaps(trip, today),

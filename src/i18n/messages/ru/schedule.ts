@@ -300,7 +300,7 @@ const schedule: Translation<Messages["schedule"]> = {
       many: "{first} и {second} забронированы на одни и те же ночи: {dates}",
       other: "{first} и {second} забронированы на одни и те же ночи: {dates}",
     },
-    doubleHint: "Всё в порядке, если группа разделяется. Если нет, отмените одно, пока это возможно.",
+    doubleHint: "Если группа разделяется, откройте каждое жильё и укажите, кто там ночует. Если нет, отмените одно, пока это возможно.",
     more: {
       one: "ещё {count}",
       few: "ещё {count}",
@@ -310,6 +310,17 @@ const schedule: Translation<Messages["schedule"]> = {
     night: "Ночь {current} из {total}",
     checkoutToday: "Выезд сегодня",
     past: "Прошлое жильё",
+    gapFor: {
+      one: "{names}: нет жилья на ночь {dates}",
+      few: "{names}: нет жилья на ночи {dates}",
+      many: "{names}: нет жилья на ночи {dates}",
+      other: "{names}: нет жилья на ночи {dates}",
+    },
+  },
+  who: {
+    going: "Кто идёт",
+    staying: "Кто ночует",
+    left: "Тот, кто уже не едет",
   },
 };
 

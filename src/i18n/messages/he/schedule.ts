@@ -285,7 +285,7 @@ const schedule: Translation<Messages["schedule"]> = {
       two: "{first} וגם {second} הוזמנו ללילות {dates}",
       other: "{first} וגם {second} הוזמנו ללילות {dates}",
     },
-    doubleHint: "זה בסדר אם הקבוצה מתפצלת. אם לא, כדאי לבטל אחת כל עוד אפשר.",
+    doubleHint: "אם הקבוצה מתפצלת, ערכו כל לינה ובחרו מי ישן בה. אם לא, כדאי לבטל אחת כל עוד אפשר.",
     more: {
       one: "ועוד {count}",
       two: "ועוד {count}",
@@ -294,6 +294,16 @@ const schedule: Translation<Messages["schedule"]> = {
     night: "לילה {current} מתוך {total}",
     checkoutToday: "צ׳ק-אאוט היום",
     past: "לינות קודמות",
+    gapFor: {
+      one: "{names}: אין לינה ללילה של {dates}",
+      two: "{names}: אין לינה ללילות של {dates}",
+      other: "{names}: אין לינה ללילות של {dates}",
+    },
+  },
+  who: {
+    going: "מי הולך",
+    staying: "מי ישן שם",
+    left: "מישהו שכבר לא בטיול",
   },
 };
 

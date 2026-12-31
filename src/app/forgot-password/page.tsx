@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { getT } from "@/i18n/server";
 import { requestPasswordReset } from "@/lib/actions/auth";
 
+export const generateMetadata = async () => ({ title: (await getT("auth"))("forgot.title") });
+
 export default async function ForgotPasswordPage() {
   const t = await getT("auth");
   return (

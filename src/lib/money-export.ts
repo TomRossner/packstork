@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import { sharesInBase } from "@/lib/base-shares";
 import { getT } from "@/i18n/server";
 import { formatDate } from "@/lib/dates";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
@@ -41,23 +42,23 @@ export async function moneyWorkbook(tripId: string, viewerId: string) {
 
   const spent: Cell[][] = [
     [t("date"), t("what"), t("category"), t("amount"), t("currency"), t("rate"), t("inCurrency", { currency }), t("paidBy"), ...[...people.values()].map((name) => t("part", { name })), t("notes")],
-    ...expenses.map((expense): Cell[] => [
-      formatDate(expense.date),
-      expense.category === "SETTLEMENT" && expense.shares[0]
-        ? tMoney("list.payment", { payer: expense.paidBy.name, recipient: expense.shares[0].user.name })
-        : expense.title,
-      category(expense.category),
-      Number(expense.amount),
-      expense.currency,
-      Number(expense.fxRate),
-      Number(expense.amountInBase),
-      expense.paidBy.name,
-      ...[...people.keys()].map((id) => {
-        const share = expense.shares.find((one) => one.userId === id);
-        return share ? roundMoney(Number(share.amount) * Number(expense.fxRate)) : null;
-      }),
-      expense.notes,
-    ]),
+    ...expenses.map((expense): Cell[] => {
+      const parts = sharesInBase(expense);
+      return [
+        formatDate(expense.date),
+        expense.category === "SETTLEMENT" && expense.shares[0]
+          ? tMoney("list.payment", { payer: expense.paidBy.name, recipient: expense.shares[0].user.name })
+          : expense.title,
+        category(expense.category),
+        Number(expense.amount),
+        expense.currency,
+        Number(expense.fxRate),
+        Number(expense.amountInBase),
+        expense.paidBy.name,
+        ...[...people.keys()].map((id) => parts.get(id) ?? null),
+        expense.notes,
+      ];
+    }),
   ];
   const totals = categoryTotals(expenses);
   const byCategory: Cell[][] = [

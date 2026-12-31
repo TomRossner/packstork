@@ -136,6 +136,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Eine Tagesvorhersage für jedes Ziel: Temperatur, Regen, Wind und Wetterlage.",
         p1: "Halte, die die Vorhersage noch nicht erreicht, zeigen, wie ihre Tage üblicherweise sind, aus den letzten fünf Jahren.",
         p2: "Öffne einen Tag für den stündlichen Verlauf: Temperatur, Regen, Wind, Sonnenauf- und -untergang und UV.",
+        p3: "Lies Temperaturen in °C oder °F: oben bei Wetter umschalten, und die ganze App folgt.",
       },
       schedule: {
         title: "Zeitplan",
@@ -143,6 +144,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Was noch keinen Tag hat, etwa eine Veranstaltung, die Storbert gefunden hat, wartet oben, bis du einen auswählst. Wenn du eine Reise kürzt, stehen dort auch die Pläne der entfernten Tage.",
         p2: "Packstork prüft kommende Flüge laufend und benachrichtigt alle an Bord, wenn sich Zeiten oder Terminals ändern. Am Tag vor einem Flug erinnert es alle an Bord ans Einchecken, mit der Buchungsnummer.",
         p3: "Liegen zwei Pläne derselben Personen zur selben Zeit, weist der Zeitplan darauf hin. Startet dein Flug am Abend davor, beginnst du die Reise mit einem Tippen einen Tag früher.",
+        p4: "Nicht alle kommen mit? Wähle bei Plänen und Aktivitäten, wer mitkommt, und bei jeder Unterkunft, wer dort schläft. Hinweise zählen dann nur diese Personen, und neue Kosten werden unter ihnen geteilt.",
       },
       stays: {
         title: "Unterkünfte",
@@ -159,10 +161,11 @@ const guide: Translation<Messages["guide"]> = {
       assistant: {
         title: "Frag Storbert",
         body: "Ein Assistent für die Reise: Frag nach einer günstigeren Unterkunft, einem Tagesausflug oder einer Fahrt zum Flughafen, und füge die Änderungen hinzu, die dir gefallen.",
-        p1: "Was fehlt zeigt Nächte ohne Unterkunft, Flüge ohne Weg zum oder vom Flughafen, Ideen, die kurz vor der Reise noch nicht gebucht sind, und fehlende Versicherung. Dafür braucht es keine KI.",
+        p1: "Was fehlt zeigt Nächte ohne Unterkunft, Flüge ohne Weg zum oder vom Flughafen, Ideen, die kurz vor der Reise noch nicht gebucht sind, und Reisende ohne Versicherung. Dafür braucht es keine KI, und die Liste steht auch auf der Startseite der Reise.",
         p2: "Frag in deinen eigenen Worten. Storbert liest Pläne, Buchungen, Budget, To-dos und die gemeinsame Packliste der Reise (nie Namen oder E-Mails der Reisenden), sucht, wenn er kann, und schlägt Änderungen mit Preisen und Links vor.",
         p3: "Nichts ändert sich, bis jemand von der Reise die Änderungen ankreuzt und ihnen zustimmt. Neue Buchungen kommen als Noch nicht gebucht an, und alle bekommen eine Benachrichtigung.",
         p4: "Er kann auch vorschlagen, etwas zu ersetzen oder zu entfernen. Was gebucht ist oder Kosten hat, fasst er nie an, und du siehst vor dem Zustimmen, was wegfällt. Die eigenen Taschen bleiben privat: Er sieht nur die gemeinsame Packliste.",
+        p5: "Frag unter einer Antwort nach, etwa „günstiger als das“, und er weiß noch, worum es ging.",
       },
       money: {
         title: "Geld",
@@ -179,11 +182,13 @@ const guide: Translation<Messages["guide"]> = {
         body: "Tickets, Buchungen und andere Dateien für die ganze Gruppe, dazu persönliche Dokumente der Reisenden.",
         p1: "Dein Pass und Ausweis werden nur geteilt, wenn du sie an diese Reise anhängst.",
         p2: "Einreise und Visa zeigt, was jedes Land vom Pass der Reisenden verlangt, und warnt, wenn deiner zu früh abläuft.",
+        p3: "Speichere das Ablaufdatum deines Passes unter Dokumente, und Packstork erinnert dich Monate vorher, wenn er für eine Reise zu kurz gilt oder bald abläuft. Nur du bekommst die Erinnerung.",
       },
       insurance: {
         title: "Versicherung",
         body: "Die Police jeder Person: Versicherer, Daten, Nummer, Kosten und Datei.",
         p1: "Lade die Police hoch, und Packstork liest Versicherer, Daten, Nummer und Prämie aus.",
+        p2: "Über den Policen siehst du, wer noch nicht versichert ist oder nicht für die ganze Reise.",
       },
       emergency: {
         title: "Notfall",
@@ -203,6 +208,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Was vor der Reise erledigt werden muss, wie eSIM oder Versicherung, mit Erinnerungen.",
         p1: "Ein To-do gilt für alle, und jede Person hakt ihr eigenes ab, oder für eine bestimmte Person.",
         p2: "Packstork erinnert alle, die es noch nicht erledigt haben, am Fälligkeitstag und mit zusätzlichen Erinnerungen auch früher, um 9:00 Uhr Ortszeit. Wer dann noch nicht fertig ist, bekommt am ersten Reisetag eine letzte Erinnerung.",
+        p3: "Die Fälligkeit kann vor der Reise liegen oder an einem Reisetag, etwa das Museum an Tag 3 buchen.",
       },
     },
     yourAccount: "In deinem Konto",

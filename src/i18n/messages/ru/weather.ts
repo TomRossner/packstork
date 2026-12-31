@@ -9,8 +9,8 @@ const weather: Translation<Messages["weather"]> = {
   emptyBody: "Прогноз строится по вашим направлениям. Добавьте на карте места, куда едете, с датами, и их погода по дням появится здесь.",
   mm: "{value} мм",
   kmh: "{value} км/ч",
-  load: "Загрузить прогноз",
-  loading: "Загружаем прогноз...",
+  load: "Обновить прогноз",
+  loading: "Обновляем прогноз…",
   saved: {
     one: "Сохранён {count} день.",
     few: "Сохранено {count} дня.",
@@ -98,6 +98,7 @@ const weather: Translation<Messages["weather"]> = {
     source: "Данные Open-Meteo. Прогноз меняется, проверьте ещё раз ближе к дате.",
     hourlyKey: "% — вероятность дождя или снега, мм — ожидаемое количество.",
   },
+  unit: "Единицы температуры",
 };
 
 export default weather;

@@ -173,6 +173,8 @@ model User {
   locale       String?
   /// The IANA time zone of this person's browser ("Europe/Berlin"), so reminders arrive in the morning.
   timeZone     String?
+  /// Temperatures in °F instead of °C.
+  fahrenheit   Boolean  @default(false)
   /// The countries of this person's passports (ISO codes), for visa and entry notes. Empty means their home country.
   passportCountries String[] @default([])
   /// Ways to be paid back, shown to whoever owes this person: a PayPal.me name, and a Bit or PayBox phone number or payment link.
@@ -222,6 +224,9 @@ model User {
   budgetRowShares    BudgetRowShare[]
   flightSeats        FlightTraveler[]
   transportSeats     TransportTraveler[]
+  stayBeds           StayTraveler[]
+  activitiesJoined   ActivityTraveler[]
+  plansJoined        PlanTraveler[]
   notifications      Notification[]     @relation("NotificationRecipient")
   notificationsSent  Notification[]     @relation("NotificationActor")
   pushSubscriptions  PushSubscription[]
@@ -423,6 +428,8 @@ model Activity {
   destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
   expense       Expense?    @relation(fields: [expenseId], references: [id], onDelete: SetNull)
   comments TripComment[]
+  /// Who it is for. None means everyone on the trip, people who join later included.
+  travelers ActivityTraveler[]
 
   @@index([destinationId])
   @@index([seriesId])
@@ -561,6 +568,36 @@ model TransportTraveler {
   @@id([transportId, userId])
 }
 
+model StayTraveler {
+  stayId String
+  userId String
+  stay Stay @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([stayId, userId])
+  @@index([userId])
+}
+
+model ActivityTraveler {
+  activityId String
+  userId String
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([activityId, userId])
+  @@index([userId])
+}
+
+model PlanTraveler {
+  planId String
+  userId String
+  plan ScheduleItem @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([planId, userId])
+  @@index([userId])
+}
+
 model Stay {
   id            String       @id @default(cuid())
   tripId        String
@@ -588,6 +625,8 @@ model Stay {
   destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
   expense       Expense?     @relation(fields: [expenseId], references: [id], onDelete: SetNull)
   comments TripComment[]
+  /// Who it is for. None means everyone on the trip, people who join later included.
+  travelers StayTraveler[]
 
   @@index([tripId])
 }
@@ -614,6 +653,8 @@ model ScheduleItem {
   toLng       Float?
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   comments TripComment[]
+  /// Who it is for. None means everyone on the trip, people who join later included.
+  travelers PlanTraveler[]
 
   @@index([tripId])
   @@index([seriesId])
@@ -756,6 +797,8 @@ model PersonalDocument {
   documentNumber String?
   issuedOn       DateTime?                @db.Date
   expiresOn      DateTime?                @db.Date
+  /// Which expiry reminders went out: "expiry", or "trip:<id>". Emptied when the date changes.
+  expiryNotices  String[]                 @default([])
   createdAt      DateTime                 @default(now())
   user        User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   attachments TripDocumentAttachment[]
@@ -1097,6 +1140,8 @@ model AssistantRequest {
   request    String
   /// The trip section it was asked from ("stays", "packing", ...), or null on the Ask Storbert page.
   section    String?
+  /// The question it follows up on, so Storbert knows what "cheaper than that" is about.
+  followsId  String?
   /// The assistant's answer in a few sentences.
   summary    String?
   /// AssistantOperation[], validated.

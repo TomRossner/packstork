@@ -6,6 +6,9 @@ import { getT } from "@/i18n/server";
 import { formatDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/trip-access";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("documents");
 
 export default async function DocumentsPage() {
   const sessionUser = await requireUser();

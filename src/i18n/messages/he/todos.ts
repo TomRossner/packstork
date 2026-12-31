@@ -41,6 +41,9 @@ const todos: Translation<Messages["todos"]> = {
     dayOne: "תזכורת ביום הראשון של הטיול אם עדיין לא בוצע",
     alsoRemindHint: "תזכורות מוקדמות נספרות מתאריך היעד.",
     alsoRemindNeedsDue: "בחרו תאריך יעד כדי להוסיף תזכורות.",
+    beforeTrip: "לפני הטיול",
+    duringTrip: "במהלך הטיול",
+    onDay: "יום {day} · {date}",
   },
   sections: {
     open: "לביצוע",
@@ -83,11 +86,12 @@ const todos: Translation<Messages["todos"]> = {
   },
   errors: {
     title: "כתבו מה צריך לעשות.",
-    daysBefore: "בחרו מתי להזכיר, עד 90 ימים לפני הטיול.",
+    daysBefore: "בחרו תאריך יעד: עד 90 ימים לפני הטיול, או יום במהלך הטיול.",
     who: "בחרו מישהו מהטיול.",
     notFound: "המשימה הזו לא שייכת לטיול הזה.",
     notYours: "רק מי שהמשימה שלו יכול לסמן אותה.",
   },
+  onDay: "ביום {day} של הטיול",
 };
 
 export default todos;

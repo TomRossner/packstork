@@ -25,6 +25,7 @@ import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
 import { planSeries, readScheduleWhen, repeatTimes } from "@/lib/schedule-when";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
+import { idsOf, readWho } from "@/lib/who-goes";
 
 async function optionalCost(
   tripId: string,
@@ -34,6 +35,8 @@ async function optionalCost(
   date: Date,
   formData: FormData,
   notes: string | null,
+  /** Who shares it. Empty for everyone. */
+  sharedBy: string[] = [],
 ) {
   const amountRaw = String(formData.get("amount") ?? "").trim();
   if (!amountRaw) return { expenseId: undefined as string | undefined };
@@ -47,7 +50,7 @@ async function optionalCost(
     currency: String(formData.get("currency") ?? "").toUpperCase(),
     date: asDateOnly(date),
     paidById: userId,
-    memberIds: members.map((member) => member.userId),
+    memberIds: sharedBy.length > 0 ? sharedBy : members.map((member) => member.userId),
     manualRate: manualRaw ? Number(manualRaw) : null,
     notes,
   });
@@ -130,6 +133,15 @@ async function travelerIds(tripId: string, formData: FormData) {
     .getAll("traveler")
     .map(String)
     .filter((id) => memberIds.has(id));
+}
+
+/** Who a stay or plan is for, from its form: empty for everyone, null when the form didn't ask. */
+async function whoGoes(tripId: string, formData: FormData) {
+  const members = await acceptedMembers(tripId);
+  return readWho(
+    formData,
+    members.map((member) => member.userId),
+  );
 }
 
 export async function createFlight(tripId: string, _: unknown, formData: FormData) {
@@ -317,11 +329,12 @@ export async function bookIdea(tripId: string, id: string, _: unknown, formData:
   if ("error" in saved) return saved;
 
   if (!idea.expenseId) {
+    const sharedBy = stay ? idsOf(await prisma.stayTraveler.findMany({ where: { stayId: id }, select: { userId: true } })) : [];
     const text = (name: string) => String(formData.get(name) ?? "").trim();
     const title = flight ? `${text("airline")} ${text("flightNumber")}` : stay ? text("name") : [text("operator"), text("number")].filter(Boolean).join(" ") || text("placeName");
     const category = flight ? "FLIGHT" : stay ? "STAY" : text("mode") === "TRAIN" ? "TRAIN" : "TRANSPORT";
     const date = parseDateTime(text(stay ? "checkIn" : "departAt").slice(0, 16));
-    const cost = date ? await optionalCost(tripId, user.id, title, category, date, formData, text("notes") || null) : {};
+    const cost = date ? await optionalCost(tripId, user.id, title, category, date, formData, text("notes") || null, sharedBy) : {};
     if ("error" in cost) return cost;
     if ("expenseId" in cost && cost.expenseId) {
       const data = { expenseId: cost.expenseId };
@@ -397,8 +410,11 @@ export async function createStay(tripId: string, _: unknown, formData: FormData)
     if (!destination) return { error: t("errors.destinationMissing") };
   }
 
+  const going = await whoGoes(tripId, formData);
+  if ("error" in going) return { error: t(`errors.${going.error}`) };
+  const who = going.who ?? [];
   const point = address ? await geocodeAddress(address) : null;
-  const cost = await optionalCost(tripId, user.id, name, "STAY", checkIn, formData, notes);
+  const cost = await optionalCost(tripId, user.id, name, "STAY", checkIn, formData, notes, who);
   if ("error" in cost) return cost;
 
   await prisma.stay.create({
@@ -415,6 +431,7 @@ export async function createStay(tripId: string, _: unknown, formData: FormData)
       notes,
       links,
       expenseId: cost.expenseId,
+      travelers: { create: who.map((userId) => ({ userId })) },
     },
   });
 
@@ -454,6 +471,8 @@ export async function updateStay(tripId: string, stayId: string, _: unknown, for
     if (!destination) return { error: t("errors.destinationMissing") };
   }
 
+  const going = await whoGoes(tripId, formData);
+  if ("error" in going) return { error: t(`errors.${going.error}`) };
   const point = address && address !== stay.address ? await geocodeAddress(address) : null;
 
   await prisma.stay.update({
@@ -469,6 +488,7 @@ export async function updateStay(tripId: string, stayId: string, _: unknown, for
       links,
       lat: address ? (point?.lat ?? stay.lat) : null,
       lng: address ? (point?.lng ?? stay.lng) : null,
+      ...(going.who ? { travelers: { deleteMany: {}, create: going.who.map((userId) => ({ userId })) } } : {}),
     },
   });
 
@@ -529,23 +549,29 @@ export async function createScheduleItem(tripId: string, _: unknown, formData: F
   const when = readScheduleWhen(formData, trip);
   if ("error" in when) return { error: t(`errors.${when.error}`, { max: when.max ?? 0 }) };
   if ("empty" in when) return { error: t("errors.chooseStart") };
+  const going = await whoGoes(tripId, formData);
+  if ("error" in going) return { error: t(`errors.${going.error}`) };
   const places = await readPlanPlaces(formData, kind);
 
   const times = [{ startAt: when.startAt, endAt: when.endAt }, ...repeatTimes(when)];
   // Copies share a series id so the edit form can show and manage all their days together.
   const seriesId = times.length > 1 ? randomUUID() : null;
-  await prisma.scheduleItem.createMany({
-    data: times.map(({ startAt, endAt }) => ({
-      tripId,
-      title,
-      kind,
-      startAt,
-      endAt,
-      allDay: when.allDay,
-      seriesId,
-      notes,
-      ...places,
-    })),
+  await prisma.$transaction(async (tx) => {
+    const plans = await tx.scheduleItem.createManyAndReturn({
+      data: times.map(({ startAt, endAt }) => ({
+        tripId,
+        title,
+        kind,
+        startAt,
+        endAt,
+        allDay: when.allDay,
+        seriesId,
+        notes,
+        ...places,
+      })),
+      select: { id: true },
+    });
+    await tx.planTraveler.createMany({ data: plans.flatMap(({ id }) => (going.who ?? []).map((userId) => ({ planId: id, userId }))) });
   });
   revalidatePath(`/trips/${tripId}`);
   await notifyTrip(tripId, user.id, {
@@ -573,6 +599,8 @@ export async function updateScheduleItem(tripId: string, itemId: string, _: unkn
   if ("error" in when) return { error: t(`errors.${when.error}`, { max: when.max ?? 0 }) };
   if ("empty" in when) return { error: t("errors.chooseStart") };
   const { allDay } = when;
+  const going = await whoGoes(tripId, formData);
+  if ("error" in going) return { error: t(`errors.${going.error}`) };
   // The form sends back each saved point with its place, so only new or retyped places are looked up.
   const places = await readPlanPlaces(formData, kind);
 
@@ -584,13 +612,19 @@ export async function updateScheduleItem(tripId: string, itemId: string, _: unkn
   const seriesId = item.seriesId ?? (plan.create.length > 0 ? randomUUID() : null);
   const shared = { title, kind, allDay, notes, ...places, seriesId };
 
-  await prisma.$transaction([
-    ...plan.update.map(({ id, startAt, endAt }) =>
-      prisma.scheduleItem.update({ where: { id }, data: { ...shared, startAt, endAt } }),
-    ),
-    prisma.scheduleItem.deleteMany({ where: { tripId, id: { in: plan.remove } } }),
-    prisma.scheduleItem.createMany({ data: plan.create.map((timing) => ({ tripId, ...shared, ...timing })) }),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    const who = going.who ?? idsOf(await tx.planTraveler.findMany({ where: { planId: item.id }, select: { userId: true } }));
+    for (const { id, startAt, endAt } of plan.update) await tx.scheduleItem.update({ where: { id }, data: { ...shared, startAt, endAt } });
+    await tx.scheduleItem.deleteMany({ where: { tripId, id: { in: plan.remove } } });
+    const added = await tx.scheduleItem.createManyAndReturn({
+      data: plan.create.map((timing) => ({ tripId, ...shared, ...timing })),
+      select: { id: true },
+    });
+    // Like the rest of the form, who's going is the same on every day of a series.
+    const planIds = [...plan.update, ...added].map(({ id }) => id);
+    await tx.planTraveler.deleteMany({ where: { planId: { in: planIds } } });
+    await tx.planTraveler.createMany({ data: planIds.flatMap((planId) => who.map((userId) => ({ planId, userId }))) });
+  });
   revalidatePath(`/trips/${tripId}`);
   const days = plan.update.length + plan.create.length;
   await notifyTrip(tripId, user.id, {

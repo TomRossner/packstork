@@ -43,6 +43,12 @@ export async function requireTrip(tripId: string) {
   return { user, membership, trip: membership.trip };
 }
 
+/** This person and the travelers without an account they pay for, like their children: whose plans are theirs to know. */
+export async function withTheirGuests(tripId: string, userId: string) {
+  const guests = await prisma.user.findMany({ where: { guestTripId: tripId, guestPayerId: userId }, select: { id: true } });
+  return [userId, ...guests.map((guest) => guest.id)];
+}
+
 /** Everyone on the trip, travelers without an account (`user.guestTripId` set) included. */
 export async function acceptedMembers(tripId: string) {
   return prisma.tripMember.findMany({

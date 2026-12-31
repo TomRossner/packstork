@@ -3,6 +3,8 @@ import { AuthLink, AuthNotice, AuthShell } from "@/components/auth-shell";
 import { getT } from "@/i18n/server";
 import { verifyEmail } from "@/lib/actions/auth";
 
+export const generateMetadata = async () => ({ title: (await getT("auth"))("verify.title") });
+
 export default async function VerifyEmailPage({
   searchParams,
 }: {

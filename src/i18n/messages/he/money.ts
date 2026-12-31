@@ -113,6 +113,7 @@ const money: Translation<Messages["money"]> = {
     to: "אל",
     category: "קטגוריה",
     recordPayment: "רישום תשלום",
+    more: "עוד: חלוקה, שער המרה, הערות",
   },
   editor: {
     markPaid: "סימון כשולם",

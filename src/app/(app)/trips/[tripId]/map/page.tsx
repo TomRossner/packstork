@@ -27,9 +27,14 @@ import { eachDate, formatDate, formatDateLong, formatDateRange, formatTime } fro
 import { airportPins, type MapPin } from "@/lib/map-pins";
 import { activityPlace } from "@/lib/place-links";
 import { prisma } from "@/lib/prisma";
+import { WhoField, WhoLine } from "@/components/trip-people";
+import { idsOf } from "@/lib/who-goes";
 import { ACTIVITY_COLORS, activityLook, ActivityTagLabel, isActivityTag } from "@/lib/tag-meta";
 import { requireTrip } from "@/lib/trip-access";
 import { cn } from "@/lib/utils";
+import { navTitle } from "@/lib/page-title";
+
+export const generateMetadata = () => navTitle("map");
 
 const stayLabel = (start: Date, end: Date, locale: Locale) =>
   formatDate(start) === formatDate(end) ? formatDateLong(start, locale) : formatDateRange(start, end, locale);
@@ -54,7 +59,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
   const [destinations, stays, items, flights] = await Promise.all([
     prisma.destination.findMany({
       where: { tripId },
-      include: { activities: { orderBy: { startAt: "asc" } } },
+      include: { activities: { orderBy: { startAt: "asc" }, include: { travelers: { select: { userId: true } } } } },
       orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }],
     }),
     prisma.stay.findMany({ where: { tripId, lat: { not: null }, lng: { not: null } }, orderBy: { checkIn: "asc" } }),
@@ -272,6 +277,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                                   {activityWhen(activity.startAt, activity.endAt, activity.allDay, locale, tSchedule)}
                                 </span>
                               ) : null}
+                              <WhoLine who={idsOf(activity.travelers)} />
                               {activity.placeName ? (
                                 <span className="block text-muted-foreground"><bdi>{activity.placeName}</bdi></span>
                               ) : null}
@@ -312,6 +318,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                                   allDay: activity.allDay,
                                   seriesDays: otherSeriesDays(activity.seriesId, activity.startAt),
                                   tags: activity.tags,
+                                  who: idsOf(activity.travelers),
                                 }}
                               />
                             </ScheduleItemMenu>
@@ -327,6 +334,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                         </Field>
                         <ScheduleWhenFields tripDays={tripDays} />
                         <PlaceField label={tSchedule("form.where")} prefix="place" placeholder={tSchedule("form.wherePlaceholder")} />
+                        <WhoField />
                         <FieldGroup label={tSchedule("form.tags")}>
                           <CheckList
                             name="tags"

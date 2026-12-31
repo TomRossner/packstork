@@ -3,13 +3,14 @@ import { formatTime } from "@/lib/dates";
 import type { IcsEvent } from "@/lib/ics";
 import { prisma } from "@/lib/prisma";
 import { transportName } from "@/lib/transport";
+import { forPeople } from "@/lib/who-goes";
 
 const appUrl = () => (process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const lines = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join("\n") || null;
 
 /**
  * Everything on this person's trips, as calendar events: each trip as an all-day span, the flights and
- * ground transport they travel on, every stay's check-in and check-out, and the dated plans and activities.
+ * ground transport they travel on, their stays' check-in and check-out, and the dated plans and activities they're in.
  */
 export async function calendarEvents(userId: string, locale: string | null): Promise<IcsEvent[]> {
   const t = translatorFor(locale, "calendar");
@@ -24,9 +25,9 @@ export async function calendarEvents(userId: string, locale: string | null): Pro
       // Only what is booked: an idea from the planner is not a calendar event yet.
       flights: { where: { status: "BOOKED", travelers: { some: { userId } } } },
       transports: { where: { status: "BOOKED", travelers: { some: { userId } } } },
-      stays: { where: { status: "BOOKED" } },
-      scheduleItems: true,
-      destinations: { select: { name: true, address: true, activities: { where: { startAt: { not: null } } } } },
+      stays: { where: { status: "BOOKED", ...forPeople([userId]) } },
+      scheduleItems: { where: forPeople([userId]) },
+      destinations: { select: { name: true, address: true, activities: { where: { startAt: { not: null }, ...forPeople([userId]) } } } },
     },
   });
 

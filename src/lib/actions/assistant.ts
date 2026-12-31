@@ -30,6 +30,9 @@ export async function askAssistant(tripId: string, _: unknown, formData: FormDat
   const request = String(formData.get("request") ?? "").trim().slice(0, 600);
   const section = storbertSection(formData.get("section"));
   if (request.length < 3) return { error: t("errors.empty") };
+  const asked = String(formData.get("follows") ?? "");
+  const followed = asked ? await prisma.assistantRequest.findFirst({ where: { id: asked, tripId, summary: { not: null } }, select: { id: true } }) : null;
+  const followsId = followed?.id ?? null;
   // Shared with the planner's runs.
   const limit = await runLimit(user.id);
   if (limit) return { error: limit.reason === "person" ? t("errors.limit", { count: limit.count }) : t("errors.busyDay") };
@@ -37,9 +40,9 @@ export async function askAssistant(tripId: string, _: unknown, formData: FormDat
     return { error: t("errors.busy") };
   }
   const run = await prisma.planRun.create({ data: { userId: user.id, kind: "assistant", model: plannerModel() } });
-  const saved = await prisma.assistantRequest.create({ data: { tripId, userId: user.id, runId: run.id, request, section, locale } });
+  const saved = await prisma.assistantRequest.create({ data: { tripId, userId: user.id, runId: run.id, request, section, locale, followsId } });
   recordEvent("assistantAsked", { userId: user.id, tripId }, { section: section ?? "all" });
-  after(() => finishAssistantRun({ requestId: saved.id, runId: run.id, userId: user.id, tripId, request, section, locale }));
+  after(() => finishAssistantRun({ requestId: saved.id, runId: run.id, userId: user.id, tripId, request, section, locale, followsId }));
   revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true as const, id: saved.id };
 }
@@ -96,6 +99,20 @@ async function ridersOf(tx: Prisma.TransactionClient, tripId: string, target: Ta
         : null;
   const riders = item?.travelers.map((traveler) => ({ userId: traveler.userId })) ?? [];
   return riders.length > 0 ? riders : [{ userId }];
+}
+
+/** Who the stay, activity or plan being replaced was for, so the new one is for them too. Empty for everyone. */
+async function whoOf(tx: Prisma.TransactionClient, tripId: string, target: Target | undefined) {
+  const travelers = { select: { travelers: { select: { userId: true } } } };
+  const item =
+    target?.kind === "stay"
+      ? await tx.stay.findFirst({ where: { id: target.id, tripId }, ...travelers })
+      : target?.kind === "activity"
+        ? await tx.activity.findFirst({ where: { id: target.id, destination: { tripId } }, ...travelers })
+        : target?.kind === "plan"
+          ? await tx.scheduleItem.findFirst({ where: { id: target.id, tripId }, ...travelers })
+          : null;
+  return item?.travelers.map(({ userId }) => ({ userId })) ?? [];
 }
 
 /** A place on the map for something suggested, or null when it can't be found. */
@@ -161,6 +178,7 @@ export async function applyAssistantChanges(requestId: string, indexes: number[]
       for (const index of chosen) {
         const op = operations.data[index];
         const riders = op.op === "addFlight" || op.op === "addTransport" ? await ridersOf(tx, trip.id, op.target, user.id) : [];
+        const who = op.op === "addStay" || op.op === "addActivity" ? await whoOf(tx, trip.id, op.target) : [];
         const oldTask = op.op === "addTask" && op.target ? await tx.tripTask.findFirst({ where: { id: op.target.id, tripId: trip.id }, select: { assigneeId: true } }) : null;
         if (op.target) {
           // A budget row is changed in place below, so it keeps its table, payer and place in the list.
@@ -210,6 +228,7 @@ export async function applyAssistantChanges(requestId: string, indexes: number[]
                 status: "IDEA",
                 bookingUrl: op.url,
                 ...estimate(op.price),
+                travelers: { create: who },
               },
             });
             titles.push(op.name);
@@ -267,6 +286,7 @@ export async function applyAssistantChanges(requestId: string, indexes: number[]
                 startAt,
                 allDay: Boolean(op.date && !op.time),
                 notes: [op.why, op.url].filter(Boolean).join("\n"),
+                travelers: { create: who },
               },
             });
             titles.push(op.title);

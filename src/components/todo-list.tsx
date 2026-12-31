@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
 import { createTask, deleteTask, setTaskDone, updateTask } from "@/lib/actions/tasks";
 import { isolateName } from "@/lib/bidi";
-import type { TaskMember, TaskView } from "@/lib/task-views";
+import type { TaskMember, TaskView, TripDay } from "@/lib/task-views";
 import { DAYS_BEFORE_PRESETS, EARLY_REMINDERS } from "@/lib/trip-tasks";
 import { cn } from "@/lib/utils";
 
@@ -27,12 +27,14 @@ export function TodoBoard({
   userId,
   tasks,
   members,
+  tripDays,
   storbert,
 }: {
   tripId: string;
   userId: string;
   tasks: TaskView[];
   members: TaskMember[];
+  tripDays: TripDay[];
   /** Storbert's button for this section, or null when the AI isn't set up. */
   storbert: React.ReactNode;
 }) {
@@ -70,7 +72,7 @@ export function TodoBoard({
               onOpenChange={setAdding}
             >
               <ActionForm action={createTask.bind(null, tripId)} submitLabel={t("add")}>
-                <TaskFields members={members} userId={userId} />
+                <TaskFields members={members} tripDays={tripDays} userId={userId} />
               </ActionForm>
             </FormDialog>
             <button
@@ -95,7 +97,7 @@ export function TodoBoard({
             {open.length > 0 ? (
               <ul className="grid grid-cols-1 gap-2 [&>*]:min-w-0">
                 {open.map((task, index) => (
-                  <TaskRow key={task.id} index={index} tripId={tripId} userId={userId} task={task} members={members} />
+                  <TaskRow key={task.id} index={index} tripId={tripId} userId={userId} task={task} members={members} tripDays={tripDays} />
                 ))}
               </ul>
             ) : (
@@ -109,7 +111,7 @@ export function TodoBoard({
               <SectionHeading title={t("sections.done")} />
               <ul className="grid grid-cols-1 gap-2 [&>*]:min-w-0">
                 {done.map((task, index) => (
-                  <TaskRow key={task.id} index={index} tripId={tripId} userId={userId} task={task} members={members} />
+                  <TaskRow key={task.id} index={index} tripId={tripId} userId={userId} task={task} members={members} tripDays={tripDays} />
                 ))}
               </ul>
             </section>
@@ -137,12 +139,14 @@ function TaskRow({
   userId,
   task,
   members,
+  tripDays,
 }: {
   index: number;
   tripId: string;
   userId: string;
   task: TaskView;
   members: TaskMember[];
+  tripDays: TripDay[];
 }) {
   const t = useT("todos");
   const tCommon = useT("common");
@@ -168,7 +172,7 @@ function TaskRow({
 
   // How far ahead it reminds, kept together so a narrow line breaks only between it and the due date.
   const schedule = [
-    task.daysBefore != null ? t("when", { count: task.daysBefore }) : null,
+    task.daysBefore == null ? null : task.daysBefore < 0 ? t("onDay", { day: 1 - task.daysBefore }) : t("when", { count: task.daysBefore }),
     task.extraReminders > 0 ? t("extraReminders", { count: task.extraReminders }) : null,
   ]
     .filter(Boolean)
@@ -279,7 +283,7 @@ function TaskRow({
         onOpenChange={setEditing}
       >
         <ActionForm action={updateTask.bind(null, tripId, task.id)} submitLabel={tCommon("save")}>
-          <TaskFields members={members} userId={userId} task={task} />
+          <TaskFields members={members} tripDays={tripDays} userId={userId} task={task} />
         </ActionForm>
       </FormDialog>
       <DeleteDialog
@@ -298,15 +302,20 @@ function TaskRow({
   );
 }
 
-function TaskFields({ members, userId, task }: { members: TaskMember[]; userId: string; task?: TaskView }) {
+function TaskFields({ members, tripDays, userId, task }: { members: TaskMember[]; tripDays: TripDay[]; userId: string; task?: TaskView }) {
   const t = useT("todos");
   const who = task ? (task.forEveryone ? "everyone" : (task.assigneeId ?? "")) : "everyone";
-  const [daysBefore, setDaysBefore] = useState(task ? (task.daysBefore == null ? "none" : String(task.daysBefore)) : "3");
+  const [daysBefore, setDaysBefore] = useState(
+    // On a trip that was made shorter, a later day is now the last one.
+    task ? (task.daysBefore == null ? "none" : String(Math.max(task.daysBefore, tripDays.at(-1)?.daysBefore ?? 0))) : "3",
+  );
   const noDueDate = daysBefore === "none";
+  // The nudge on the trip's first day is for what was due before it.
+  const noDayOne = noDueDate || Number(daysBefore) <= 0;
   const early = new Set(task?.earlyReminders ?? []);
   // Keep a custom number from an older to-do selectable.
   const presets: number[] = [...DAYS_BEFORE_PRESETS];
-  if (task?.daysBefore != null && !presets.includes(task.daysBefore)) {
+  if (task?.daysBefore != null && task.daysBefore >= 0 && !presets.includes(task.daysBefore)) {
     presets.push(task.daysBefore);
     presets.sort((a, b) => a - b);
   }
@@ -334,11 +343,21 @@ function TaskFields({ members, userId, task }: { members: TaskMember[]; userId: 
       <Field label={t("fields.due")}>
         <Select name="daysBefore" value={daysBefore} onChange={(event) => setDaysBefore(event.target.value)}>
           <option value="none">{t("fields.none")}</option>
-          {presets.map((days) => (
-            <option key={days} value={days}>
-              {days === 0 ? t("fields.onTheDay") : t("fields.daysBefore", { count: days })}
-            </option>
-          ))}
+          <optgroup label={t("fields.beforeTrip")}>
+            {presets.filter((days) => days > 0).map((days) => (
+              <option key={days} value={days}>
+                {t("fields.daysBefore", { count: days })}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label={t("fields.duringTrip")}>
+            <option value={0}>{t("fields.onTheDay")}</option>
+            {tripDays.map(({ daysBefore: value, day, date }) => (
+              <option key={value} value={value}>
+                {t("fields.onDay", { day, date })}
+              </option>
+            ))}
+          </optgroup>
         </Select>
       </Field>
       <FieldGroup label={t("fields.alsoRemind")} className="sm:col-span-2">
@@ -350,12 +369,12 @@ function TaskFields({ members, userId, task }: { members: TaskMember[]; userId: 
             </label>
           ))}
         </div>
-        <label className={cn("inline-flex items-center gap-2 text-sm", (noDueDate || daysBefore === "0") && "opacity-50")}>
-          <CheckBox name="dayOne" defaultChecked={task?.dayOneNudge ?? true} disabled={noDueDate || daysBefore === "0"} />
+        <label className={cn("inline-flex items-center gap-2 text-sm", noDayOne && "opacity-50")}>
+          <CheckBox name="dayOne" defaultChecked={task?.dayOneNudge ?? true} disabled={noDayOne} />
           {t("fields.dayOne")}
         </label>
         {/* A disabled box isn't sent, so keep the setting for when the due date moves earlier again. */}
-        {(noDueDate || daysBefore === "0") && (task?.dayOneNudge ?? true) ? <input type="hidden" name="dayOne" value="on" /> : null}
+        {noDayOne && (task?.dayOneNudge ?? true) ? <input type="hidden" name="dayOne" value="on" /> : null}
         <span className="text-xs text-muted-foreground">{noDueDate ? t("fields.alsoRemindNeedsDue") : t("fields.alsoRemindHint")}</span>
       </FieldGroup>
       <Field label={t("fields.note")} className="sm:col-span-2">

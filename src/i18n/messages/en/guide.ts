@@ -133,6 +133,7 @@ const guide = {
         body: "A daily forecast for each destination: temperature, rain, wind and conditions.",
         p1: "Stops the forecast doesn't reach yet show what their dates are usually like, from the past five years.",
         p2: "Open a day for the hour-by-hour picture: temperature, rain, wind, sunrise and sunset, and UV.",
+        p3: "Read temperatures in °C or °F: switch at the top of Weather, and the whole app follows.",
       },
       schedule: {
         title: "Schedule",
@@ -140,6 +141,7 @@ const guide = {
         p1: "Something added without a day, such as an event Storbert found, waits at the top until you choose one. After you shorten a trip, plans from the removed days are listed there too.",
         p2: "Packstork keeps checking upcoming flights and notifies everyone on board when times or terminals change. The day before a flight, it reminds everyone on board to check in, with the confirmation number.",
         p3: "When two plans are on at the same time for the same people, the schedule says so. If your flight leaves the night before, you can start the trip a day earlier with one tap.",
+        p4: "Not everyone going? Choose who's going on a plan or an activity, and who sleeps at each stay. The warnings then only count those people, and a new cost is split among them.",
       },
       stays: {
         title: "Stays",
@@ -156,10 +158,11 @@ const guide = {
       assistant: {
         title: "Ask Storbert",
         body: "An assistant for the trip: ask for a cheaper stay, a day trip or a ride to the airport, and add the changes you like.",
-        p1: "What's missing lists nights with no stay, flights with no way to or from the airport, ideas still not booked close to the trip, and no insurance. It needs no AI.",
+        p1: "What's missing lists nights with no stay, flights with no way to or from the airport, ideas still not booked close to the trip, and travelers without insurance. It needs no AI, and it's on Trip home too.",
         p2: "Ask in your own words. Storbert reads the trip's plans, bookings, budget, to-dos and shared packing list (never travelers' names or emails), searches when he can, and suggests changes with prices and links.",
         p3: "Nothing changes until someone on the trip ticks the changes and approves them. New bookings arrive as Not booked yet, and everyone gets a notice.",
         p4: "He can also suggest replacing or removing something. He never touches what's booked or has a cost, and you see what goes before you approve it. Everyone's own bags stay private: he only sees the shared packing list.",
+        p5: "Ask a follow-up under an answer, such as “cheaper than that”, and he remembers what you were talking about.",
       },
       money: {
         title: "Money",
@@ -176,11 +179,13 @@ const guide = {
         body: "Tickets, bookings and other files for the whole group, plus personal documents travelers attach.",
         p1: "Your passport and ID are shared with the group only when you attach them to this trip.",
         p2: "Entry and visas shows what each country asks of each traveler's passport, and warns when yours runs out too soon.",
+        p3: "Save your passport's expiry date under Documents and Packstork reminds you months ahead when it's too short for a trip or about to run out. Only you get it.",
       },
       insurance: {
         title: "Insurance",
         body: "Each traveler's policy: insurer, dates, policy number, cost and the policy file.",
         p1: "Upload the policy and Packstork reads the provider, dates, number and premium for you.",
+        p2: "Above the policies you see who isn't insured yet, or not for the whole trip.",
       },
       emergency: {
         title: "Emergency",
@@ -200,6 +205,7 @@ const guide = {
         body: "Things to sort out before the trip, like eSIMs or insurance, with reminders.",
         p1: "A to-do is for everyone, where each person ticks off their own, or for one traveler.",
         p2: "Packstork reminds whoever hasn't done it yet on the due day, and earlier if you add nudges, at 9:00 their time. Anyone still not done gets one last nudge on the first day of the trip.",
+        p3: "Make it due before the trip or on a day during it, such as booking the museum on day 3.",
       },
     },
     yourAccount: "On your account",
