@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { CURRENCIES, INSURANCE_TYPES } from "@/lib/constants";
 import { cleanReadDate, cleanReadNumber, readFileWithModel } from "@/lib/document-reader";
+import { readPhone } from "@/lib/emergency";
 
 const POLICY_INSTRUCTIONS = `You read one insurance policy, certificate of insurance, or insurance confirmation from an image or PDF and copy facts from it.
 
 - provider: the insurance company that issues the policy (not an agent, broker, or bank), as printed.
 - type: TRAVEL for travel insurance (trip medical, baggage, delays), HEALTH for health or medical insurance that isn't sold for a trip, CANCEL for cancellation or interruption cover only, OTHER for anything else.
 - policyNumber: the policy or certificate number, exactly as printed, without spaces.
+- hotline: the phone number to call for medical help or emergency assistance during a trip, exactly as printed, with its country code. Prefer the one that works from abroad. Not a sales, claims or general customer service number.
 - startDate: the first day of cover, as YYYY-MM-DD.
 - endDate: the last day of cover, as YYYY-MM-DD.
 - insuredName: the full name of the insured traveler. When several people are insured, use the first one listed.
@@ -19,6 +21,7 @@ const policyOutput = z.object({
   provider: z.string().nullable().describe("Insurance company name, or null."),
   type: z.enum(INSURANCE_TYPES).nullable().describe("Kind of policy, or null."),
   policyNumber: z.string().nullable().describe("Policy number as printed, or null."),
+  hotline: z.string().nullable().describe("Emergency assistance phone number as printed, or null."),
   startDate: z.string().nullable().describe("First day of cover as YYYY-MM-DD, or null."),
   endDate: z.string().nullable().describe("Last day of cover as YYYY-MM-DD, or null."),
   insuredName: z.string().nullable().describe("Full name of the insured traveler, or null."),
@@ -30,6 +33,7 @@ export type PolicyFacts = {
   provider: string | null;
   type: (typeof INSURANCE_TYPES)[number] | null;
   policyNumber: string | null;
+  hotline: string | null;
   startDate: string | null;
   endDate: string | null;
   insuredName: string | null;
@@ -48,6 +52,7 @@ export async function readPolicyFacts(bytes: Uint8Array, mediaType: string): Pro
   });
   if (!output) return null;
 
+  const hotline = readPhone(output.hotline);
   const provider = output.provider?.trim().slice(0, 120) || null;
   const insuredName = output.insuredName?.trim().slice(0, 120) || null;
   let startDate = cleanReadDate(output.startDate);
@@ -69,6 +74,7 @@ export async function readPolicyFacts(bytes: Uint8Array, mediaType: string): Pro
     provider,
     type: output.type,
     policyNumber: cleanReadNumber(output.policyNumber),
+    hotline: hotline === "invalid" ? null : hotline,
     startDate,
     endDate,
     insuredName,

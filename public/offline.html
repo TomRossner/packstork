@@ -14,6 +14,7 @@
         --muted: #5f7570;
         --primary: #2f8a64;
         --on-primary: #ffffff;
+        --sos: #c62828;
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
@@ -23,6 +24,7 @@
           --muted: #a3b5af;
           --primary: #6cc79c;
           --on-primary: #0f1c19;
+          --sos: #ff8a80;
         }
       }
       * { box-sizing: border-box; }
@@ -55,6 +57,16 @@
       .entry strong { display: block; font-size: 0.9375rem; }
       a.trip { display: block; color: inherit; text-decoration: none; }
       a.file { color: var(--primary); font-weight: 600; font-size: 0.875rem; }
+      details.card summary { cursor: pointer; font-weight: 600; font-size: 1rem; }
+      .sos { border: 1px solid color-mix(in srgb, var(--sos) 45%, transparent); }
+      .sos summary { color: var(--sos); }
+      a.call {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0; margin-inline-end: 8px; padding: 6px 16px;
+        border-radius: 999px; background: color-mix(in srgb, var(--sos) 14%, transparent); color: var(--fg); text-decoration: none; font-size: 0.875rem;
+      }
+      a.call b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+      .entry-sos { margin: 8px 0; }
+      .pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       ul { padding-inline-start: 18px; margin: 0; }
       .actions { display: flex; gap: 8px; margin: 8px 0 16px; flex-wrap: wrap; }
       .ghost { background: transparent; color: var(--primary); padding: 8px 4px; }
@@ -144,11 +156,52 @@
           button.addEventListener("click", function () { location.reload(); });
           return button;
         }
+        function call(phone, tel, label) {
+          return el("a", { class: "call", href: tel }, [el("b", { dir: "ltr", text: phone }), label ? el("span", { text: label }) : null]);
+        }
+        // Folded, so the day's plans stay in reach, but always the first thing on the trip.
+        function emergency(info) {
+          var parts = [el("summary", { text: labels.emergency })];
+          info.countries.forEach(function (country) {
+            parts.push(el("h3", { text: country.name }));
+            if (country.lines.length) {
+              parts.push(el("div", {}, country.lines.map(function (line) { return call(line.number, line.tel, line.label); })));
+            } else parts.push(el("p", { class: "muted", text: labels.numbersMissing }));
+            country.embassies.forEach(function (embassy) {
+              parts.push(el("div", { class: "entry-sos" }, [
+                el("p", { class: "muted", text: embassy.title }),
+                el("p", { dir: "auto", text: embassy.name }),
+                embassy.address ? el("p", { dir: "auto", text: embassy.address }) : null,
+                embassy.phone ? call(embassy.phone, embassy.tel) : null,
+              ]));
+            });
+          });
+          if (info.countries.length) parts.push(el("p", { class: "muted", text: labels.numbersHint }));
+          if (info.policies.length) {
+            parts.push(el("h3", { text: labels.insurance }));
+            info.policies.forEach(function (policy) {
+              parts.push(el("div", { class: "entry-sos" }, [
+                el("p", {}, [el("bdi", { text: policy.provider }), el("span", { text: " · " }), el("bdi", { text: policy.traveler })]),
+                policy.number ? el("p", { class: "muted", text: policy.number }) : null,
+                policy.phone ? call(policy.phone, policy.tel) : null,
+              ]));
+            });
+          }
+          if (info.allergies.length) {
+            parts.push(el("h3", { text: labels.allergies }));
+            info.allergies.forEach(function (person) {
+              parts.push(el("div", { class: "entry-sos" }, [el("p", { class: "muted", dir: "auto", text: person.name }), el("p", { class: "pre", dir: "auto", text: person.text })]));
+            });
+          }
+          return el("details", { class: "card sos" }, parts);
+        }
         function detail(trip) {
           var back = el("button", { type: "button", class: "ghost", text: labels.back });
           back.addEventListener("click", function () { location.hash = ""; });
           main.replaceChildren(header(trip.name, trip.dates), el("div", { class: "actions" }, [back]));
           if (trip.travelers) main.appendChild(el("p", { class: "muted", text: labels.travelers + ": " + trip.travelers }));
+          // A copy saved before the app had this has none.
+          if (trip.emergency) main.appendChild(emergency(trip.emergency));
           trip.days.forEach(function (day) {
             main.appendChild(
               el("section", { class: "card" }, [el("h2", { text: day.date })].concat(

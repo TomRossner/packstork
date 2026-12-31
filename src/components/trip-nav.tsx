@@ -15,6 +15,7 @@ import {
   Map,
   Grip,
   ShieldCheck,
+  Siren,
   Vote,
   Wallet,
   type LucideIcon,
@@ -29,6 +30,7 @@ import {
   LuggageFill,
   MapFill,
   PartlyCloudyFill,
+  SirenFill,
   VoteFill,
   WalletFill,
 } from "@/components/icons/filled";
@@ -69,6 +71,7 @@ const groups: { label: NavKey; sections: Section[] }[] = [
     sections: [
       { href: "/documents", label: "tripDocuments", icon: FileText, filled: DocumentFill, tone: "tone-orange" },
       { href: "/insurance", label: "insurance", icon: ShieldCheck, filled: InsuranceFill, tone: "tone-rose" },
+      { href: "/emergency", label: "emergency", icon: Siren, filled: SirenFill, tone: "tone-red" },
     ],
   },
 ];

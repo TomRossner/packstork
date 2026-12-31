@@ -3,7 +3,7 @@ import type { Translation } from "@/i18n/translate";
 
 const profile: Translation<Messages["profile"]> = {
   title: "פרופיל",
-  intro: "השם והתמונה שלך מוצגים לאנשים בטיולים שלך. שאר הפרטים נשארים בחשבון שלך.",
+  intro: "האנשים בטיולים שלך רואים את השם, התמונה, מדינות הדרכון, פרטי התשלום והאלרגיות שהוספת. שאר הפרטים נשארים בחשבון שלך.",
   signInPassword: "מייל וסיסמה",
   signInGoogle: "Google",
   joined: "הצטרפות: {date}",

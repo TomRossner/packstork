@@ -182,6 +182,12 @@ const guide: Translation<Messages["guide"]> = {
         body: "Die Police jeder Person: Versicherer, Daten, Nummer, Kosten und Datei.",
         p1: "Lade die Police hoch, und Packstork liest Versicherer, Daten, Nummer und Prämie aus.",
       },
+      emergency: {
+        title: "Notfall",
+        body: "Wen ihr auf der Reise anruft und was Helfende wissen sollten. Öffnet sich auch offline.",
+        p1: "Die Nummern von Polizei, Rettungsdienst und Feuerwehr in jedem Land, direkt zum Antippen. Speichere deine Botschaft und trag die Notfallnummer deines Versicherers unter Versicherung ein.",
+        p2: "Trag deine Allergien und medizinischen Hinweise ein, damit alle auf der Reise sie weitergeben können. Das ist freiwillig, und nur die Leute auf deinen Reisen sehen es.",
+      },
       packing: {
         title: "Packen",
         body: "Deine Taschen und was hineinkommt, dazu eine gemeinsame Liste für die Gruppe.",
@@ -217,7 +223,7 @@ const guide: Translation<Messages["guide"]> = {
         title: "App installieren",
         body: "Füge Packstork zu deinem Startbildschirm oder Desktop hinzu – dann öffnet es sich wie jede andere App in einem eigenen Fenster.",
         p1: "Nutze App installieren auf deiner Profilseite. Auf dem iPhone tippst du in Safari auf Teilen und dann auf Zum Home-Bildschirm.",
-        p2: "Ohne Verbindung zeigt die Offline-Seite weiterhin Reisen, die laufen oder in den nächsten zwei Wochen beginnen, mit Tagen, Unterkünften und angehängten Dokumenten.",
+        p2: "Ohne Verbindung zeigt die Offline-Seite weiterhin Reisen, die laufen oder in den nächsten zwei Wochen beginnen, mit Tagen, Unterkünften, Notfalldaten und angehängten Dokumenten.",
       },
       profile: {
         title: "Profil",

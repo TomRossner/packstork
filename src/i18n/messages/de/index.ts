@@ -39,6 +39,7 @@ import votes from "./votes";
 import polls from "./polls";
 import comments from "./comments";
 import households from "./households";
+import emergency from "./emergency";
 
 export const messages: Translation<Messages> = {
   assistant,
@@ -48,6 +49,7 @@ export const messages: Translation<Messages> = {
   polls,
   comments,
   households,
+  emergency,
   booking,
   bookingImport,
   planner,

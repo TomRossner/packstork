@@ -1,8 +1,10 @@
 import { translatorFor } from "@/i18n/server";
 import { dirOf, isLocale, DEFAULT_LOCALE } from "@/i18n/config";
 import { dateKey, formatDateLong, formatDateRange, formatTime } from "@/lib/dates";
+import { telHref } from "@/lib/emergency";
 import { prisma } from "@/lib/prisma";
 import { transportName } from "@/lib/transport";
+import { tripEmergency } from "@/lib/trip-emergency";
 
 /** Trips are kept on the device from this many days before they start until they end. */
 export const OFFLINE_DAYS_AHEAD = 14;
@@ -12,7 +14,7 @@ type Entry = { time: string; title: string; detail: string | null; lines: string
 
 /**
  * What the offline page shows of each trip that is on or about to start: its days with every plan already
- * put into words in the traveler's language, the stays, and the documents to open. Built on the server so
+ * put into words in the traveler's language, the stays, who to call in an emergency, and the documents to open. Built on the server so
  * the offline page (plain HTML, no app code) only lays it out.
  */
 export async function offlineSnapshot(userId: string, localeRaw: string | null, now = new Date()) {
@@ -20,6 +22,7 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
   const t = translatorFor(locale, "offline");
   const tTransport = translatorFor(locale, "transport");
   const tLabels = translatorFor(locale, "labels");
+  const tEmergency = translatorFor(locale, "emergency");
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const trips = await prisma.trip.findMany({
     where: {
@@ -44,6 +47,31 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
     },
   });
 
+  const emergencies = await Promise.all(trips.map((trip) => tripEmergency(trip, locale)));
+  const emergency = ({ countries, policies, travelers }: (typeof emergencies)[number]) => ({
+    countries: countries.map((country) => ({
+      name: country.name,
+      lines: country.lines.map((line) => ({
+        number: line.number,
+        tel: telHref(line.number),
+        label: line.services === "all" ? tEmergency("numbers.all") : line.services.map((service) => tEmergency(`numbers.${service}`)).join(" · "),
+      })),
+      embassies: country.embassies.flatMap(({ forName, contact }) =>
+        contact
+          ? [{ title: tEmergency("embassy.title", { country: forName }), name: contact.name, address: contact.address, phone: contact.phone, tel: contact.phone && telHref(contact.phone) }]
+          : [],
+      ),
+    })),
+    policies: policies.map((policy) => ({
+      provider: policy.provider,
+      traveler: policy.user.name,
+      number: policy.policyNumber ? `${tEmergency("insurance.number")}: ${policy.policyNumber}` : null,
+      phone: policy.hotline,
+      tel: policy.hotline && telHref(policy.hotline),
+    })),
+    allergies: travelers.flatMap((traveler) => (traveler.allergies ? [{ name: traveler.name, text: traveler.allergies }] : [])),
+  });
+
   return {
     savedAt: now.toISOString(),
     lang: locale,
@@ -59,8 +87,13 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
       nothing: t("nothing"),
       none: t("none"),
       retry: t("retry"),
+      emergency: tEmergency("title"),
+      numbersMissing: tEmergency("numbers.missing"),
+      numbersHint: tEmergency("numbers.hint"),
+      insurance: translatorFor(locale, "nav")("insurance"),
+      allergies: tEmergency("allergies.title"),
     },
-    trips: trips.map((trip) => {
+    trips: trips.map((trip, index) => {
       const days = new Map<string, (Entry & { at: number })[]>();
       const add = (at: Date, entry: Entry, allDay = false) => {
         const key = dateKey(at);
@@ -146,6 +179,7 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
             entries: entries.sort((a, b) => a.at - b.at).map((entry): Entry => ({ time: entry.time, title: entry.title, detail: entry.detail, lines: entry.lines })),
           })),
         files,
+        emergency: emergency(emergencies[index]),
       };
     }),
   };

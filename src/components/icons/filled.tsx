@@ -109,3 +109,9 @@ export const HangerFill = createLucideIcon("hanger-fill", [
   ["path", { d: "M9.5 5.5a2.5 2.5 0 1 1 2.5 2.5v1.75", key: "hook" }],
   ["path", { fill: "currentColor", d: "M12 9.75 2.95 16.9a1.6 1.6 0 0 0 .95 2.85h16.2a1.6 1.6 0 0 0 .95-2.85Z", key: "body" }],
 ]);
+
+/** lucide's siren with its lamp and base filled in, for a trip's Emergency page. */
+export const SirenFill = createLucideIcon("siren-fill", [
+  ["path", { ...solid, d: "M6 17v-5a6 6 0 1 1 12 0v5h-5.1v-5.2a.9.9 0 0 0-1.8 0V17zM5 18.5h14a1 1 0 0 1 1 1V21a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1.5a1 1 0 0 1 1-1z", key: "lamp" }],
+  ["path", { d: "M21.4 12h.8M1.8 12h.8M12 2v1M18.7 4.3l-.6.6M5.3 4.3l.6.6", key: "rays" }],
+]);

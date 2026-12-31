@@ -22,10 +22,10 @@ const de: LegalText = {
         body: [
           [
             "<b>Dein Konto:</b> Name, E-Mail-Adresse und, falls du eines nutzt, dein Passwort in unkenntlicher (gehashter) Form. Bei der Registrierung fragen wir nach deinem Geburtsdatum, um zu prüfen, ob du alt genug bist. Bei der Registrierung per E-Mail fragen wir außerdem nach Geschlecht, Telefonnummer, Land, Stadt und Adresse.",
-            "<b>Freiwillige Angaben:</b> ein Profilfoto, die Länder deiner Reisepässe und deine Angaben zu PayPal, Bit oder PayBox, damit andere dir Geld zurückzahlen können.",
+            "<b>Freiwillige Angaben:</b> ein Profilfoto, die Länder deiner Reisepässe, deine Allergien und medizinischen Hinweise und deine Angaben zu PayPal, Bit oder PayBox, damit andere dir Geld zurückzahlen können.",
             "<b>Deine Reisen:</b> Orte, Daten, Flüge, Unterkünfte, Transport, Aktivitäten, Kosten, wer wem etwas schuldet und wer gemeinsam abrechnet, To-dos, Packlisten und die E-Mail-Adressen, die du einlädst.",
             "<b>Abstimmungen und Kommentare innerhalb einer Reise:</b> die Fragen und Optionen, die du hinzufügst, was du anhakst und was du schreibst.",
-            "<b>Mitreisende, die du ohne Konto hinzufügst,</b> etwa Kinder: der Name, den du angibst, wer für sie zahlt, und ihr Anteil an Kosten, Sitzplätzen und Gepäck der Reise.",
+            "<b>Mitreisende, die du ohne Konto hinzufügst,</b> etwa Kinder: der Name, den du angibst, wer für sie zahlt, Allergien, die du für sie einträgst, und ihr Anteil an Kosten, Sitzplätzen und Gepäck der Reise.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",
             "<b>Was du Storbert fragst,</b> unseren KI-Reiseplaner und Assistenten, und was er antwortet.",
             "<b>Stimmen zu geteilten Plänen:</b> der Name, den du angibst, die Pläne, die du auswählst, und dein Kommentar. Zum Abstimmen brauchst du kein Konto.",
@@ -33,7 +33,7 @@ const de: LegalText = {
             "<b>Fehler und gemeldete Probleme:</b> wenn etwas nicht funktioniert, was fehlgeschlagen ist und auf welcher Art von Seite, ohne festzuhalten, bei wem. Wenn du ein Problem meldest, speichern wir deine Nachricht, die Art der Seite, auf der du warst, deinen Browser und deine Sprache, und dein Konto, wenn du angemeldet bist.",
             "<b>Technische Daten:</b> deine Sprache und Zeitzone, die Adresse, die uns dein Browser für Benachrichtigungen gibt, wenn du sie einschaltest, und Serverprotokolle mit deiner IP-Adresse, deinem Browser und den aufgerufenen Seiten.",
           ],
-          "Einiges davon kann sensibel sein. Eine Police oder ein Beleg kann zum Beispiel etwas über deine Gesundheit verraten. Lade nur hoch, was hier gespeichert werden soll.",
+          "Einiges davon kann sensibel sein. Eine Police oder ein Beleg kann zum Beispiel etwas über deine Gesundheit verraten, und Allergien sind Gesundheitsdaten. Füge nur hinzu, was hier gespeichert werden soll.",
         ],
       },
       {
@@ -57,9 +57,9 @@ const de: LegalText = {
         title: "Wer sie sehen kann",
         body: [
           [
-            "<b>Alle auf deiner Reise</b> sehen deinen Namen, dein Foto, deine Passländer, die Zahlungsangaben, die du nicht ausgeblendet hast, und alles, was zur Reise hinzugefügt wurde, auch Dokumente, Belege, Kosten, Abstimmungen und Kommentare. Sie können auch die Taschen von Mitreisenden ohne Konto sehen und packen. Deine Telefonnummer, deine Privatadresse und dein Geburtsdatum sehen sie nicht.",
+            "<b>Alle auf deiner Reise</b> sehen deinen Namen, dein Foto, deine Passländer, die Allergien und medizinischen Hinweise, die du eingetragen hast, die Zahlungsangaben, die du nicht ausgeblendet hast, und alles, was zur Reise hinzugefügt wurde, auch Dokumente, Belege, Kosten, Abstimmungen und Kommentare. Sie können auch die Taschen von Mitreisenden ohne Konto sehen und packen. Deine Telefonnummer, deine Privatadresse und dein Geburtsdatum sehen sie nicht.",
             "<b>Deine eigenen Dokumente und dein Kleiderschrank</b> sind privat. Ein Dokument, das du zu einer Reise hinzufügst, können alle auf dieser Reise öffnen.",
-            "<b>Alle mit dem Familienlink einer Reise</b> sehen eine Seite nur zum Lesen, mit Vornamen, Orten, gebuchten Flügen und Unterkünften und den Tagesplänen. Mitreisende ohne Konto, Kosten, Dokumente, Notizen, Kommentare und Buchungsnummern fehlen dort. Admins der Reise können den Link abschalten.",
+            "<b>Alle mit dem Familienlink einer Reise</b> sehen eine Seite nur zum Lesen, mit Vornamen, Orten, gebuchten Flügen und Unterkünften und den Tagesplänen. Mitreisende ohne Konto, Kosten, Dokumente, Notfalldaten, Notizen, Kommentare und Buchungsnummern fehlen dort. Admins der Reise können den Link abschalten.",
             "<b>Alle mit dem Link zur Abstimmung über einen Plan</b> sehen die Pläne, Preise und Daten, den Abreiseort, das Alter der Kinder und deinen Vornamen. Wer abgestimmt hat, sieht auch die Namen, Stimmen und Kommentare aller. Dein Budget und deine Notiz werden nicht gezeigt, ein Plan kann aber etwas aus der Notiz erwähnen. Du kannst den Link abschalten.",
             "<b>Alle mit deinem Kalenderlink</b> sehen die Termine darin. Behalte ihn also für dich.",
             "<b>Wer den Server betreibt,</b> hat technisch Zugriff auf gespeicherte Daten und nutzt ihn nur, um Probleme zu beheben, zu sehen, wie die App genutzt wird, deine Anliegen zu bearbeiten oder gesetzliche Pflichten zu erfüllen.",
@@ -87,7 +87,7 @@ const de: LegalText = {
         body: [
           [
             "<b>Dateien lesen:</b> Wenn du ein Ausweisdokument, eine Versicherungspolice, einen Beleg oder ein Kleidungsfoto hinzufügst, kann die ganze Datei an ein KI-Modell gehen, das das Formular für dich ausfüllt. Das gilt auch für Scans von Reisepässen und für Budget-Tabellen, die du importierst, sowie für Buchungsbestätigungen, die du hochlädst oder einfügst, samt Namen und Preisen darin. Die Bestätigung selbst speichert Packstork nicht, nur die Angaben, die du hinzufügst, außer du behältst die Datei bei den Reisedokumenten.",
-            "<b>Planen:</b> Wenn Storbert eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn jemand Pläne in einer anderen Sprache öffnet, erhält die KI deren Text, um ihn zu übersetzen. Wenn du Storbert zu einer Reise fragst, erhält sie deine Frage sowie Orte, Daten, Pläne, Buchungen und Preise der Reise, das Wetter, die To-dos, die gemeinsame Packliste, das Budget, die Ausgabensummen nach Kategorie und die Arten und Daten der Versicherungen. Sie erhält die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen, außer jemand hat sie in einen Titel geschrieben. Sie erhält weder die eigenen Taschen noch Dokumente, Policendetails, Stimmen oder Kommentare von irgendwem.",
+            "<b>Planen:</b> Wenn Storbert eine Reise plant, erhält die KI die Reise, die du beschreibst. Wenn jemand Pläne in einer anderen Sprache öffnet, erhält die KI deren Text, um ihn zu übersetzen. Wenn du Storbert zu einer Reise fragst, erhält sie deine Frage sowie Orte, Daten, Pläne, Buchungen und Preise der Reise, das Wetter, die To-dos, die gemeinsame Packliste, das Budget, die Ausgabensummen nach Kategorie und die Arten und Daten der Versicherungen. Sie erhält die Zahl der Reisenden, aber weder Namen noch E-Mail-Adressen, außer jemand hat sie in einen Titel geschrieben. Sie erhält weder die eigenen Taschen noch Dokumente, Policendetails, Allergien, Stimmen oder Kommentare von irgendwem.",
             "<b>Packen:</b> Kleidungsvorschläge nutzen die Liste deines Kleiderschranks, das Wetter und deine Pläne.",
           ],
           "Die KI füllt nur Formulare aus und macht Vorschläge. Du entscheidest, was gespeichert wird, und sie trifft keine Entscheidungen über dich.",
@@ -96,7 +96,7 @@ const de: LegalText = {
       {
         title: "Cookies und Speicher auf deinem Gerät",
         body: [
-          "Wir nutzen Cookies, damit du angemeldet bleibst und um uns Sprache, Design und ein paar Anzeigeoptionen zu merken. Keines dient der Werbung. Auch dein Browser merkt sich einige Einstellungen und hält eine Offline-Kopie laufender oder bald beginnender Reisen samt ihren Dokumenten bereit. Diese Kopie wird beim Abmelden gelöscht. Melde dich auf gemeinsam genutzten Geräten also ab. Wenn du ohne Konto über einen Plan abstimmst, merkt sich ein Cookie deine Stimme etwa sechs Monate lang, damit du sie ändern kannst.",
+          "Wir nutzen Cookies, damit du angemeldet bleibst und um uns Sprache, Design und ein paar Anzeigeoptionen zu merken. Keines dient der Werbung. Auch dein Browser merkt sich einige Einstellungen und hält eine Offline-Kopie laufender oder bald beginnender Reisen samt ihren Dokumenten und ihrer Notfall-Seite bereit, mit den Allergien aller auf der Reise. Diese Kopie wird beim Abmelden gelöscht. Melde dich auf gemeinsam genutzten Geräten also ab. Wenn du ohne Konto über einen Plan abstimmst, merkt sich ein Cookie deine Stimme etwa sechs Monate lang, damit du sie ändern kannst.",
         ],
       },
       {
@@ -196,7 +196,7 @@ const de: LegalText = {
       {
         title: "Vor der Reise prüfen",
         body: [
-          "Flugzeiten, Wetter, Wechselkurse, Preise, Karten, Hinweise zu Visum und Einreise und KI-Vorschläge stammen aus anderen Quellen oder von automatischen Werkzeugen. Sie können falsch, unvollständig oder veraltet sein. Kläre alles Wichtige mit der Airline, deiner Unterkunft, deiner Versicherung oder der Botschaft des Landes, bevor du buchst oder losreist.",
+          "Flugzeiten, Wetter, Wechselkurse, Preise, Karten, Hinweise zu Visum und Einreise, Notrufnummern und KI-Vorschläge stammen aus anderen Quellen oder von automatischen Werkzeugen. Sie können falsch, unvollständig oder veraltet sein. Kläre alles Wichtige mit der Airline, deiner Unterkunft, deiner Versicherung oder der Botschaft des Landes, bevor du buchst oder losreist.",
           "Das gilt auch für Erinnerungen und für Angaben, die aus deinen Dateien gelesen wurden. Prüfe sie, und verlass dich nicht auf Packstork als einzige Kopie eines Dokuments oder einzige Erinnerung an eine Frist.",
         ],
       },

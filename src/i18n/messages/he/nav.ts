@@ -23,6 +23,7 @@ const nav: Translation<Messages["nav"]> = {
   money: "כסף",
   tripDocuments: "מסמכים",
   insurance: "ביטוח",
+  emergency: "חירום",
   packing: "אריזה",
   todos: "משימות",
   scrollBack: "הצגת הלשוניות הקודמות",

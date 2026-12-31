@@ -181,6 +181,8 @@ model User {
   paybox       String?
   /// The saved ways to pay ("paypal", "bit", "paybox") this traveler hid from Settle up.
   hiddenPaymentOptions String[] @default([])
+  /// Allergies and medical needs, in their own words, shown to everyone on their trips on the Emergency page.
+  allergies    String?
   /// The secret in this person's calendar feed address (/api/calendar/<token>). Null until they turn the feed on.
   calendarToken String?  @unique
   emailVerified  DateTime?
@@ -293,6 +295,7 @@ model Trip {
   polls                 TripPoll[]
   comments              TripComment[]
   households            HouseholdMember[]
+  embassies             TripEmbassy[]
 }
 
 model Notification {
@@ -788,6 +791,8 @@ model InsurancePolicy {
   provider     String
   type         String
   policyNumber String?
+  /// The insurer's emergency phone number, shown on the Emergency page.
+  hotline      String?
   startDate    DateTime  @db.Date
   endDate      DateTime  @db.Date
   notes        String?
@@ -799,6 +804,20 @@ model InsurancePolicy {
   expense      Expense?  @relation(fields: [expenseId], references: [id], onDelete: SetNull)
 
   @@index([tripId])
+}
+
+/// An embassy or consulate a traveler saved for a trip: the one of `forCountry` that helps in `country` (ISO codes).
+model TripEmbassy {
+  id         String  @id @default(cuid())
+  tripId     String
+  country    String
+  forCountry String
+  name       String
+  phone      String?
+  address    String?
+  trip       Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, country, forCountry])
 }
 
 model ClosetItem {

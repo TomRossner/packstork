@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { useState, type ComponentProps } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { CircleAlert, CircleCheck, EllipsisVertical, FileText, Hash, Pencil, Plus, Receipt, Shield, StickyNote, Trash2, X } from "lucide-react";
+import { CircleAlert, CircleCheck, EllipsisVertical, FileText, Hash, Pencil, Phone, Plus, Receipt, Shield, StickyNote, Trash2, X } from "lucide-react";
 import { ShieldFill } from "@/components/icons/filled";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createPolicy, deletePolicy, scanPolicy, updatePolicy } from "@/lib/actions/insurance";
 import { INSURANCE_TYPES } from "@/lib/constants";
+import { EMERGENCY_LIMITS, telHref } from "@/lib/emergency";
 import { useLocale, useT } from "@/i18n/client";
 import type { Translator } from "@/i18n/translate";
 import { isolateName } from "@/lib/bidi";
@@ -36,6 +37,7 @@ export type InsurancePolicyItem = {
   provider: string;
   type: string;
   policyNumber: string | null;
+  hotline: string | null;
   startDate: string;
   endDate: string;
   startLabel: string;
@@ -67,6 +69,7 @@ function policyReader(tripId: string, t: Translator<"insurance">): FileReader {
       { name: "provider", label: t("reader.insurer") },
       { name: "type", label: t("reader.type") },
       { name: "policyNumber", label: t("reader.policyNumber") },
+      { name: "hotline", label: t("reader.hotline") },
       { name: "userId", label: t("reader.traveler") },
       { name: "startDate", label: t("reader.startDate") },
       { name: "endDate", label: t("reader.endDate") },
@@ -157,6 +160,7 @@ function PolicyFields({
     provider?: string;
     type?: string;
     policyNumber?: string;
+    hotline?: string;
     userId?: string;
     startDate?: string;
     endDate?: string;
@@ -191,6 +195,9 @@ function PolicyFields({
       </Field>
       <Field label={t("policyNumber")}>
         <Input name="policyNumber" defaultValue={defaults?.policyNumber} />
+      </Field>
+      <Field label={t("hotline")}>
+        <Input name="hotline" type="tel" dir="ltr" defaultValue={defaults?.hotline} maxLength={EMERGENCY_LIMITS.phone} autoComplete="off" className="rtl:text-right" />
       </Field>
       <Field label={t("traveler")}>
         <Select name="userId" defaultValue={defaults?.userId}>
@@ -483,6 +490,17 @@ function PolicyCard({
           </dl>
         ) : null}
 
+        {policy.hotline ? (
+          <a
+            href={telHref(policy.hotline)}
+            className="tone-rose flex w-fit items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-opacity hover:opacity-85"
+          >
+            <Phone className="size-4 text-[var(--tone-icon)]" aria-hidden />
+            {t("hotline")}
+            <span dir="ltr" className="font-semibold tabular-nums">{policy.hotline}</span>
+          </a>
+        ) : null}
+
         {policy.notes ? (
           <p className="flex items-start gap-2 rounded-2xl border border-dashed px-3.5 py-2.5 text-sm text-muted-foreground">
             <StickyNote className="mt-0.5 size-3.5 shrink-0" aria-hidden />
@@ -524,6 +542,7 @@ function PolicyCard({
           provider: policy.provider,
           type: policy.type,
           policyNumber: policy.policyNumber ?? "",
+          hotline: policy.hotline ?? "",
           userId: policy.userId,
           startDate: policy.startDate,
           endDate: policy.endDate,

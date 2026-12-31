@@ -1,0 +1,67 @@
+import type { Messages } from "@/i18n/messages/en";
+import type { Translation } from "@/i18n/translate";
+
+const emergency: Translation<Messages["emergency"]> = {
+  title: "Emergencias",
+  intro: "A quién llamar y qué debe saber quien ayude. Desde dos semanas antes del viaje, también se abre sin conexión.",
+  numbers: {
+    title: "Números de emergencia",
+    all: "Policía, ambulancia y bomberos",
+    police: "Policía",
+    ambulance: "Ambulancia",
+    fire: "Bomberos",
+    call: "Llamar al {number}: {service}",
+    missing: "No pudimos confirmar los números de este país. Pregunta en tu alojamiento al llegar.",
+    hint: "Los números pueden cambiar, así que compruébalos al llegar. Si alguno no funciona, prueba el 112 desde un móvil.",
+    noCountries: "Añade los países del viaje con «Editar viaje», en el inicio del viaje, para ver sus números de emergencia.",
+  },
+  embassy: {
+    title: "Embajada: {country}",
+    for: "Para {names}",
+    add: "Añadir embajada",
+    edit: "Editar embajada",
+    dialogHint: "En {country}. La ven todas las personas del viaje.",
+    search: "Buscar en Google Maps",
+    searching: "Buscando…",
+    noResults: "No se encontró nada. Escribe los datos de la web de tu ministerio de Exteriores.",
+    searchFailed: "Ahora no se puede buscar. Escribe los datos tú mismo/a.",
+    check: "Comprueba que sea una embajada o un consulado que ayude a ciudadanos, no un centro de visados.",
+    name: "Nombre",
+    phone: "Teléfono",
+    address: "Dirección",
+    save: "Guardar embajada",
+    remove: "Quitar",
+    map: "Abrir en Google Maps",
+    noPassport: "Indica el país de tu pasaporte para ver qué embajada necesitas.",
+    setPassport: "Indicar pasaporte",
+  },
+  insurance: {
+    number: "Número de póliza",
+    noHotline: "Aún no hay número de emergencia.",
+    addHotline: "Añadirlo",
+    none: "Aún no hay pólizas en este viaje.",
+    addPolicy: "Ir a Seguro",
+  },
+  allergies: {
+    title: "Alergias y necesidades médicas",
+    hint: "Lo ven todas las personas del viaje, para poder avisar a un médico o en un restaurante.",
+    profileHint: "Se muestra en la página Emergencias de tus viajes.",
+    add: "Añadir",
+    editTitle: "Alergias y necesidades médicas: {name}",
+    label: "Alergias y necesidades médicas",
+    placeholder: "Alergia a la penicilina. Lleva un EpiPen.",
+    formHint: "Lo ven todas las personas de tus viajes y se guarda en su copia sin conexión. Déjalo vacío si prefieres no compartirlo.",
+    guestHint: "Lo ven todas las personas de este viaje y se guarda en su copia sin conexión.",
+    save: "Guardar",
+    empty: "Nada añadido",
+  },
+  you: "Tú",
+  errors: {
+    phone: "Escribe un número de teléfono válido.",
+    name: "Escribe el nombre de la embajada.",
+    contact: "Añade un número de teléfono o una dirección.",
+    country: "Este país ya no está en el viaje. Recarga la página.",
+  },
+};
+
+export default emergency;

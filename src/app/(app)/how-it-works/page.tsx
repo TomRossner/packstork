@@ -17,6 +17,7 @@ import {
   PeopleFill,
   PersonFill,
   PinFill,
+  SirenFill,
   TicketFill,
   VoteFill,
   WalletFill,
@@ -61,6 +62,7 @@ const tripSections: Feature[] = [
   { id: "money", icon: WalletFill, points: 5, tone: "tone-lime" },
   { id: "documents", icon: DocumentFill, points: 2, tone: "tone-orange" },
   { id: "insurance", icon: InsuranceFill, points: 1, tone: "tone-rose" },
+  { id: "emergency", icon: SirenFill, points: 2, tone: "tone-red" },
   { id: "packing", icon: LuggageFill, points: 2, tone: "tone-amber" },
   { id: "todos", icon: ChecklistFill, points: 2, tone: "tone-fuchsia" },
 ];

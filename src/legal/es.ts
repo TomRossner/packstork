@@ -22,10 +22,10 @@ const es: LegalText = {
         body: [
           [
             "<b>Tu cuenta:</b> nombre, correo electrónico y, si usas contraseña, esta en forma cifrada e irreconocible (hash). Al registrarte te pedimos tu fecha de nacimiento para comprobar que tienes la edad mínima. Si te registras con tu correo, también te pedimos género, teléfono, país, ciudad y dirección.",
-            "<b>Datos opcionales:</b> una foto de perfil, los países de tus pasaportes y tus datos de PayPal, Bit o PayBox para que puedan devolverte dinero.",
+            "<b>Datos opcionales:</b> una foto de perfil, los países de tus pasaportes, tus alergias y necesidades médicas, y tus datos de PayPal, Bit o PayBox para que puedan devolverte dinero.",
             "<b>Tus viajes:</b> lugares, fechas, vuelos, alojamientos, transporte, actividades, gastos, quién debe a quién y quiénes saldan cuentas juntos, pendientes, listas de equipaje y los correos de las personas a las que invitas.",
             "<b>Votaciones y comentarios dentro de un viaje:</b> las preguntas y opciones que añades, lo que marcas y lo que escribes.",
-            "<b>Viajeros que añades sin cuenta,</b> como los niños: el nombre que les das, quién paga por ellos y su parte en los gastos, los asientos y el equipaje del viaje.",
+            "<b>Viajeros que añades sin cuenta,</b> como los niños: el nombre que les das, quién paga por ellos, las alergias que indiques y su parte en los gastos, los asientos y el equipaje del viaje.",
             "<b>Los archivos que subes:</b> pasaportes, documentos de identidad, visados y otros documentos, pólizas de seguro, recibos y fotos del armario, junto con datos como números de documento y fechas de caducidad.",
             "<b>Lo que preguntas a Storbert,</b> nuestro planificador y asistente de viaje con IA, y lo que responde.",
             "<b>Votos en planes compartidos:</b> el nombre que escribes, los planes que eliges y tu comentario. No hace falta cuenta para votar.",
@@ -33,7 +33,7 @@ const es: LegalText = {
             "<b>Errores y avisos de problemas:</b> cuando algo falla, qué ha fallado y en qué tipo de página, sin indicar a quién le pasó. Si informas de un problema, guardamos tu mensaje, el tipo de página en la que estabas, tu navegador y tu idioma, y tu cuenta si has iniciado sesión.",
             "<b>Datos técnicos:</b> tu idioma y zona horaria, la dirección que tu navegador nos da para las notificaciones si las activas, y registros del servidor con tu dirección IP, tu navegador y las páginas solicitadas.",
           ],
-          "Algunos de estos datos pueden ser delicados. Una póliza o un recibo, por ejemplo, puede mencionar tu salud. Sube solo lo que quieras guardar aquí.",
+          "Algunos de estos datos pueden ser delicados. Una póliza o un recibo, por ejemplo, puede mencionar tu salud, y las alergias son datos de salud. Añade solo lo que quieras guardar aquí.",
         ],
       },
       {
@@ -57,9 +57,9 @@ const es: LegalText = {
         title: "Quién puede verlos",
         body: [
           [
-            "<b>Las personas de tu viaje</b> ven tu nombre, tu foto, los países de tus pasaportes, los datos de pago que no hayas ocultado y todo lo que se añade al viaje, incluidos documentos, recibos, gastos, votaciones y comentarios. También pueden ver y preparar las maletas de los viajeros sin cuenta. No ven tu teléfono, tu dirección ni tu fecha de nacimiento.",
+            "<b>Las personas de tu viaje</b> ven tu nombre, tu foto, los países de tus pasaportes, las alergias y necesidades médicas que hayas añadido, los datos de pago que no hayas ocultado y todo lo que se añade al viaje, incluidos documentos, recibos, gastos, votaciones y comentarios. También pueden ver y preparar las maletas de los viajeros sin cuenta. No ven tu teléfono, tu dirección ni tu fecha de nacimiento.",
             "<b>Tus propios documentos y tu armario</b> son privados. Un documento que añades a un viaje lo pueden abrir todas las personas de ese viaje.",
-            "<b>Quien tenga el enlace familiar de un viaje</b> puede ver una página de solo lectura con nombres de pila, lugares, vuelos y alojamientos reservados y los planes de cada día. No incluye a los viajeros sin cuenta, ni gastos, documentos, notas, comentarios o números de confirmación. Un administrador del viaje puede desactivarlo.",
+            "<b>Quien tenga el enlace familiar de un viaje</b> puede ver una página de solo lectura con nombres de pila, lugares, vuelos y alojamientos reservados y los planes de cada día. No incluye a los viajeros sin cuenta, ni gastos, documentos, datos de emergencia, notas, comentarios o números de confirmación. Un administrador del viaje puede desactivarlo.",
             "<b>Quien tenga el enlace para votar un plan</b> puede ver los planes, sus precios y fechas, el lugar de salida, las edades de los niños y tu nombre de pila. Después de votar, también ve los nombres, votos y comentarios de todos. Tu presupuesto y tu nota no se muestran, aunque un plan puede mencionar algo de la nota. Puedes desactivar el enlace.",
             "<b>Quien tenga tu enlace de calendario</b> puede ver sus eventos, así que no lo compartas.",
             "<b>Quien administra el servidor</b> tiene acceso técnico a los datos guardados, y solo lo usa para resolver problemas, ver cómo se usa la app, atender tus solicitudes o cumplir una obligación legal.",
@@ -87,7 +87,7 @@ const es: LegalText = {
         body: [
           [
             "<b>Leer archivos:</b> cuando añades un documento de identidad, una póliza de seguro, un recibo o una foto de ropa, el archivo completo puede enviarse a un modelo de IA para rellenar el formulario por ti. Eso incluye los pasaportes escaneados. Lo mismo ocurre con una hoja de presupuesto que importes y con una confirmación de reserva que subas o pegues, con los nombres y precios que contenga. Packstork no guarda la confirmación, solo los datos que añadas, salvo que elijas guardar el archivo con los documentos del viaje.",
-            "<b>Planificar:</b> cuando Storbert planea un viaje, la IA recibe el viaje que describes. Cuando alguien abre los planes en otro idioma, la IA recibe su texto para traducirlo. Cuando preguntas a Storbert por un viaje, recibe tu pregunta y los lugares, fechas, planes, reservas y precios del viaje, el tiempo, los pendientes, la lista de equipaje compartida, el presupuesto, los totales gastados por categoría y los tipos y fechas de los seguros. Recibe el número de viajeros pero no sus nombres ni correos, salvo que alguien los haya escrito en un título. No recibe las maletas, los documentos, los detalles de las pólizas, los votos ni los comentarios de nadie.",
+            "<b>Planificar:</b> cuando Storbert planea un viaje, la IA recibe el viaje que describes. Cuando alguien abre los planes en otro idioma, la IA recibe su texto para traducirlo. Cuando preguntas a Storbert por un viaje, recibe tu pregunta y los lugares, fechas, planes, reservas y precios del viaje, el tiempo, los pendientes, la lista de equipaje compartida, el presupuesto, los totales gastados por categoría y los tipos y fechas de los seguros. Recibe el número de viajeros pero no sus nombres ni correos, salvo que alguien los haya escrito en un título. No recibe las maletas, los documentos, los detalles de las pólizas, las alergias, los votos ni los comentarios de nadie.",
             "<b>Hacer la maleta:</b> las sugerencias de ropa usan la lista de tu armario, el tiempo y tus planes.",
           ],
           "La IA solo rellena formularios y hace sugerencias. Tú decides qué guardar, y no toma decisiones sobre ti.",
@@ -96,7 +96,7 @@ const es: LegalText = {
       {
         title: "Cookies y almacenamiento en tu dispositivo",
         body: [
-          "Usamos cookies para mantener tu sesión iniciada y recordar tu idioma, el tema y algunas opciones de visualización. Ninguna se usa para publicidad. Tu navegador también recuerda algunas opciones y guarda una copia sin conexión de los viajes en curso o a punto de empezar, con sus documentos. Esa copia se borra al cerrar sesión, así que ciérrala si compartes el dispositivo. Si votas un plan sin tener cuenta, una cookie recuerda tu voto unos seis meses para que puedas cambiarlo.",
+          "Usamos cookies para mantener tu sesión iniciada y recordar tu idioma, el tema y algunas opciones de visualización. Ninguna se usa para publicidad. Tu navegador también recuerda algunas opciones y guarda una copia sin conexión de los viajes en curso o a punto de empezar, con sus documentos y su página de emergencias, incluidas las alergias de las personas del viaje. Esa copia se borra al cerrar sesión, así que ciérrala si compartes el dispositivo. Si votas un plan sin tener cuenta, una cookie recuerda tu voto unos seis meses para que puedas cambiarlo.",
         ],
       },
       {
@@ -196,7 +196,7 @@ const es: LegalText = {
       {
         title: "Compruébalo antes de viajar",
         body: [
-          "Los horarios de vuelo, el tiempo, los tipos de cambio, los precios, los mapas, las notas sobre visados y entrada y las sugerencias de la IA vienen de otras fuentes o de herramientas automáticas. Pueden ser erróneos, incompletos o estar desactualizados. Confirma todo lo importante con la aerolínea, tu alojamiento, tu aseguradora o la embajada del país antes de reservar o viajar.",
+          "Los horarios de vuelo, el tiempo, los tipos de cambio, los precios, los mapas, las notas sobre visados y entrada, los números de emergencia y las sugerencias de la IA vienen de otras fuentes o de herramientas automáticas. Pueden ser erróneos, incompletos o estar desactualizados. Confirma todo lo importante con la aerolínea, tu alojamiento, tu aseguradora o la embajada del país antes de reservar o viajar.",
           "Lo mismo vale para los recordatorios y los datos leídos de tus archivos. Revísalos, y no dependas de Packstork como única copia de un documento ni como único aviso de una fecha límite.",
         ],
       },

@@ -20,6 +20,7 @@ const nav = {
   money: "Money",
   tripDocuments: "Documents",
   insurance: "Insurance",
+  emergency: "Emergency",
   packing: "Packing",
   todos: "To-dos",
   scrollBack: "Show earlier tabs",

@@ -4,6 +4,7 @@ import { AccountMenu } from "@/components/account-menu";
 import { InstallApp } from "@/components/install-app";
 import { PaymentLinksForm } from "@/components/payment-links";
 import { PassportsForm } from "@/components/passports-form";
+import { AllergiesForm } from "@/components/emergency-dialogs";
 import { CalendarFeed } from "@/components/calendar-feed";
 import { LanguagePicker } from "@/components/language-picker";
 import { ThemePicker } from "@/components/theme-picker";
@@ -79,6 +80,7 @@ export default async function ProfilePage() {
       postalCode: true,
       calendarToken: true,
       passportCountries: true,
+      allergies: true,
       paypalMe: true,
       bit: true,
       paybox: true,
@@ -114,6 +116,7 @@ export default async function ProfilePage() {
   const tCalendar = await getT("calendar");
   const tPayments = await getT("payments");
   const tEntry = await getT("entry");
+  const tEmergency = await getT("emergency");
   const calendarUrl = user.calendarToken
     ? `${(process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/api/calendar/${user.calendarToken}.ics`
     : null;
@@ -230,6 +233,16 @@ export default async function ProfilePage() {
         </CardHeader>
         <CardContent>
           <PassportsForm defaultValue={user.passportCountries.length > 0 ? user.passportCountries : user.country ? [user.country] : []} />
+        </CardContent>
+      </Card>
+
+      <Card id="allergies" className="scroll-mt-24">
+        <CardHeader>
+          <CardTitle>{tEmergency("allergies.title")}</CardTitle>
+          <CardDescription>{tEmergency("allergies.profileHint")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AllergiesForm defaultValue={user.allergies} />
         </CardContent>
       </Card>
 

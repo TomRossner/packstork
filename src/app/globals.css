@@ -539,6 +539,12 @@
     --tone-icon: var(--color-rose-600);
     --tone-solid: var(--color-rose-500);
   }
+  .tone-red {
+    background-color: var(--color-red-100);
+    color: var(--color-red-950);
+    --tone-icon: var(--color-red-600);
+    --tone-solid: var(--color-red-600);
+  }
   .tone-orange {
     background-color: var(--color-orange-100);
     color: var(--color-orange-950);
@@ -646,6 +652,11 @@
       color: var(--color-rose-100);
       --tone-icon: var(--color-rose-300);
     }
+    :root:not([data-theme="light"]) .tone-red {
+      background-color: color-mix(in oklch, var(--color-red-400) 18%, transparent);
+      color: var(--color-red-100);
+      --tone-icon: var(--color-red-300);
+    }
     :root:not([data-theme="light"]) .tone-orange {
       background-color: color-mix(in oklch, var(--color-orange-400) 16%, transparent);
       color: var(--color-orange-100);
@@ -737,6 +748,11 @@
     background-color: color-mix(in oklch, var(--color-rose-400) 16%, transparent);
     color: var(--color-rose-100);
     --tone-icon: var(--color-rose-300);
+  }
+  :root[data-theme="dark"] .tone-red {
+    background-color: color-mix(in oklch, var(--color-red-400) 18%, transparent);
+    color: var(--color-red-100);
+    --tone-icon: var(--color-red-300);
   }
   :root[data-theme="dark"] .tone-orange {
     background-color: color-mix(in oklch, var(--color-orange-400) 16%, transparent);

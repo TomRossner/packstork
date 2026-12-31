@@ -35,6 +35,8 @@ export async function removeGuestRecords(tx: Db, tripId: string, guestId: string
   await tx.flightTraveler.deleteMany({ where: { userId: guestId } });
   await tx.transportTraveler.deleteMany({ where: { userId: guestId } });
   await tx.tripMember.deleteMany({ where: { tripId, userId: guestId } });
+  // What stays is only there for the balances.
+  await tx.user.update({ where: { id: guestId }, data: { allergies: null } });
 }
 
 const number = (value: Prisma.Decimal | null) => (value == null ? null : Number(value));
@@ -93,6 +95,10 @@ export async function linkGuestRecords(tx: Db, tripId: string, guestId: string, 
   await tx.insurancePolicy.updateMany({ where: { tripId, userId: guestId }, data: { userId } });
   const household = await tx.householdMember.findUnique({ where: { tripId_userId: { tripId, userId } } });
   if (!household) await tx.householdMember.updateMany({ where: { tripId, userId: guestId }, data: { userId } });
+
+  // Allergies shouldn't get lost on the way, but what the person wrote themselves comes first.
+  const guest = await tx.user.findUniqueOrThrow({ where: { id: guestId }, select: { allergies: true } });
+  if (guest.allergies) await tx.user.updateMany({ where: { id: userId, allergies: null }, data: { allergies: guest.allergies } });
 
   await tx.user.delete({ where: { id: guestId } });
 }

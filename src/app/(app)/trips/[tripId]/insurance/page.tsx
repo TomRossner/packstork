@@ -34,6 +34,7 @@ export default async function InsurancePage({ params }: { params: Promise<{ trip
         provider: policy.provider,
         type: policy.type,
         policyNumber: policy.policyNumber,
+        hotline: policy.hotline,
         startDate: formatDate(policy.startDate),
         endDate: formatDate(policy.endDate),
         startLabel: formatDateLong(policy.startDate, locale),

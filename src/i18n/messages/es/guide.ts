@@ -182,6 +182,12 @@ const guide: Translation<Messages["guide"]> = {
         body: "La póliza de cada viajero: aseguradora, fechas, número, coste y el archivo.",
         p1: "Sube la póliza y Packstork lee la aseguradora, las fechas, el número y la prima.",
       },
+      emergency: {
+        title: "Emergencias",
+        body: "A quién llamar en el viaje y qué debe saber quien ayude. También se abre sin conexión.",
+        p1: "Los números de policía, ambulancia y bomberos de cada país, listos para llamar. Guarda tu embajada y añade el teléfono de emergencia de tu aseguradora en Seguro.",
+        p2: "Añade tus alergias y necesidades médicas para que cualquiera del viaje pueda avisar a un médico. Es opcional y solo lo ven las personas de tus viajes.",
+      },
       packing: {
         title: "Equipaje",
         body: "Tus bolsas y lo que va en cada una, más una lista compartida para el grupo.",
@@ -217,7 +223,7 @@ const guide: Translation<Messages["guide"]> = {
         title: "Instala la app",
         body: "Añade Packstork a tu pantalla de inicio o escritorio y se abrirá en su propia ventana, como cualquier otra app.",
         p1: "Usa Instala la app en tu página de perfil. En iPhone, toca Compartir en Safari y luego Añadir a pantalla de inicio.",
-        p2: "Sin conexión, la página sin conexión sigue mostrando los viajes en curso o que empiezan en dos semanas, con sus días, alojamientos y documentos adjuntos.",
+        p2: "Sin conexión, la página sin conexión sigue mostrando los viajes en curso o que empiezan en dos semanas, con sus días, alojamientos, datos de emergencia y documentos adjuntos.",
       },
       profile: {
         title: "Perfil",

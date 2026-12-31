@@ -7,6 +7,7 @@ import { deleteOrAnonymizeUser } from "@/lib/account-deletion";
 import { readAccountDetails, readTripCountries } from "@/lib/account-details";
 import { signOut } from "@/lib/auth";
 import { getT } from "@/i18n/server";
+import { readAllergies } from "@/lib/emergency";
 import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
@@ -52,6 +53,15 @@ export async function updatePassports(_: unknown, formData: FormData) {
   revalidatePath("/profile");
   revalidatePath("/trips", "layout");
   return { ok: true, message: t("passports.saved") };
+}
+
+/** Allergies and medical needs, for everyone on this traveler's trips to see on the Emergency page. */
+export async function updateAllergies(_: unknown, formData: FormData) {
+  const sessionUser = await requireUser();
+  await prisma.user.update({ where: { id: sessionUser.id }, data: { allergies: readAllergies(formData) } });
+  revalidatePath("/profile");
+  revalidatePath("/trips", "layout");
+  return { ok: true };
 }
 
 /** The PayPal.me, Bit and PayBox details that Settle up offers to whoever owes this traveler money, and which it shows. */

@@ -1,0 +1,67 @@
+import type { Messages } from "@/i18n/messages/en";
+import type { Translation } from "@/i18n/translate";
+
+const emergency: Translation<Messages["emergency"]> = {
+  title: "Notfall",
+  intro: "Wen du anrufst und was Helfende wissen sollten. Ab zwei Wochen vor der Reise öffnet sich das auch ohne Verbindung.",
+  numbers: {
+    title: "Notrufnummern",
+    all: "Polizei, Rettungsdienst und Feuerwehr",
+    police: "Polizei",
+    ambulance: "Rettungsdienst",
+    fire: "Feuerwehr",
+    call: "{number} anrufen: {service}",
+    missing: "Wir konnten die Nummern für dieses Land nicht bestätigen. Frag nach der Ankunft in deiner Unterkunft.",
+    hint: "Nummern können sich ändern, prüfe sie also nach der Ankunft. Wenn eine nicht funktioniert, versuch es mit 112 vom Handy.",
+    noCountries: "Füge die Länder der Reise über „Reise bearbeiten“ in der Übersicht hinzu, um ihre Notrufnummern zu sehen.",
+  },
+  embassy: {
+    title: "Botschaft: {country}",
+    for: "Für {names}",
+    add: "Botschaft hinzufügen",
+    edit: "Botschaft bearbeiten",
+    dialogHint: "Ort: {country}. Alle auf der Reise sehen sie.",
+    search: "In Google Maps suchen",
+    searching: "Suche läuft…",
+    noResults: "Nichts gefunden. Gib die Daten von der Website deines Außenministeriums ein.",
+    searchFailed: "Die Suche geht gerade nicht. Gib die Daten selbst ein.",
+    check: "Achte darauf, dass es eine Botschaft oder ein Konsulat mit Hilfe für Staatsangehörige ist, kein Visazentrum.",
+    name: "Name",
+    phone: "Telefon",
+    address: "Adresse",
+    save: "Botschaft speichern",
+    remove: "Entfernen",
+    map: "In Google Maps öffnen",
+    noPassport: "Gib dein Passland an, um zu sehen, welche Botschaft du brauchst.",
+    setPassport: "Pass angeben",
+  },
+  insurance: {
+    number: "Policennummer",
+    noHotline: "Noch keine Notfallnummer.",
+    addHotline: "Hinzufügen",
+    none: "Noch keine Policen auf dieser Reise.",
+    addPolicy: "Zur Versicherung",
+  },
+  allergies: {
+    title: "Allergien und medizinische Hinweise",
+    hint: "Alle auf der Reise sehen das, damit sie es in einer Arztpraxis oder einem Restaurant sagen können.",
+    profileHint: "Wird auf der Notfall-Seite deiner Reisen gezeigt.",
+    add: "Hinzufügen",
+    editTitle: "Allergien und medizinische Hinweise: {name}",
+    label: "Allergien und medizinische Hinweise",
+    placeholder: "Allergisch gegen Penicillin. Hat einen EpiPen dabei.",
+    formHint: "Alle auf deinen Reisen sehen das, und es liegt auch in ihrer Offline-Kopie. Lass es leer, wenn du es lieber nicht teilst.",
+    guestHint: "Alle auf dieser Reise sehen das, und es liegt auch in ihrer Offline-Kopie.",
+    save: "Speichern",
+    empty: "Nichts eingetragen",
+  },
+  you: "Du",
+  errors: {
+    phone: "Gib eine gültige Telefonnummer ein.",
+    name: "Gib den Namen der Botschaft ein.",
+    contact: "Gib eine Telefonnummer oder eine Adresse an.",
+    country: "Dieses Land gehört nicht mehr zur Reise. Lade die Seite neu.",
+  },
+};
+
+export default emergency;

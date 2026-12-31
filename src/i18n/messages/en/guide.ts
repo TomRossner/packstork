@@ -179,6 +179,12 @@ const guide = {
         body: "Each traveler's policy: insurer, dates, policy number, cost and the policy file.",
         p1: "Upload the policy and Packstork reads the provider, dates, number and premium for you.",
       },
+      emergency: {
+        title: "Emergency",
+        body: "Who to call on the trip, and what helpers should know. It opens offline too.",
+        p1: "Each country's police, ambulance and fire numbers, ready to tap. Save your embassy, and add your insurer's emergency number under Insurance.",
+        p2: "Add your allergies and medical needs so everyone on the trip can tell a doctor. It's optional, and only the people on your trips see it.",
+      },
       packing: {
         title: "Packing",
         body: "Your bags and what goes in each one, plus a shared list for the group.",
@@ -214,7 +220,7 @@ const guide = {
         title: "Install the app",
         body: "Add Packstork to your home screen or desktop and it opens in its own window, like any other app.",
         p1: "Use Install the app on your profile page. On an iPhone, tap Share in Safari, then Add to Home Screen.",
-        p2: "Without a connection, the offline page still shows trips that are on or start within two weeks, with their days, stays and attached documents.",
+        p2: "Without a connection, the offline page still shows trips that are on or start within two weeks, with their days, stays, emergency details and attached documents.",
       },
       profile: {
         title: "Profile",

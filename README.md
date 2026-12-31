@@ -69,7 +69,8 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **After the trip.** Trip home switches from planning to settling up: who owes whom, the trip in numbers, what happened each day, and a button to copy the trip to new dates.
 - **Tickets on flight day.** From the day before a flight, its card tops the trip home with the seats, terminal and confirmation number. A tap shows each ticket full screen, ready to scan.
 - **Documents.** Keep passports on your account and attach them to the trips that need them. Share trip files and insurance policies with the group.
-- **AI reading.** Fill in document and insurance details from an uploaded image or PDF.
+- **AI reading.** Fill in document and insurance details, including the insurer's emergency number, from an uploaded image or PDF.
+- **Emergency.** Tap to call the police, an ambulance or the fire brigade in each country on the trip. Save the embassies your group needs and your insurers' emergency numbers, and see everyone's allergies and medical needs, for those who add them. It opens offline too.
 - **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon. Always check the official rules before you travel.
 - **Closet.** Photograph several clothes at once or tick off the basics you own, and get packing suggestions from the forecast and the day's plans.
 - **Packing lists.** Pack items into your own bags, keep a shared list for the group, and pack for travelers without an account.
@@ -83,7 +84,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Report a problem** from the account menu or an error page. Reports are saved and emailed to whoever runs the app.
 - **Privacy and terms** are public at [`/privacy`](https://packstork.com/privacy) and [`/terms`](https://packstork.com/terms).
 
-Some features need optional API keys, listed under [Run it locally](#-run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset).
+Some features need optional API keys, listed under [Run it locally](#-run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset). Emergency numbers come from Android's emergency number table and [libphonenumber](https://github.com/google/libphonenumber) (both Apache 2.0), checked against Wikipedia's [list of emergency telephone numbers](https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers) (CC BY-SA 4.0). Numbers the sources disagree on are left out.
 
 ## 🛠️ Stack
 
@@ -158,6 +159,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npx tsx --env-file=.env.local scripts/seed-demo.mjs` | Demo users (`alex@example.com`, `sam@example.com`, `jordan@example.com`, password `password123`), a past trip, and an upcoming trip with a pending invite |
 | `node scripts/build-flight-data.mjs` | Regenerates the airport and airline data behind flight autocomplete |
 | `node scripts/build-visa-data.mjs` | Regenerates the entry requirements behind a trip's visa notes, from the Passport Index CSV |
+| `node scripts/build-emergency-data.mjs` | Regenerates the emergency numbers from Android's, libphonenumber's and Wikipedia's lists. The script says where to get them |
 
 ### Usage records and errors
 

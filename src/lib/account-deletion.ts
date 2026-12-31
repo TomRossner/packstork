@@ -26,6 +26,7 @@ const ERASED = {
   bit: null,
   paybox: null,
   hiddenPaymentOptions: [],
+  allergies: null,
   calendarToken: null,
   emailVerified: null,
   guestTripId: null,

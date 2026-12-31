@@ -5,6 +5,7 @@ import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { INSURANCE_TYPES } from "@/lib/constants";
 import { parseDate } from "@/lib/dates";
+import { readPhone } from "@/lib/emergency";
 import { createSimplePlannedExpense, deleteExpenseById, updateExpenseRecord } from "@/lib/expenses";
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
@@ -70,6 +71,7 @@ export async function scanPolicy(
       provider: facts.provider,
       type: facts.type,
       policyNumber: facts.policyNumber,
+      hotline: facts.hotline,
       userId,
       startDate: facts.startDate,
       endDate: facts.endDate,
@@ -89,6 +91,7 @@ function readPolicyForm(formData: FormData, t: Translator<"insurance">) {
   const provider = String(formData.get("provider") ?? "").trim();
   const type = String(formData.get("type") ?? "TRAVEL");
   const policyNumber = String(formData.get("policyNumber") ?? "").trim() || null;
+  const hotline = readPhone(formData.get("hotline"));
   const startDate = parseDate(String(formData.get("startDate") ?? ""));
   const endDate = parseDate(String(formData.get("endDate") ?? ""));
   const notes = String(formData.get("notes") ?? "").trim() || null;
@@ -101,11 +104,12 @@ function readPolicyForm(formData: FormData, t: Translator<"insurance">) {
   if (!INSURANCE_TYPES.includes(type as (typeof INSURANCE_TYPES)[number])) {
     return { error: t("errors.chooseType") } as const;
   }
+  if (hotline === "invalid") return { error: t("errors.hotline") } as const;
   if (!startDate || !endDate) return { error: t("errors.chooseDates") } as const;
   if (endDate < startDate) return { error: t("errors.endAfterStart") } as const;
 
   return {
-    data: { provider, type, policyNumber, startDate, endDate, notes, insuredUserId, amountRaw, manualRaw, currency },
+    data: { provider, type, policyNumber, hotline, startDate, endDate, notes, insuredUserId, amountRaw, manualRaw, currency },
   } as const;
 }
 
@@ -114,7 +118,7 @@ export async function createPolicy(tripId: string, _: unknown, formData: FormDat
   const { user } = await requireTrip(tripId);
   const parsed = readPolicyForm(formData, t);
   if ("error" in parsed) return parsed;
-  const { provider, type, policyNumber, startDate, endDate, notes, insuredUserId, amountRaw, manualRaw, currency } =
+  const { provider, type, policyNumber, hotline, startDate, endDate, notes, insuredUserId, amountRaw, manualRaw, currency } =
     parsed.data;
 
   const members = await acceptedMembers(tripId);
@@ -164,6 +168,7 @@ export async function createPolicy(tripId: string, _: unknown, formData: FormDat
       provider,
       type,
       policyNumber,
+      hotline,
       startDate,
       endDate,
       notes,
@@ -173,6 +178,7 @@ export async function createPolicy(tripId: string, _: unknown, formData: FormDat
   });
 
   revalidatePath(`/trips/${tripId}/insurance`);
+  revalidatePath(`/trips/${tripId}/emergency`);
   await notifyTrip(tripId, user.id, {
     kind: "INSURANCE",
     message: "insuranceAdded",
@@ -187,7 +193,7 @@ export async function updatePolicy(tripId: string, policyId: string, _: unknown,
   const { user } = await requireTrip(tripId);
   const parsed = readPolicyForm(formData, t);
   if ("error" in parsed) return parsed;
-  const { provider, type, policyNumber, startDate, endDate, notes, insuredUserId, amountRaw, manualRaw, currency } =
+  const { provider, type, policyNumber, hotline, startDate, endDate, notes, insuredUserId, amountRaw, manualRaw, currency } =
     parsed.data;
 
   const policy = await prisma.insurancePolicy.findFirst({
@@ -287,6 +293,7 @@ export async function updatePolicy(tripId: string, policyId: string, _: unknown,
       provider,
       type,
       policyNumber,
+      hotline,
       startDate,
       endDate,
       notes,
@@ -306,6 +313,7 @@ export async function updatePolicy(tripId: string, policyId: string, _: unknown,
   }
 
   revalidatePath(`/trips/${tripId}/insurance`);
+  revalidatePath(`/trips/${tripId}/emergency`);
   await notifyTrip(tripId, user.id, {
     kind: "INSURANCE",
     message: "insuranceUpdated",
@@ -323,6 +331,7 @@ export async function deletePolicy(tripId: string, policyId: string) {
   await prisma.insurancePolicy.delete({ where: { id: policyId } });
   await deleteExpenseById(policy.expenseId);
   revalidatePath(`/trips/${tripId}/insurance`);
+  revalidatePath(`/trips/${tripId}/emergency`);
   await notifyTrip(tripId, user.id, {
     kind: "INSURANCE",
     message: "insuranceRemoved",

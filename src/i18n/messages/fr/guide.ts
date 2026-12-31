@@ -182,6 +182,12 @@ const guide: Translation<Messages["guide"]> = {
         body: "La police de chaque voyageur : assureur, dates, numéro, coût et fichier.",
         p1: "Importez la police et Packstork lit l'assureur, les dates, le numéro et la prime.",
       },
+      emergency: {
+        title: "Urgences",
+        body: "Qui appeler pendant le voyage, et ce que les secours doivent savoir. S'ouvre aussi hors ligne.",
+        p1: "Les numéros de la police, de l'ambulance et des pompiers de chaque pays, prêts à appeler. Enregistrez votre ambassade, et ajoutez le numéro d'urgence de votre assureur dans Assurance.",
+        p2: "Ajoutez vos allergies et besoins médicaux pour que tout le monde puisse prévenir un médecin. C'est facultatif, et seules les personnes de vos voyages le voient.",
+      },
       packing: {
         title: "Bagages",
         body: "Vos sacs et ce qu'il y a dans chacun, plus une liste partagée pour le groupe.",
@@ -217,7 +223,7 @@ const guide: Translation<Messages["guide"]> = {
         title: "Installer l'app",
         body: "Ajoutez Packstork à votre écran d'accueil ou à votre bureau : elle s'ouvre dans sa propre fenêtre, comme toute autre app.",
         p1: "Utilisez Installer l'app sur votre page de profil. Sur iPhone, touchez Partager dans Safari, puis Sur l'écran d'accueil.",
-        p2: "Sans connexion, la page hors ligne affiche encore les voyages en cours ou qui commencent dans les deux semaines, avec leurs jours, hébergements et documents joints.",
+        p2: "Sans connexion, la page hors ligne affiche encore les voyages en cours ou qui commencent dans les deux semaines, avec leurs jours, hébergements, informations d'urgence et documents joints.",
       },
       profile: {
         title: "Profil",

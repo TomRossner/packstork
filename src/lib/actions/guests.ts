@@ -3,6 +3,7 @@
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
+import { readAllergies } from "@/lib/emergency";
 import { recordEvent } from "@/lib/events";
 import { linkGuestRecords, removeGuestRecords } from "@/lib/guest-records";
 import { canManageGuest, GUEST_LIMITS, guestEmail } from "@/lib/guests";
@@ -74,6 +75,15 @@ export async function updateGuest(tripId: string, guestId: string, _: unknown, f
   const read = await readGuest(tripId, formData);
   if (read.invalid) return { error: found.t(`errors.${read.invalid}`) };
   await prisma.user.update({ where: { id: guestId }, data: read.data });
+  revalidatePath(`/trips/${tripId}`, "layout");
+  return { ok: true };
+}
+
+/** What helpers should know about a guest, who can't write it themselves. */
+export async function updateGuestAllergies(tripId: string, guestId: string, _: unknown, formData: FormData) {
+  const found = await requireGuest(tripId, guestId);
+  if ("error" in found) return { error: found.error };
+  await prisma.user.update({ where: { id: guestId }, data: { allergies: readAllergies(formData) } });
   revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true };
 }

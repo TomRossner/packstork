@@ -1,5 +1,7 @@
 import { getT } from "@/i18n/server";
+import { countryName } from "@/lib/account-details";
 import { reportError } from "@/lib/errors";
+
 export type PlaceResult = {
   placeId: string;
   name: string;
@@ -64,6 +66,52 @@ export async function searchPlaces(query: string): Promise<
     }));
 
   return { results };
+}
+
+/** Whether Google can be searched for places. */
+export const placesConfigured = () => Boolean(serverKey());
+
+export type EmbassyResult = { id: string; name: string; address: string; phone: string };
+
+/** One country's embassies and consulates in another, from Google Maps, with the phone numbers to call them. */
+export async function searchEmbassies(forCountry: string, country: string, locale: string): Promise<{ results: EmbassyResult[] } | { error: true }> {
+  const key = serverKey();
+  if (!key) return { error: true };
+  try {
+    const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": key,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.internationalPhoneNumber",
+      },
+      body: JSON.stringify({
+        textQuery: `Embassy of ${countryName(forCountry)} in ${countryName(country)}`,
+        includedType: "embassy",
+        languageCode: locale,
+        maxResultCount: 5,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) {
+      await logGoogleError("Places embassy search", response);
+      return { error: true };
+    }
+    const data = (await response.json()) as {
+      places?: { id?: string; displayName?: { text?: string }; formattedAddress?: string; internationalPhoneNumber?: string }[];
+    };
+    return {
+      results: (data.places ?? []).flatMap((place) =>
+        place.displayName?.text
+          ? [{ id: place.id ?? place.displayName.text, name: place.displayName.text, address: place.formattedAddress ?? "", phone: place.internationalPhoneNumber ?? "" }]
+          : [],
+      ),
+    };
+  } catch (error) {
+    reportError("google", error, "Places embassy search failed");
+    return { error: true };
+  }
 }
 
 export async function geocodeAddress(address: string) {
