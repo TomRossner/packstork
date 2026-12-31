@@ -6,6 +6,8 @@ import { useMemo, useRef, useState } from "react";
 import { ExpenseCategoryIcon } from "@/components/expense-category";
 import { Money } from "@/components/money-view";
 import { useT } from "@/i18n/client";
+import { reveal } from "@/lib/found";
+import { foldText, searchWords } from "@/lib/text-search";
 import { cn } from "@/lib/utils";
 
 export type ExpenseSearchEntry = {
@@ -25,22 +27,15 @@ export type ExpenseSearchEntry = {
 };
 
 const LIMIT = 20;
-const FLASH_MS = 3000;
-
-const normalize = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
 
 /** Every word typed has to appear somewhere in the expense; title matches rank first. */
 function search(entries: ExpenseSearchEntry[], query: string) {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
+  const words = searchWords(query);
   if (words.length === 0) return [];
   const scored: { entry: ExpenseSearchEntry; score: number }[] = [];
   for (const entry of entries) {
-    const title = normalize(entry.title);
-    const haystack = normalize(
+    const title = foldText(entry.title);
+    const haystack = foldText(
       [
         entry.title,
         entry.categoryLabel,
@@ -61,24 +56,6 @@ function search(entries: ExpenseSearchEntry[], query: string) {
     .sort((a, b) => a.score - b.score)
     .slice(0, LIMIT)
     .map(({ entry }) => entry);
-}
-
-/** Scrolls to an expense row and lights it up for a few seconds. */
-function revealExpense(id: string) {
-  const row = document.querySelector<HTMLElement>(`[data-expense-id="${CSS.escape(id)}"]`);
-  if (!row) return;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  row.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-  row.removeAttribute("data-flash");
-  // Restart the highlight if the same row is picked again while it's still lit.
-  void row.offsetWidth;
-  row.setAttribute("data-flash", "");
-  window.clearTimeout(Number(row.dataset.flashTimer));
-  row.dataset.flashTimer = String(
-    window.setTimeout(() => {
-      row.removeAttribute("data-flash");
-    }, FLASH_MS),
-  );
 }
 
 export function ExpenseSearch({ entries }: { entries: ExpenseSearchEntry[] }) {
@@ -102,7 +79,7 @@ export function ExpenseSearch({ entries }: { entries: ExpenseSearchEntry[] }) {
         setQuery("");
         inputRef.current?.blur();
         // Once the popup has closed, so the page doesn't scroll while it's still in the way.
-        window.setTimeout(() => revealExpense(entry.id), 50);
+        window.setTimeout(() => reveal(`expense-${entry.id}`), 50);
       }}
       itemToStringLabel={(entry) => entry.title}
       isItemEqualToValue={(item, value) => item.id === value.id}

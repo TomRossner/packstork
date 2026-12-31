@@ -95,6 +95,7 @@ export function DestinationCard({
     <section
       ref={ref}
       data-destination={destination.id}
+      data-found={`destination-${destination.id}`}
       onMouseEnter={point}
       onFocusCapture={show}
       onClick={show}

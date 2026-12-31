@@ -143,7 +143,7 @@ export function PollCard({ tripId, poll, viewer, thread, setup }: { tripId: stri
   }
 
   return (
-    <article ref={card} className="grid scroll-mt-32 content-start gap-4 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05] sm:p-5">
+    <article ref={card} data-found={`poll-${poll.id}`} className="grid scroll-mt-32 content-start gap-4 rounded-3xl bg-card p-4 shadow-soft ring-1 ring-foreground/[0.05] sm:p-5">
       <header className="flex items-start gap-3">
         <PlanIconTile kind={PLAN_KIND[poll.kind]} />
         <div className="grid min-w-0 flex-1 gap-0.5">

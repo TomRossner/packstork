@@ -203,46 +203,48 @@ export default async function DocumentsPage({
           </summary>
           <div className="stagger mt-3 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {group.attachments.map((attachment) => (
-              <AttachedPersonalDocumentCard
-                key={attachment.id}
-                tripId={tripId}
-                canDetach={attachment.personalDocument.userId === user.id}
-                owner={{
-                  id: attachment.personalDocument.user.id,
-                  name: attachment.personalDocument.user.name,
-                  imageKey: attachment.personalDocument.user.imageKey,
-                }}
-                document={{
-                  id: attachment.personalDocument.id,
-                  title: attachment.personalDocument.title,
-                  kind: attachment.personalDocument.kind,
-                  storageKey: attachment.personalDocument.storageKey,
-                  mimeType: attachment.personalDocument.mimeType,
-                  fullName: attachment.personalDocument.fullName,
-                  documentNumber: attachment.personalDocument.documentNumber,
-                  issuedOn: attachment.personalDocument.issuedOn ? formatDate(attachment.personalDocument.issuedOn) : null,
-                  expiresOn: attachment.personalDocument.expiresOn ? formatDate(attachment.personalDocument.expiresOn) : null,
-                }}
-              />
+              <div key={attachment.id} data-found={`attachment-${attachment.id}`} className="rounded-3xl">
+                <AttachedPersonalDocumentCard
+                  tripId={tripId}
+                  canDetach={attachment.personalDocument.userId === user.id}
+                  owner={{
+                    id: attachment.personalDocument.user.id,
+                    name: attachment.personalDocument.user.name,
+                    imageKey: attachment.personalDocument.user.imageKey,
+                  }}
+                  document={{
+                    id: attachment.personalDocument.id,
+                    title: attachment.personalDocument.title,
+                    kind: attachment.personalDocument.kind,
+                    storageKey: attachment.personalDocument.storageKey,
+                    mimeType: attachment.personalDocument.mimeType,
+                    fullName: attachment.personalDocument.fullName,
+                    documentNumber: attachment.personalDocument.documentNumber,
+                    issuedOn: attachment.personalDocument.issuedOn ? formatDate(attachment.personalDocument.issuedOn) : null,
+                    expiresOn: attachment.personalDocument.expiresOn ? formatDate(attachment.personalDocument.expiresOn) : null,
+                  }}
+                />
+              </div>
             ))}
             {group.documents.map((document) => (
-              <DocumentCard
-                key={document.id}
-                tripId={tripId}
-                members={memberOptions}
-                flights={flightOptions}
-                document={{
-                  id: document.id,
-                  title: document.title,
-                  kind: document.kind,
-                  storageKey: document.storageKey,
-                  mimeType: document.mimeType,
-                  userId: document.userId,
-                  userName: document.user.name,
-                  userImageKey: document.user.imageKey,
-                  flightId: document.notFlight ? NOT_A_FLIGHT : (document.flightId ?? ""),
-                }}
-              />
+              <div key={document.id} data-found={`document-${document.id}`} className="rounded-3xl">
+                <DocumentCard
+                  tripId={tripId}
+                  members={memberOptions}
+                  flights={flightOptions}
+                  document={{
+                    id: document.id,
+                    title: document.title,
+                    kind: document.kind,
+                    storageKey: document.storageKey,
+                    mimeType: document.mimeType,
+                    userId: document.userId,
+                    userName: document.user.name,
+                    userImageKey: document.user.imageKey,
+                    flightId: document.notFlight ? NOT_A_FLIGHT : (document.flightId ?? ""),
+                  }}
+                />
+              </div>
             ))}
           </div>
         </details>

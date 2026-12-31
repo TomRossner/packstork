@@ -34,6 +34,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Comments.** Talk about a vote, a stay or anything on the schedule right where it is.
 - **Notifications.** Travelers hear about trip changes in the app, and by push if they turn it on. Each person chooses what they hear about, can mute a trip, and can get one push summary in the evening instead.
 - **To-dos.** Set them for everyone or one person, due a number of days before the trip or on a day during it, with reminders.
+- **Search.** Find a booking code, plan, stay, document, expense, to-do or comment from any trip page, and jump straight to it. Accents, capitals and spaces in codes don't matter.
 - **Family link.** Share a read-only page that needs no account and leaves out money, documents, notes, confirmation numbers, seats and addresses.
 
 ### 🗺️ Places, schedule and weather

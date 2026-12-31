@@ -77,6 +77,8 @@ const groups: { label: NavKey; sections: Section[] }[] = [
 ];
 
 const allSections = [storbertSection, ...groups.flatMap((group) => group.sections)];
+/** How the menu shows a section: its icon, color and name. */
+export const tripSection = (page: string) => allSections.find((section) => section.href === `/${page}`) ?? allSections[1];
 /** What the phone bar shows directly, in order, with Storbert in the middle; the rest sit behind "More". */
 const primary = ["", "/schedule", "/assistant", "/money"];
 

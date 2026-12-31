@@ -576,7 +576,7 @@ export function BudgetSheets({
                   {table.rows.length === 0 ? <p className="text-sm text-muted-foreground">{t("sheets.noRows")}</p> : null}
                   <ul className="grid">
                     {table.rows.map((row) => (
-                      <li key={row.id} className="grid gap-2 border-t py-2 first:border-t-0">
+                      <li key={row.id} data-found={`budget-${row.id}`} className="grid gap-2 border-t py-2 first:border-t-0">
                         <FormDialog
                           title={t("sheets.editTitle", { name: row.label })}
                           open={editingRow === row.id}

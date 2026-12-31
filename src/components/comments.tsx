@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLocale, useT } from "@/i18n/client";
 import { addComment, deleteComment } from "@/lib/actions/comments";
 import { COMMENT_MAX, type CommentKey } from "@/lib/comment-targets";
+import { SHOW_PARAM } from "@/lib/found";
 import { timeAgo } from "@/lib/time-ago";
 import type { CommentView } from "@/lib/trip-comments";
 import { useKeptForm } from "@/lib/use-kept-form";
@@ -20,11 +21,13 @@ import { cn } from "@/lib/utils";
 export type Thread = { tripId: string; target: CommentKey; comments: CommentView[] };
 
 /**
- * Whether the address asks for this thread, as the link in a notice does, and a way to take that back out of the
+ * Whether the address asks for this thread, as the link in a notice does, or with `orShown` for the thing itself, as a
+ * search result does, and a way to take that back out of the
  * address, so closing the thread doesn't open it again and the same notice works twice.
  */
-export function useAskedFor(target: CommentKey | undefined) {
-  const asked = useSearchParams().get("comments") === target && target !== undefined;
+export function useAskedFor(target: CommentKey | undefined, orShown = false) {
+  const params = useSearchParams();
+  const asked = target !== undefined && (params.get("comments") === target || (orShown && params.get(SHOW_PARAM) === target));
   const clear = () => {
     if (asked) window.history.replaceState(null, "", window.location.pathname);
   };

@@ -90,7 +90,7 @@ export default async function EmergencyPage({ params }: { params: Promise<{ trip
                 {country.embassies.map((embassy) => {
                   const map = embassy.contact?.address ? googleMapsPlaceUrl({ name: embassy.contact.name, address: embassy.contact.address }) : null;
                   return (
-                    <li key={embassy.forCountry} className="grid gap-2 rounded-2xl bg-surface p-3 sm:p-4">
+                    <li key={embassy.forCountry} data-found={`embassy-${country.code}-${embassy.forCountry}`} className="grid gap-2 rounded-2xl bg-surface p-3 sm:p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex min-w-0 items-start gap-2.5">
                           <Landmark className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />

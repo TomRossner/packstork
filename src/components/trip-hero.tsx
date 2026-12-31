@@ -21,6 +21,7 @@ export function TripHero({
   live,
   flags,
   travelers,
+  search,
   action,
 }: {
   tripId: string;
@@ -31,6 +32,8 @@ export function TripHero({
   live: boolean;
   flags: React.ReactNode;
   travelers: { id: string; name: string; imageKey: string | null }[];
+  /** Finds anything on the trip, on every page. */
+  search: React.ReactNode;
   action?: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -64,12 +67,12 @@ export function TripHero({
           className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--atmo-from)_0%,color-mix(in_oklch,var(--atmo-from)_50%,transparent)_35%,transparent_60%)]"
         />
         <div className={cn("relative flex flex-col sm:gap-3 sm:p-7", home ? "min-h-56 justify-between gap-3 p-5 sm:min-h-64" : "gap-1.5 px-4 py-3")}>
-          {/* Phones: the flags and buttons share the top row and the name gets the full width below.
-              Wider: the buttons sit beside the flags and the name. Other sections on phones: one line for both. */}
-          <div className={cn("items-start gap-x-3 gap-y-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto]", home ? "grid grid-cols-[minmax(0,1fr)_auto]" : "flex max-sm:items-center")}>
+          {/* Phones: the flags and buttons share the top row, and the name and the search button the one below.
+              Wider: all buttons sit beside the flags and the name. Other sections on phones: one line for everything. */}
+          <div className={cn("items-start gap-x-3 gap-y-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_auto]", home ? "grid grid-cols-[minmax(0,1fr)_auto_auto]" : "flex max-sm:items-center")}>
             {flags ? <div className="col-start-1 row-start-1 flex">{flags}</div> : null}
             {/* Edit and Share live on the trip home; the other sections keep a slim banner. */}
-            {home && action ? <div className="col-start-2 row-start-1 flex items-center gap-2 sm:row-span-2">{action}</div> : null}
+            {home && action ? <div className="col-span-2 col-start-2 row-start-1 flex items-center gap-2 sm:col-span-1 sm:row-span-2">{action}</div> : null}
             <h1
               className={cn(
                 "col-span-2 col-start-1 min-w-0 font-heading font-semibold tracking-tight text-balance break-words [text-shadow:0_1px_2px_var(--atmo-from),0_0_18px_var(--atmo-from)] sm:col-span-1 sm:col-start-1",
@@ -78,6 +81,7 @@ export function TripHero({
             >
               <bdi>{name}</bdi>
             </h1>
+            <div className="col-start-3 flex max-sm:ms-auto sm:row-span-2 sm:row-start-1">{search}</div>
           </div>
           <div className={cn("flex flex-wrap items-center", home ? "gap-2" : "gap-1.5 sm:gap-2")}>
             <span className={cn(pill, "glass font-medium text-foreground shadow-[0_1px_2px_var(--shadow-color-1)]")}>

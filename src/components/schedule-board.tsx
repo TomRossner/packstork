@@ -2,6 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { CalendarDays, List, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CommentSection, type Thread, useAskedFor } from "@/components/comments";
 import { DaySection } from "@/components/day-editor";
@@ -17,6 +18,7 @@ import { WeatherMark } from "@/components/weather-mark";
 import type { Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import { dayOfWeek, formatMonthYear, weekdayNames } from "@/lib/dates";
+import { SHOW_PARAM } from "@/lib/found";
 import { cn } from "@/lib/utils";
 
 export type ScheduleDay = {
@@ -70,8 +72,8 @@ export function ScheduleItem({
   const tCommon = useT("common");
   const locale = useLocale();
   const [opened, setOpen] = useState(false);
-  // A notice about its comments opens it. A stay's lead to the Stays page, since it's here twice.
-  const [asked, clearAsked] = useAskedFor(thread?.target.startsWith("stay-") ? undefined : thread?.target);
+  // A notice about its comments opens it, and so does a search result. A stay's lead to the Stays page, since it's here twice.
+  const [asked, clearAsked] = useAskedFor(thread?.target.startsWith("stay-") ? undefined : thread?.target, true);
   const open = opened || asked;
   const state = useEntryState(timeId);
   const inCalendar = (element: HTMLElement) =>
@@ -352,7 +354,9 @@ export function ScheduleBoard({
 function Board({ days, initialLayout }: { days: ScheduleDay[]; initialLayout: Layout }) {
   const { today, states } = useScheduleClock();
   const t = useT("schedule");
-  const scrolled = useRef(false);
+  // Someone sent here to see one plan stays with it.
+  const [sentHere] = useState(useSearchParams().has(SHOW_PARAM));
+  const scrolled = useRef(sentHere);
   const [layout, setLayout] = useState<Layout>(initialLayout);
 
   // Once the clock is known, bring what's happening now (or next) into view, or else today's day.

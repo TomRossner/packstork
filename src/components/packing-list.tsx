@@ -382,6 +382,7 @@ function SharedRow({
 
   return (
     <li
+      data-found={`shared-${item.id}`}
       className={cn(
         "grid gap-1 rounded-2xl bg-surface py-1.5 ps-3 pe-1 transition-colors hover:bg-secondary",
         optimistic && "opacity-75",
@@ -917,6 +918,7 @@ function PackingRow({
   return (
     <li
       ref={rowRef}
+      data-found={`item-${item.id}`}
       className={cn("group/row flex items-center gap-2 rounded-xl px-1 py-1 transition-colors hover:bg-surface", dragging && "opacity-40")}
     >
       <span

@@ -894,6 +894,16 @@
     }
   }
 
+  /* What a search result points at, lit up for a few seconds. */
+  [data-found] {
+    scroll-margin-block: 6rem;
+  }
+  [data-found][data-flash] {
+    border-radius: 0.75rem;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
   /* Dialogs: a centered card on larger screens, a sheet sliding up from the bottom on phones.
      Driven by Base UI's data-starting-style / data-ending-style. */
   .dialog-backdrop {

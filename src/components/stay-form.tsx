@@ -118,6 +118,7 @@ export function StayCard({
 
   return (
     <article
+      data-found={`stay-${stay.id}`}
       className={cn(
         "stagger grid animate-fade-up overflow-hidden rounded-3xl bg-card shadow-soft ring-1 ring-foreground/[0.05]",
         details.status === "current" && "ring-2 ring-primary/45",

@@ -22,7 +22,6 @@ import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createExpense, deleteExpense, markExpensePaid, markExpenseUnpaid, scanReceipt, updateExpense } from "@/lib/actions/expenses";
 import { cookies } from "next/headers";
 import { getT } from "@/i18n/server";
-import type { Translator } from "@/i18n/translate";
 import { formatDate, formatDateLong } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { MONEY_TAB_COOKIE } from "@/lib/constants";
@@ -39,24 +38,9 @@ import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { cn, formatMoney, roundMoney } from "@/lib/utils";
 import { navTitle } from "@/lib/page-title";
+import { firstName, paymentTitle } from "@/lib/payment-title";
 
 export const generateMetadata = () => navTitle("money");
-
-function firstName(name: string) {
-  return name.trim().split(/\s+/)[0] || name;
-}
-
-/** "You paid Sam", "Sam paid you" or "Sam paid Alex". */
-function paymentTitle(
-  t: Translator<"money">,
-  payer: { id: string; name: string },
-  recipient: { id: string; name: string },
-  viewerId: string,
-) {
-  if (payer.id === viewerId) return t("list.youPaid", { recipient: firstName(recipient.name) });
-  if (recipient.id === viewerId) return t("list.paidYou", { payer: firstName(payer.name) });
-  return t("list.payment", { payer: firstName(payer.name), recipient: firstName(recipient.name) });
-}
 
 export default async function MoneyPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
@@ -475,8 +459,8 @@ async function ExpenseItem({
 
   return (
     <li
-      data-expense-id={row.id}
-      className="flex scroll-mt-24 items-start gap-3 px-3.5 py-3.5 transition-[background-color,box-shadow] duration-500 first:rounded-t-3xl last:rounded-b-3xl data-flash:bg-primary/10 data-flash:ring-2 data-flash:ring-primary data-flash:ring-inset"
+      data-found={`expense-${row.id}`}
+      className="flex scroll-mt-24 items-start gap-3 px-3.5 py-3.5 transition-[background-color] duration-500 first:rounded-t-3xl last:rounded-b-3xl data-flash:bg-primary/10 data-flash:-outline-offset-2"
     >
       <span title={categoryLabel}>
         <ExpenseCategoryIcon category={row.category} className="size-9 rounded-xl" />

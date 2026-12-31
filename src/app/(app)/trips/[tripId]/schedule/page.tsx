@@ -1264,6 +1264,7 @@ export default async function SchedulePage({
                 return (
                   <li
                     key={activity.id}
+                    data-found={`activity-${activity.id}`}
                     className="grid gap-3 rounded-2xl bg-card px-4 py-3 text-sm shadow-soft ring-1 ring-foreground/[0.05]"
                   >
                     <div className="flex items-start gap-3">

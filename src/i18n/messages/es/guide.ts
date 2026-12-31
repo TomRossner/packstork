@@ -125,6 +125,7 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Cuando el viaje termina, su inicio cambia: quién debe todavía a quién, el viaje en cifras, lo que hicisteis cada día y un botón para copiarlo la próxima vez.",
         p3: "Copia el viaje desde su banner para planearlo otra vez en otras fechas, eligiendo qué lugares, planes, reservas y listas se copian. Las reservas copiadas aparecen como Aún sin reservar hasta que pulses Ya reservado.",
         p4: "Añade a un niño, o a alguien que no quiera registrarse, desde la lista de viajeros. Cuenta en los gastos, los asientos y el equipaje, y tú eliges quién paga. Si se une más tarde, vincúlalo a su cuenta.",
+        p5: "Toca Buscar en la parte superior de cualquier página del viaje para encontrar un código de reserva, un plan, un alojamiento, un documento, un gasto, una tarea o un comentario, e ir directamente a él. Las maletas de los demás siguen siendo privadas.",
       },
       map: {
         title: "Mapa",

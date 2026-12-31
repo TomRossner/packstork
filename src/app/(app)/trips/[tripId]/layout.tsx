@@ -5,8 +5,10 @@ import { CopyTripDialog } from "@/components/copy-trip-dialog";
 import { resetShareLink, turnOffShareLink } from "@/lib/actions/share-link";
 import { EditTripDialog } from "@/components/edit-trip-dialog";
 import { ShareTrip } from "@/components/share-trip";
+import { ShowFound } from "@/components/show-found";
 import { TripHero } from "@/components/trip-hero";
 import { TripPeopleProvider } from "@/components/trip-people";
+import { TripSearch } from "@/components/trip-search";
 import { TripBottomBar, TripSidebar, TripTabs } from "@/components/trip-nav";
 import { getT } from "@/i18n/server";
 import { countryList } from "@/lib/account-details";
@@ -77,6 +79,7 @@ export default async function TripLayout({
             ) : null
           }
           travelers={members.map((member) => member.user)}
+          search={<TripSearch tripId={tripId} />}
           action={
             <>
               <EditTripDialog
@@ -101,6 +104,7 @@ export default async function TripLayout({
           }
         />
         <TripTabs tripId={tripId} />
+        <ShowFound />
         <TripPeopleProvider people={members.map(({ user }) => ({ id: user.id, name: user.name, imageKey: user.imageKey }))}>
           <div className="min-w-0 animate-fade-up">{children}</div>
         </TripPeopleProvider>

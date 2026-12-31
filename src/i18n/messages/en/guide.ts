@@ -122,6 +122,7 @@ const guide = {
         p2: "Once the trip is over, Trip home changes: who still owes whom, the trip in numbers, what you did each day, and a button to copy it for next time.",
         p3: "Copy the trip from its banner to plan it again at new dates, choosing which places, plans, bookings and lists come along. Copied bookings show as Not booked yet until you tap Booked it.",
         p4: "Add a child, or a friend who won't sign up, from the travelers list. They count in costs, seats and packing, and you choose who pays for them. If they join later, link them to their account.",
+        p5: "Tap Search at the top of any trip page to find a booking code, plan, stay, document, expense, to-do or comment, and go straight to it. Other travelers' bags stay private.",
       },
       map: {
         title: "Map",

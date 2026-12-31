@@ -40,6 +40,7 @@ import storbert from "./storbert";
 import report from "./report";
 import votes from "./votes";
 import polls from "./polls";
+import search from "./search";
 import comments from "./comments";
 import households from "./households";
 import emergency from "./emergency";
@@ -50,6 +51,7 @@ export const messages: Translation<Messages> = {
   report,
   votes,
   polls,
+  search,
   comments,
   households,
   emergency,

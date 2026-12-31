@@ -52,7 +52,7 @@ const steps: { id: string; icon: LucideIcon; tone: string }[] = [
 
 // The same colours as the trip menu, so each part is recognisable in both places.
 const tripSections: Feature[] = [
-  { id: "overview", icon: HomeFill, points: 4, tone: "tone-emerald" },
+  { id: "overview", icon: HomeFill, points: 5, tone: "tone-emerald" },
   { id: "map", icon: MapFill, points: 1, tone: "tone-teal" },
   { id: "weather", icon: PartlyCloudyFill, points: 3, tone: "tone-sky" },
   { id: "schedule", icon: CalendarFill, points: 4, tone: "tone-indigo" },

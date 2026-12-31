@@ -108,7 +108,7 @@ function GroupRow({ tripId, viewerId, item, travelers }: { tripId: string; viewe
   const mine = item.bringer?.id === viewerId;
 
   return (
-    <li className={cn("grid gap-1 rounded-2xl bg-surface py-1.5 ps-3 pe-1 transition-colors", packed && "opacity-75")}>
+    <li data-found={`shared-${item.id}`} className={cn("grid gap-1 rounded-2xl bg-surface py-1.5 ps-3 pe-1 transition-colors", packed && "opacity-75")}>
       <div className="flex items-center gap-2">
         <label className={cn("flex min-w-0 flex-1 items-center gap-2", item.canPack && "cursor-pointer")}>
           {item.canPack && item.bringer ? (
