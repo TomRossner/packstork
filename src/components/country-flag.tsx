@@ -3,14 +3,18 @@ import { cn } from "@/lib/utils";
 
 const flags = Flags as Record<string, (typeof Flags)[keyof typeof Flags]>;
 
+// A faint dark line inside the edge, never around it, so white flags like Japan's still show on a white card.
+const EDGE = "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/10 after:ring-inset";
+
 export function CountryFlag({ code, className }: { code: string; className?: string }) {
   const Flag = flags[code];
   if (!Flag) return null;
   return (
-    <Flag
-      aria-hidden
-      className={cn("h-4 w-6 shrink-0 rounded-[2px] shadow-sm ring-1 ring-foreground/15", className)}
-    />
+    <span aria-hidden className={cn("relative block h-4 w-6 shrink-0 overflow-hidden rounded-[2px]", EDGE, className)}>
+      {/* Drawn a little larger than its frame: many flags have a white base that would show through as a thin
+          line where the drawing ends. */}
+      <Flag preserveAspectRatio="xMidYMid slice" className="size-full scale-106" />
+    </span>
   );
 }
 
@@ -35,7 +39,7 @@ function StackedFlag({ code, index, zIndex, size }: { code: string; index: numbe
       )}
       style={{ zIndex }}
     >
-      <CountryFlag code={code} className={cn("rounded-[3px] shadow-none", SIZES[size].flag)} />
+      <CountryFlag code={code} className={cn("rounded-[3px]", SIZES[size].flag)} />
     </span>
   );
 }
@@ -74,8 +78,10 @@ export function FlagStack({
             style={{ zIndex: hidden.length }}
           >
             <span
+              dir="ltr"
               className={cn(
-                "flex items-center justify-center rounded-[3px] bg-muted px-1 font-medium text-muted-foreground ring-1 ring-foreground/15",
+                "relative flex items-center justify-center rounded-[3px] bg-muted px-1 font-medium text-muted-foreground",
+                EDGE,
                 SIZES[size].badge,
               )}
             >

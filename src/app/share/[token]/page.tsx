@@ -141,7 +141,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
             {trip.countries.length > 0 ? (
               <div className="flex flex-wrap justify-center gap-1.5" aria-hidden>
                 {trip.countries.map((code) => (
-                  <CountryFlag key={code} code={code} className="h-8 w-12 rounded-md shadow-soft ring-2 ring-card" />
+                  <CountryFlag key={code} code={code} className="h-8 w-12 rounded-md" />
                 ))}
               </div>
             ) : null}
