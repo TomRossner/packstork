@@ -90,8 +90,8 @@ const trips: Translation<Messages["trips"]> = {
     deleteTrip: "Reise löschen",
     confirmDelete: "„{name}“ wirklich löschen?",
     shiftTitle: "Pläne mitverschieben?",
-    shiftLater: "Die Reise beginnt jetzt {days} später. Sollen Pläne, Aktivitäten, Unterkünfte und Reiseziele ebenfalls {days} später stattfinden?",
-    shiftEarlier: "Die Reise beginnt jetzt {days} früher. Sollen Pläne, Aktivitäten, Unterkünfte und Reiseziele ebenfalls {days} früher stattfinden?",
+    shiftLater: "Die Reise beginnt jetzt {days} später. Sollen Pläne, Aktivitäten, Unterkünfte, Transporte und Reiseziele ebenfalls {days} später stattfinden?",
+    shiftEarlier: "Die Reise beginnt jetzt {days} früher. Sollen Pläne, Aktivitäten, Unterkünfte, Transporte und Reiseziele ebenfalls {days} früher stattfinden?",
     shiftNote: "Flüge behalten ihre Daten.",
     shiftMove: "Mitverschieben",
     shiftKeep: "Daten beibehalten",
@@ -231,6 +231,7 @@ const trips: Translation<Messages["trips"]> = {
   home: {
     nextUp: "Als Nächstes",
     nextUpEmpty: "Noch nichts geplant. Füge Flüge, Essen und Treffen hinzu, um sie hier zu sehen.",
+    nextUpToday: "Nach heute ist nichts geplant.",
     addPlans: "Tage planen",
     seeSchedule: "Ganzer Plan",
     weather: "Wetter",
@@ -282,7 +283,7 @@ const trips: Translation<Messages["trips"]> = {
   },
   homeWeather: {
     later: "Vorhersagen reichen etwa zwei Wochen voraus, das Wetter dieser Reise erscheint also näher am Termin.",
-    notLoaded: "Noch keine Vorhersage. <link>Auf der Wetterseite laden</link>.",
+    notLoaded: "Die Vorhersage ist unterwegs. Du kannst sie auch <link>jetzt laden</link>.",
     past: "Für diese Reise wurde keine Vorhersage gespeichert.",
   },
 };

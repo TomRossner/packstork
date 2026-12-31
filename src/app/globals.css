@@ -1116,6 +1116,21 @@
   outline: 3px solid color-mix(in oklch, var(--ring) 50%, transparent);
   outline-offset: 3px;
 }
+/* Stays, plans and airports: smaller than the stops, on the card's color so their own icon color shows. */
+.map-pin[data-small] {
+  min-width: 1.625rem;
+  height: 1.625rem;
+  padding: 0 0.3125rem;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 18%, transparent), 0 4px 10px -3px var(--shadow-color-2, rgb(0 0 0 / 0.3));
+}
+.map-pin[data-small]:hover,
+.map-pin[data-small][data-active] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 0 0 2.5px var(--cta), 0 4px 10px -3px var(--shadow-color-2, rgb(0 0 0 / 0.3));
+}
 @media (prefers-reduced-motion: reduce) {
   .map-pin {
     transition: none;

@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { KindIcon } from "@/components/kind-icon";
+import { DirectionsButton } from "@/components/place-links";
+import { Button } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
+import { formatDayRange, weekdayNames, dayOfWeek } from "@/lib/dates";
+import { daysWithPins, framePoints, groupPins, onDay, type MapPin } from "@/lib/map-pins";
 import { cn } from "@/lib/utils";
 
-export type MapMarker = {
-  id: string;
-  lat: number;
-  lng: number;
-  label: string;
-};
+type Point = { lat: number; lng: number };
+type PinGroup = ReturnType<typeof groupPins>[number];
 
 type MapsLibrary = {
   Map: new (
     element: HTMLElement,
     options: {
-      center: { lat: number; lng: number };
+      center: Point;
       zoom: number;
       mapId: string;
       colorScheme?: string;
@@ -25,17 +28,20 @@ type MapsLibrary = {
     },
   ) => {
     fitBounds: (bounds: unknown, padding?: number) => void;
-    panTo: (position: { lat: number; lng: number }) => void;
+    panTo: (position: Point) => void;
+    setCenter: (position: Point) => void;
+    setZoom: (zoom: number) => void;
   };
   AdvancedMarkerElement: new (options: {
-    position: { lat: number; lng: number };
+    position: Point;
     map: unknown;
     title: string;
     content?: HTMLElement;
     gmpClickable?: boolean;
-  }) => unknown;
+    zIndex?: number;
+  }) => { map: unknown };
   LatLngBounds: new () => {
-    extend: (position: { lat: number; lng: number }) => void;
+    extend: (position: Point) => void;
   };
 };
 
@@ -107,45 +113,96 @@ export function focusPin(id: string, source: PinEventDetail["source"], pan = fal
   window.dispatchEvent(new CustomEvent<PinEventDetail>(PIN_EVENT, { detail: { id, source, pan } }));
 }
 
+type LoadedMap = {
+  map: InstanceType<MapsLibrary["Map"]>;
+  Marker: MapsLibrary["AdvancedMarkerElement"] | null;
+  Bounds: MapsLibrary["LatLngBounds"] | null;
+};
+
+/** Zoom for a single place: near enough to see its streets, or the city around a stop. */
+const ONE_PLACE_ZOOM = { stop: 11, other: 14 };
+
+/** What a marker shows: the numbers of its stops, then an icon for each other kind of thing there. */
+function PinContent({ group }: { group: PinGroup }) {
+  const numbers = group.pins.flatMap((pin) => pin.number ?? []);
+  const others = [...new Map(group.pins.filter((pin) => pin.kind !== "stop").map((pin) => [pin.icon, pin])).values()].slice(0, 3);
+  return (
+    <span className="flex items-center gap-1">
+      {numbers.length > 0 ? <span>{numbers.join(" · ")}</span> : null}
+      {others.map((pin) => (
+        <span key={pin.icon} className={cn("grid size-5 place-items-center rounded-full", pin.tone)}>
+          <KindIcon kind={pin.icon} className="size-3 text-[var(--tone-icon)]" />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const onlyStops = (group: PinGroup) => group.pins.every((pin) => pin.kind === "stop");
+
+/**
+ * The trip's map: numbered stops, and smaller pins for stays, activities, plans and airports, with a strip of
+ * days above it that narrows the pins to one day. Tapping a pin says what is there.
+ */
 export function MapView({
   apiKey,
   mapId,
-  markers,
+  pins,
+  tripDays,
   className,
 }: {
   apiKey: string;
   mapId?: string;
-  markers: MapMarker[];
+  pins: MapPin[];
+  /** The trip's days as YYYY-MM-DD. */
+  tripDays: string[];
   className?: string;
 }) {
   const locale = useLocale();
   const t = useT("map");
   const ref = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(!apiKey);
+  const [loaded, setLoaded] = useState<LoadedMap | null>(null);
+  const [day, setDay] = useState<string | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const days = daysWithPins(pins, tripDays);
+  const shownDay = day && days.includes(day) ? day : null;
+  // Tracks what the pins say, so a render with the same pins doesn't draw them again.
+  const pinKey = JSON.stringify(shownDay ? pins.filter((pin) => onDay(pin, shownDay)) : pins);
+  const groups = useMemo(() => groupPins(JSON.parse(pinKey) as MapPin[]), [pinKey]);
+  // The elements Google places on the map; React fills them in through portals.
+  const drawn = useMemo(
+    () => (loaded ? groups.map((group) => ({ group, element: document.createElement("button") })) : []),
+    [loaded, groups],
+  );
+  const open = groups.find((group) => group.key === openKey && !onlyStops(group)) ?? null;
 
-  const markerKey = markers.map((marker) => `${marker.id}:${marker.lat}:${marker.lng}:${marker.label}`).join("|");
-  const mapRef = useRef<InstanceType<MapsLibrary["Map"]> | null>(null);
-  const [pins] = useState(() => new Map<string, { element: HTMLElement; position: { lat: number; lng: number } }>());
+  const nameOf = (pin: MapPin) => (pin.kind === "stop" ? t("head.pin", { number: pin.number ?? 0, name: pin.label }) : `${t(`pins.${pin.kind}`)}: ${pin.label}`);
+  const choose = (group: PinGroup) => {
+    const stop = group.pins.find((pin) => pin.kind === "stop");
+    if (stop) focusPin(stop.id, "map");
+    setOpenKey(group.key);
+  };
   const highlight = (id: string) => {
-    // Stops at the same spot share one pin element, so pick it first, then light up only that one.
-    const active = pins.get(id)?.element;
-    for (const pin of pins.values()) pin.element.toggleAttribute("data-active", pin.element === active);
+    // Stops at the same spot share one marker, so pick it first, then light up only that one.
+    const active = drawn.find(({ group }) => group.pins.some((pin) => pin.id === id));
+    for (const pin of drawn) pin.element.toggleAttribute("data-active", pin === active);
+    return active;
   };
 
   // A destination hovered in the list lights up its pin; tapping or focusing it also brings the pin into view.
   useEffect(() => {
     const onPin = (event: Event) => {
       const { id, source, pan } = (event as CustomEvent<PinEventDetail>).detail;
-      if (source !== "list") return;
-      highlight(id);
-      const pin = pins.get(id);
-      if (pin && pan) mapRef.current?.panTo(pin.position);
+      const active = highlight(id);
+      if (source === "list" && active && pan) loaded?.map.panTo(active.group.position);
     };
     window.addEventListener(PIN_EVENT, onPin);
     return () => window.removeEventListener(PIN_EVENT, onPin);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [drawn, loaded]);
 
+  // The map itself, once. Every load is billed, so a new day or an edited stop only redraws the pins below.
   useEffect(() => {
     if (!apiKey || !ref.current) return;
 
@@ -164,71 +221,32 @@ export function MapView({
         typeof bootstrap.importLibrary === "function" ? bootstrap.importLibrary(name) : bootstrap;
       const [mapsLibrary, coreLibrary, markerLibrary] = await Promise.all([load("maps"), load("core"), load("marker")]);
       const MapCtor = constructorOf<MapsLibrary["Map"]>(mapsLibrary.Map);
-      const BoundsCtor = constructorOf<MapsLibrary["LatLngBounds"]>(coreLibrary.LatLngBounds);
-      const MarkerCtor = constructorOf<MapsLibrary["AdvancedMarkerElement"]>(markerLibrary.AdvancedMarkerElement);
       if (!ref.current || cancelled) return;
       if (!MapCtor) {
         setFailed(true);
         return;
       }
-
-      const center = markers[0] ?? { lat: 20, lng: 0 };
-      let map: InstanceType<MapsLibrary["Map"]>;
-      try {
-        map = new MapCtor(ref.current, {
-          center: { lat: center.lat, lng: center.lng },
-          zoom: markers.length ? 6 : 2,
-          mapId: mapId || DEMO_MAP_ID,
-          // Light or dark tiles to match the theme chosen in the profile, or else the device.
-          colorScheme:
-            document.documentElement.dataset.theme === "dark"
-              ? "DARK"
-              : document.documentElement.dataset.theme === "light"
-                ? "LIGHT"
-                : "FOLLOW_SYSTEM",
-          disableDefaultUI: true,
-          // Phones zoom with a pinch, so the buttons would only cover the small map there.
-          zoomControl: !window.matchMedia("(max-width: 639px)").matches,
-          fullscreenControl: true,
-        });
-      } catch {
-        if (!cancelled) setFailed(true);
-        return;
-      }
-      // Numbered pins, matching the numbers on the destination cards. Stops at the same spot (like flying in
-      // and out of one airport) share a pin, "1 · 3", so neither hides the other.
-      pins.clear();
-      const groups = new Map<string, { position: { lat: number; lng: number }; stops: { id: string; number: number; label: string }[] }>();
-      markers.forEach((marker, index) => {
-        const key = `${marker.lat.toFixed(3)},${marker.lng.toFixed(3)}`;
-        const group = groups.get(key) ?? { position: { lat: marker.lat, lng: marker.lng }, stops: [] };
-        group.stops.push({ id: marker.id, number: index + 1, label: marker.label });
-        groups.set(key, group);
+      const map = new MapCtor(ref.current, {
+        center: { lat: 20, lng: 0 },
+        zoom: 2,
+        mapId: mapId || DEMO_MAP_ID,
+        // Light or dark tiles to match the theme chosen in the profile, or else the device.
+        colorScheme:
+          document.documentElement.dataset.theme === "dark"
+            ? "DARK"
+            : document.documentElement.dataset.theme === "light"
+              ? "LIGHT"
+              : "FOLLOW_SYSTEM",
+        disableDefaultUI: true,
+        // Phones zoom with a pinch, so the buttons would only cover the small map there.
+        zoomControl: !window.matchMedia("(max-width: 639px)").matches,
+        fullscreenControl: true,
       });
-      for (const { position, stops } of groups.values()) {
-        const pin = document.createElement("button");
-        pin.type = "button";
-        pin.className = "map-pin";
-        pin.textContent = stops.map((stop) => stop.number).join(" · ");
-        pin.setAttribute(
-          "aria-label",
-          stops.map((stop) => t("head.pin", { number: stop.number, name: stop.label })).join(", "),
-        );
-        pin.addEventListener("click", () => {
-          highlight(stops[0].id);
-          focusPin(stops[0].id, "map");
-        });
-        for (const stop of stops) pins.set(stop.id, { element: pin, position });
-        if (MarkerCtor) {
-          new MarkerCtor({ position, map, title: stops.map((stop) => stop.label).join(", "), content: pin, gmpClickable: true });
-        }
-      }
-      mapRef.current = map;
-      if (markers.length > 1 && BoundsCtor) {
-        const bounds = new BoundsCtor();
-        for (const marker of markers) bounds.extend({ lat: marker.lat, lng: marker.lng });
-        map.fitBounds(bounds, 48);
-      }
+      setLoaded({
+        map,
+        Marker: constructorOf<MapsLibrary["AdvancedMarkerElement"]>(markerLibrary.AdvancedMarkerElement),
+        Bounds: constructorOf<MapsLibrary["LatLngBounds"]>(coreLibrary.LatLngBounds),
+      });
       errorTimer = window.setTimeout(() => {
         if (!cancelled && ref.current?.querySelector(".gm-err-container, .gm-err-message")) setFailed(true);
       }, 800);
@@ -242,26 +260,148 @@ export function MapView({
       cancelled = true;
       window.clearTimeout(errorTimer);
       window.gm_authFailure = previousAuthFailure;
+      setLoaded(null);
     };
-    // markerKey tracks pin changes without restarting the map on every render.
+  }, [apiKey, mapId, locale]);
+
+  // The pins, redrawn when the day or what is planned changes.
+  useEffect(() => {
+    if (!loaded) return;
+    const { map, Marker, Bounds } = loaded;
+    if (!Marker) return;
+    const markers = drawn.map(({ group, element }) => {
+      element.type = "button";
+      element.className = "map-pin";
+      if (!group.pins.some((pin) => pin.kind === "stop")) element.toggleAttribute("data-small", true);
+      element.setAttribute("aria-label", group.pins.map(nameOf).join(", "));
+      element.onclick = () => choose(group);
+      return new Marker({
+        position: group.position,
+        map,
+        title: group.pins.map((pin) => pin.label).join(", "),
+        content: element,
+        gmpClickable: true,
+        // Zoomed out, the stops' numbers stay readable over the smaller pins around them.
+        zIndex: group.pins.some((pin) => pin.kind === "stop") ? 2 : 1,
+      });
+    });
+
+    const frame = framePoints(groups.flatMap((group) => group.pins));
+    if (new Set(frame.map((point) => `${point.lat},${point.lng}`)).size > 1 && Bounds) {
+      const bounds = new Bounds();
+      for (const { lat, lng } of frame) bounds.extend({ lat, lng });
+      map.fitBounds(bounds, 48);
+    } else if (frame.length > 0) {
+      map.setCenter({ lat: frame[0].lat, lng: frame[0].lng });
+      map.setZoom(groups.some((group) => group.pins.some((pin) => pin.kind === "stop")) ? ONE_PLACE_ZOOM.stop : ONE_PLACE_ZOOM.other);
+    }
+    return () => {
+      for (const marker of markers) marker.map = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiKey, mapId, markerKey, locale]);
+  }, [loaded, drawn]);
 
-  if (!apiKey || failed) {
-    return <FallbackPlot markers={markers} missingKey={!apiKey} className={className} />;
-  }
-
+  const sketch = !apiKey || failed;
   return (
-    <div
-      ref={ref}
-      className={cn("h-64 w-full overflow-hidden rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[480px]", className)}
-    />
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+      {days.length > 1 ? <DayStrip days={days} value={shownDay} onChange={(next) => { setDay(next); setOpenKey(null); }} /> : null}
+      <div className="relative">
+        {sketch ? (
+          <Sketch groups={groups} missingKey={!apiKey} nameOf={nameOf} choose={choose} className={className} />
+        ) : (
+          <div
+            ref={ref}
+            className={cn("h-64 w-full overflow-hidden rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[480px]", className)}
+          />
+        )}
+        {open ? <PinDetails group={open} close={() => setOpenKey(null)} /> : null}
+      </div>
+      {sketch && pins.length > 0 ? (
+        <p className="text-sm text-muted-foreground">{apiKey ? t("view.sketchFailed") : t("view.sketchNoKey")}</p>
+      ) : null}
+      {drawn.map(({ group, element }) => createPortal(<PinContent group={group} />, element, group.key))}
+    </div>
   );
 }
 
-function FallbackPlot({ markers, missingKey, className }: { markers: MapMarker[]; missingKey: boolean; className?: string }) {
+function DayStrip({ days, value, onChange }: { days: string[]; value: string | null; onChange: (day: string | null) => void }) {
   const t = useT("map");
-  if (markers.length === 0) {
+  const locale = useLocale();
+  const weekdays = weekdayNames(locale);
+  const chip = (day: string | null, label: string) => (
+    <button
+      key={day ?? "all"}
+      type="button"
+      aria-pressed={day === value}
+      onClick={() => onChange(day)}
+      className={cn(
+        "h-9 shrink-0 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/30 sm:h-8",
+        day === value ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground shadow-soft ring-1 ring-foreground/[0.05] hover:text-foreground",
+      )}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div role="group" aria-label={t("pins.oneDay")} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:thin] sm:-mx-1 sm:px-1 pointer-coarse:[scrollbar-width:none]">
+      {chip(null, t("pins.allDays"))}
+      {days.map((day, index) => {
+        const date = new Date(`${day}T00:00:00Z`);
+        // The month only where it starts, to keep the strip short.
+        const newMonth = day.slice(0, 7) !== days[index - 1]?.slice(0, 7);
+        return chip(day, `${weekdays[dayOfWeek(date, locale)]} ${newMonth ? formatDayRange(date, date, locale) : date.getUTCDate()}`);
+      })}
+    </div>
+  );
+}
+
+/** What is at the tapped pin, over the bottom of the map. */
+function PinDetails({ group, close }: { group: PinGroup; close: () => void }) {
+  const t = useT("map");
+  return (
+    <div
+      role="status"
+      className="absolute inset-x-2 bottom-2 z-10 max-h-[calc(100%-1rem)] animate-fade-up overflow-y-auto rounded-2xl bg-card p-3 pe-11 shadow-lift ring-1 ring-foreground/[0.08] sm:inset-x-auto sm:start-3 sm:bottom-3 sm:w-80"
+    >
+      <ul className="grid gap-3">
+        {group.pins.map((pin) => (
+          <li key={pin.id} className="flex min-w-0 items-start gap-3">
+            <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", pin.kind === "stop" ? "bg-primary text-primary-foreground" : pin.tone)}>
+              {pin.kind === "stop" ? pin.number : <KindIcon kind={pin.icon} className="size-4 text-[var(--tone-icon)]" />}
+            </span>
+            <div className="min-w-0 flex-1 text-sm">
+              <p className="font-medium [overflow-wrap:anywhere]"><bdi>{pin.label}</bdi></p>
+              {pin.detail.map((line) => (
+                <p key={line} className="text-muted-foreground"><bdi>{line}</bdi></p>
+              ))}
+            </div>
+            <DirectionsButton places={[{ place: { name: pin.label, lat: pin.lat, lng: pin.lng, placeId: pin.placeId } }]} />
+          </li>
+        ))}
+      </ul>
+      <Button type="button" variant="ghost" size="icon-sm" className="absolute end-2 top-2" aria-label={t("pins.close")} onClick={close}>
+        <X />
+      </Button>
+    </div>
+  );
+}
+
+/** The pins laid out by their coordinates, for when Google Maps can't be shown. */
+function Sketch({
+  groups,
+  missingKey,
+  nameOf,
+  choose,
+  className,
+}: {
+  groups: PinGroup[];
+  missingKey: boolean;
+  nameOf: (pin: MapPin) => string;
+  choose: (group: PinGroup) => void;
+  className?: string;
+}) {
+  const t = useT("map");
+  if (groups.length === 0) {
     return (
       <div
         className={cn(
@@ -274,39 +414,41 @@ function FallbackPlot({ markers, missingKey, className }: { markers: MapMarker[]
     );
   }
 
-  const lats = markers.map((marker) => marker.lat);
-  const lngs = markers.map((marker) => marker.lng);
-  const minLat = Math.min(...lats);
-  const maxLat = Math.max(...lats);
-  const minLng = Math.min(...lngs);
-  const maxLng = Math.max(...lngs);
-  const latSpan = Math.max(maxLat - minLat, 0.5);
-  const lngSpan = Math.max(maxLng - minLng, 0.5);
+  // Faraway airports stay off the sketch, where they would squeeze everything else into a corner.
+  const frame = framePoints(groups.flatMap((group) => group.pins));
+  const lats = frame.map((point) => point.lat);
+  const lngs = frame.map((point) => point.lng);
+  const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
+  const latSpan = Math.max(maxLat - minLat, 0.02);
+  const lngSpan = Math.max(maxLng - minLng, 0.02);
+  const inFrame = ({ lat, lng }: Point) => lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng;
 
   return (
-    <div className="grid gap-3">
-      <div className={cn("relative h-64 rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[320px]", className)}>
-        {markers.map((marker, index) => {
-          const x = ((marker.lng - minLng) / lngSpan) * 80 + 10;
-          const y = (1 - (marker.lat - minLat) / latSpan) * 80 + 10;
-          return (
-            <span
-              key={marker.id}
-              title={marker.label}
-              className="absolute inline-flex max-w-40 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full bg-card py-1 ps-1 pe-2.5 text-xs font-medium shadow-soft"
-              style={{ left: `${x}%`, top: `${y}%` }}
-            >
-              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[0.6875rem] text-primary-foreground">
-                {index + 1}
-              </span>
-              <span className="truncate"><bdi>{marker.label}</bdi></span>
+    <div className={cn("relative h-64 rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[320px]", className)}>
+      {groups.filter((group) => inFrame(group.position)).map((group) => {
+        const x = ((group.position.lng - minLng) / lngSpan) * 80 + 10;
+        const y = (1 - (group.position.lat - minLat) / latSpan) * 80 + 10;
+        const stops = group.pins.filter((pin) => pin.kind === "stop");
+        return (
+          <button
+            key={group.key}
+            type="button"
+            title={group.pins.map((pin) => pin.label).join(", ")}
+            aria-label={group.pins.map(nameOf).join(", ")}
+            onClick={() => choose(group)}
+            className={cn(
+              "absolute inline-flex max-w-40 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full bg-card p-1 text-xs font-medium shadow-soft outline-none focus-visible:ring-4 focus-visible:ring-ring/40",
+              stops.length > 0 && "z-[1] pe-2.5",
+            )}
+            style={{ left: `${x}%`, top: `${y}%` }}
+          >
+            <span className={cn("shrink-0", stops.length > 0 && "rounded-full bg-primary px-1.5 py-0.5 text-[0.6875rem] text-primary-foreground")}>
+              <PinContent group={group} />
             </span>
-          );
-        })}
-      </div>
-      <p className="text-sm text-muted-foreground">
-        {missingKey ? t("view.sketchNoKey") : t("view.sketchFailed")}
-      </p>
+            {stops.length > 0 ? <span className="truncate"><bdi>{stops.map((stop) => stop.label).join(", ")}</bdi></span> : null}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -1,25 +1,11 @@
 import { getT } from "@/i18n/server";
+import { formatDate } from "@/lib/dates";
+import { fetchRate } from "@/lib/fx-rates";
 import { roundMoney } from "@/lib/utils";
 
 type RateResult =
   | { rate: number; date: string; amountInBase: number }
   | { error: string };
-
-/** The day's exchange rate, or why there isn't one: no rate for the pair, or no answer from the service. */
-async function fetchRate(from: string, to: string): Promise<{ rate: number; date: string } | "missing" | "unavailable"> {
-  try {
-    const response = await fetch(
-      `https://api.frankfurter.app/latest?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
-      { cache: "no-store" },
-    );
-    if (!response.ok) return "missing";
-    const data = (await response.json()) as { date?: string; rates?: Record<string, number> };
-    const rate = data.rates?.[to];
-    return rate && data.date ? { rate, date: data.date } : "missing";
-  } catch {
-    return "unavailable";
-  }
-}
 
 /** An amount in another currency, or null without a rate. Needs no visitor, so background runs can use it. */
 export async function convertAmount(amount: number, from: string, to: string) {
@@ -28,11 +14,16 @@ export async function convertAmount(amount: number, from: string, to: string) {
   return typeof found === "string" ? null : roundMoney(amount * found.rate);
 }
 
+/**
+ * An amount in the trip's currency, at `manualRate` when there is one, or else at the rate of the day `on`:
+ * a cost keeps the rate of the day it was paid, not of the day someone typed it in. Without a day it's today's.
+ */
 export async function convertToBase(
   amount: number,
   from: string,
   to: string,
   manualRate?: number | null,
+  on?: Date,
 ): Promise<RateResult> {
   if (from === to) {
     return {
@@ -50,7 +41,7 @@ export async function convertToBase(
     };
   }
 
-  const found = await fetchRate(from, to);
+  const found = await fetchRate(from, to, on ? formatDate(on) : null);
   if (typeof found === "string") {
     const t = await getT("money");
     return { error: found === "missing" ? t("errors.noRate", { from, to }) : t("errors.rateUnavailable") };

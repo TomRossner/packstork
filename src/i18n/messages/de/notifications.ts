@@ -152,6 +152,22 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Unterkunft entfernt",
     body: "{name} hat {item} entfernt.",
   },
+  tripDates: {
+    title: "Reisedaten geändert",
+    body: "{name} hat die Daten von {trip} geändert: {when}.",
+  },
+  destinationAdded: {
+    title: "Reiseziel hinzugefügt",
+    body: "{name} hat {item} hinzugefügt.",
+  },
+  destinationUpdated: {
+    title: "Reiseziel aktualisiert",
+    body: "{name} hat {item} aktualisiert.",
+  },
+  destinationRemoved: {
+    title: "Reiseziel entfernt",
+    body: "{name} hat {item} entfernt.",
+  },
   planAdded: {
     title: "Zeitplan aktualisiert",
     body: {

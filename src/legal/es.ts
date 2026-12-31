@@ -74,7 +74,7 @@ const es: LegalText = {
             "<b>Neon</b> nos conecta con modelos de IA de Google y Anthropic, que explicamos en el apartado siguiente.",
             "<b>Google</b> ofrece el inicio de sesión, los mapas, la búsqueda de lugares y los logotipos de aerolíneas. Tu navegador carga los mapas y logotipos directamente, por lo que Google recibe tu dirección IP. Se les aplica la <googlePrivacy>Política de privacidad de Google</googlePrivacy>.",
             "<b>Tavily</b> recibe las búsquedas web que hace Storbert.",
-            "<b>AeroDataBox, a través de RapidAPI,</b> recibe números de vuelo, aeropuertos y fechas. <b>Open-Meteo</b> recibe las coordenadas de un lugar y fechas. <b>Frankfurter</b> recibe códigos de moneda. <b>DuckDuckGo</b> recibe el nombre de un sitio web que enlazas, para encontrar su icono. A ninguno le decimos quién eres.",
+            "<b>AeroDataBox, a través de RapidAPI,</b> recibe números de vuelo, aeropuertos y fechas. <b>Open-Meteo</b> recibe las coordenadas de un lugar y fechas. <b>Frankfurter</b> y una lista de tipos de cambio que sirve <b>jsDelivr</b> reciben códigos de moneda y fechas. <b>DuckDuckGo</b> recibe el nombre de un sitio web que enlazas, para encontrar su icono. A ninguno le decimos quién eres.",
             "<b>El fabricante de tu navegador,</b> como Google, Apple o Mozilla, entrega las notificaciones si las activas.",
           ],
           "Si añades una foto al armario pegando una dirección web, tu navegador la carga desde ese sitio. Algunas de estas empresas están fuera de tu país, también en Estados Unidos, donde las leyes de privacidad pueden ser distintas de las tuyas.",

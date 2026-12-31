@@ -80,7 +80,7 @@ const en: LegalText = {
             "<b>Neon</b> connects us to AI models made by Google and Anthropic, described in the next section.",
             "<b>Google</b> provides sign-in, maps, place search and airline logos. Your browser loads the maps and logos directly, so Google receives your IP address. <googlePrivacy>Google’s Privacy Policy</googlePrivacy> applies to them.",
             "<b>Tavily</b> receives the web searches Storbert makes.",
-            "<b>AeroDataBox, through RapidAPI,</b> receives flight numbers, airports and dates. <b>Open-Meteo</b> receives a place’s coordinates and dates. <b>Frankfurter</b> receives currency codes. <b>DuckDuckGo</b> receives the name of a website you link, to find its icon. None of them is told who you are.",
+            "<b>AeroDataBox, through RapidAPI,</b> receives flight numbers, airports and dates. <b>Open-Meteo</b> receives a place’s coordinates and dates. <b>Frankfurter</b> and an exchange-rate list served by <b>jsDelivr</b> receive currency codes and dates. <b>DuckDuckGo</b> receives the name of a website you link, to find its icon. None of them is told who you are.",
             "<b>Your browser’s maker,</b> such as Google, Apple or Mozilla, delivers notifications if you turn them on.",
           ],
           "If you add a closet photo by pasting a web address, your browser loads it from that website. Some of these companies are outside your country, including in the United States, where privacy law may differ from yours.",

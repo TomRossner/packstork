@@ -184,7 +184,7 @@ export async function createSettlement(tripId: string, _: unknown, formData: For
 
   const trip = await prisma.trip.findUnique({ where: { id: tripId } });
   if (!trip) return { error: t("errors.tripNotFound") };
-  const converted = await convertToBase(amount, currency, trip.baseCurrency, manualRate);
+  const converted = await convertToBase(amount, currency, trip.baseCurrency, manualRate, date);
   if ("error" in converted) return converted;
 
   const [fromUser, toUser] = await Promise.all([

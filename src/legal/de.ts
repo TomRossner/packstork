@@ -74,7 +74,7 @@ const de: LegalText = {
             "<b>Neon</b> verbindet uns mit KI-Modellen von Google und Anthropic. Mehr dazu im nächsten Abschnitt.",
             "<b>Google</b> liefert Anmeldung, Karten, Ortssuche und Airline-Logos. Karten und Logos lädt dein Browser direkt, deshalb erhält Google deine IP-Adresse. Dafür gilt die <googlePrivacy>Datenschutzerklärung von Google</googlePrivacy>.",
             "<b>Tavily</b> erhält die Websuchen, die Storbert ausführt.",
-            "<b>AeroDataBox (über RapidAPI)</b> erhält Flugnummern, Flughäfen und Daten. <b>Open-Meteo</b> erhält die Koordinaten eines Ortes und Daten. <b>Frankfurter</b> erhält Währungscodes. <b>DuckDuckGo</b> erhält den Namen einer Website, die du verlinkst, um ihr Symbol zu finden. Keiner dieser Dienste erfährt, wer du bist.",
+            "<b>AeroDataBox (über RapidAPI)</b> erhält Flugnummern, Flughäfen und Daten. <b>Open-Meteo</b> erhält die Koordinaten eines Ortes und Daten. <b>Frankfurter</b> und eine über <b>jsDelivr</b> bereitgestellte Wechselkursliste erhalten Währungscodes und Daten. <b>DuckDuckGo</b> erhält den Namen einer Website, die du verlinkst, um ihr Symbol zu finden. Keiner dieser Dienste erfährt, wer du bist.",
             "<b>Der Hersteller deines Browsers,</b> etwa Google, Apple oder Mozilla, stellt Benachrichtigungen zu, wenn du sie einschaltest.",
           ],
           "Wenn du ein Kleidungsfoto über eine Webadresse hinzufügst, lädt dein Browser es von dieser Website. Einige dieser Unternehmen sitzen außerhalb deines Landes, auch in den USA, wo andere Datenschutzgesetze gelten können als bei dir.",

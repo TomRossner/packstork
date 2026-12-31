@@ -448,7 +448,7 @@ async function ExpenseItem({
           <span className="sr-only">{categoryLabel}</span>
           {row.phase === "PLANNED" ? <Badge variant="outline">{t("list.fromPlan")}</Badge> : null}
           {row.phase === "ACTUAL" && row.paid && !settlement ? (
-            <Badge className="tone-green [&_svg]:text-[var(--tone-icon)]">
+            <Badge variant="done">
               <Check aria-hidden />
               {t("list.paid")}
             </Badge>

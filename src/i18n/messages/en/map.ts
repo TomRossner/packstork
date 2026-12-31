@@ -56,8 +56,18 @@ const map = {
   },
   head: {
     title: "Map",
-    intro: "Your stops pinned in order, with what you plan at each.",
+    intro: "Stops, stays, plans and airports on one map. Give an activity a place to pin it too.",
     pin: "Stop {number}: {name}",
+  },
+  pins: {
+    allDays: "All days",
+    oneDay: "Show one day",
+    stay: "Stay",
+    activity: "Activity",
+    plan: "Plan",
+    airport: "Airport",
+    close: "Close",
+    airportName: "{code} airport",
   },
 };
 

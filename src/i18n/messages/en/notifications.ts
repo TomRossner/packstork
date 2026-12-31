@@ -149,6 +149,22 @@ const notifications = {
     title: "Stay removed",
     body: "{name} removed {item}.",
   },
+  tripDates: {
+    title: "Trip dates changed",
+    body: "{name} moved {trip} to {when}.",
+  },
+  destinationAdded: {
+    title: "Destination added",
+    body: "{name} added {item}.",
+  },
+  destinationUpdated: {
+    title: "Destination updated",
+    body: "{name} updated {item}.",
+  },
+  destinationRemoved: {
+    title: "Destination removed",
+    body: "{name} removed {item}.",
+  },
   planAdded: {
     title: "Schedule updated",
     body: {

@@ -99,6 +99,7 @@ export async function copyTrip(tripId: string, _: unknown, formData: FormData) {
                     allDay: activity.allDay,
                     seriesId: seriesFor(activity.seriesId),
                     notes: activity.notes,
+                    placeName: activity.placeName,
                     lat: activity.lat,
                     lng: activity.lng,
                     placeId: activity.placeId,

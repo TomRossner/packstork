@@ -59,8 +59,18 @@ const map: Translation<Messages["map"]> = {
   },
   head: {
     title: "Karte",
-    intro: "Deine Stationen der Reihe nach auf der Karte, mit allem, was du dort vorhast.",
+    intro: "Stationen, Unterkünfte, Pläne und Flughäfen auf einer Karte. Gib einer Aktivität einen Ort, um auch sie zu markieren.",
     pin: "Station {number}: {name}",
+  },
+  pins: {
+    allDays: "Alle Tage",
+    oneDay: "Einen Tag anzeigen",
+    stay: "Unterkunft",
+    activity: "Aktivität",
+    plan: "Plan",
+    airport: "Flughafen",
+    close: "Schließen",
+    airportName: "Flughafen {code}",
   },
 };
 

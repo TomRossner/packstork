@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { FlagStack } from "@/components/country-flag";
 import { CopyTripDialog } from "@/components/copy-trip-dialog";
 import { resetShareLink, turnOffShareLink } from "@/lib/actions/share-link";
@@ -9,12 +10,14 @@ import { getT } from "@/i18n/server";
 import { countryList } from "@/lib/account-details";
 import { formatDateRange } from "@/lib/dates";
 import { tripJoinUrl, tripShareUrl } from "@/lib/join-url";
+import { reportError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { timingLabel } from "@/lib/timing-label";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { addTripCountries } from "@/lib/trip-countries";
 import { tripTiming } from "@/lib/trip-timing";
+import { refreshTripForecasts } from "@/lib/weather-refresh";
 
 export default async function TripLayout({
   children,
@@ -25,13 +28,16 @@ export default async function TripLayout({
 }) {
   const { tripId } = await params;
   const { trip: stored, membership } = await requireTrip(tripId);
-  const [t, destinations, members, scheduleCount, activityCount, stayCount] = await Promise.all([
+  // Once the page is sent, bring the trip's forecasts up to date (it asks only for old or missing ones).
+  after(() => refreshTripForecasts(tripId).catch((error) => reportError("weather", error)));
+  const [t, destinations, members, scheduleCount, activityCount, stayCount, transportCount] = await Promise.all([
     getT("trips"),
     prisma.destination.findMany({ where: { tripId }, select: { lat: true, lng: true } }),
     acceptedMembers(tripId),
     prisma.scheduleItem.count({ where: { tripId } }),
     prisma.activity.count({ where: { destination: { tripId }, startAt: { not: null } } }),
     prisma.stay.count({ where: { tripId } }),
+    prisma.transport.count({ where: { tripId } }),
   ]);
   // A trip with places but no countries (made before places brought theirs, or by the planner) gets them once.
   const trip =
@@ -63,7 +69,7 @@ export default async function TripLayout({
               <EditTripDialog
                 trip={trip}
                 canDelete={membership.userId === trip.ownerId}
-                datedPlans={scheduleCount + activityCount + stayCount}
+                datedPlans={scheduleCount + activityCount + stayCount + transportCount}
                 automaticSeason={tripSeason({ ...trip, banner: null, destinations })}
               />
               <CopyTripDialog trip={trip} />

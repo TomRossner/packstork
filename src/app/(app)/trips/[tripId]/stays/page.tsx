@@ -9,7 +9,7 @@ import { PageHeader, SectionHeading } from "@/components/page-header";
 import { StayCard, StayFormToggle, type StayStatus } from "@/components/stay-form";
 import { deleteStay } from "@/lib/actions/schedule";
 import { getT } from "@/i18n/server";
-import { dateKey } from "@/lib/dates";
+import { dateKey, formatDayRange } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
@@ -55,8 +55,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
   const covered = new Set(stays.flatMap(nightsOf));
   const tripNights = nightsFrom(dateKey(trip.startDate), dateKey(trip.endDate));
   const gaps = tripNights.filter((night) => !covered.has(night));
-  const dayMonth = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
-  const shownGaps = gaps.slice(0, GAP_DATES_SHOWN).map((night) => dayMonth.format(new Date(night)));
+  const shownGaps = gaps.slice(0, GAP_DATES_SHOWN).map((night) => formatDayRange(new Date(night), new Date(night), locale));
   if (gaps.length > GAP_DATES_SHOWN) shownGaps.push(t("staysPage.more", { count: gaps.length - GAP_DATES_SHOWN }));
   const gapDates = new Intl.ListFormat(locale, { type: "conjunction" }).format(shownGaps);
 

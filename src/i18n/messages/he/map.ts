@@ -59,8 +59,18 @@ const map: Translation<Messages["map"]> = {
   },
   head: {
     title: "מפה",
-    intro: "התחנות שלך לפי הסדר על המפה, עם מה שמתוכנן בכל אחת.",
+    intro: "תחנות, לינות, תוכניות ושדות תעופה על מפה אחת. הוסיפו מקום לפעילות כדי לסמן גם אותה.",
     pin: "תחנה {number}: {name}",
+  },
+  pins: {
+    allDays: "כל הימים",
+    oneDay: "הצגת יום אחד",
+    stay: "לינה",
+    activity: "פעילות",
+    plan: "תוכנית",
+    airport: "שדה תעופה",
+    close: "סגירה",
+    airportName: "שדה התעופה {code}",
   },
 };
 

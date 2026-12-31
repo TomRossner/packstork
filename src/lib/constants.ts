@@ -1,52 +1,6 @@
 import type { Translator } from "@/i18n/translate";
 
-export const CURRENCIES = [
-  "USD",
-  "EUR",
-  "GBP",
-  "ILS",
-  "JPY",
-  "CAD",
-  "AUD",
-  "CHF",
-  "THB",
-  "MXN",
-  "INR",
-  "SGD",
-  "ISK",
-] as const;
-
-export const CURRENCY_SYMBOLS: Record<(typeof CURRENCIES)[number], string> = {
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  ILS: "₪",
-  JPY: "¥",
-  CAD: "CA$",
-  AUD: "A$",
-  CHF: "Fr",
-  THB: "฿",
-  MXN: "MX$",
-  INR: "₹",
-  SGD: "S$",
-  ISK: "kr",
-};
-
-export const CURRENCY_NAMES: Record<(typeof CURRENCIES)[number], string> = {
-  USD: "US dollar",
-  EUR: "Euro",
-  GBP: "British pound",
-  ILS: "Israeli shekel",
-  JPY: "Japanese yen",
-  CAD: "Canadian dollar",
-  AUD: "Australian dollar",
-  CHF: "Swiss franc",
-  THB: "Thai baht",
-  MXN: "Mexican peso",
-  INR: "Indian rupee",
-  SGD: "Singapore dollar",
-  ISK: "Icelandic króna",
-};
+export { CURRENCIES, CURRENCY_SYMBOLS } from "./currencies.ts";
 
 const SHARED_ACTIVITY_TAGS = ["HIKE", "SPORT", "BEACH", "CITY", "DINNER", "FLIGHT"] as const;
 

@@ -120,7 +120,7 @@ export async function calendarEvents(userId: string, locale: string | null): Pro
           start: activity.startAt,
           end: activity.endAt,
           allDay: activity.allDay,
-          location: destination.address ?? destination.name,
+          location: activity.placeName ?? destination.address ?? destination.name,
           description: lines(activity.notes, trip.name),
           url: `${url}/schedule`,
         });

@@ -32,6 +32,7 @@ import { loadTaskViews } from "@/lib/task-views";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
 import { transportName } from "@/lib/transport";
+import { wallClockNow } from "@/lib/wall-clock";
 import { createExpense, scanReceipt } from "@/lib/actions/expenses";
 import { deleteDestination } from "@/lib/actions/destinations";
 import { cn } from "@/lib/utils";
@@ -44,13 +45,18 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const [t, tLabels, tTodos, tTransport, tVotes] = await Promise.all([getT("trips"), getT("labels"), getT("todos"), getT("transport"), getT("votes")]);
   const timing = tripTiming(trip.startDate, trip.endDate);
   const locale = t.locale;
-  const now = new Date();
-  // Plans are stored as wall-clock times, so "today" is compared by calendar day.
+  const me = await prisma.user.findUnique({ where: { id: membership.userId }, select: { timeZone: true } });
+  // Plans are stored as wall-clock times, so "now" is the clock where the traveler is.
+  const now = wallClockNow(me?.timeZone);
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const isAdmin = membership.role === "ADMIN";
 
   // Over: the planning gives way to settling up and looking back.
   if (timing.state === "past") return <EndedTrip trip={trip} userId={membership.userId} isAdmin={isAdmin} />;
+
+  // During the trip the Today card lists today, so "Next up" starts tomorrow. Before it, what's over is left out.
+  const nextUpFrom = timing.state === "now" ? new Date(today.getTime() + DAY_MS) : now;
+  const upcoming = { OR: [{ startAt: { gte: nextUpFrom } }, { allDay: true, startAt: { gte: timing.state === "now" ? nextUpFrom : today } }] };
 
   const [members, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings] =
     await Promise.all([
@@ -62,25 +68,25 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         include: { shares: true },
       }),
       prisma.scheduleItem.findMany({
-        where: { tripId, startAt: { gte: today } },
+        where: { tripId, ...upcoming },
         orderBy: { startAt: "asc" },
         take: 4,
         select: { id: true, title: true, kind: true, startAt: true, allDay: true, placeName: true },
       }),
       prisma.activity.findMany({
-        where: { destination: { tripId }, startAt: { gte: today } },
+        where: { destination: { tripId }, ...upcoming },
         orderBy: { startAt: "asc" },
         take: 4,
-        select: { id: true, title: true, tags: true, startAt: true, allDay: true, destination: { select: { name: true } } },
+        select: { id: true, title: true, tags: true, startAt: true, allDay: true, placeName: true, destination: { select: { name: true } } },
       }),
       prisma.flight.findMany({
-        where: { tripId, departAt: { gte: today } },
+        where: { tripId, departAt: { gte: nextUpFrom } },
         orderBy: { departAt: "asc" },
         take: 4,
         select: { id: true, airline: true, flightNumber: true, fromAirport: true, toAirport: true, departAt: true },
       }),
       prisma.transport.findMany({
-        where: { tripId, departAt: { gte: today } },
+        where: { tripId, departAt: { gte: nextUpFrom } },
         orderBy: { departAt: "asc" },
         take: 4,
         select: { id: true, mode: true, operator: true, number: true, fromName: true, toName: true, departAt: true },
@@ -134,7 +140,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         title: activity.title,
         at: activity.startAt!,
         allDay: activity.allDay,
-        where: activity.destination.name,
+        where: activity.placeName ?? activity.destination.name,
       };
     }),
     ...flights.map((flight) => ({
@@ -257,7 +263,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       >
         {nextUp.length === 0 ? (
           <div className="flex flex-1 flex-col items-start gap-3 rounded-2xl bg-surface p-4">
-            <p className="text-sm text-muted-foreground">{t("home.nextUpEmpty")}</p>
+            <p className="text-sm text-muted-foreground">{t(timing.state === "now" ? "home.nextUpToday" : "home.nextUpEmpty")}</p>
             <Button nativeButton={false} size="sm" render={<Link href={`${base}/schedule`} />}>
               <Plus />
               {t("home.addPlans")}

@@ -134,7 +134,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
         id: `activity-${activity.id}`,
         ...activityLook(activity.tags),
         title: activity.title,
-        where: destination.name,
+        where: activity.placeName ?? destination.name,
         at: activity.startAt!,
         end: activity.endAt,
         allDay: activity.allDay,
@@ -142,7 +142,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
           {
             place:
               activity.lat != null && activity.lng != null
-                ? point(activity.title, activity.lat, activity.lng, activity.placeId)
+                ? point(activity.placeName ?? activity.title, activity.lat, activity.lng, activity.placeId)
                 : point(destination.name, destination.lat, destination.lng, destination.placeId, destination.address),
           },
         ],

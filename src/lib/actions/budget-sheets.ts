@@ -11,7 +11,7 @@ import { readWorkbook, type CheckedSplit, type CheckedTable, type ImportSheet } 
 import { checkSplit, effectiveSplit, splitRow, storedSplit, type BudgetSplit, type SplitProblem } from "@/lib/budget-split";
 import { takeAiRead } from "@/lib/allowances";
 import { importBudgetWithAgent } from "@/lib/budget-import-agent";
-import { CURRENCIES } from "@/lib/constants";
+import { isCurrency } from "@/lib/currencies";
 import { formatDate, parseDate } from "@/lib/dates";
 import { createExpenseRecord } from "@/lib/expenses";
 import { convertToBase } from "@/lib/fx";
@@ -19,10 +19,7 @@ import { notifyTrip } from "@/lib/notify";
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
-
-function isCurrency(value: string) {
-  return (CURRENCIES as readonly string[]).includes(value);
-}
+import { roundMoney } from "@/lib/utils";
 
 /**
  * The split a table or row form sends: `splitType`, a `participant` per traveler sharing,
@@ -110,15 +107,25 @@ export async function deleteBudgetTable(tripId: string, tableId: string) {
   return { ok: true };
 }
 
-/** The row's amount in the table's currency, keeping what was typed when it came in another currency. */
-async function convertedAmount(amount: number, currency: string, tableCurrency: string) {
+type SavedMoney = { amount: unknown; originalAmount: unknown; originalCurrency: string | null };
+
+/**
+ * The row's amount in the table's currency, keeping what was typed when it came in another currency. A row
+ * edited in the same currency keeps the rate it was saved with.
+ */
+async function convertedAmount(amount: number, currency: string, tableCurrency: string, saved?: SavedMoney) {
   if (currency === tableCurrency) return { amount, originalAmount: null, originalCurrency: null };
+  if (saved?.originalCurrency === currency && Number(saved.originalAmount) > 0) {
+    const before = Number(saved.originalAmount);
+    const kept = amount === before ? Number(saved.amount) : roundMoney((amount * Number(saved.amount)) / before);
+    return { amount: kept, originalAmount: amount, originalCurrency: currency };
+  }
   const converted = await convertToBase(amount, currency, tableCurrency);
   if ("error" in converted) return converted;
   return { amount: converted.amountInBase, originalAmount: amount, originalCurrency: currency };
 }
 
-async function rowFields(tripId: string, tableCurrency: string, formData: FormData) {
+async function rowFields(tripId: string, tableCurrency: string, formData: FormData, saved?: SavedMoney) {
   const t = await getT("money");
   const label = String(formData.get("label") ?? "").trim();
   const amount = Number(formData.get("amount"));
@@ -140,7 +147,7 @@ async function rowFields(tripId: string, tableCurrency: string, formData: FormDa
     if ("error" in read) return { error: t(`errors.${read.error}`) };
     split = read.split;
   }
-  const money = await convertedAmount(amount, currency, tableCurrency);
+  const money = await convertedAmount(amount, currency, tableCurrency, saved);
   if ("error" in money) return money;
   return {
     split,
@@ -186,10 +193,10 @@ export async function updateBudgetRow(tripId: string, rowId: string, _: unknown,
   await requireTrip(tripId);
   const row = await prisma.budgetRow.findFirst({
     where: { id: rowId, table: { tripId } },
-    select: { id: true, table: { select: { currency: true } } },
+    select: { id: true, amount: true, originalAmount: true, originalCurrency: true, table: { select: { currency: true } } },
   });
   if (!row) return { error: t("errors.rowNotFound") };
-  const fields = await rowFields(tripId, row.table.currency, formData);
+  const fields = await rowFields(tripId, row.table.currency, formData, row);
   if ("error" in fields) return fields;
   await prisma.budgetRow.update({
     where: { id: rowId },

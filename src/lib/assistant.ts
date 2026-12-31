@@ -12,7 +12,7 @@ import { ACTIVITY_TAGS } from "./constants.ts";
 const LocalDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "YYYY-MM-DDTHH:mm, local time");
 const LocalDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD");
 const Url = z.string().url().max(2000).refine((url) => /^https?:\/\//i.test(url), "http(s) only");
-const Price = z.object({ amount: z.number().positive().max(1_000_000), currency: z.string().regex(/^[A-Z]{3}$/) });
+const Price = z.object({ amount: z.number().positive().max(1_000_000_000), currency: z.string().regex(/^[A-Z]{3}$/) });
 const Why = z.string().trim().min(3).max(400).describe("one or two sentences: why this, for this trip");
 
 export const TRANSPORT_MODES = ["TRAIN", "BUS", "FERRY", "CAR", "OTHER"] as const;
@@ -98,7 +98,7 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     op: z.literal("addBudgetRow"),
     kind: z.enum(BUDGET_KINDS),
     label: z.string().trim().min(2).max(120),
-    amount: z.number().positive().max(1_000_000),
+    amount: z.number().positive().max(1_000_000_000),
     currency: z.string().regex(/^[A-Z]{3}$/),
     note: z.string().trim().max(300).optional(),
     replaces: Replaces,
@@ -311,6 +311,13 @@ export function tripGaps(trip: TripSnapshot, today: string): TripGap[] {
   }
   if (from !== null) gaps.push({ kind: "nights", from, to: trip.endDate });
 
+  // A flight that carries on from where another landed, within a day, is a connection: nobody leaves that airport.
+  // Flying straight back where the first one came from is a short visit instead.
+  const connects = (first: TripSnapshot["flights"][number], next: TripSnapshot["flights"][number]) => {
+    const wait = Date.parse(`${next.departAt.slice(0, 16)}Z`) - Date.parse(`${first.arriveAt.slice(0, 16)}Z`);
+    return first !== next && first.toAirport === next.fromAirport && next.toAirport !== first.fromAirport && wait >= 0 && wait <= 86_400_000;
+  };
+
   // Airports: a flight into the trip with no ride on from the airport that day, and the same for leaving.
   const middle = (Date.parse(trip.startDate) + Date.parse(trip.endDate)) / 2;
   const transfers = trip.plans.filter((plan) => plan.kind === "TRANSFER");
@@ -320,10 +327,10 @@ export function tripGaps(trip: TripSnapshot, today: string): TripGap[] {
   for (const flight of trip.flights) {
     const outbound = Date.parse(day(flight.departAt)) <= middle;
     const label = `${flight.flightNumber}`.trim() || `${flight.fromAirport} → ${flight.toAirport}`;
-    if (outbound && !rideOn(day(flight.arriveAt), flight.arriveAt)) {
+    if (outbound && !trip.flights.some((next) => connects(flight, next)) && !rideOn(day(flight.arriveAt), flight.arriveAt)) {
       gaps.push({ kind: "fromAirport", flight: label, airport: flight.toAirport, date: day(flight.arriveAt) });
     }
-    if (!outbound && !rideOn(day(flight.departAt), undefined, flight.departAt)) {
+    if (!outbound && !trip.flights.some((earlier) => connects(earlier, flight)) && !rideOn(day(flight.departAt), undefined, flight.departAt)) {
       gaps.push({ kind: "toAirport", flight: label, airport: flight.fromAirport, date: day(flight.departAt) });
     }
   }

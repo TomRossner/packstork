@@ -33,7 +33,7 @@ const weather: Translation<Messages["weather"]> = {
   },
   waiting: {
     title: "Pronóstico más adelante",
-    body: "Los pronósticos llegan a unas dos semanas vista. Mientras tanto, así suele ser el tiempo en estas fechas. Vuelve a cargar el pronóstico cuando se acerque el viaje.",
+    body: "Los pronósticos llegan a unas dos semanas vista. Mientras tanto, así suele ser el tiempo en estas fechas. El pronóstico aparecerá aquí solo cuando se acerque el viaje.",
   },
   typical: {
     temps: "Normalmente {low} – {high}",

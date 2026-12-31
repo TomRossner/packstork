@@ -4,11 +4,12 @@ import { getT, translatorFor } from "@/i18n/server";
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { readTripCountries } from "@/lib/account-details";
 import { createPlan } from "@/lib/actions/schedule";
 import { MAX_TRIP_BOOKINGS } from "@/lib/booking-import";
 import { CURRENCIES } from "@/lib/constants";
-import { parseDate } from "@/lib/dates";
+import { formatDateRange, parseDate, sameDay } from "@/lib/dates";
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { isSeason } from "@/lib/season";
@@ -22,6 +23,7 @@ import { departTrip, tripBalance } from "@/lib/trip-departure";
 import { tripFileKeys } from "@/lib/trip-files";
 import { formatMoney } from "@/lib/utils";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
+import { refreshTripForecasts } from "@/lib/weather-refresh";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -103,7 +105,7 @@ export async function createTrip(_: unknown, formData: FormData) {
 
 export async function updateTrip(tripId: string, _: unknown, formData: FormData) {
   const t = await getT("trips");
-  const { trip } = await requireTrip(tripId);
+  const { user, trip } = await requireTrip(tripId);
 
   const name = String(formData.get("name") ?? "").trim();
   const startDate = parseDate(String(formData.get("startDate") ?? ""));
@@ -119,7 +121,7 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
   if (!startDate || !endDate) return { error: t("errors.dates") };
   if (endDate < startDate) return { error: t("errors.endBeforeStart") };
 
-  // Moving the start can carry the trip's plans, activities, stays and destinations along by the same days.
+  // Moving the start can carry the trip's plans, activities, stays, transport and destinations along by the same days.
   // Flights are fixed bookings, so they keep their dates.
   const days = Math.round((startDate.getTime() - trip.startDate.getTime()) / DAY_MS);
   await prisma.$transaction([
@@ -141,6 +143,10 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
             SET "checkIn" = "checkIn" + make_interval(days => ${days}::int),
                 "checkOut" = "checkOut" + make_interval(days => ${days}::int)
             WHERE "tripId" = ${tripId}`,
+          prisma.$executeRaw`UPDATE "Transport"
+            SET "departAt" = "departAt" + make_interval(days => ${days}::int),
+                "arriveAt" = "arriveAt" + make_interval(days => ${days}::int)
+            WHERE "tripId" = ${tripId}`,
           prisma.$executeRaw`UPDATE "Destination"
             SET "startDate" = "startDate" + ${days}::int,
                 "endDate" = "endDate" + ${days}::int
@@ -153,6 +159,15 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
   revalidatePath(`/trips/${tripId}`, "layout");
   // The profile's trip list paints each trip in its banner's season.
   revalidatePath("/profile");
+  if (!sameDay(startDate, trip.startDate) || !sameDay(endDate, trip.endDate)) {
+    await notifyTrip(tripId, user.id, {
+      kind: "SCHEDULE",
+      message: "tripDates",
+      values: (locale) => ({ name: user.name ?? "", trip: name, when: formatDateRange(startDate, endDate, locale) }),
+      href: `/trips/${tripId}/schedule`,
+    });
+    after(() => refreshTripForecasts(tripId).catch((error) => reportError("weather", error)));
+  }
   return { ok: true };
 }
 

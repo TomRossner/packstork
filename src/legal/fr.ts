@@ -74,7 +74,7 @@ const fr: LegalText = {
             "<b>Neon</b> nous relie à des modèles d’IA de Google et d’Anthropic, décrits dans la partie suivante.",
             "<b>Google</b> fournit la connexion, les cartes, la recherche de lieux et les logos des compagnies aériennes. Votre navigateur charge directement les cartes et les logos : Google reçoit donc votre adresse IP. Les <googlePrivacy>règles de confidentialité de Google</googlePrivacy> s’y appliquent.",
             "<b>Tavily</b> reçoit les recherches web de Storbert.",
-            "<b>AeroDataBox, via RapidAPI,</b> reçoit des numéros de vol, des aéroports et des dates. <b>Open-Meteo</b> reçoit les coordonnées d’un lieu et des dates. <b>Frankfurter</b> reçoit des codes de devises. <b>DuckDuckGo</b> reçoit le nom d’un site que vous liez, pour trouver son icône. Aucun ne sait qui vous êtes.",
+            "<b>AeroDataBox, via RapidAPI,</b> reçoit des numéros de vol, des aéroports et des dates. <b>Open-Meteo</b> reçoit les coordonnées d’un lieu et des dates. <b>Frankfurter</b> et une liste de taux de change servie par <b>jsDelivr</b> reçoivent des codes de devises et des dates. <b>DuckDuckGo</b> reçoit le nom d’un site que vous liez, pour trouver son icône. Aucun ne sait qui vous êtes.",
             "<b>L’éditeur de votre navigateur,</b> comme Google, Apple ou Mozilla, transmet les notifications si vous les activez.",
           ],
           "Si vous ajoutez une photo de vêtement en collant une adresse web, votre navigateur la charge depuis ce site. Certaines de ces entreprises se trouvent hors de votre pays, notamment aux États-Unis, où les lois sur la vie privée peuvent différer des vôtres.",

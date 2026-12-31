@@ -90,8 +90,8 @@ const trips: Translation<Messages["trips"]> = {
     deleteTrip: "Supprimer le voyage",
     confirmDelete: "Voulez-vous vraiment supprimer « {name} » ?",
     shiftTitle: "Déplacer aussi vos plans ?",
-    shiftLater: "Le voyage commence maintenant {days} plus tard. Décaler aussi ses plans, activités, hébergements et destinations de {days} ?",
-    shiftEarlier: "Le voyage commence maintenant {days} plus tôt. Avancer aussi ses plans, activités, hébergements et destinations de {days} ?",
+    shiftLater: "Le voyage commence maintenant {days} plus tard. Décaler aussi ses plans, activités, hébergements, transports et destinations de {days} ?",
+    shiftEarlier: "Le voyage commence maintenant {days} plus tôt. Avancer aussi ses plans, activités, hébergements, transports et destinations de {days} ?",
     shiftNote: "Les vols gardent leurs dates.",
     shiftMove: "Les déplacer",
     shiftKeep: "Garder leurs dates",
@@ -231,6 +231,7 @@ const trips: Translation<Messages["trips"]> = {
   home: {
     nextUp: "À venir",
     nextUpEmpty: "Rien de prévu pour l'instant. Ajoutez vols, dîners et rendez-vous pour les voir ici.",
+    nextUpToday: "Rien de prévu après aujourd'hui.",
     addPlans: "Planifier les jours",
     seeSchedule: "Programme complet",
     weather: "Météo",
@@ -282,7 +283,7 @@ const trips: Translation<Messages["trips"]> = {
   },
   homeWeather: {
     later: "Les prévisions portent sur environ deux semaines, la météo de ce voyage apparaîtra donc plus près des dates.",
-    notLoaded: "Pas encore de prévisions. <link>Chargez-les sur la page météo</link>.",
+    notLoaded: "Les prévisions arrivent. Vous pouvez aussi <link>les charger maintenant</link>.",
     past: "Aucune prévision n’a été enregistrée pour ce voyage.",
   },
 };

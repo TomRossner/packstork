@@ -9,6 +9,8 @@ const ui: Translation<Messages["ui"]> = {
   confirmGeneric: "לבצע את הפעולה?",
   costOptional: "עלות (לא חובה)",
   currency: "מטבע",
+  currencySearch: "חיפוש מטבע",
+  currencyNone: "לא נמצא מטבע מתאים.",
   decrease: "הפחתה",
   increase: "הוספה",
   rateOptional: "שער חליפין (לא חובה)",

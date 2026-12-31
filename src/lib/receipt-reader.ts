@@ -26,7 +26,7 @@ const instructions = (locale: Locale) => `You read one receipt, bill or invoice 
 
 - merchant: the shop, restaurant or company, as printed (for example "Time Out Market" or "Uber"). Short: no address, legal suffix or branch number.
 - total: the final amount paid, including tax and any tip written on it. Never a subtotal, a single line, the change or the amount tendered. A number, like 42.5.
-- currency: the ISO 4217 code of the total, such as EUR, USD, GBP or ILS. Work it out from the symbol and the country on the receipt (€ in Portugal is EUR, $ in Canada is CAD). Null when you can't tell.
+- currency: the ISO 4217 code of the total, such as EUR, USD, CZK or ILS. Work it out from the symbol and the country on the receipt (€ in Portugal is EUR, $ in Canada is CAD). Null when you can't tell.
 - date: the purchase date as YYYY-MM-DD. Read day-month order the way the receipt's country writes dates.
 - category: what was bought. FOOD (restaurant, café, bar food), GROCERIES (supermarket), LIQUOR (drinks bought to take away), TAXI (taxi or ride-hailing), TRAIN, TRANSPORT (bus, metro, ferry, other fares), GAS (fuel), PARKING, ACTIVITY (tickets, tours, museums), STAY (hotel or rental), CLOTHING, GIFTS, MEDICAL (pharmacy, doctor), PHONE (SIM, eSIM, top-up), or OTHER.
 - title: a short name for the expense for the trip's list, like "Dinner at Time Out Market" or "Taxi to the airport". ${agentLanguageRule(locale, "the title")}

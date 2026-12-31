@@ -87,8 +87,8 @@ const trips = {
     deleteTrip: "Delete trip",
     confirmDelete: "Are you sure you want to delete \"{name}\"?",
     shiftTitle: "Move your plans too?",
-    shiftLater: "The trip now starts {days} later. Move its plans, activities, stays and destinations {days} later as well?",
-    shiftEarlier: "The trip now starts {days} earlier. Move its plans, activities, stays and destinations {days} earlier as well?",
+    shiftLater: "The trip now starts {days} later. Move its plans, activities, stays, transport and destinations {days} later as well?",
+    shiftEarlier: "The trip now starts {days} earlier. Move its plans, activities, stays, transport and destinations {days} earlier as well?",
     shiftNote: "Flights keep their dates.",
     shiftMove: "Move them",
     shiftKeep: "Keep their dates",
@@ -228,6 +228,7 @@ const trips = {
   home: {
     nextUp: "Next up",
     nextUpEmpty: "Nothing planned yet. Add flights, dinners and meetups to see them here.",
+    nextUpToday: "Nothing planned after today.",
     addPlans: "Plan the days",
     seeSchedule: "Full schedule",
     weather: "Weather",
@@ -279,7 +280,7 @@ const trips = {
   },
   homeWeather: {
     later: "Forecasts reach about two weeks ahead, so this trip's weather shows up closer to the dates.",
-    notLoaded: "No forecast yet. <link>Load it on the weather page</link>.",
+    notLoaded: "The forecast is on its way. You can also <link>load it now</link>.",
     past: "No forecast was saved for this trip.",
   },
 };

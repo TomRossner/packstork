@@ -7,7 +7,8 @@ import { ActionForm } from "@/components/action-form";
 import { CheckBox } from "@/components/checkbox";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { FormDialog } from "@/components/form-dialog";
-import { CurrencySelect, Field, Select } from "@/components/fields";
+import { CurrencyPicker } from "@/components/currency-picker";
+import { Field, Select } from "@/components/fields";
 import { DateRangePicker } from "@/components/date-range-picker";
 import { MemberTag } from "@/components/member-tag";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -264,7 +265,7 @@ function RowFields({
           <Input name="amount" type="number" min="0.01" step="0.01" required defaultValue={row?.originalAmount ?? row?.amount} />
         </Field>
         <Field label={t("sheets.currency")}>
-          <CurrencySelect name="currency" defaultValue={row?.originalCurrency ?? currency} withSymbols />
+          <CurrencyPicker name="currency" defaultValue={row?.originalCurrency ?? currency} />
         </Field>
         <p className="-mt-1 text-xs text-muted-foreground sm:col-span-2">{t("sheets.convertHint", { currency })}</p>
         <Field label={t("form.notes")} className="sm:col-span-2">
@@ -504,7 +505,7 @@ export function BudgetSheets({
               <Input name="title" placeholder={t("sheets.namePlaceholder")} />
             </Field>
             <Field label={t("sheets.currency")}>
-              <CurrencySelect name="currency" defaultValue={currency} withSymbols />
+              <CurrencyPicker name="currency" defaultValue={currency} />
             </Field>
             <TableSplitField members={members} split={null} />
           </ActionForm>
@@ -567,7 +568,7 @@ export function BudgetSheets({
                         <Input name="title" defaultValue={table.title} />
                       </Field>
                       <Field label={t("sheets.currency")}>
-                        <CurrencySelect name="currency" defaultValue={table.currency} withSymbols />
+                        <CurrencyPicker name="currency" defaultValue={table.currency} />
                       </Field>
                       <TableSplitField members={members} split={table.split} />
                     </ActionForm>

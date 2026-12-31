@@ -366,6 +366,7 @@ model Activity {
   allDay        Boolean   @default(false)
   seriesId      String?
   notes         String?
+  placeName     String?
   lat           Float?
   lng           Float?
   placeId       String?
@@ -573,7 +574,7 @@ model Expense {
   title        String
   amount       Decimal         @db.Decimal(12, 2)
   currency     String
-  fxRate       Decimal         @db.Decimal(18, 8)
+  fxRate       Decimal         @db.Decimal(24, 12)
   fxDate       DateTime?       @db.Date
   amountInBase Decimal         @db.Decimal(12, 2)
   manualRate   Boolean         @default(false)

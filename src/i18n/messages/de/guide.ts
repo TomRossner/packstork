@@ -127,8 +127,8 @@ const guide: Translation<Messages["guide"]> = {
       },
       map: {
         title: "Karte",
-        body: "Ziele mit Daten, Notizen und Aktivitäten auf einer gemeinsamen Karte.",
-        p1: "Füge einem Ziel Aktivitäten hinzu und tagge sie, damit sie leicht zu überblicken sind.",
+        body: "Halte, Unterkünfte, Aktivitäten, Pläne und Flughäfen auf einer gemeinsamen Karte.",
+        p1: "Gib einer Aktivität einen Ort, um sie zu markieren. Wähle über der Karte einen Tag, um nur diesen zu sehen, und tippe auf eine Markierung für Details und Route.",
       },
       weather: {
         title: "Wetter",
@@ -160,6 +160,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Geteilte Ausgaben und Salden unter Ausgaben, die vor der Reise geplanten Kosten unter Budgetplan.",
         p1: "Tabellen im Budgetplan erfassen Flüge, Unterkünfte, Autos und alles andere. Importiere sie aus Excel und mach aus einer Zeile eine echte Ausgabe, sobald sie bezahlt ist.",
         p2: "Unter Abrechnen bezahlst du direkt per PayPal, Bit oder PayBox, wenn die andere Person sie in ihrem Profil hinterlegt hat.",
+        p3: "Bezahle in jeder Währung. Jede Ausgabe wird zum Kurs ihres Tages umgerechnet und behält ihn beim Bearbeiten.",
       },
       documents: {
         title: "Dokumente",

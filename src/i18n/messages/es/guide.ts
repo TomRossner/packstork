@@ -127,8 +127,8 @@ const guide: Translation<Messages["guide"]> = {
       },
       map: {
         title: "Mapa",
-        body: "Destinos con sus fechas, notas y actividades, marcados en un mapa compartido.",
-        p1: "Añade actividades a un destino y etiquétalas para verlas de un vistazo.",
+        body: "Paradas, alojamientos, actividades, planes y aeropuertos en un mapa compartido.",
+        p1: "Añade un lugar a una actividad para marcarla. Elige un día sobre el mapa para ver solo ese día y toca un marcador para ver detalles y cómo llegar.",
       },
       weather: {
         title: "Tiempo",
@@ -160,6 +160,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Gastos compartidos y saldos en Gastos, y los costes planeados antes del viaje en Presupuesto.",
         p1: "Las tablas de Presupuesto cubren vuelos, alojamiento, coches y lo que sea. Impórtalas desde Excel y convierte una fila en un gasto real cuando se pague.",
         p2: "En Saldar cuentas, paga directamente con PayPal, Bit o PayBox si el otro viajero los añadió a su perfil.",
+        p3: "Paga en cualquier moneda. Cada gasto se convierte al tipo de cambio de su día y lo conserva al editarlo.",
       },
       documents: {
         title: "Documentos",

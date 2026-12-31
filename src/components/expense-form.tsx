@@ -164,7 +164,6 @@ export function ExpenseForm({
           defaultValue={shown.currency ?? currency}
           baseCurrency={currency}
           defaultRate={shown.manualRate}
-          withSymbols
         />
         <DateRangePicker single label={t("form.date")} startName="date" defaultStart={shown.date} required />
         {includeCategory ? (

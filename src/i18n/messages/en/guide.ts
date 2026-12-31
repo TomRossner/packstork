@@ -124,8 +124,8 @@ const guide = {
       },
       map: {
         title: "Map",
-        body: "Destinations with their dates, notes, and activities, pinned on a shared map.",
-        p1: "Add activities to a destination and tag them so they're easy to scan.",
+        body: "Stops, stays, activities, plans and airports on one shared map.",
+        p1: "Give an activity a place to pin it. Pick a day above the map to see only that day, and tap a pin for details and directions.",
       },
       weather: {
         title: "Weather",
@@ -157,6 +157,7 @@ const guide = {
         body: "Shared expenses and balances under Expenses, and the costs planned before the trip under Budget plan.",
         p1: "Budget plan tables cover flights, lodging, cars and anything else. Import them from Excel, and turn a row into a real expense once it's paid.",
         p2: "On Settle up, pay straight from PayPal, Bit or PayBox when the other traveler has added them to their profile.",
+        p3: "Pay in any currency. Each expense is converted at the rate of its own day, and keeps that rate when you edit it.",
       },
       documents: {
         title: "Documents",

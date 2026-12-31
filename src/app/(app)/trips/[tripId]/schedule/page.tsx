@@ -22,7 +22,7 @@ import {
 } from "@/components/plan-details";
 import { getT } from "@/i18n/server";
 import { DirectionsButton } from "@/components/place-links";
-import type { PlaceTarget } from "@/lib/place-links";
+import { activityPlace, type PlaceTarget } from "@/lib/place-links";
 import {
   ActivityEditor,
   DaySection,
@@ -293,6 +293,8 @@ export default async function SchedulePage({
       {menu}
     </div>
   );
+  // The whole title in the list, wrapping on a phone; a calendar cell has room for one line.
+  const titleTextClass = "min-w-0 flex-1 [overflow-wrap:anywhere] in-data-[layout=calendar]:truncate";
   const titleClass =
     "flex w-full min-w-0 flex-wrap items-center gap-2 font-medium in-data-[layout=calendar]:flex-nowrap in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:overflow-hidden";
 
@@ -341,7 +343,7 @@ export default async function SchedulePage({
           target:
             activity.lat != null && activity.lng != null
               ? {
-                  name: activity.title,
+                  name: activity.placeName ?? activity.title,
                   placeId: activity.placeId,
                   lat: activity.lat,
                   lng: activity.lng,
@@ -423,7 +425,7 @@ export default async function SchedulePage({
                       code={airlineCodeOf(flight.flightNumber)}
                       className="in-data-[layout=calendar]:hidden"
                     />
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className={titleTextClass}>
                       {formatTime(flight.departAt)} <bdi>{flight.airline}</bdi>{" "}
                       {flight.flightNumber}
                     </span>
@@ -640,7 +642,7 @@ export default async function SchedulePage({
                 <div className="min-w-0 flex-1">
                   <p className={titleClass}>
                     <PlanTag kind={`TRANSPORT_${transport.mode}`} />
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className={titleTextClass}>
                       {formatTime(transport.departAt)} <bdi>{label}</bdi>
                     </span>
                   </p>
@@ -758,7 +760,7 @@ export default async function SchedulePage({
                 <div className="min-w-0 flex-1">
                   <p className={titleClass}>
                     <PlanTag kind="STAY" />
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className={titleTextClass}>
                       <span className="hidden in-data-[layout=calendar]:inline">
                         {formatTime(
                           dateKey(stay.checkIn) === key
@@ -848,6 +850,7 @@ export default async function SchedulePage({
               id: activity.id,
               title: activity.title,
               notes: activity.notes ?? "",
+              place: activityPlace(activity),
               startAt: activity.startAt
                 ? activity.startAt.toISOString().slice(0, 16)
                 : "",
@@ -873,7 +876,7 @@ export default async function SchedulePage({
               <div className={cardClass}>
                 <div className="min-w-0 flex-1">
                   <p className={titleClass}>
-                    <span className="min-w-0 flex-1 truncate font-medium">
+                    <span className={titleTextClass}>
                       <span className="hidden in-data-[layout=calendar]:inline">
                         {activity.startAt && !activity.allDay
                           ? `${formatTime(activity.startAt)} `
@@ -883,7 +886,7 @@ export default async function SchedulePage({
                     </span>
                   </p>
                   <p className={`text-muted-foreground ${detailClass}`}>
-                    {activity.place}
+                    {activity.placeName ? <bdi>{activity.placeName}</bdi> : activity.place}
                     {activity.allDay
                       ? ` · ${t("page.allDay")}`
                       : activity.startAt
@@ -916,7 +919,7 @@ export default async function SchedulePage({
                           start: startAt,
                           end: activity.endAt,
                           allDay: activity.allDay,
-                          placeName: null,
+                          placeName: activity.placeName,
                           destination: activity.place,
                           tags: activity.tags,
                           seriesDays: otherSeriesDays(
@@ -1008,7 +1011,7 @@ export default async function SchedulePage({
                 <div className="min-w-0 flex-1">
                   <p className={titleClass}>
                     <PlanTag kind={item.kind} />
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className={titleTextClass}>
                       {item.allDay ? (
                         <span
                           className={`me-1.5 rounded bg-background px-1.5 py-0.5 text-xs font-normal text-muted-foreground ${detailClass}`}
@@ -1163,6 +1166,7 @@ export default async function SchedulePage({
                   id: activity.id,
                   title: activity.title,
                   notes: activity.notes ?? "",
+                  place: activityPlace(activity),
                   seriesDays: otherSeriesDays(activity.seriesId, activity.startAt),
                 };
                 return (

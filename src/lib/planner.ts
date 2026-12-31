@@ -45,8 +45,8 @@ export const TripBrief = z
     /** How they want to walk and sleep, for a multi-day trek. */
     trek: TrekBrief.optional(),
     budget: z.discriminatedUnion("kind", [
-      z.object({ kind: z.literal("perPerson"), amount: z.number().positive().max(1_000_000), currency }),
-      z.object({ kind: z.literal("total"), amount: z.number().positive().max(1_000_000), currency }),
+      z.object({ kind: z.literal("perPerson"), amount: z.number().positive().max(1_000_000_000), currency }),
+      z.object({ kind: z.literal("total"), amount: z.number().positive().max(1_000_000_000), currency }),
       z.object({ kind: z.literal("tiers"), currency }),
     ]),
     stay: z.enum(["any", "hotel", "apartment", "hostel", "chalet"]),
@@ -81,11 +81,11 @@ export const PlanLine = z.object({
   /** Null when there is no price, e.g. a link-only line from the plan without the agent. */
   price: z
     .object({
-      amount: z.number().nonnegative().max(1_000_000).describe("For the whole group unless per says otherwise. With per person, what one adult pays."),
+      amount: z.number().nonnegative().max(1_000_000_000).describe("For the whole group unless per says otherwise. With per person, what one adult pays."),
       currency,
       per: z.enum(["total", "person", "night", "day"]),
       children: z
-        .array(z.number().nonnegative().max(1_000_000))
+        .array(z.number().nonnegative().max(1_000_000_000))
         .max(10)
         .optional()
         .describe("With per person and children in the group: what each child pays, in the order of childAges. 0 when free or not taking part."),
@@ -174,7 +174,7 @@ export const PlannedOption = PlanOption.extend({
         price: linePrice
           .extend({
             children: z
-              .array(z.object({ age: z.number().int().min(0).max(17), amount: z.number().nonnegative().max(1_000_000) }))
+              .array(z.object({ age: z.number().int().min(0).max(17), amount: z.number().nonnegative().max(1_000_000_000) }))
               .max(10)
               .optional()
               .describe("With per person and children in the group: each child's age and what that child pays, one entry per child. 0 when free or not taking part."),

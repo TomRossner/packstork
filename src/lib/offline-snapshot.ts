@@ -112,7 +112,7 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
             {
               time: activity.allDay ? t("allDay") : `${formatTime(activity.startAt!)}${activity.endAt ? `–${formatTime(activity.endAt)}` : ""}`,
               title: activity.title,
-              detail: destination.name,
+              detail: activity.placeName ?? destination.name,
               lines: activity.notes ? [activity.notes] : [],
             },
             activity.allDay,

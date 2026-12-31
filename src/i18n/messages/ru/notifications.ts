@@ -154,6 +154,22 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Жильё удалено",
     body: "{name}: удалено «{item}».",
   },
+  tripDates: {
+    title: "Даты поездки изменились",
+    body: "{name}: новые даты поездки «{trip}» — {when}.",
+  },
+  destinationAdded: {
+    title: "Добавлено направление",
+    body: "{name}: добавлено «{item}».",
+  },
+  destinationUpdated: {
+    title: "Направление изменено",
+    body: "{name}: изменено «{item}».",
+  },
+  destinationRemoved: {
+    title: "Направление удалено",
+    body: "{name}: удалено «{item}».",
+  },
   planAdded: {
     title: "Расписание обновлено",
     body: {

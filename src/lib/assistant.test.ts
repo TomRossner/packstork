@@ -51,6 +51,26 @@ test("a ride counts only after landing, and a night flight covers its night", ()
   assert.ok(!tripGaps(overnight, "2026-12-20").some((gap) => gap.kind === "nights"));
 });
 
+test("a layover is not an airport to get to or from", () => {
+  const leg = (flightNumber: string, fromAirport: string, toAirport: string, departAt: string, arriveAt: string) => ({ ...trip.flights[0], flightNumber, fromAirport, toAirport, departAt, arriveAt });
+  const oneStop = {
+    ...trip,
+    transports: [],
+    plans: [],
+    flights: [
+      leg("LH1", "TLV", "FRA", "2027-03-13T06:00", "2027-03-13T09:30"),
+      leg("LH2", "FRA", "GVA", "2027-03-13T11:00", "2027-03-13T12:10"),
+      leg("LH3", "GVA", "FRA", "2027-03-20T10:00", "2027-03-20T11:10"),
+      leg("LH4", "FRA", "TLV", "2027-03-20T13:00", "2027-03-20T18:00"),
+    ],
+  };
+  const airports = tripGaps(oneStop, "2026-12-20").flatMap((gap) => ("airport" in gap ? [`${gap.kind} ${gap.airport}`] : []));
+  assert.deepEqual(airports, ["fromAirport GVA", "toAirport GVA"]);
+  // There and back the same day is a visit, not a connection.
+  const dayTrip = { ...oneStop, flights: [leg("LY1", "TLV", "LCA", "2027-03-13T06:00", "2027-03-13T07:00"), leg("LY2", "LCA", "TLV", "2027-03-13T20:00", "2027-03-13T21:00")] };
+  assert.ok(tripGaps(dayTrip, "2026-12-20").some((gap) => gap.kind === "fromAirport" && gap.airport === "LCA"));
+});
+
 test("a proposal's changes must fit the trip", () => {
   const proposal = AssistantProposal.parse({
     summary: "Two more nights in Tignes and a ride back to Geneva.",

@@ -1,4 +1,4 @@
-import { ChevronRight, MapPin, Plus } from "lucide-react";
+import { ChevronRight, MapPin as MapPinIcon, Plus } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { ActivityComposer } from "@/components/activity-composer";
 import { ActivityEditor, ScheduleItemMenu } from "@/components/day-editor";
@@ -10,6 +10,7 @@ import { DestinationForm } from "@/components/destination-form";
 import { CheckList, CostFields, Field, FieldGroup } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { MapView } from "@/components/map-view";
+import { PlaceField } from "@/components/place-field";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { SectionStorbert } from "@/components/section-storbert";
 import { AskStorbertButton } from "@/components/storbert-panel";
@@ -18,32 +19,20 @@ import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createActivity, deleteActivity, deleteDestination } from "@/lib/actions/destinations";
-import { ACTIVITY_TAGS } from "@/lib/constants";
+import { ACTIVITY_TAGS, planColor } from "@/lib/constants";
 import type { Locale } from "@/i18n/config";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { eachDate, formatDate, formatDateLong, formatDateRange, formatTime } from "@/lib/dates";
+import { airportPins, type MapPin } from "@/lib/map-pins";
+import { activityPlace } from "@/lib/place-links";
 import { prisma } from "@/lib/prisma";
-import { ACTIVITY_COLORS, ActivityTagLabel, isActivityTag } from "@/lib/tag-meta";
+import { ACTIVITY_COLORS, activityLook, ActivityTagLabel, isActivityTag } from "@/lib/tag-meta";
 import { requireTrip } from "@/lib/trip-access";
 import { cn } from "@/lib/utils";
 
-function stayLabel(start: Date, end: Date, locale: Locale) {
-  if (formatDate(start) === formatDate(end)) return formatDateLong(start, locale);
-  if (locale !== "en") return formatDateRange(start, end, locale);
-  const first = new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(start);
-  const last = new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(end);
-  return `${first} – ${last}`;
-}
+const stayLabel = (start: Date, end: Date, locale: Locale) =>
+  formatDate(start) === formatDate(end) ? formatDateLong(start, locale) : formatDateRange(start, end, locale);
 
 function activityWhen(start: Date, end: Date | null, allDay: boolean, locale: Locale, tSchedule: Translator<"schedule">) {
   const day = formatDateLong(start, locale);
@@ -62,18 +51,104 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
   const tSchedule = await getT("schedule");
   const tCommon = await getT("common");
   const locale = t.locale;
-  const destinations = await prisma.destination.findMany({
-    where: { tripId },
-    include: { activities: { orderBy: { startAt: "asc" } } },
-    orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }],
-  });
+  const [destinations, stays, items, flights] = await Promise.all([
+    prisma.destination.findMany({
+      where: { tripId },
+      include: { activities: { orderBy: { startAt: "asc" } } },
+      orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }],
+    }),
+    prisma.stay.findMany({ where: { tripId, lat: { not: null }, lng: { not: null } }, orderBy: { checkIn: "asc" } }),
+    prisma.scheduleItem.findMany({
+      where: { tripId, OR: [{ lat: { not: null } }, { toLat: { not: null } }] },
+      orderBy: { startAt: "asc" },
+    }),
+    prisma.flight.findMany({ where: { tripId }, orderBy: { departAt: "asc" } }),
+  ]);
 
-  const markers = destinations.map((destination) => ({
-    id: destination.id,
-    lat: destination.lat,
-    lng: destination.lng,
-    label: destination.name,
-  }));
+  const daysOf = (start: Date, end: Date | null): [string, string][] => [[formatDate(start), formatDate(end && end > start ? end : start)]];
+  // A repeating plan is one pin with all its days.
+  const seriesPin = (pins: MapPin[], id: string, pin: MapPin) => {
+    const same = pins.find((one) => one.id === id);
+    if (!same) return pins.push({ ...pin, id });
+    same.days.push(...pin.days);
+    same.detail.push(...pin.detail.filter((line) => !same.detail.includes(line)));
+  };
+  const planned: MapPin[] = [];
+  for (const activity of destinations.flatMap((destination) => destination.activities)) {
+    if (activity.lat == null || activity.lng == null) continue;
+    const look = activityLook(activity.tags);
+    seriesPin(planned, `activity-${activity.seriesId ?? activity.id}`, {
+      id: activity.id,
+      kind: "activity",
+      icon: look.kind,
+      tone: look.tone,
+      lat: activity.lat,
+      lng: activity.lng,
+      placeId: activity.placeId,
+      label: activity.title,
+      detail: activity.startAt ? [activityWhen(activity.startAt, activity.endAt, activity.allDay, locale, tSchedule)] : [],
+      days: activity.startAt ? daysOf(activity.startAt, activity.endAt) : [],
+    });
+  }
+  for (const item of items) {
+    // A transfer has two ends, each with its own pin.
+    for (const [end, lat, lng, placeId, name] of [
+      ["from", item.lat, item.lng, item.placeId, item.placeName],
+      ["to", item.toLat, item.toLng, item.toPlaceId, item.toPlaceName],
+    ] as const) {
+      if (lat == null || lng == null) continue;
+      seriesPin(planned, `plan-${item.seriesId ?? item.id}-${end}`, {
+        id: item.id,
+        kind: "plan",
+        icon: item.kind,
+        tone: planColor(item.kind) ?? "tone-slate",
+        lat,
+        lng,
+        placeId,
+        label: item.kind === "TRANSFER" && name ? `${item.title} · ${name}` : item.title,
+        detail: [activityWhen(item.startAt, item.endAt, item.allDay, locale, tSchedule)],
+        days: daysOf(item.startAt, item.endAt),
+      });
+    }
+  }
+  const pins: MapPin[] = [
+    ...destinations.map((destination, index) => ({
+      id: destination.id,
+      kind: "stop" as const,
+      icon: "STOP",
+      tone: "",
+      number: index + 1,
+      lat: destination.lat,
+      lng: destination.lng,
+      placeId: destination.placeId,
+      label: destination.name,
+      detail: [stayLabel(destination.startDate, destination.endDate, locale)],
+      days: daysOf(destination.startDate, destination.endDate),
+    })),
+    ...stays.map((stay) => ({
+      id: `stay-${stay.id}`,
+      kind: "stay" as const,
+      icon: "STAY",
+      tone: "tone-violet",
+      lat: stay.lat!,
+      lng: stay.lng!,
+      label: stay.name,
+      detail: [formatDateRange(stay.checkIn, stay.checkOut, locale)],
+      days: daysOf(stay.checkIn, stay.checkOut),
+    })),
+    ...planned,
+    ...airportPins(
+      flights.flatMap((flight) => {
+        const line = (at: Date) => `${flight.airline} ${flight.flightNumber} · ${formatDateLong(at, locale)} · ${formatTime(at)}`;
+        return [
+          { code: flight.fromAirport, lat: flight.fromLat, lng: flight.fromLng, day: formatDate(flight.departAt), line: line(flight.departAt) },
+          { code: flight.toAirport, lat: flight.toLat, lng: flight.toLng, day: formatDate(flight.arriveAt), line: line(flight.arriveAt) },
+        ];
+      }),
+      (code) => t("pins.airportName", { code }),
+      { icon: "FLIGHT", tone: "tone-sky" },
+    ),
+  ];
   const dateHint = tTrips("overview.dateHint", {
     start: formatDateLong(trip.startDate, locale),
     end: formatDateLong(trip.endDate, locale),
@@ -123,15 +198,16 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
           <MapView
             apiKey={process.env.GOOGLE_MAPS_API_KEY ?? ""}
             mapId={process.env.GOOGLE_MAPS_MAP_ID}
-            markers={markers}
-            className="h-72 sm:h-96 xl:h-[calc(100dvh-8rem)]"
+            pins={pins}
+            tripDays={tripDays}
+            className="h-72 sm:h-96 xl:h-[calc(100dvh-11rem)]"
           />
         </div>
       <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 xl:order-1">
         <SectionHeading title={t("page.heading")} description={t("page.sub")} />
         {destinations.length === 0 ? (
           <EmptyState
-            icon={MapPin}
+            icon={MapPinIcon}
             storbert={plannerConfigured()}
             title={t("page.emptyTitle")}
             action={plannerConfigured() ? <AskStorbertButton section="map" /> : undefined}
@@ -196,6 +272,9 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                                   {activityWhen(activity.startAt, activity.endAt, activity.allDay, locale, tSchedule)}
                                 </span>
                               ) : null}
+                              {activity.placeName ? (
+                                <span className="block text-muted-foreground"><bdi>{activity.placeName}</bdi></span>
+                              ) : null}
                               {activity.notes && activity.notes.trim() !== activity.title.trim() ? (
                                 <span className="block text-muted-foreground"><bdi><LinkedText>{activity.notes}</LinkedText></bdi></span>
                               ) : null}
@@ -206,7 +285,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                                 places={[
                                   {
                                     place: {
-                                      name: activity.title,
+                                      name: activity.placeName ?? activity.title,
                                       placeId: activity.placeId,
                                       lat: activity.lat,
                                       lng: activity.lng,
@@ -227,6 +306,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                                   id: activity.id,
                                   title: activity.title,
                                   notes: activity.notes ?? "",
+                                  place: activityPlace(activity),
                                   startAt: activity.startAt ? activity.startAt.toISOString().slice(0, 16) : "",
                                   endAt: activity.endAt ? activity.endAt.toISOString().slice(0, 16) : "",
                                   allDay: activity.allDay,
@@ -246,6 +326,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                           <Input name="title" required />
                         </Field>
                         <ScheduleWhenFields tripDays={tripDays} />
+                        <PlaceField label={tSchedule("form.where")} prefix="place" placeholder={tSchedule("form.wherePlaceholder")} />
                         <FieldGroup label={tSchedule("form.tags")}>
                           <CheckList
                             name="tags"
@@ -260,7 +341,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                         <Field label={tSchedule("form.notes")}>
                           <Textarea name="notes" rows={2} />
                         </Field>
-                        <CostFields currency={trip.baseCurrency} withSymbols />
+                        <CostFields currency={trip.baseCurrency} />
                       </ActionForm>
                     </ActivityComposer>
                   </div>

@@ -61,3 +61,8 @@ export function googleMapsRouteUrl(from: PlaceTarget, to: PlaceTarget) {
   if (to.placeId) params.set("destination_place_id", to.placeId);
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
+
+/** An activity's saved place, as its edit form's place field takes it. */
+export function activityPlace(activity: { placeName: string | null; placeId: string | null; lat: number | null; lng: number | null }) {
+  return { name: activity.placeName ?? "", placeId: activity.placeId ?? "", lat: activity.lat, lng: activity.lng };
+}

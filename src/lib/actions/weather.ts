@@ -2,13 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
-import { parseDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
-import { FORECAST_DAYS_AHEAD, fetchDailyForecast, fetchDayDetail, type DayDetail } from "@/lib/weather";
+import { FORECAST_DAYS_AHEAD, fetchDayDetail, type DayDetail } from "@/lib/weather";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
-
-/** How far ahead the forecast service has days. */
+import { loadForecast } from "@/lib/weather-refresh";
 
 export async function refreshWeather(tripId: string): Promise<{ error?: string; notice?: string; ok?: boolean; saved?: number }> {
   await requireTrip(tripId);
@@ -18,42 +16,8 @@ export async function refreshWeather(tripId: string): Promise<{ error?: string; 
   // Forecasts left over from dates the destinations no longer cover.
   await deleteStaleWeather(tripId);
 
-  let saved = 0;
-  for (const destination of destinations) {
-    const days = await fetchDailyForecast(
-      destination.lat,
-      destination.lng,
-      destination.startDate,
-      destination.endDate,
-    );
-    for (const day of days) {
-      const date = parseDate(day.date);
-      if (!date) continue;
-      await prisma.weatherDay.upsert({
-        where: { destinationId_date: { destinationId: destination.id, date } },
-        update: {
-          tempMin: day.tempMin,
-          tempMax: day.tempMax,
-          precipitation: day.precipitation,
-          windSpeed: day.windSpeed,
-          condition: day.condition,
-          weatherCode: day.weatherCode,
-          fetchedAt: new Date(),
-        },
-        create: {
-          destinationId: destination.id,
-          date,
-          tempMin: day.tempMin,
-          tempMax: day.tempMax,
-          precipitation: day.precipitation,
-          windSpeed: day.windSpeed,
-          condition: day.condition,
-          weatherCode: day.weatherCode,
-        },
-      });
-      saved += 1;
-    }
-  }
+  const loaded = await Promise.allSettled(destinations.map((destination) => loadForecast(destination)));
+  const saved = loaded.reduce((sum, result) => sum + (result.status === "fulfilled" ? result.value : 0), 0);
 
   revalidatePath(`/trips/${tripId}`);
   if (saved === 0) {

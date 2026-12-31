@@ -64,7 +64,7 @@ export function SettlementForm({
         <Field label={t("form.amount")}>
           <Input name="amount" type="number" min="0.01" step="0.01" defaultValue={defaults?.amount.toFixed(2)} required />
         </Field>
-        <CurrencyRateFields defaultValue={currency} baseCurrency={currency} withSymbols />
+        <CurrencyRateFields defaultValue={currency} baseCurrency={currency} />
         <DateRangePicker single label={t("form.date")} startName="date" defaultStart={defaults?.date} required />
       </div>
       {state && "error" in state ? <p className="text-sm text-destructive">{state.error}</p> : null}

@@ -20,6 +20,7 @@ import {
 import { durationFromLocalTimes, timeZoneAt } from "@/lib/flight-duration";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { geocodeAddress } from "@/lib/places";
+import { readPlace } from "@/lib/plan-places";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
 import { planSeries, readScheduleWhen, repeatTimes } from "@/lib/schedule-when";
@@ -496,23 +497,6 @@ export async function deleteStay(tripId: string, stayId: string) {
     href: `/trips/${tripId}/stays`,
   });
   return { ok: true };
-}
-
-/**
- * One place from the plan form: the point picked from place search, or the typed text looked up now.
- * `{prefix}Name` empty means no place.
- */
-async function readPlace(formData: FormData, prefix: "place" | "to") {
-  const text = (key: string) => String(formData.get(`${prefix}${key}`) ?? "").trim();
-  const name = text("Name").slice(0, 200) || null;
-  if (!name) return { name: null, placeId: null, lat: null, lng: null };
-  const lat = Number(text("Lat"));
-  const lng = Number(text("Lng"));
-  if (text("Lat") && text("Lng") && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
-    return { name, placeId: text("PlaceId").slice(0, 300) || null, lat, lng };
-  }
-  const point = await geocodeAddress(name);
-  return { name, placeId: null, lat: point?.lat ?? null, lng: point?.lng ?? null };
 }
 
 /** The plan's place columns: From and To for a transfer, only the first place for any other kind. */

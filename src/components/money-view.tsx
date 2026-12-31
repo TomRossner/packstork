@@ -1,14 +1,14 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
-import { ArrowLeftRight, Check, ChevronDown, LoaderCircle, Undo2 } from "lucide-react";
+import { Combobox } from "@base-ui/react/combobox";
+import { ArrowLeftRight, ChevronDown, LoaderCircle, Undo2 } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
+import { CurrencyCombobox } from "@/components/currency-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getExchangeRate } from "@/lib/actions/fx";
 import { useLocale, useT } from "@/i18n/client";
 import { INTL_LOCALES } from "@/i18n/config";
-import { currencyName } from "@/lib/account-details";
-import { CURRENCIES, CURRENCY_SYMBOLS } from "@/lib/constants";
+import { CURRENCY_SYMBOLS, isCurrency } from "@/lib/currencies";
 import { cn, formatMoney } from "@/lib/utils";
 
 type DisplayState = {
@@ -86,7 +86,7 @@ export function DisplayCurrencyProvider({
     try {
       saved = localStorage.getItem(storageKey(tripId));
     } catch {}
-    if (saved && saved !== base && (CURRENCIES as readonly string[]).includes(saved)) load(saved, false);
+    if (saved && saved !== base && isCurrency(saved)) load(saved, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -139,8 +139,8 @@ export function ConvertCurrencyButton() {
 
   return (
     <div className="grid w-full gap-2 sm:w-auto sm:justify-items-end">
-      <Menu.Root>
-        <Menu.Trigger
+      <CurrencyCombobox value={target} onValueChange={choose} align="end" nameOf={(code) => (code === base ? t("view.tripCurrency") : undefined)}>
+        <Combobox.Trigger
           className={cn(
             buttonVariants({ variant: "outline" }),
             "w-full justify-between max-[359px]:px-3 max-[359px]:text-sm sm:w-auto",
@@ -157,40 +157,17 @@ export function ConvertCurrencyButton() {
                 converted ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
               )}
             >
-              <span className="[font-family:system-ui,sans-serif]">{CURRENCY_SYMBOLS[target as keyof typeof CURRENCY_SYMBOLS] ?? ""}</span>
+              <span className="[font-family:system-ui,sans-serif]">{(isCurrency(target) && CURRENCY_SYMBOLS[target]) || ""}</span>
               {target}
             </span>
           </span>
           <ChevronDown className="text-muted-foreground" />
-        </Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-            <Menu.Popup className="menu-popup max-h-80 w-64 max-w-[calc(100vw-1.5rem)] overflow-y-auto">
-              <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("view.showIn")}</p>
-              {CURRENCIES.map((code) => (
-                <Menu.Item
-                  key={code}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-base sm:px-2 sm:py-1.5 sm:text-sm text-start outline-none data-highlighted:bg-accent"
-                  onClick={() => choose(code)}
-                >
-                  <span className="w-6 shrink-0 text-center font-medium [font-family:system-ui,sans-serif]">
-                    {CURRENCY_SYMBOLS[code]}
-                  </span>
-                  <span className="w-8 shrink-0 font-medium">{code}</span>
-                  <span className="truncate text-muted-foreground">
-                    {code === base ? t("view.tripCurrency") : currencyName(code, locale)}
-                  </span>
-                  {code === target ? <Check className="ms-auto size-4 shrink-0" /> : null}
-                </Menu.Item>
-              ))}
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
+        </Combobox.Trigger>
+      </CurrencyCombobox>
       {converted ? (
         <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/60 py-1 pe-1 ps-3 text-xs text-muted-foreground sm:justify-end">
           <span>
-            1 {base} = {rate.toLocaleString(INTL_LOCALES[locale], { maximumFractionDigits: 4 })} {target}
+            1 {base} = {rate.toLocaleString(INTL_LOCALES[locale], rate < 0.01 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 4 })} {target}
             {rateDate ? ` · ${rateDate}` : ""}
           </span>
           <Button type="button" variant="ghost" size="xs" onClick={() => choose(base)}>

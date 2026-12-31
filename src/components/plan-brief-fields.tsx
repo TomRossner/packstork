@@ -2,7 +2,8 @@
 
 import { CalendarRange, Compass, ListChecks, SlidersHorizontal, Users, Wallet } from "lucide-react";
 import { useState } from "react";
-import { CheckList, CurrencySelect, Field, FieldGroup, Select } from "@/components/fields";
+import { CurrencyPicker } from "@/components/currency-picker";
+import { CheckList, Field, FieldGroup, Select } from "@/components/fields";
 import { AirportInput } from "@/components/flight-autocomplete";
 import { TripDatesFields } from "@/components/trip-dates-fields";
 import { NumberStepper } from "@/components/number-stepper";
@@ -205,14 +206,14 @@ export function PlanBriefFields({ defaultCurrency, brief }: { defaultCurrency: s
               label={t("form.amount")}
               name="budgetAmount"
               min={100}
-              max={1_000_000}
+              max={1_000_000_000}
               step={100}
               defaultValue={brief && brief.budget.kind !== "tiers" ? brief.budget.amount : undefined}
               required
             />
           ) : null}
           <Field label={t("form.currency")}>
-            <CurrencySelect name="currency" defaultValue={brief?.budget.currency ?? defaultCurrency} />
+            <CurrencyPicker name="currency" defaultValue={brief?.budget.currency ?? defaultCurrency} />
           </Field>
         </div>
         {budgetMode === "perPerson" && children > 0 ? <p className="text-sm text-muted-foreground">{t("form.perPersonNote")}</p> : null}

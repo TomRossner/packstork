@@ -127,8 +127,8 @@ const guide: Translation<Messages["guide"]> = {
       },
       map: {
         title: "Carte",
-        body: "Les destinations avec leurs dates, notes et activités, épinglées sur une carte partagée.",
-        p1: "Ajoutez des activités à une destination et étiquetez-les pour les repérer facilement.",
+        body: "Étapes, hébergements, activités, plans et aéroports sur une carte partagée.",
+        p1: "Donnez un lieu à une activité pour l'épingler. Choisissez un jour au-dessus de la carte pour ne voir que lui, et touchez un repère pour les détails et l'itinéraire.",
       },
       weather: {
         title: "Météo",
@@ -160,6 +160,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Dépenses partagées et soldes dans Dépenses, et les coûts prévus avant le voyage dans Budget prévu.",
         p1: "Les tableaux du Budget prévu couvrent vols, hébergement, voitures et le reste. Importez-les depuis Excel et transformez une ligne en vraie dépense une fois payée.",
         p2: "Dans Équilibrer les comptes, payez directement avec PayPal, Bit ou PayBox si l'autre voyageur les a ajoutés à son profil.",
+        p3: "Payez dans n'importe quelle devise. Chaque dépense est convertie au taux de son jour et le garde quand vous la modifiez.",
       },
       documents: {
         title: "Documents",

@@ -1,5 +1,5 @@
 import type { ExpenseCategory } from "@/generated/prisma/client";
-import { CURRENCIES, CURRENCY_SYMBOLS } from "@/lib/constants";
+import { currencyInText } from "@/lib/currencies";
 
 export const BUDGET_TABLE_KINDS = ["FLIGHT", "LODGING", "CAR", "CUSTOM"] as const;
 export type BudgetTableKind = (typeof BUDGET_TABLE_KINDS)[number];
@@ -287,22 +287,7 @@ function parseBox(matrix: SheetCell[][], box: Box, year: number, sheetName: stri
 
 export function currencyInMatrix(matrix: SheetCell[][]) {
   const text = matrix.flat().filter((cell): cell is string => typeof cell === "string").join(" ");
-  // Count each currency's code and symbol, and take the one named most often:
-  // "(ISK)" in every header beats "110 ILS" in one comment.
-  let best: string | null = null;
-  let bestCount = 0;
-  for (const code of CURRENCIES) {
-    const symbol = CURRENCY_SYMBOLS[code];
-    let count = text.match(new RegExp(`\\b${code}\\b`, "g"))?.length ?? 0;
-    if (code === "USD") count += text.match(/(^|[^A-Z])\$/g)?.length ?? 0;
-    else if (code === "ILS") count += text.match(/₪|ש״ח|ש"ח/g)?.length ?? 0;
-    else if (/^[^\w\s]$/.test(symbol)) count += text.split(symbol).length - 1;
-    if (count > bestCount) {
-      best = code;
-      bestCount = count;
-    }
-  }
-  return best;
+  return currencyInText(text);
 }
 
 export function tablesFromMatrix(matrix: SheetCell[][], year: number, sheetName = "") {

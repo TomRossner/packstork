@@ -11,7 +11,7 @@ import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { CloseFormDialogProvider } from "@/components/form-dialog";
 import { CheckList, Field, FieldGroup } from "@/components/fields";
-import { PlanPlaceFields, type PlaceValue } from "@/components/place-field";
+import { PlaceField, PlanPlaceFields, type PlaceValue } from "@/components/place-field";
 import { KindTags } from "@/components/plan-form";
 import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { WeatherMark } from "@/components/weather-mark";
@@ -48,6 +48,8 @@ export type DayActivity = {
   allDay: boolean;
   /** Other days of its series (YYYY-MM-DD). */
   seriesDays: string[];
+  /** Where it happens. */
+  place: PlaceValue;
   /** When given, the editor shows the tag picker and saves the chosen tags. */
   tags?: string[];
 };
@@ -268,6 +270,7 @@ export function ActivityEditor({
         defaultRepeat={activity.seriesDays}
         editing
       />
+      <PlaceField label={t("form.where")} prefix="place" defaultValue={activity.place} placeholder={t("form.wherePlaceholder")} />
       {activity.tags ? (
         <FieldGroup label={t("form.tags")}>
           <input type="hidden" name="editTags" value="on" />

@@ -1,7 +1,5 @@
 import { CheckBox } from "@/components/checkbox";
-import { CurrencyPicker } from "@/components/currency-picker";
 import { CostAmountField, CurrencyRateFields } from "@/components/currency-rate-fields";
-import { CURRENCIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export function Field({
@@ -52,48 +50,22 @@ export function Select({ className, children, ...props }: React.ComponentProps<"
   );
 }
 
-export function CurrencySelect({
-  name = "currency",
-  defaultValue = "USD",
-  withSymbols = false,
-}: {
-  name?: string;
-  defaultValue?: string;
-  withSymbols?: boolean;
-}) {
-  if (withSymbols) {
-    return <CurrencyPicker name={name} defaultValue={defaultValue} />;
-  }
-
-  return (
-    <Select name={name} defaultValue={defaultValue}>
-      {CURRENCIES.map((currency) => (
-        <option key={currency} value={currency}>
-          {currency}
-        </option>
-      ))}
-    </Select>
-  );
-}
-
 export function CostFields({
   currency,
   baseCurrency,
   amount,
-  withSymbols = false,
 }: {
   /** The cost's currency when the form opens. */
   currency: string;
   /** The trip's currency. Defaults to `currency`. */
   baseCurrency?: string;
   amount?: string;
-  withSymbols?: boolean;
 }) {
   return (
     // When one label wraps, the boxes still line up.
     <div className="grid gap-3 *:grid-rows-[1fr_auto] sm:grid-cols-3">
       <CostAmountField amount={amount} />
-      <CurrencyRateFields defaultValue={currency} baseCurrency={baseCurrency ?? currency} withSymbols={withSymbols} />
+      <CurrencyRateFields defaultValue={currency} baseCurrency={baseCurrency ?? currency} />
     </div>
   );
 }

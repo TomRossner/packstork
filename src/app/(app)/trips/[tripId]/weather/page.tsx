@@ -10,7 +10,7 @@ import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
-import { asDateOnly, dayOfWeek, formatDate, formatDateLong, formatDateRange, weekdayNames } from "@/lib/dates";
+import { asDateOnly, dayOfWeek, formatDate, formatDateLong, formatDateRange, weekdayNames, formatDayRange } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,6 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const weekdays = weekdayNames(locale);
   // The stop's dates are shown above its days, so each day only needs its day and month.
-  const dayMonth = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const destinations = await prisma.destination.findMany({
     where: { tripId },
     include: { weatherDays: { orderBy: { date: "asc" } } },
@@ -141,7 +140,7 @@ export default async function WeatherPage({ params }: { params: Promise<{ tripId
                     >
                     <div className="flex items-baseline justify-between gap-1">
                       <span className="text-sm font-semibold">{weekdays[dayOfWeek(day.date, locale)]}</span>
-                      <span className="text-xs whitespace-nowrap opacity-70">{dayMonth.format(day.date)}</span>
+                      <span className="text-xs whitespace-nowrap opacity-70">{formatDayRange(day.date, day.date, locale)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <p className="flex min-w-0 items-baseline gap-1 tabular-nums">

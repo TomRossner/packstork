@@ -6,6 +6,8 @@ const ui = {
   confirmGeneric: "Are you sure you want to do this?",
   costOptional: "Cost (optional)",
   currency: "Currency",
+  currencySearch: "Search currencies",
+  currencyNone: "No currency matches.",
   decrease: "Decrease",
   increase: "Increase",
   rateOptional: "Exchange rate (optional)",

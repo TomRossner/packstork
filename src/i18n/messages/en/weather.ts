@@ -30,7 +30,7 @@ const weather = {
   },
   waiting: {
     title: "Forecast coming later",
-    body: "Forecasts reach about two weeks ahead. Until then, here's what these dates are usually like. Load the forecast again closer to the trip.",
+    body: "Forecasts reach about two weeks ahead. Until then, here's what these dates are usually like. The forecast shows up here by itself closer to the trip.",
   },
   typical: {
     temps: "Usually {low} – {high}",

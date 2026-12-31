@@ -35,10 +35,10 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### 🗺️ Places, schedule and weather
 
-- **Map.** Search places with Google Maps and see them on the trip map.
+- **Map.** See stops, stays, activities, plans and airports on one map, for the whole trip or one day. Search places with Google Maps, and tap a pin for details and directions.
 - **Schedule.** Lay the days out as a timeline or a board, with all-day and repeating plans.
 - **Today.** During the trip, see what's next, tonight's stay, the weather and the next flight, with quick buttons to scan a receipt, add an expense, open tickets or ask Storbert.
-- **Weather.** Get a daily forecast for each destination from [Open-Meteo](https://open-meteo.com/), or typical weather for dates further out.
+- **Weather.** Get a daily forecast for each destination from [Open-Meteo](https://open-meteo.com/), or typical weather for dates further out. Forecasts refresh by themselves.
 - **Calendar feed.** Subscribe to your trips from Google Calendar, Apple Calendar or Outlook with a private link.
 
 ### ✈️ Flights, stays and transport
@@ -53,7 +53,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### 💸 Money
 
-- **Shared expenses.** Pay in any currency, converted to the trip currency, and split equally, by exact amounts or by percent.
+- **Shared expenses.** Pay in any of about 150 currencies, converted to the trip currency at the rate of the day it was paid, and split equally, by exact amounts or by percent.
 - **Receipts.** Scan a receipt from Money, or attach a photo or PDF to an expense, and AI fills it in.
 - **Settle up.** See who owes what, pay with PayPal, Bit or PayBox, and record it.
 - **Budget sheets.** Plan flights, lodging, cars and custom tables, or import them from Excel.
@@ -123,7 +123,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `UPLOADS_DIR` | Upload directory when `S3_*` is unset. On a server, put this outside the app directory |
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |
 | `VAPID_*` | Optional web push. Generate keys with `npx web-push generate-vapid-keys`. The in-app bell works without them |
-| `CRON_SECRET` | Optional. Lets a cron job send to-do and flight check-in reminders with `POST /api/cron/reminders` and `Authorization: Bearer <secret>`. Without it the endpoint refuses every call and no reminders go out. Generate with `openssl rand -hex 32` |
+| `CRON_SECRET` | Optional. Lets a cron job send to-do and flight check-in reminders and refresh forecasts with `POST /api/cron/reminders` and `Authorization: Bearer <secret>`. Without it the endpoint refuses every call and no reminders go out. Generate with `openssl rand -hex 32` |
 | `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Optional AI features: the packing agent, the Excel import agent, and the document, insurance, booking confirmation, and closet photo readers. `neon deploy` writes these after `aiGateway` is enabled in `neon.ts`. When they are unset, suggestions use the scored list, Excel imports use the built-in table detector, and forms are filled in by hand |
 | `PACKING_AGENT_MODEL` | Optional gateway model id for clothing suggestions. Defaults to `gemini-3-flash` |
 | `DOCUMENT_AGENT_MODEL` | Optional model for reading documents, insurance policies, receipts and booking confirmations. Must accept images and PDFs. Defaults to `gemini-3-flash` |
@@ -169,7 +169,7 @@ Password sign-up and password reset send email, so set the `SMTP_*` variables be
 
 Leave `S3_*` unset to store files on disk. Set `UPLOADS_DIR` to a folder outside the release directory, and back it up with the database. Bind Postgres to localhost and use a password other than the local Compose default. The Compose file publishes `5432` on `127.0.0.1` only. Point the reverse proxy at the app and send `X-Real-IP` so sign-in rate limits see the visitor address. `GET /api/health` checks the database.
 
-To send to-do and check-in reminders and delete old usage records, have a cron job call `POST /api/cron/reminders` every 15 minutes with your `CRON_SECRET`.
+To send to-do and check-in reminders, refresh forecasts and delete old usage records, have a cron job call `POST /api/cron/reminders` every 15 minutes with your `CRON_SECRET`.
 
 If you run your own copy, put your name, contact email and country in `src/lib/legal.ts`, and change the policy text in `src/legal` to match the services you use.
 

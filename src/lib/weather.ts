@@ -16,8 +16,8 @@ export type DailyForecast = {
 type DailyPayload = {
   time?: string[];
   weather_code?: number[];
-  temperature_2m_max?: number[];
-  temperature_2m_min?: number[];
+  temperature_2m_max?: (number | null)[];
+  temperature_2m_min?: (number | null)[];
   precipitation_sum?: number[];
   wind_speed_10m_max?: number[];
 };
@@ -34,17 +34,19 @@ export function conditionFromCode(code: number) {
 
 function rowsFromDaily(daily: DailyPayload | undefined): DailyForecast[] {
   if (!daily?.time) return [];
-  return daily.time.map((date, index) => {
+  return daily.time.flatMap((date, index) => {
+    // The archive trails a few days behind and sends those days empty; they are left out rather than read as 0°.
+    if (daily.temperature_2m_max?.[index] == null || daily.temperature_2m_min?.[index] == null) return [];
     const weatherCode = daily.weather_code?.[index] ?? 0;
-    return {
+    return [{
       date,
-      tempMin: daily.temperature_2m_min?.[index] ?? 0,
-      tempMax: daily.temperature_2m_max?.[index] ?? 0,
+      tempMin: daily.temperature_2m_min[index],
+      tempMax: daily.temperature_2m_max[index],
       precipitation: daily.precipitation_sum?.[index] ?? 0,
       windSpeed: daily.wind_speed_10m_max?.[index] ?? 0,
       weatherCode,
       condition: conditionFromCode(weatherCode),
-    };
+    }];
   });
 }
 
@@ -63,7 +65,7 @@ async function fetchRange(
     start_date: start,
     end_date: end,
   });
-  const response = await fetch(`${base}?${params.toString()}`, { cache: "no-store" });
+  const response = await fetch(`${base}?${params.toString()}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!response.ok) return [];
   const data = (await response.json()) as { daily?: DailyPayload };
   return rowsFromDaily(data.daily);
@@ -71,8 +73,11 @@ async function fetchRange(
 
 export async function fetchDailyForecast(lat: number, lng: number, start: Date, end: Date) {
   const startKey = formatDate(start);
-  const endKey = formatDate(end);
+  // The service refuses a range that reaches past its last day, so a long stay asks only for the days it has.
+  const reach = formatDate(new Date(Date.now() + FORECAST_DAYS_AHEAD * 86_400_000));
+  const endKey = formatDate(end) < reach ? formatDate(end) : reach;
   const today = formatDate(new Date());
+  if (startKey > endKey) return [];
 
   const rows = new Map<string, DailyForecast>();
   const add = (items: DailyForecast[]) => {
@@ -269,12 +274,7 @@ export async function fetchTypicalWeather(lat: number, lng: number, start: Date,
     });
     if (!response.ok) return null;
     const data = (await response.json()) as { daily?: DailyPayload };
-    const daily = data.daily;
-    // Days the archive has no reading for come back as null; they're left out rather than counted as 0°.
-    const days = rowsFromDaily(daily).filter(
-      (day, index) =>
-        wanted.has(day.date) && daily?.temperature_2m_max?.[index] != null && daily?.temperature_2m_min?.[index] != null,
-    );
+    const days = rowsFromDaily(data.daily).filter((day) => wanted.has(day.date));
     if (days.length === 0) return null;
     const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
     const counts = new Map<string, number>();

@@ -38,20 +38,16 @@ export function asDateOnly(date: Date) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 }
 
+/** A date with its weekday: "Mon, 14 Sep 2026". */
 export function formatDateLong(date: Date, locale: Locale = "en") {
   if (locale === "en") {
-    return new Intl.DateTimeFormat("en", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(date);
+    return `${shortWeekday.format(date)}, ${formatDateShort(date)}`;
   }
   return dateFormat(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(date);
 }
 
 const shortMonth = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
+const shortWeekday = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" });
 
 /** Single date in the app's compact style: "14 Sep 2026". Other languages use their own order. */
 export function formatDateShort(date: Date, locale: Locale = "en") {
@@ -130,13 +126,7 @@ export function formatDayRange(start: Date, end: Date, locale: Locale = "en") {
 }
 
 export function formatDateText(date: Date, locale: Locale = "en") {
-  if (locale !== "en") return dateFormat(locale, { month: "short", day: "numeric", year: "numeric" }).format(date);
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  return formatDateShort(date, locale);
 }
 
 export function parseDateTime(value: string) {

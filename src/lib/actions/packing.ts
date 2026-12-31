@@ -5,12 +5,14 @@ import { revalidatePath } from "next/cache";
 import { getLocale, getT } from "@/i18n/server";
 import { takeAiRead } from "@/lib/allowances";
 import { eachDate, formatDate } from "@/lib/dates";
+import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
 import { packingAgentConfigured, suggestPackingWithAgent } from "@/lib/packing-agent";
 import { suggestPacking, type PackingDayContext } from "@/lib/packing";
 import type { SuggestClothesStep } from "@/lib/suggest-clothes-steps";
 import { prisma } from "@/lib/prisma";
 import { requireTrip } from "@/lib/trip-access";
+import { refreshTripForecasts } from "@/lib/weather-refresh";
 
 export async function collectPackingSuggestions(
   tripId: string,
@@ -19,6 +21,8 @@ export async function collectPackingSuggestions(
   const t = await getT("packing");
   const { user, trip } = await requireTrip(tripId);
   await onStep?.("forecast");
+  // Pack for the weather as it looks now. Without an answer the last saved forecast does.
+  await refreshTripForecasts(tripId).catch((error) => reportError("weather", error));
   const [items, destinations] = await Promise.all([
     prisma.closetItem.findMany({ where: { userId: user.id } }),
     prisma.destination.findMany({

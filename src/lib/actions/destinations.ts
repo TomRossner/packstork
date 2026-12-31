@@ -2,17 +2,26 @@
 
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { ACTIVITY_TAGS } from "@/lib/constants";
-import { parseDate } from "@/lib/dates";
+import { asDateOnly, parseDate } from "@/lib/dates";
+import { reportError } from "@/lib/errors";
 import { createSimplePlannedExpense, deleteExpenseById } from "@/lib/expenses";
+import { notifyTrip } from "@/lib/notify";
+import { readActivityPlace } from "@/lib/plan-places";
 import { searchPlaces } from "@/lib/places";
 import { prisma } from "@/lib/prisma";
 import { planSeries, readScheduleWhen, repeatTimes } from "@/lib/schedule-when";
 import { acceptedMembers, currentUser, requireTrip } from "@/lib/trip-access";
 import { addTripCountries } from "@/lib/trip-countries";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
+import { refreshTripForecasts } from "@/lib/weather-refresh";
+
+/** Once the form is answered, gets the forecast of a stop that is new or moved. */
+const loadForecastLater = (tripId: string) =>
+  after(() => refreshTripForecasts(tripId).catch((error) => reportError("weather", error)));
 
 export async function searchPlacesAction(query: string) {
   const t = await getT("map");
@@ -47,7 +56,7 @@ function readDestination(trip: { startDate: Date; endDate: Date }, formData: For
 
 export async function createDestination(tripId: string, _: unknown, formData: FormData) {
   const t = await getT("map");
-  const { trip } = await requireTrip(tripId);
+  const { user, trip } = await requireTrip(tripId);
   const parsed = readDestination(trip, formData, t);
   if (parsed.error !== undefined) return { error: parsed.error };
 
@@ -68,12 +77,19 @@ export async function createDestination(tripId: string, _: unknown, formData: Fo
 
   revalidatePath(`/trips/${tripId}`);
   revalidatePath(`/trips/${tripId}/map`);
+  loadForecastLater(tripId);
+  await notifyTrip(tripId, user.id, {
+    kind: "SCHEDULE",
+    message: "destinationAdded",
+    values: { name: user.name ?? "", item: parsed.data.name },
+    href: `/trips/${tripId}/map`,
+  });
   return { ok: true };
 }
 
 export async function updateDestination(tripId: string, destinationId: string, _: unknown, formData: FormData) {
   const t = await getT("map");
-  const { trip } = await requireTrip(tripId);
+  const { user, trip } = await requireTrip(tripId);
   const existing = await prisma.destination.findFirst({ where: { id: destinationId, tripId } });
   if (!existing) return { error: t("errors.destinationNotFound") };
   const parsed = readDestination(trip, formData, t);
@@ -89,12 +105,19 @@ export async function updateDestination(tripId: string, destinationId: string, _
 
   revalidatePath(`/trips/${tripId}`);
   revalidatePath(`/trips/${tripId}/map`);
+  loadForecastLater(tripId);
+  await notifyTrip(tripId, user.id, {
+    kind: "SCHEDULE",
+    message: "destinationUpdated",
+    values: { name: user.name ?? "", item: parsed.data.name },
+    href: `/trips/${tripId}/map`,
+  });
   return { ok: true };
 }
 
 export async function deleteDestination(tripId: string, destinationId: string) {
   const t = await getT("map");
-  await requireTrip(tripId);
+  const { user } = await requireTrip(tripId);
   const destination = await prisma.destination.findFirst({
     where: { id: destinationId, tripId },
     include: { activities: true },
@@ -106,6 +129,12 @@ export async function deleteDestination(tripId: string, destinationId: string) {
   await prisma.destination.delete({ where: { id: destinationId } });
   revalidatePath(`/trips/${tripId}`);
   revalidatePath(`/trips/${tripId}/map`);
+  await notifyTrip(tripId, user.id, {
+    kind: "SCHEDULE",
+    message: "destinationRemoved",
+    values: { name: user.name ?? "", item: destination.name },
+    href: `/trips/${tripId}/map`,
+  });
   return { ok: true };
 }
 
@@ -149,7 +178,8 @@ export async function createActivity(tripId: string, destinationId: string, _: u
       category: "ACTIVITY",
       amount,
       currency,
-      date: destination.startDate,
+      // The day it is on decides its exchange rate.
+      date: times[0].startAt ? asDateOnly(times[0].startAt) : destination.startDate,
       paidById: user.id,
       memberIds: members.map((member) => member.userId),
       manualRate: manualRaw ? Number(manualRaw) : null,
@@ -159,6 +189,8 @@ export async function createActivity(tripId: string, destinationId: string, _: u
     expenseId = created.expense.id;
   }
 
+  const place = await readActivityPlace(formData, destination.name);
+
   // The cost (if any) belongs to the first day only, so it isn't counted once per copy.
   await prisma.activity.createMany({
     data: times.map((timing, index) => ({
@@ -166,6 +198,7 @@ export async function createActivity(tripId: string, destinationId: string, _: u
       title,
       notes,
       tags,
+      ...place,
       ...timing,
       allDay,
       seriesId,
@@ -174,14 +207,21 @@ export async function createActivity(tripId: string, destinationId: string, _: u
   });
 
   revalidatePath(`/trips/${tripId}`);
+  await notifyTrip(tripId, user.id, {
+    kind: "SCHEDULE",
+    message: "planAdded",
+    values: { name: user.name ?? "", item: title, count: times.length },
+    href: `/trips/${tripId}/schedule`,
+  });
   return { ok: true };
 }
 
 export async function updateActivity(tripId: string, activityId: string, _: unknown, formData: FormData) {
   const t = await getT("map");
-  const { trip } = await requireTrip(tripId);
+  const { user, trip } = await requireTrip(tripId);
   const activity = await prisma.activity.findFirst({
     where: { id: activityId, destination: { tripId } },
+    include: { destination: { select: { name: true } } },
   });
   if (!activity) return { error: t("errors.activityNotFound") };
 
@@ -201,13 +241,26 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
     const tSchedule = await getT("schedule");
     return { error: tSchedule(`errors.${when.error}`, { max: when.max ?? 0 }) };
   }
+  // The form sends a saved point back with its place, so only a new or retyped place is looked up. A page
+  // opened before the form had a place sends none, and the saved one stays.
+  const place = formData.has("placeName")
+    ? await readActivityPlace(formData, activity.destination.name)
+    : { placeName: activity.placeName, placeId: activity.placeId, lat: activity.lat, lng: activity.lng };
+  const tell = (count: number) =>
+    notifyTrip(tripId, user.id, {
+      kind: "SCHEDULE",
+      message: "planUpdated",
+      values: { name: user.name ?? "", item: title, count },
+      href: `/trips/${tripId}/schedule`,
+    });
   if ("empty" in when) {
     // Unscheduling only affects this activity; its series copies keep their days.
     await prisma.activity.update({
       where: { id: activityId },
-      data: { title, notes, ...(tags ? { tags } : {}), startAt: null, endAt: null, allDay: false },
+      data: { title, notes, ...place, ...(tags ? { tags } : {}), startAt: null, endAt: null, allDay: false },
     });
     revalidatePath(`/trips/${tripId}`);
+    await tell(1);
     return { ok: true };
   }
 
@@ -220,7 +273,7 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
     : [activity];
   const plan = planSeries(when, activity.id, members);
   const seriesId = activity.seriesId ?? (plan.create.length > 0 ? randomUUID() : null);
-  const shared = { title, notes, allDay: when.allDay, seriesId, ...(tags ? { tags } : {}) };
+  const shared = { title, notes, ...place, allDay: when.allDay, seriesId, ...(tags ? { tags } : {}) };
 
   // Keep the cost when the day holding it is dropped: move it to the activity being edited.
   const removed = members.filter((member) => plan.remove.includes(member.id));
@@ -238,11 +291,8 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
     prisma.activity.createMany({
       data: plan.create.map((timing) => ({
         destinationId: activity.destinationId,
+        // `shared` overrides these when this form edits them.
         tags: activity.tags,
-        lat: activity.lat,
-        // `shared` overrides the tags above when this form edits them.
-        lng: activity.lng,
-        placeId: activity.placeId,
         ...shared,
         ...timing,
       })),
@@ -252,12 +302,13 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
     if (member.expenseId && member.expenseId !== orphanExpense) await deleteExpenseById(member.expenseId);
   }
   revalidatePath(`/trips/${tripId}`);
+  await tell(plan.update.length + plan.create.length);
   return { ok: true };
 }
 
 export async function deleteActivity(tripId: string, activityId: string) {
   const t = await getT("map");
-  await requireTrip(tripId);
+  const { user } = await requireTrip(tripId);
   const activity = await prisma.activity.findFirst({
     where: { id: activityId, destination: { tripId } },
   });
@@ -265,5 +316,11 @@ export async function deleteActivity(tripId: string, activityId: string) {
   await prisma.activity.delete({ where: { id: activityId } });
   await deleteExpenseById(activity.expenseId);
   revalidatePath(`/trips/${tripId}`);
+  await notifyTrip(tripId, user.id, {
+    kind: "SCHEDULE",
+    message: "planRemoved",
+    values: { name: user.name ?? "", item: activity.title },
+    href: `/trips/${tripId}/schedule`,
+  });
   return { ok: true };
 }

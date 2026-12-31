@@ -152,6 +152,22 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "לינה הוסרה",
     body: "{name} הסיר/ה את {item}.",
   },
+  tripDates: {
+    title: "תאריכי הטיול השתנו",
+    body: "{name} עדכן/ה את התאריכים של {trip}: {when}.",
+  },
+  destinationAdded: {
+    title: "נוסף יעד",
+    body: "{name} הוסיף/ה את {item}.",
+  },
+  destinationUpdated: {
+    title: "יעד עודכן",
+    body: "{name} עדכן/ה את {item}.",
+  },
+  destinationRemoved: {
+    title: "יעד הוסר",
+    body: "{name} הסיר/ה את {item}.",
+  },
   planAdded: {
     title: "לוח הזמנים עודכן",
     body: {

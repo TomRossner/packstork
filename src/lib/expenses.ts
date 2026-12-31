@@ -1,12 +1,13 @@
 import type { ExpenseCategory, ExpensePhase, Prisma, SplitType } from "@/generated/prisma/client";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
-import { parseDate } from "@/lib/dates";
+import { formatDate, parseDate, sameDay } from "@/lib/dates";
 import { convertToBase } from "@/lib/fx";
 import { buildShares, type ShareInput } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { CURRENCIES, EXPENSE_CATEGORIES } from "@/lib/constants";
 import { deleteFiles } from "@/lib/storage";
+import { roundMoney } from "@/lib/utils";
 
 export type ExpenseDraft = {
   tripId: string;
@@ -95,6 +96,7 @@ export async function createExpenseRecord(
     draft.currency,
     trip.baseCurrency,
     draft.manualRate,
+    draft.date,
   );
   if ("error" in converted) return converted;
 
@@ -149,7 +151,19 @@ export async function updateExpenseRecord(
   const trip = await prisma.trip.findUnique({ where: { id: draft.tripId } });
   if (!trip) return { error: t("errors.tripNotFound") };
 
-  const converted = await convertToBase(draft.amount, draft.currency, trip.baseCurrency, draft.manualRate);
+  // Only a new currency, day or rate converts again, so fixing a typo can't change what anyone owes.
+  const typedRate = draft.manualRate != null && draft.manualRate > 0;
+  const keepsRate =
+    !typedRate && !existing.manualRate && existing.currency === draft.currency && sameDay(existing.date, draft.date);
+  const converted = keepsRate
+    ? {
+        rate: existing.fxRate,
+        date: formatDate(existing.fxDate ?? existing.date),
+        amountInBase: existing.amount.equals(draft.amount)
+          ? existing.amountInBase
+          : roundMoney(draft.amount * Number(existing.fxRate)),
+      }
+    : await convertToBase(draft.amount, draft.currency, trip.baseCurrency, draft.manualRate, draft.date);
   if ("error" in converted) return converted;
 
   const shares = buildShares(draft.splitType, draft.amount, draft.participantIds, draft.inputs);
