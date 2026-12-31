@@ -13,8 +13,10 @@ import { useT } from "@/i18n/client";
 import { updateProfile } from "@/lib/actions/profile";
 
 export function ProfileEditor({
+  person,
   defaults,
 }: {
+  person: { id: string; name: string; imageKey: string | null };
   defaults: {
     name: string;
     gender: string | null;
@@ -56,7 +58,7 @@ export function ProfileEditor({
                 <Field label={t("name")}>
                   <Input name="name" defaultValue={defaults.name} autoComplete="name" required />
                 </Field>
-                <ProfilePhotoField />
+                <ProfilePhotoField person={person} />
                 <AccountDetailsFields defaults={defaults} />
               </ActionForm>
             </Dialog.Popup>

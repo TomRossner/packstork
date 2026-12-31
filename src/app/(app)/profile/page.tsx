@@ -162,6 +162,7 @@ export default async function ProfilePage() {
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <ProfileEditor
+                person={{ id: user.id, name: user.name, imageKey: user.imageKey }}
                 defaults={{
                   name: user.name,
                   gender: user.gender,
