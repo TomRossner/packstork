@@ -54,17 +54,17 @@ export function PaymentLogo({
       </span>
     );
   }
-  // PayBox's own app icon, from payboxapp.com.
+  // PayBox's own app icon, from payboxapp.com. Its figure nearly fills the picture, so it's drawn smaller on the
+  // same blue to stay clear of the edge when the mark is round.
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/payments/paybox.png"
-      alt=""
-      width={20}
-      height={20}
-      className={base}
+    <span
+      className={cn(base, "grid place-items-center overflow-hidden")}
+      style={{ backgroundColor: BRAND.paybox }}
       aria-hidden
-    />
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/payments/paybox.png" alt="" width={20} height={20} className="size-[74%]" />
+    </span>
   );
 }
 
