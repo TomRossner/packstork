@@ -430,6 +430,11 @@
   [dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
     direction: rtl;
   }
+  /* A name lines up with the page around it, whichever way its own letters run: a Hebrew name on an English page starts at the left. */
+  bdi {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
   * {
     @apply border-border outline-ring/50;
   }
