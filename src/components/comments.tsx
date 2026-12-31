@@ -102,8 +102,11 @@ export function CommentSection({ thread }: { thread: Thread }) {
   );
 }
 
-/** The comments folded behind their number, for cards that show everything at once. */
-export function CommentsFold({ thread, className }: { thread: Thread; className?: string }) {
+/**
+ * The comments folded behind their number, for cards that show everything at once. `action` is a button at the other end
+ * of the same line: give it `grow`, so it fills a line of its own where the two don't fit side by side.
+ */
+export function CommentsFold({ thread, action, className }: { thread: Thread; action?: React.ReactNode; className?: string }) {
   const t = useT("comments");
   const [asked, clear] = useAskedFor(thread.target);
   const [opened, setOpened] = useState(false);
@@ -116,19 +119,25 @@ export function CommentsFold({ thread, className }: { thread: Thread; className?
         if (asked) element?.scrollIntoView({ block: "center" });
       }}
     >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => {
-          clear();
-          setOpened(!open);
-        }}
-        className="inline-flex min-h-9 w-fit cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/30"
-      >
-        <MessageCircle className="size-4" aria-hidden />
-        {thread.comments.length > 0 ? t("count", { count: thread.comments.length }) : t("add")}
-        <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
-      </button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {/* Takes nearly all the spare room, which keeps the action at its own size beside it. */}
+        <div className="flex grow-[999]">
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => {
+              clear();
+              setOpened(!open);
+            }}
+            className="inline-flex min-h-9 w-fit cursor-pointer items-center gap-2 rounded-full text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/30"
+          >
+            <MessageCircle className="size-4" aria-hidden />
+            {thread.comments.length > 0 ? t("count", { count: thread.comments.length }) : t("add")}
+            <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden />
+          </button>
+        </div>
+        {action}
+      </div>
       {open ? <CommentThread {...thread} /> : null}
     </div>
   );

@@ -368,14 +368,14 @@ export default async function SchedulePage({
   const titleClass =
     "flex w-full min-w-0 flex-wrap items-center gap-2 font-medium in-data-[layout=calendar]:flex-nowrap in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:overflow-hidden";
 
-  const chooseDay = (title: string, editor: React.ReactNode) => (
+  const chooseDay = (title: string, editor: React.ReactNode, className = "w-full sm:w-fit sm:justify-self-end") => (
     <FormDialog
       title={t("undated.choose")}
       description={title}
       triggerIcon={<CalendarPlus />}
       triggerVariant="outline"
       triggerSize="sm"
-      triggerClassName="w-full sm:w-fit sm:justify-self-end"
+      triggerClassName={className}
     >
       {editor}
     </FormDialog>
@@ -1295,12 +1295,15 @@ export default async function SchedulePage({
                         />
                       </ScheduleItemMenu>
                     </div>
-                    <CommentsFold thread={threadOf(`activity-${activity.id}`)} />
-                    {/* Starts as all day, so a day is enough. */}
-                    {chooseDay(
-                      activity.title,
-                      <ActivityEditor tripId={tripId} tripDays={tripDays} activity={{ ...fields, startAt: "", endAt: "", allDay: true }} />,
-                    )}
+                    <CommentsFold
+                      thread={threadOf(`activity-${activity.id}`)}
+                      // Starts as all day, so a day is enough.
+                      action={chooseDay(
+                        activity.title,
+                        <ActivityEditor tripId={tripId} tripDays={tripDays} activity={{ ...fields, startAt: "", endAt: "", allDay: true }} />,
+                        "grow",
+                      )}
+                    />
                   </li>
                 );
               })}
