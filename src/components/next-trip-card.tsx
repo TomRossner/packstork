@@ -115,11 +115,11 @@ export async function NextTripCard({ trip, timing, userId, className }: { trip: 
             {trip.countries.length > 0 ? <FlagStack codes={trip.countries} label={countryList(trip.countries, locale)} /> : <span />}
             <p
               className={cn(
-                "inline-flex items-center gap-2.5 rounded-2xl px-4 py-2 font-heading text-2xl font-semibold tracking-tight sm:text-3xl",
+                "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold sm:px-3.5 sm:text-base",
                 live ? "bg-cta text-cta-foreground" : "glass text-foreground",
               )}
             >
-              {live ? <span className="size-2.5 animate-pulse rounded-full bg-cta-foreground" aria-hidden /> : null}
+              {live ? <span className="size-2 animate-pulse rounded-full bg-cta-foreground" aria-hidden /> : null}
               {timingLabel(t, timing)}
             </p>
           </div>
