@@ -28,6 +28,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 ### 👥 Travel together
 
 - **Invites.** Admins invite people by email or with a join link.
+- **Admins.** Admins manage travelers, other admins and the family link. Only the trip’s creator can delete it, and anyone else can leave once they’re settled up.
 - **Notifications.** Travelers hear about trip changes in the app, and by push if they turn it on.
 - **To-dos.** Set them for everyone or one person, due a number of days before the trip, with reminders.
 - **Family link.** Share a read-only page that needs no account and leaves out money, documents, notes, confirmation numbers, seats and addresses.

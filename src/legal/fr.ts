@@ -169,7 +169,7 @@ const fr: LegalText = {
       {
         title: "Organiser à plusieurs",
         body: [
-          "Ce que vous ajoutez à un voyage est partagé avec toutes les personnes qui y participent, et elles peuvent en utiliser, modifier ou retirer une grande partie. Les administrateurs du voyage peuvent inviter et retirer des personnes, partager le lien famille et supprimer le voyage. Invitez des personnes de confiance, et réfléchissez avant d’ajouter un document à un voyage.",
+          "Ce que vous ajoutez à un voyage est partagé avec toutes les personnes qui y participent, et elles peuvent en utiliser, modifier ou retirer une grande partie. Les administrateurs du voyage peuvent inviter et retirer des personnes et partager le lien famille. Seule la personne qui a créé le voyage peut le supprimer. Invitez des personnes de confiance, et réfléchissez avant d’ajouter un document à un voyage.",
         ],
       },
       {

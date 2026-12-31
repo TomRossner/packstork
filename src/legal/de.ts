@@ -169,7 +169,7 @@ const de: LegalText = {
       {
         title: "Gemeinsam planen",
         body: [
-          "Was du zu einer Reise hinzufügst, teilst du mit allen auf dieser Reise. Sie können vieles davon nutzen, ändern oder entfernen. Admins der Reise können Leute einladen und entfernen, den Familienlink teilen und die Reise löschen. Lade Leute ein, denen du vertraust, und überlege kurz, bevor du ein Dokument zu einer Reise hinzufügst.",
+          "Was du zu einer Reise hinzufügst, teilst du mit allen auf dieser Reise. Sie können vieles davon nutzen, ändern oder entfernen. Admins der Reise können Leute einladen und entfernen und den Familienlink teilen. Löschen kann die Reise nur, wer sie erstellt hat. Lade Leute ein, denen du vertraust, und überlege kurz, bevor du ein Dokument zu einer Reise hinzufügst.",
         ],
       },
       {

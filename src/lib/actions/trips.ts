@@ -15,10 +15,12 @@ import { isSeason } from "@/lib/season";
 import { reportError } from "@/lib/errors";
 import { z } from "zod";
 import { claimPendingInvites } from "@/lib/invites";
-import { notifyTrip } from "@/lib/notify";
+import { notifyTrip, notifyUsers } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
 import { requireTrip, requireUser, requireVerifiedUser } from "@/lib/trip-access";
+import { departTrip, tripBalance } from "@/lib/trip-departure";
 import { tripFileKeys } from "@/lib/trip-files";
+import { formatMoney } from "@/lib/utils";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -156,8 +158,8 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
 
 export async function deleteTrip(tripId: string) {
   const t = await getT("trips");
-  const { membership } = await requireTrip(tripId);
-  if (membership.role !== "ADMIN") return { error: t("errors.adminDelete") };
+  const { user, trip } = await requireTrip(tripId);
+  if (user.id !== trip.ownerId) return { error: t("errors.adminDelete") };
   const files = await tripFileKeys(prisma, tripId);
   await prisma.trip.delete({ where: { id: tripId } });
   await deleteFiles(files);
@@ -278,26 +280,71 @@ export async function declineInvite(token: string) {
 
 export async function makeAdmin(tripId: string, userId: string) {
   const t = await getT("trips");
-  const { membership } = await requireTrip(tripId);
+  const { user, membership, trip } = await requireTrip(tripId);
   if (membership.role !== "ADMIN") return { error: t("errors.adminPromote") };
 
-  const updated = await prisma.tripMember.updateMany({
-    where: { tripId, userId, status: "ACCEPTED" },
+  const member = await prisma.tripMember.findUnique({ where: { tripId_userId: { tripId, userId } }, select: { status: true } });
+  if (member?.status !== "ACCEPTED") return { error: t("errors.notOnTrip") };
+  // Only the tap that changed something tells them, not a second one.
+  const { count } = await prisma.tripMember.updateMany({
+    where: { tripId, userId, status: "ACCEPTED", role: "MEMBER" },
     data: { role: "ADMIN" },
   });
-  if (updated.count === 0) return { error: t("errors.notOnTrip") };
+  if (count > 0) {
+    await notifyUsers(tripId, [userId], {
+      kind: "ADMIN",
+      message: "madeAdmin",
+      values: { name: user.name ?? "", trip: trip.name },
+      href: `/trips/${tripId}`,
+    });
+  }
 
+  revalidatePath(`/trips/${tripId}`);
+  return { ok: true };
+}
+
+/** Back to an ordinary traveler. Whoever created the trip always stays an admin, so there is always one. */
+export async function removeAdmin(tripId: string, userId: string) {
+  const t = await getT("trips");
+  const { membership, trip } = await requireTrip(tripId);
+  if (membership.role !== "ADMIN") return { error: t("errors.adminDemote") };
+  if (userId === trip.ownerId) return { error: t("errors.ownerAdmin") };
+
+  await prisma.tripMember.updateMany({ where: { tripId, userId }, data: { role: "MEMBER" } });
   revalidatePath(`/trips/${tripId}`);
   return { ok: true };
 }
 
 export async function removeMember(tripId: string, userId: string) {
   const t = await getT("trips");
-  const { membership, trip } = await requireTrip(tripId);
+  const { user, membership, trip } = await requireTrip(tripId);
   if (membership.role !== "ADMIN") return { error: t("errors.adminRemove") };
   if (userId === trip.ownerId) return { error: t("errors.ownerStays") };
+  if (userId === user.id) return leaveTrip(tripId);
 
-  await prisma.tripMember.deleteMany({ where: { tripId, userId } });
+  await prisma.$transaction((tx) => departTrip(tx, tripId, userId));
   revalidatePath(`/trips/${tripId}`);
   return { ok: true };
+}
+
+/** Takes yourself off a trip, once you're even with the group. Its creator stays, or deletes the trip. */
+export async function leaveTrip(tripId: string) {
+  const t = await getT("trips");
+  const { user, trip } = await requireTrip(tripId);
+  if (user.id === trip.ownerId) return { error: t("errors.ownerStays") };
+
+  const net = await tripBalance(prisma, tripId, user.id);
+  if (Math.abs(net) > 0.009) {
+    const amount = formatMoney(Math.abs(net), trip.baseCurrency, t.locale);
+    return { error: t(net < 0 ? "errors.leaveOwing" : "errors.leaveOwed", { amount }) };
+  }
+
+  await prisma.$transaction((tx) => departTrip(tx, tripId, user.id));
+  await notifyTrip(tripId, user.id, {
+    kind: "LEFT",
+    message: "leftTrip",
+    values: { name: user.name ?? "", trip: trip.name },
+    href: `/trips/${tripId}`,
+  });
+  redirect("/trips");
 }

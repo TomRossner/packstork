@@ -6,6 +6,14 @@ const notifications = {
     title: "New traveler",
     body: "{name} joined {trip}.",
   },
+  madeAdmin: {
+    title: "You're an admin now",
+    body: "{name} made you an admin of {trip}.",
+  },
+  leftTrip: {
+    title: "A traveler left",
+    body: "{name} left {trip}.",
+  },
   invited: {
     title: "Trip invitation",
     body: "You are invited to {trip}.",

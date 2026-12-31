@@ -444,7 +444,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         )}
       </HomeCard>
 
-      <TravelersCard tripId={tripId} trip={trip} members={members} invites={invites} isAdmin={isAdmin} className="lg:col-span-3" />
+      <TravelersCard tripId={tripId} trip={trip} viewerId={membership.userId} members={members} invites={invites} isAdmin={isAdmin} className="lg:col-span-3" />
 
       <HomeCard icon={<PinFill />} tone="tone-teal" title={t("home.route")} className="lg:col-span-3">
         {destinations.length === 0 ? (

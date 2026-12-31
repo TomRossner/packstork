@@ -240,7 +240,7 @@ export async function EndedTrip({
         <CopyTripDialog trip={trip} label={t("ended.copy")} />
       </section>
 
-      <TravelersCard tripId={tripId} trip={trip} members={members} isAdmin={isAdmin} className="lg:col-span-6" />
+      <TravelersCard tripId={tripId} trip={trip} viewerId={userId} members={members} isAdmin={isAdmin} className="lg:col-span-6" />
       {votedPlan && votedPlan.votes.length > 0 ? (
         <HomeCard
           icon={<VoteFill />}

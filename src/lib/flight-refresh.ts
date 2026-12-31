@@ -106,15 +106,13 @@ export async function refreshUpcomingFlights(userId: string) {
 
     // Everyone on the flight hears about it; with no travelers set, the whole trip does.
     const travelers = flight.travelers.map((traveler) => traveler.userId);
-    const recipients =
-      travelers.length > 0
-        ? travelers
-        : (
-            await prisma.tripMember.findMany({
-              where: { tripId: flight.tripId, status: "ACCEPTED" },
-              select: { userId: true },
-            })
-          ).map((member) => member.userId);
+    // Someone who has left the trip can still be named on its flights, but isn't told.
+    const recipients = (
+      await prisma.tripMember.findMany({
+        where: { tripId: flight.tripId, status: "ACCEPTED", ...(travelers.length > 0 ? { userId: { in: travelers } } : {}) },
+        select: { userId: true },
+      })
+    ).map((member) => member.userId);
     await notifyUsers(flight.tripId, recipients, {
       kind: "FLIGHT",
       message: "flightChanged",

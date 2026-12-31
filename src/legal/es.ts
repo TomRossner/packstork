@@ -169,7 +169,7 @@ const es: LegalText = {
       {
         title: "Planificar con otras personas",
         body: [
-          "Lo que añades a un viaje se comparte con todas las personas que participan en él, y pueden usar, cambiar o quitar gran parte. Los administradores del viaje pueden invitar y quitar a personas, compartir el enlace familiar y eliminar el viaje. Invita a gente de confianza y piénsalo antes de añadir un documento a un viaje.",
+          "Lo que añades a un viaje se comparte con todas las personas que participan en él, y pueden usar, cambiar o quitar gran parte. Los administradores del viaje pueden invitar y quitar a personas y compartir el enlace familiar. Solo quien creó el viaje puede eliminarlo. Invita a gente de confianza y piénsalo antes de añadir un documento a un viaje.",
         ],
       },
       {

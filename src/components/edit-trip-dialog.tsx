@@ -14,10 +14,10 @@ import { deleteTrip, updateTrip } from "@/lib/actions/trips";
 import { formatDate } from "@/lib/dates";
 import { isSeason, type Season } from "@/lib/season";
 
-/** The banner's Edit trip button: the trip's name, dates, countries, note and banner, plus deleting it for admins. */
+/** The banner's Edit trip button: the trip's name, dates, countries, note and banner, plus deleting it for its creator. */
 export async function EditTripDialog({
   trip,
-  isAdmin,
+  canDelete,
   datedPlans,
   automaticSeason,
 }: {
@@ -30,7 +30,7 @@ export async function EditTripDialog({
     coverNote: string | null;
     banner: string | null;
   };
-  isAdmin: boolean;
+  canDelete: boolean;
   datedPlans: number;
   /** The season the banner shows when no one has chosen one. */
   automaticSeason: Season;
@@ -67,7 +67,7 @@ export async function EditTripDialog({
           <BannerPicker defaultValue={isSeason(trip.banner) ? trip.banner : null} automatic={automaticSeason} />
         </FieldGroup>
       </TripDetailsForm>
-      {isAdmin ? (
+      {canDelete ? (
         <div className="mt-6 grid gap-3 rounded-2xl bg-destructive/[0.06] p-4 ring-1 ring-destructive/15">
           <div className="flex items-start gap-3">
             <IconTile tone="bg-destructive/10 text-destructive" size="sm">

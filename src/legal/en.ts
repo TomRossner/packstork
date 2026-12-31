@@ -175,7 +175,7 @@ const en: LegalText = {
       {
         title: "Planning with others",
         body: [
-          "What you add to a trip is shared with everyone on it, and they can use, change or remove much of it. Trip admins can invite and remove people, share the trip’s family link and delete the trip. Invite people you trust, and check before you add a document to a trip.",
+          "What you add to a trip is shared with everyone on it, and they can use, change or remove much of it. Trip admins can invite and remove people and share the trip’s family link. Only the person who created the trip can delete it. Invite people you trust, and check before you add a document to a trip.",
         ],
       },
       {

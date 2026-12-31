@@ -62,7 +62,7 @@ export default async function TripLayout({
             <>
               <EditTripDialog
                 trip={trip}
-                isAdmin={membership.role === "ADMIN"}
+                canDelete={membership.userId === trip.ownerId}
                 datedPlans={scheduleCount + activityCount + stayCount}
                 automaticSeason={tripSeason({ ...trip, banner: null, destinations })}
               />

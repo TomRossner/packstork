@@ -9,6 +9,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "מטייל חדש",
     body: "{name} הצטרף/ה ל{trip}.",
   },
+  madeAdmin: {
+    title: "קיבלתם תפקיד מנהל",
+    body: "מינוי מאת {name} בטיול: {trip}.",
+  },
+  leftTrip: {
+    title: "יציאה מהטיול",
+    body: "{name} כבר לא בטיול: {trip}.",
+  },
   invited: {
     title: "הזמנה לטיול",
     body: "הוזמנת ל{trip}.",

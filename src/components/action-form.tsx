@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Check, Trash2 } from "lucide-react";
+import { Check, LogOut, Trash2 } from "lucide-react";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { useCloseFormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
@@ -154,7 +154,9 @@ export function InlineAction({
   action,
   label,
   variant = "ghost",
+  confirmTitle,
   confirmMessage,
+  leaving = false,
   fullWidthOnMobile = false,
   fullWidth = false,
   iconOnly = false,
@@ -162,7 +164,10 @@ export function InlineAction({
   action: () => Promise<{ error?: string } | void>;
   label: string;
   variant?: "default" | "ghost" | "destructive" | "outline" | "secondary";
+  confirmTitle?: string;
   confirmMessage?: string;
+  /** A door instead of a bin: it takes you out of something that stays. */
+  leaving?: boolean;
   fullWidthOnMobile?: boolean;
   fullWidth?: boolean;
   /** Just a bin icon, with the label for screen readers and on hover. For a quiet button in a list. */
@@ -182,7 +187,7 @@ export function InlineAction({
   // Destructive actions always ask first and carry a bin icon.
   const destructive = variant === "destructive";
   const needsConfirm = Boolean(confirmMessage) || destructive;
-  const Icon = destructive || iconOnly ? Trash2 : null;
+  const Icon = leaving ? LogOut : destructive || iconOnly ? Trash2 : null;
 
   return (
     <>
@@ -210,6 +215,8 @@ export function InlineAction({
         <DeleteDialog
           open={confirming}
           onOpenChange={setConfirming}
+          title={confirmTitle}
+          icon={leaving ? LogOut : undefined}
           message={confirmMessage ?? t("confirmGeneric")}
           confirmLabel={label}
           pending={pending}

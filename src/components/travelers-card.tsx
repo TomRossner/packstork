@@ -1,5 +1,5 @@
 import { UserPlus } from "lucide-react";
-import { ActionForm } from "@/components/action-form";
+import { ActionForm, InlineAction } from "@/components/action-form";
 import { Field } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { HomeCard } from "@/components/home-card";
@@ -10,7 +10,7 @@ import { ShareJoinLinkButton } from "@/components/share-trip";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { getT } from "@/i18n/server";
-import { createInvite, makeAdmin, removeMember } from "@/lib/actions/trips";
+import { createInvite, leaveTrip, makeAdmin, removeAdmin, removeMember } from "@/lib/actions/trips";
 import { tripJoinUrl } from "@/lib/join-url";
 import type { acceptedMembers } from "@/lib/trip-access";
 
@@ -20,11 +20,13 @@ export async function TravelersCard({
   trip,
   members,
   invites,
+  viewerId,
   isAdmin,
   className,
 }: {
   tripId: string;
-  trip: { name: string; joinToken: string };
+  trip: { name: string; joinToken: string; ownerId: string };
+  viewerId: string;
   members: Awaited<ReturnType<typeof acceptedMembers>>;
   invites?: { id: string; email: string; token: string }[];
   isAdmin: boolean;
@@ -41,10 +43,12 @@ export async function TravelersCard({
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
               {member.role === "ADMIN" ? <Badge variant="secondary">{t("roles.admin")}</Badge> : null}
-              {isAdmin && member.role !== "ADMIN" ? (
+              {isAdmin && member.userId !== trip.ownerId && member.userId !== viewerId ? (
                 <MemberMenu
                   name={member.user.name ?? member.user.email}
+                  admin={member.role === "ADMIN"}
                   makeAdmin={makeAdmin.bind(null, tripId, member.userId)}
+                  removeAdmin={removeAdmin.bind(null, tripId, member.userId)}
                   remove={removeMember.bind(null, tripId, member.userId)}
                 />
               ) : null}
@@ -81,6 +85,18 @@ export async function TravelersCard({
             </p>
           ))}
         </div>
+      ) : null}
+      {/* The creator can't leave the group without anyone in charge; they can delete the trip instead. */}
+      {viewerId !== trip.ownerId ? (
+        <InlineAction
+          action={leaveTrip.bind(null, tripId)}
+          label={t("member.leave")}
+          variant="ghost"
+          leaving
+          fullWidth
+          confirmTitle={t("member.leaveTitle")}
+          confirmMessage={t("member.leaveBody")}
+        />
       ) : null}
     </HomeCard>
   );

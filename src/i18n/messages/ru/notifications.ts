@@ -9,6 +9,14 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Новый участник",
     body: "{name} присоединяется к поездке «{trip}».",
   },
+  madeAdmin: {
+    title: "Теперь вы админ",
+    body: "{name} назначает вас админом. Поездка: {trip}.",
+  },
+  leftTrip: {
+    title: "Участник покинул поездку",
+    body: "{name} больше не участвует. Поездка: {trip}.",
+  },
   invited: {
     title: "Приглашение в поездку",
     body: "Вас пригласили в поездку «{trip}».",
