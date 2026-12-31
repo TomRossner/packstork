@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Cake, ChevronRight, CircleHelp, Globe, Home, Phone, UserRound, type LucideIcon } from "lucide-react";
+import { Cake, CircleHelp, Globe, Home, Phone, UserRound, type LucideIcon } from "lucide-react";
 import { AccountMenu } from "@/components/account-menu";
 import { InstallApp } from "@/components/install-app";
 import { PaymentLinksForm } from "@/components/payment-links";
@@ -12,12 +12,12 @@ import { ThemePicker } from "@/components/theme-picker";
 import { cookies } from "next/headers";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { Avatar } from "@/components/avatar";
-import { CountryFlag, FlagStack } from "@/components/country-flag";
+import { CountryFlag } from "@/components/country-flag";
 import { PendingInvites } from "@/components/pending-invites";
 import { ProfileEditor } from "@/components/profile-editor";
 import { SignOutButton } from "@/components/sign-out-button";
 import { PageHeader } from "@/components/page-header";
-import { SeasonArt } from "@/components/season-art";
+import { TripRow } from "@/components/trip-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -321,48 +321,19 @@ export default async function ProfilePage() {
             </p>
           ) : (
             <ul className="grid gap-2">
-              {user.memberships.map((membership) => {
-                const countries = membership.trip.countries;
-                const season = tripSeason(membership.trip);
-                return (
-                  <li key={membership.id}>
-                    <Link
-                      href={`/trips/${membership.trip.id}`}
-                      className="group relative isolate flex items-center gap-3 overflow-hidden rounded-2xl bg-surface px-3.5 py-3 transition-colors hover:bg-secondary"
-                    >
-                      {/* The trip's season scene on the end side, fading out towards the text. */}
-                      <span
-                        data-season={season}
-                        aria-hidden
-                        className="atmo-hero pointer-events-none absolute inset-y-0 end-0 -z-10 w-3/5 [mask-image:linear-gradient(to_left,black_25%,transparent)] sm:w-2/5 rtl:[mask-image:linear-gradient(to_right,black_25%,transparent)]"
-                      >
-                        <SeasonArt
-                          season={season}
-                          animated={false}
-                          sun={false}
-                          className="absolute inset-0 h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                      </span>
-                      {/* Everything to read sits on the start side, clear of the scene. */}
-                      <span className="grid min-w-0 flex-1 justify-items-start gap-1">
-                        <span className="font-heading font-semibold break-words"><bdi>{membership.trip.name}</bdi></span>
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {countries.length > 0 ? (
-                            <FlagStack codes={countries} label={countryList(countries, locale)} size="sm" />
-                          ) : null}
-                          <span className="whitespace-nowrap text-sm text-muted-foreground">
-                            {formatDateRange(membership.trip.startDate, membership.trip.endDate, locale)}
-                          </span>
-                          <Badge variant="secondary">{membership.role === "ADMIN" ? t("admin") : t("traveler")}</Badge>
-                        </span>
-                      </span>
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card/85 text-muted-foreground shadow-soft transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
-                        <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+              {user.memberships.map(({ id, role, trip }) => (
+                <li key={id}>
+                  <TripRow
+                    id={trip.id}
+                    name={trip.name}
+                    role={role === "ADMIN" ? t("admin") : t("traveler")}
+                    season={tripSeason(trip)}
+                    dates={formatDateRange(trip.startDate, trip.endDate, locale)}
+                    flags={trip.countries}
+                    flagsLabel={countryList(trip.countries, locale)}
+                  />
+                </li>
+              ))}
             </ul>
           )}
         </CardContent>

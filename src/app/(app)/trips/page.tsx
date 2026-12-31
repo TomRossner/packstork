@@ -8,7 +8,7 @@ import { PendingInvites } from "@/components/pending-invites";
 import { SavedPlans } from "@/components/saved-plans";
 import { ScanQrButton } from "@/components/scan-qr-button";
 import { NextTripCard } from "@/components/next-trip-card";
-import { PastTripCard, TripCard } from "@/components/trip-card";
+import { TripCard, TripRow } from "@/components/trip-card";
 import { WelcomeCard } from "@/components/welcome-card";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
@@ -47,7 +47,7 @@ export default async function TripsPage() {
     orderBy: { trip: { startDate: "asc" } },
   });
 
-  const trips = memberships.map(({ trip }) => ({ trip, timing: tripTiming(trip.startDate, trip.endDate) }));
+  const trips = memberships.map(({ role, trip }) => ({ role, trip, timing: tripTiming(trip.startDate, trip.endDate) }));
   // The trip that's on, or else the first one coming up, gets the big card.
   const next = trips.find((item) => item.timing.state === "now") ?? trips.find((item) => item.timing.state === "upcoming");
   const groups = (["now", "upcoming"] as const).map((key) => ({ key, items: trips.filter((item) => item.timing.state === key && item !== next) }));
@@ -125,16 +125,19 @@ export default async function TripsPage() {
             <section className="grid gap-4 lg:col-span-3">
               <SectionHeading title={t("list.past")} />
               <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {past.map(({ trip }) => (
-                  <PastTripCard
+                {past.map(({ role, trip }) => (
+                  <TripRow
                     key={trip.id}
                     id={trip.id}
-                    index={index++}
+                    role={role === "ADMIN" ? t("roles.admin") : t("roles.traveler")}
                     name={trip.name}
                     season={tripSeason(trip)}
                     dates={formatDateRange(trip.startDate, trip.endDate, locale)}
                     flags={trip.countries}
                     flagsLabel={countryList(trip.countries, locale)}
+                    morph
+                    className="stagger animate-fade-up bg-card shadow-soft"
+                    style={{ "--i": index++ } as React.CSSProperties}
                   />
                 ))}
               </div>

@@ -1,8 +1,10 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { FlagStack } from "@/components/country-flag";
 import { SeasonArt } from "@/components/season-art";
+import { Badge } from "@/components/ui/badge";
 import type { Season } from "@/lib/season";
 import { cn } from "@/lib/utils";
 
@@ -85,40 +87,78 @@ export function TripCard({
   );
 }
 
-/** A trip that's over: one compact line with a small faded cover, so it doesn't compete with what's coming up. */
-export function PastTripCard({
+/** A trip in one line, with its season's scene fading in behind it: on the profile, and for past trips on the Trips page. */
+export function TripRow({
   id,
   name,
+  role,
   season,
   dates,
   flags,
   flagsLabel,
-  index,
+  morph = false,
+  className,
+  style,
 }: {
   id: string;
   name: string;
+  /** What the viewer is on this trip, such as "Admin". */
+  role: string;
   season: Season;
   dates: string;
   flags: string[];
   flagsLabel: string;
-  index: number;
+  /** Lets the scene grow into the trip's banner when it's opened. For one list per page. */
+  morph?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
 }) {
+  // The scene is on the end side, fading out towards the text.
+  const scene = (
+    <span
+      data-season={season}
+      aria-hidden
+      className="atmo-hero pointer-events-none absolute inset-y-0 end-0 -z-10 w-3/5 [mask-image:linear-gradient(to_left,black_25%,transparent)] sm:w-2/5 rtl:[mask-image:linear-gradient(to_right,black_25%,transparent)]"
+    >
+      <SeasonArt
+        season={season}
+        animated={false}
+        sun={false}
+        className="absolute inset-0 h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
+      />
+    </span>
+  );
   return (
     <Link
       href={`/trips/${id}`}
-      style={{ "--i": index } as React.CSSProperties}
-      className="group lift stagger flex min-w-0 animate-fade-up items-center gap-3 rounded-2xl bg-card p-2.5 pe-4 shadow-soft ring-1 ring-foreground/[0.05] outline-none focus-visible:ring-4 focus-visible:ring-ring/30"
+      style={style}
+      className={cn(
+        "group relative isolate flex h-full items-center gap-3 overflow-hidden rounded-2xl bg-surface px-3.5 py-3 text-sm outline-none transition-colors hover:bg-secondary focus-visible:ring-4 focus-visible:ring-ring/30",
+        className,
+      )}
     >
-      <ViewTransition name={`trip-cover-${id}`} share="auto" default="none">
-        <div data-season={season} className="atmo-hero relative isolate size-14 shrink-0 overflow-hidden rounded-xl saturate-[0.6]">
-          <SeasonArt season={season} animated={false} sun={false} className="absolute inset-0 -z-10 h-full w-full" />
-        </div>
-      </ViewTransition>
-      <div className="min-w-0 flex-1">
-        <h3 className="line-clamp-2 font-heading leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><bdi>{name}</bdi></h3>
-        <p className="text-sm text-muted-foreground">{dates}</p>
-      </div>
-      <FlagStack codes={flags} label={flagsLabel} size="sm" />
+      {morph ? (
+        <ViewTransition name={`trip-cover-${id}`} share="auto" default="none">
+          {scene}
+        </ViewTransition>
+      ) : (
+        scene
+      )}
+      {/* Everything to read sits on the start side, clear of the scene. */}
+      <span className="grid min-w-0 flex-1 justify-items-start gap-1">
+        {/* The role goes with the name, so it's in the same place however long the dates are. */}
+        <span className="flex max-w-full items-start gap-2">
+          <span className="min-w-0 font-heading leading-6 font-semibold [overflow-wrap:anywhere]"><bdi>{name}</bdi></span>
+          <Badge variant="secondary" className="shrink-0">{role}</Badge>
+        </span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {flags.length > 0 ? <FlagStack codes={flags} label={flagsLabel} size="sm" /> : null}
+          <span className="whitespace-nowrap text-sm text-muted-foreground">{dates}</span>
+        </span>
+      </span>
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card/85 text-muted-foreground shadow-soft transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+        <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+      </span>
     </Link>
   );
 }
