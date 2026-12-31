@@ -31,7 +31,7 @@ async function getJson(url: string): Promise<unknown | "missing" | "unavailable"
 const usable = (rate: unknown): rate is number => typeof rate === "number" && Number.isFinite(rate) && rate > 0;
 
 async function fromFrankfurter(from: string, to: string, day: string | null): Promise<Answer> {
-  const data = await getJson(`https://api.frankfurter.app/${day ?? "latest"}?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+  const data = await getJson(`https://api.frankfurter.dev/v1/${day ?? "latest"}?base=${encodeURIComponent(from)}&symbols=${encodeURIComponent(to)}`);
   if (data === "missing" || data === "unavailable") return data;
   const { date, rates } = data as { date?: string; rates?: Record<string, number> };
   const rate = rates?.[to];

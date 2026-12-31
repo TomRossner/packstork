@@ -25,14 +25,14 @@ function serve(answers: Record<string, unknown>) {
 const TODAY = "2027-01-10";
 
 test("a past day asks for that day's rate", async () => {
-  const asked = serve({ "frankfurter.app/2027-01-04": { date: "2027-01-04", rates: { USD: 1.1 } } });
+  const asked = serve({ "frankfurter.dev/v1/2027-01-04": { date: "2027-01-04", rates: { USD: 1.1 } } });
   assert.deepEqual(await fetchRate("EUR", "USD", "2027-01-04", TODAY), { rate: 1.1, date: "2027-01-04" });
   assert.equal(asked.length, 1);
 });
 
 test("today, a day ahead and no day at all get the latest rate", async () => {
   for (const day of [TODAY, "2027-02-01", null, undefined]) {
-    const asked = serve({ "frankfurter.app/latest": { date: "2027-01-08", rates: { USD: 1.2 } } });
+    const asked = serve({ "frankfurter.dev/v1/latest": { date: "2027-01-08", rates: { USD: 1.2 } } });
     assert.deepEqual(await fetchRate("EUR", "USD", day, TODAY), { rate: 1.2, date: "2027-01-08" });
     assert.equal(asked.length, 1);
   }
