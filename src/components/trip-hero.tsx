@@ -39,7 +39,10 @@ export function TripHero({
   const pathname = usePathname();
   const home = pathname === `/trips/${tripId}`;
   const shown = travelers.slice(0, 5);
-  const pill = cn("inline-flex items-center gap-1.5 rounded-full", home ? "px-3 py-1.5 text-sm" : "px-2.5 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-sm");
+  // Fewer faces on phones, so they fit beside the dates. A "+1" takes the same room as the face it would hide.
+  const shownOnPhones = travelers.length > 3 ? 2 : 3;
+  const pill = "inline-flex items-center whitespace-nowrap gap-1.5 rounded-full px-2.5 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-sm";
+  const more = "place-items-center rounded-full bg-card text-xs font-semibold ring-2 ring-card";
 
   return (
     // Only when it morphs from the trip's card. Without default="none" it also replays on every refresh of the
@@ -86,42 +89,46 @@ export function TripHero({
               <bdi>{name}</bdi>
             </h1>
           </div>
-          <div className={cn("flex flex-wrap items-center", home ? "gap-2" : "gap-1.5 sm:gap-2")}>
-            <span className={cn(pill, "glass font-medium text-foreground shadow-[0_1px_2px_var(--shadow-color-1)]")}>
-              <CalendarDays className="size-4 text-atmo-tint" aria-hidden />
-              {dates}
-            </span>
-            <span
-              className={cn(
-                pill,
-                "font-semibold",
-                live ? "bg-cta text-cta-foreground shadow-[0_6px_16px_-8px_var(--cta)]" : "glass text-foreground",
-              )}
-            >
-              {live ? (
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-cta-foreground/70" />
-                  <span className="relative inline-flex size-2 rounded-full bg-cta-foreground" />
-                </span>
-              ) : null}
-              {timing}
-            </span>
+          {/* The dates and days left wrap among themselves, so the travelers always share a line with them. */}
+          <div className="flex items-end gap-2 sm:items-center">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className={cn(pill, "glass font-medium text-foreground shadow-[0_1px_2px_var(--shadow-color-1)]")}>
+                <CalendarDays className="size-4 text-atmo-tint" aria-hidden />
+                {dates}
+              </span>
+              <span
+                className={cn(
+                  pill,
+                  "font-semibold",
+                  live ? "bg-cta text-cta-foreground shadow-[0_6px_16px_-8px_var(--cta)]" : "glass text-foreground",
+                )}
+              >
+                {live ? (
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-cta-foreground/70" />
+                    <span className="relative inline-flex size-2 rounded-full bg-cta-foreground" />
+                  </span>
+                ) : null}
+                {timing}
+              </span>
+            </div>
             {home && shown.length > 0 ? (
-              <span className="ms-auto flex -space-x-2 rtl:space-x-reverse">
-                {shown.map((traveler) => (
+              <span className="flex shrink-0 -space-x-2 rtl:space-x-reverse">
+                {shown.map((traveler, index) => (
                   <Avatar
                     key={traveler.id}
                     name={traveler.name}
                     userId={traveler.id}
                     imageKey={traveler.imageKey}
                     size="md"
-                    className="size-9 ring-2 ring-card"
+                    className={cn("size-7 text-[0.6875rem] ring-2 ring-card sm:size-9 sm:text-xs", index >= shownOnPhones && "max-sm:hidden")}
                   />
                 ))}
+                {travelers.length > shownOnPhones ? (
+                  <span dir="ltr" className={cn("grid size-7 sm:hidden", more)}>+{travelers.length - shownOnPhones}</span>
+                ) : null}
                 {travelers.length > shown.length ? (
-                  <span className="grid size-9 place-items-center rounded-full bg-card text-xs font-semibold ring-2 ring-card">
-                    +{travelers.length - shown.length}
-                  </span>
+                  <span dir="ltr" className={cn("hidden size-9 sm:grid", more)}>+{travelers.length - shown.length}</span>
                 ) : null}
               </span>
             ) : null}
