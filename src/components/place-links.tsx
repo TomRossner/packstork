@@ -1,6 +1,5 @@
 "use client";
 
-import { useId } from "react";
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown, Navigation, Route } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,22 +14,7 @@ import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
 function GoogleMapsIcon() {
-  const filterId = useId().replace(/:/g, "");
-  return (
-    <>
-      <svg width="0" height="0" className="absolute" aria-hidden>
-        <filter id={filterId} colorInterpolationFilters="sRGB">
-          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 1 1 0 -0.15" />
-        </filter>
-      </svg>
-      <img
-        src="/Google_Maps_icon_(2026).svg.webp"
-        alt=""
-        className="size-4 shrink-0"
-        style={{ filter: `url(#${filterId})` }}
-      />
-    </>
-  );
+  return <img src="/google-maps.png" alt="" className="size-4 shrink-0" />;
 }
 
 function WazeIcon() {
