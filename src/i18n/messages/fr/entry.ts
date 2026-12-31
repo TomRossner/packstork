@@ -4,6 +4,8 @@ import type { Translation } from "@/i18n/translate";
 const entry: Translation<Messages["entry"]> = {
   title: "Entrée et visas",
   hint: "Ce que chaque pays du voyage demande au passeport de chaque voyageur.",
+  /** Shown while the section is closed. */
+  toCheck: "À régler avant le voyage : {countries}",
   you: "Vous",
   kinds: {
     home: "Pays d'origine",

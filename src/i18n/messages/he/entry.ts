@@ -4,6 +4,8 @@ import type { Translation } from "@/i18n/translate";
 const entry: Translation<Messages["entry"]> = {
   title: "כניסה ואשרות",
   hint: "מה כל מדינה בטיול דורשת מהדרכון של כל מטייל.",
+  /** Shown while the section is closed. */
+  toCheck: "לסדר לפני הטיול: {countries}",
   you: "את/ה",
   kinds: {
     home: "מדינת הבית",

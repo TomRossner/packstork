@@ -1,6 +1,8 @@
 const entry = {
   title: "Entry and visas",
   hint: "What each country on this trip asks of each traveler's passport.",
+  /** Shown while the section is closed. */
+  toCheck: "To sort out before the trip: {countries}",
   you: "You",
   kinds: {
     home: "Home country",
