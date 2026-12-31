@@ -57,13 +57,16 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
           </p>
         </div>
         {todaysWeather ? (
-          <span className="inline-flex items-center gap-2 rounded-full bg-surface py-1 ps-1.5 pe-3 text-sm">
-            <WeatherArt condition={todaysWeather.condition} className="size-7" />
-            <span>{tLabels.dynamic(`weather.${todaysWeather.condition}`, undefined, todaysWeather.condition)}</span>
-            <span dir="ltr" className="font-medium tabular-nums">
-              {formatDegrees(todaysWeather.tempMax, fahrenheit)} / {formatDegrees(todaysWeather.tempMin, fahrenheit)}
+          // On phones it goes under the date, in line with it, so the date keeps the full width.
+          <div className="max-sm:w-full max-sm:ps-11">
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface py-1 ps-1.5 pe-3 text-sm">
+              <WeatherArt condition={todaysWeather.condition} className="size-7" />
+              <span>{tLabels.dynamic(`weather.${todaysWeather.condition}`, undefined, todaysWeather.condition)}</span>
+              <span dir="ltr" className="font-medium tabular-nums">
+                {formatDegrees(todaysWeather.tempMax, fahrenheit)} / {formatDegrees(todaysWeather.tempMin, fahrenheit)}
+              </span>
             </span>
-          </span>
+          </div>
         ) : null}
       </div>
 
