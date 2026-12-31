@@ -64,7 +64,7 @@ const en: LegalText = {
         body: [
           [
             "<b>People on your trip</b> see your name, photo, passport countries, any allergies and medical needs you added, the payment details you haven’t hidden, and everything added to the trip, including its documents, receipts, costs, votes and comments. They can also see and pack the bags of travelers without an account. They don’t see your phone number, home address or date of birth.",
-            "<b>Your own documents and closet</b> are private to you. A document you add to a trip can be opened by everyone on that trip.",
+            "<b>Your own documents, closet and saved packing lists</b> are private to you. A document you add to a trip can be opened by everyone on that trip.",
             "<b>Anyone with a trip’s family link</b> can see a read-only page with first names, places, booked flights and stays, and daily plans. It leaves out travelers without an account, costs, documents, emergency details, notes, comments and confirmation numbers. A trip admin can turn it off.",
             "<b>Anyone with a plan’s voting link</b> can see its plans, prices and dates, where you leave from, children’s ages and your first name. Once they vote, they also see everyone’s names, votes and comments. Your budget and note aren’t shown, though a plan can mention something from the note. You can turn the link off.",
             "<b>Anyone with your calendar link</b> can see the events in it, so keep it to yourself.",

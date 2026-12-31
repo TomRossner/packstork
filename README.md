@@ -78,6 +78,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon and a reminder months ahead. Always check the official rules before you travel.
 - **Closet.** Photograph several clothes at once or tick off the basics you own, and get packing suggestions from the forecast and the day's plans.
 - **Packing lists.** Pack items into your own bags, keep a shared list of what everyone brings, choose who brings the things the group needs once, and pack for travelers without an account.
+- **Saved packing lists.** Save your bags as a list, such as “Ski trip”, and add it to a bag on any trip. Only you see your lists.
 
 ### 📱 Your account and device
 

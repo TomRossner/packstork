@@ -204,6 +204,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Kleidungsvorschläge wählen Teile aus deinem Schrank passend zu Vorhersage und Tagesplänen und erklären, warum.",
         p2: "Die gemeinsame Liste ist für Dinge, die alle mitbringen sollten. Alle wählen, in welche ihrer Taschen ein Gegenstand kommt, und haken ihre eigene Kopie ab.",
         p3: "Für Dinge, die die Gruppe nur einmal braucht, wie ein Erste-Hilfe-Set, wählst du, wer sie mitbringt.",
+        p4: "Speichere deine Taschen als Liste, etwa „Skiurlaub“, und füge sie auf jeder Reise zu einer Tasche hinzu. Deine gespeicherten Listen sind privat.",
       },
       todos: {
         title: "To-dos",

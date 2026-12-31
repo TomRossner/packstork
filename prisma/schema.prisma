@@ -217,6 +217,7 @@ model User {
   closetItems        ClosetItem[]
   packingChoices     PackingChoice[]
   luggage            Luggage[]
+  savedPackingLists  SavedPackingList[]
   expensesPaid       Expense[]          @relation("ExpensePayer")
   budgetRowsPaid     BudgetRow[]        @relation("BudgetRowPayer")
   expenseShares      ExpenseShare[]
@@ -896,6 +897,7 @@ model ClosetItem {
   user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   choices      PackingChoice[]
   packingItems PackingItem[]
+  savedPackingItems SavedPackingItem[]
 
   @@index([userId])
 }
@@ -949,6 +951,35 @@ model PackingItem {
   sharedCheck  SharedPackingCheck?
 
   @@index([luggageId])
+  @@index([closetItemId])
+}
+
+/// A packing list someone saved from their bags to use on any trip. Only they see it, and it outlives the trip.
+model SavedPackingList {
+  id        String             @id @default(cuid())
+  userId    String
+  name      String
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     SavedPackingItem[]
+
+  @@index([userId])
+}
+
+model SavedPackingItem {
+  id           String           @id @default(cuid())
+  listId       String
+  name         String
+  category     PackingCategory
+  quantity     Int              @default(1)
+  /// The piece in their closet, so it's linked again in the next bag. Null for anything else, or once it's gone.
+  closetItemId String?
+  sortOrder    Int              @default(0)
+  list         SavedPackingList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  closetItem   ClosetItem?      @relation(fields: [closetItemId], references: [id], onDelete: SetNull)
+
+  @@index([listId])
   @@index([closetItemId])
 }
 

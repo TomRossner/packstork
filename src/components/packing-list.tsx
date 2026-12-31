@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { Check, CloudSun, GripVertical, Luggage, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Bookmark, BookmarkPlus, Check, CloudSun, GripVertical, Luggage, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { PeopleFill } from "@/components/icons/filled";
 import { Hanger } from "@/components/icons/hanger";
 import { useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
@@ -11,6 +11,7 @@ import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { GroupPacking, type GroupItem } from "@/components/group-packing";
 import { EditorDialog, ItemFields, ItemMenu, menuItemClass, useLabels } from "@/components/packing-parts";
+import { FillFromListDialog, SaveListDialog, type SavedList } from "@/components/saved-lists";
 import { CheckBox } from "@/components/checkbox";
 import { CheckList, Field, Select } from "@/components/fields";
 import { Button } from "@/components/ui/button";
@@ -118,6 +119,7 @@ export function PackingBoard({
   guest,
   guests,
   closet,
+  savedLists,
   sharedItems,
   groupItems,
   viewerId,
@@ -131,6 +133,8 @@ export function PackingBoard({
   guest: { id: string; name: string } | null;
   guests: { id: string; name: string }[];
   closet: ClosetOption[];
+  /** The viewer's own packing lists, saved from any trip. */
+  savedLists: SavedList[];
   sharedItems: SharedListItem[];
   groupItems: GroupItem[];
   viewerId: string;
@@ -143,6 +147,14 @@ export function PackingBoard({
   const [optimisticBags, applyMove] = useOptimistic(bags, moveItemBetweenBags);
   const [moveError, setMoveError] = useState<string | null>(null);
   const [, startMove] = useTransition();
+  const [savingList, setSavingList] = useState(false);
+  // The bag a saved list goes in: its id, "" for a new one, or null while the dialog is closed.
+  const [filling, setFilling] = useState<string | null>(null);
+  const [listNotice, setListNotice] = useState<string | null>(null);
+  const openFill = (bagId: string) => {
+    setListNotice(null);
+    setFilling(bagId);
+  };
   const packed = optimisticBags.reduce((sum, bag) => sum + bag.items.filter((item) => item.packed).length, 0);
   const total = optimisticBags.reduce((sum, bag) => sum + bag.items.length, 0);
   const usedClosetIds = new Set(
@@ -208,10 +220,51 @@ export function PackingBoard({
         <SectionHeading
           title={guest ? t("guests.bagsOf", { name: firstName(guest.name) }) : t("board.yourBags")}
           description={guest ? t("guests.hint", { name: firstName(guest.name) }) : t("head.bagsHint")}
+          actions={
+            <>
+              {savedLists.length > 0 && bags.length > 0 ? (
+                <Button type="button" variant="outline" size="sm" onClick={() => openFill(bags[0].id)}>
+                  <Bookmark />
+                  {t("lists.title")}
+                </Button>
+              ) : null}
+              {!guest && total > 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setListNotice(null);
+                    setSavingList(true);
+                  }}
+                >
+                  <BookmarkPlus />
+                  {t("lists.save")}
+                </Button>
+              ) : null}
+            </>
+          }
         />
+        {listNotice ? (
+          <p role="status" className="flex animate-fade-in items-center gap-2 rounded-2xl bg-secondary px-4 py-2.5 text-sm font-medium">
+            <Check className="size-4 shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0 [overflow-wrap:anywhere]">{listNotice}</span>
+          </p>
+        ) : null}
         {moveError ? <p className="text-sm text-destructive">{moveError}</p> : null}
         {bags.length === 0 ? (
-          <EmptyState icon={Luggage} title={t("board.emptyTitle")}>
+          <EmptyState
+            icon={Luggage}
+            title={t("board.emptyTitle")}
+            action={
+              savedLists.length > 0 ? (
+                <Button type="button" variant="outline" onClick={() => openFill("")}>
+                  <Bookmark />
+                  {t("lists.start")}
+                </Button>
+              ) : null
+            }
+          >
             {guest ? t("guests.emptyBody") : t("board.emptyBody")}
           </EmptyState>
         ) : (
@@ -227,10 +280,28 @@ export function PackingBoard({
                 fromClosetToo={!guest}
                 dev={dev}
                 onMove={onMove}
+                onFill={savedLists.length > 0 ? () => openFill(bag.id) : null}
               />
             ))}
           </div>
         )}
+        <SaveListDialog
+          open={savingList}
+          onOpenChange={setSavingList}
+          tripId={tripId}
+          bags={bags.filter((bag) => bag.items.length > 0).map(({ id, name }) => ({ id, name }))}
+          lists={savedLists}
+          onSaved={setListNotice}
+        />
+        <FillFromListDialog
+          bagId={filling}
+          onClose={() => setFilling(null)}
+          tripId={tripId}
+          forId={guest?.id ?? ""}
+          bags={bags.map(({ id, name }) => ({ id, name }))}
+          lists={savedLists}
+          onFilled={setListNotice}
+        />
       </section>
       <SharedList
         tripId={tripId}
@@ -659,6 +730,7 @@ function BagCard({
   fromClosetToo,
   dev,
   onMove,
+  onFill,
 }: {
   index: number;
   tripId: string;
@@ -669,6 +741,8 @@ function BagCard({
   fromClosetToo: boolean;
   dev: boolean;
   onMove: (itemId: string, toBagId: string) => void;
+  /** Opens the saved lists for this bag, or null without any. */
+  onFill: (() => void) | null;
 }) {
   const t = useT("packing");
   const tCommon = useT("common");
@@ -819,6 +893,12 @@ function BagCard({
             <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => setFromCloset(true)}>
               <Hanger />
               {t("bag.addFromCloset")}
+            </Button>
+          ) : null}
+          {onFill ? (
+            <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={onFill}>
+              <Bookmark />
+              {t("lists.addFrom")}
             </Button>
           ) : null}
         </div>

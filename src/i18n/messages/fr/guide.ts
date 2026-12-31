@@ -204,6 +204,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "La suggestion de vêtements choisit dans votre garde-robe selon la météo et le programme de chaque jour, et explique pourquoi.",
         p2: "La liste partagée sert aux affaires que chacun doit apporter. Chacun choisit dans lequel de ses bagages va chaque objet et coche sa propre copie.",
         p3: "Pour ce dont le groupe n'a besoin qu'une fois, comme une trousse de secours, choisissez qui l'apporte.",
+        p4: "Enregistrez vos bagages comme liste, par exemple « Séjour au ski », et ajoutez-la à un bagage dans n'importe quel voyage. Vos listes enregistrées sont privées.",
       },
       todos: {
         title: "À faire",

@@ -201,6 +201,7 @@ const guide = {
         p1: "Suggest clothes picks items from your closet that fit the forecast and the plans for each day, and explains why.",
         p2: "The shared list is for things everyone should bring. Each person picks which of their bags an item goes in and ticks off their own copy.",
         p3: "For things the group needs once, like a first-aid kit, choose who brings it.",
+        p4: "Save your bags as a list, such as \"Ski trip\", and add it to a bag on any trip. Your saved lists are private.",
       },
       todos: {
         title: "To-dos",

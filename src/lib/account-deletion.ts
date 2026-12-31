@@ -108,6 +108,7 @@ async function wipePrivateRows(tx: Prisma.TransactionClient, userId: string) {
   await tx.personalDocument.deleteMany({ where: { userId } });
   await tx.packingChoice.deleteMany({ where: { userId } });
   await tx.luggage.deleteMany({ where: { userId } });
+  await tx.savedPackingList.deleteMany({ where: { userId } });
   await tx.tripTaskCheck.deleteMany({ where: { userId } });
   await tx.tripTask.updateMany({ where: { assigneeId: userId }, data: { assigneeId: null } });
   await tx.closetItem.deleteMany({ where: { userId } });

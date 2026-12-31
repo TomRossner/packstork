@@ -204,6 +204,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Sugerir ropa elige prendas de tu armario según la previsión y los planes de cada día, y explica por qué.",
         p2: "La lista compartida es para lo que todos deberían llevar. Cada uno elige en cuál de sus bolsas va cada cosa y marca su propia copia.",
         p3: "Para lo que el grupo necesita una sola vez, como un botiquín, elige quién lo lleva.",
+        p4: "Guarda tus bolsas como lista, por ejemplo \"Viaje de esquí\", y añádela a una bolsa en cualquier viaje. Tus listas guardadas son privadas.",
       },
       todos: {
         title: "Pendientes",

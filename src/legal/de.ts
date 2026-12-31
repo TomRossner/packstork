@@ -58,7 +58,7 @@ const de: LegalText = {
         body: [
           [
             "<b>Alle auf deiner Reise</b> sehen deinen Namen, dein Foto, deine Passländer, die Allergien und medizinischen Hinweise, die du eingetragen hast, die Zahlungsangaben, die du nicht ausgeblendet hast, und alles, was zur Reise hinzugefügt wurde, auch Dokumente, Belege, Kosten, Abstimmungen und Kommentare. Sie können auch die Taschen von Mitreisenden ohne Konto sehen und packen. Deine Telefonnummer, deine Privatadresse und dein Geburtsdatum sehen sie nicht.",
-            "<b>Deine eigenen Dokumente und dein Kleiderschrank</b> sind privat. Ein Dokument, das du zu einer Reise hinzufügst, können alle auf dieser Reise öffnen.",
+            "<b>Deine eigenen Dokumente, dein Kleiderschrank und deine gespeicherten Packlisten</b> sind privat. Ein Dokument, das du zu einer Reise hinzufügst, können alle auf dieser Reise öffnen.",
             "<b>Alle mit dem Familienlink einer Reise</b> sehen eine Seite nur zum Lesen, mit Vornamen, Orten, gebuchten Flügen und Unterkünften und den Tagesplänen. Mitreisende ohne Konto, Kosten, Dokumente, Notfalldaten, Notizen, Kommentare und Buchungsnummern fehlen dort. Admins der Reise können den Link abschalten.",
             "<b>Alle mit dem Link zur Abstimmung über einen Plan</b> sehen die Pläne, Preise und Daten, den Abreiseort, das Alter der Kinder und deinen Vornamen. Wer abgestimmt hat, sieht auch die Namen, Stimmen und Kommentare aller. Dein Budget und deine Notiz werden nicht gezeigt, ein Plan kann aber etwas aus der Notiz erwähnen. Du kannst den Link abschalten.",
             "<b>Alle mit deinem Kalenderlink</b> sehen die Termine darin. Behalte ihn also für dich.",

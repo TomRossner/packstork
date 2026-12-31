@@ -30,7 +30,7 @@ export default async function PackingPage({
   const guest = guests.find((member) => member.id === forId) ?? null;
   const packerId = guest?.id ?? user.id;
   const tMoney = await getT("money");
-  const [bags, closet, list] = await Promise.all([
+  const [bags, closet, list, savedLists] = await Promise.all([
     prisma.luggage.findMany({
       where: { tripId, userId: packerId },
       include: {
@@ -58,6 +58,12 @@ export default async function PackingPage({
           },
         },
       },
+    }),
+    // Always the viewer's own, also while they pack for someone else.
+    prisma.savedPackingList.findMany({
+      where: { userId: user.id },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, items: { orderBy: { sortOrder: "asc" }, select: { name: true } } },
     }),
   ]);
 
@@ -95,6 +101,7 @@ export default async function PackingPage({
         })),
       }))}
       closet={closet}
+      savedLists={savedLists.map((saved) => ({ id: saved.id, name: saved.name, items: saved.items.map((item) => item.name) }))}
       sharedItems={shared.map((item) => {
         const mine = item.checks.find((check) => check.user.id === packerId);
         return {

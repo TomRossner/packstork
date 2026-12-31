@@ -13,9 +13,10 @@ import {
   readQuantity,
 } from "@/lib/packing-list";
 import { notifyUsers } from "@/lib/notify";
+import { itemsToAdd, MAX_SAVED_LISTS, mergeItems, sameName } from "@/lib/saved-packing";
 import { requireTrip } from "@/lib/trip-access";
 
-type ActionState = { error?: string; ok?: boolean; count?: number } | null;
+type ActionState = { error?: string; ok?: boolean; count?: number; skipped?: number } | null;
 
 function cleanName(value: FormDataEntryValue | null) {
   return String(value ?? "").trim().slice(0, 80);
@@ -526,4 +527,94 @@ export async function bringGroupItem(tripId: string, itemId: string) {
   const taken = await prisma.sharedPackingItem.updateMany({ where: { id: itemId, tripId, onePerson: true, bringerId: null }, data: { bringerId: user.id } });
   revalidatePath(`/trips/${tripId}/packing`);
   return taken.count > 0 ? { ok: true } : { error: t("errors.alreadyBrought") };
+}
+
+/** Saves what's in some of your own bags as a list to use on any trip: a new one, or in place of one you have. */
+export async function savePackingList(tripId: string, _state: ActionState, formData: FormData) {
+  const t = await getT("packing");
+  const { user } = await requireTrip(tripId);
+  const bags = await prisma.luggage.findMany({
+    where: { tripId, userId: user.id, id: { in: formData.getAll("bagId").map(String) } },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { items: { orderBy: { createdAt: "asc" }, select: { name: true, category: true, quantity: true, closetItemId: true } } },
+  });
+  // Why something was suggested, or whether it was packed, belongs to this trip and stays behind.
+  const items = mergeItems(bags.flatMap((bag) => bag.items)).map((item, index) => ({ ...item, sortOrder: index }));
+  if (items.length === 0) return { error: t("errors.listEmpty") };
+
+  const lists = await prisma.savedPackingList.findMany({ where: { userId: user.id }, select: { id: true, name: true } });
+  const replaceId = String(formData.get("replaceId") ?? "");
+  if (replaceId) {
+    if (!lists.some((list) => list.id === replaceId)) return { error: t("errors.listNotYours") };
+    await prisma.savedPackingList.update({ where: { id: replaceId }, data: { items: { deleteMany: {}, create: items } } });
+  } else {
+    const name = cleanName(formData.get("name"));
+    if (!name) return { error: t("errors.nameList") };
+    if (lists.some((list) => sameName(list.name, name))) return { error: t("errors.listNameTaken") };
+    if (lists.length >= MAX_SAVED_LISTS) return { error: t("errors.tooManyLists", { max: MAX_SAVED_LISTS }) };
+    await prisma.savedPackingList.create({ data: { userId: user.id, name, items: { create: items } } });
+  }
+  revalidatePath(`/trips/${tripId}/packing`);
+  return { ok: true };
+}
+
+/** Puts one of your saved lists in a bag, or in a new one named after it. Nothing is ticked, and what's already packed is left out. */
+export async function fillFromSavedList(tripId: string, _state: ActionState, formData: FormData) {
+  const t = await getT("packing");
+  const { user } = await requireTrip(tripId);
+  const list = await prisma.savedPackingList.findFirst({
+    where: { id: String(formData.get("listId") ?? ""), userId: user.id },
+    include: { items: { orderBy: { sortOrder: "asc" } } },
+  });
+  if (!list) return { error: t("errors.listNotYours") };
+
+  const luggageId = String(formData.get("luggageId") ?? "");
+  const luggage = luggageId ? await ownedLuggage(tripId, user.id, luggageId) : null;
+  if (luggageId && !luggage) return { error: t("errors.bagNotYours") };
+  const ownerId = luggage ? luggage.userId : await packingFor(tripId, user.id, String(formData.get("forId") ?? ""));
+  if (!ownerId) return { error: t("errors.notAvailable") };
+
+  const packed = await prisma.packingItem.findMany({
+    where: { luggage: { tripId, userId: ownerId } },
+    select: { name: true, closetItemId: true },
+  });
+  // Your clothes are only linked in your own bags. For someone else they're just things to bring.
+  const items = list.items.map((item) => (ownerId === user.id ? item : { ...item, closetItemId: null }));
+  const fresh = itemsToAdd(items, packed);
+  const skipped = mergeItems(items).length - fresh.length;
+  if (fresh.length === 0) return { ok: true, count: 0, skipped };
+
+  const rows = (from: number) =>
+    fresh.map(({ name, category, quantity, closetItemId }, index) => ({ name, category, quantity, closetItemId, sortOrder: from + index }));
+  if (luggage) {
+    const count = await prisma.packingItem.count({ where: { luggageId: luggage.id } });
+    await prisma.packingItem.createMany({ data: rows(count).map((row) => ({ ...row, luggageId: luggage.id })) });
+  } else {
+    const sortOrder = await prisma.luggage.count({ where: { tripId, userId: ownerId } });
+    await prisma.luggage.create({ data: { tripId, userId: ownerId, name: list.name, kind: "BAG", sortOrder, items: { create: rows(0) } } });
+  }
+  revalidatePath(`/trips/${tripId}/packing`);
+  return { ok: true, count: fresh.length, skipped };
+}
+
+export async function renameSavedList(tripId: string, listId: string, _state: ActionState, formData: FormData) {
+  const t = await getT("packing");
+  const { user } = await requireTrip(tripId);
+  const name = cleanName(formData.get("name"));
+  if (!name) return { error: t("errors.nameList") };
+  const lists = await prisma.savedPackingList.findMany({ where: { userId: user.id }, select: { id: true, name: true } });
+  if (!lists.some((list) => list.id === listId)) return { error: t("errors.listNotYours") };
+  if (lists.some((list) => list.id !== listId && sameName(list.name, name))) return { error: t("errors.listNameTaken") };
+  await prisma.savedPackingList.update({ where: { id: listId }, data: { name } });
+  revalidatePath(`/trips/${tripId}/packing`);
+  return { ok: true };
+}
+
+export async function deleteSavedList(tripId: string, listId: string) {
+  const t = await getT("packing");
+  const { user } = await requireTrip(tripId);
+  const { count } = await prisma.savedPackingList.deleteMany({ where: { id: listId, userId: user.id } });
+  if (count === 0) return { error: t("errors.listNotYours") };
+  revalidatePath(`/trips/${tripId}/packing`);
+  return { ok: true };
 }

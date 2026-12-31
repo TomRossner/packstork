@@ -58,7 +58,7 @@ const es: LegalText = {
         body: [
           [
             "<b>Las personas de tu viaje</b> ven tu nombre, tu foto, los países de tus pasaportes, las alergias y necesidades médicas que hayas añadido, los datos de pago que no hayas ocultado y todo lo que se añade al viaje, incluidos documentos, recibos, gastos, votaciones y comentarios. También pueden ver y preparar las maletas de los viajeros sin cuenta. No ven tu teléfono, tu dirección ni tu fecha de nacimiento.",
-            "<b>Tus propios documentos y tu armario</b> son privados. Un documento que añades a un viaje lo pueden abrir todas las personas de ese viaje.",
+            "<b>Tus propios documentos, tu armario y tus listas de equipaje guardadas</b> son privados. Un documento que añades a un viaje lo pueden abrir todas las personas de ese viaje.",
             "<b>Quien tenga el enlace familiar de un viaje</b> puede ver una página de solo lectura con nombres de pila, lugares, vuelos y alojamientos reservados y los planes de cada día. No incluye a los viajeros sin cuenta, ni gastos, documentos, datos de emergencia, notas, comentarios o números de confirmación. Un administrador del viaje puede desactivarlo.",
             "<b>Quien tenga el enlace para votar un plan</b> puede ver los planes, sus precios y fechas, el lugar de salida, las edades de los niños y tu nombre de pila. Después de votar, también ve los nombres, votos y comentarios de todos. Tu presupuesto y tu nota no se muestran, aunque un plan puede mencionar algo de la nota. Puedes desactivar el enlace.",
             "<b>Quien tenga tu enlace de calendario</b> puede ver sus eventos, así que no lo compartas.",
