@@ -36,6 +36,8 @@ const map = {
     search: "Search",
   },
   view: {
+    fullScreen: "Full screen",
+    exitFullScreen: "Exit full screen",
     noKey: "Add GOOGLE_MAPS_API_KEY to show Google Maps. Destinations you add will still be listed.",
     addOne: "Add a destination to see it on the map.",
     sketchNoKey: "This sketch uses the coordinates you saved. Google Maps loads when GOOGLE_MAPS_API_KEY is set.",

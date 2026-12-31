@@ -39,6 +39,8 @@ const map: Translation<Messages["map"]> = {
     search: "Buscar",
   },
   view: {
+    fullScreen: "Pantalla completa",
+    exitFullScreen: "Salir de pantalla completa",
     noKey: "Añade GOOGLE_MAPS_API_KEY para mostrar Google Maps. Los destinos que añadas seguirán en la lista.",
     addOne: "Añade un destino para verlo en el mapa.",
     sketchNoKey: "Este esquema usa las coordenadas guardadas. Google Maps se carga cuando GOOGLE_MAPS_API_KEY está configurada.",

@@ -126,11 +126,14 @@ export function DirectionsButton({
   places,
   route,
   className,
+  menuContainer,
 }: {
   places: { label?: string; place: PlaceTarget }[];
   /** A trip from one place to another (a transfer), offered first as a Google Maps route. */
   route?: { from: PlaceTarget; to: PlaceTarget } | null;
   className?: string;
+  /** Where the menu goes instead of the page, for a button inside something in full screen. */
+  menuContainer?: HTMLElement | null;
 }) {
   const t = useT("schedule");
   const routeUrl = route ? googleMapsRouteUrl(route.from, route.to) : null;
@@ -155,7 +158,7 @@ export function DirectionsButton({
       >
         <Navigation />
       </Menu.Trigger>
-      <Menu.Portal>
+      <Menu.Portal container={menuContainer ?? undefined}>
         <Menu.Positioner className="z-[90] outline-none" sideOffset={4} align="end">
           <Menu.Popup className="menu-popup min-w-56 sm:min-w-48">
             {routeUrl ? (

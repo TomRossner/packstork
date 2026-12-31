@@ -39,6 +39,8 @@ const map: Translation<Messages["map"]> = {
     search: "חיפוש",
   },
   view: {
+    fullScreen: "מסך מלא",
+    exitFullScreen: "יציאה ממסך מלא",
     noKey: "הוסיפו GOOGLE_MAPS_API_KEY כדי להציג את Google Maps. היעדים שתוסיפו עדיין יופיעו ברשימה.",
     addOne: "הוסיפו יעד כדי לראות אותו על המפה.",
     sketchNoKey: "השרטוט הזה משתמש בקואורדינטות ששמרתם. Google Maps נטען כש-GOOGLE_MAPS_API_KEY מוגדר.",

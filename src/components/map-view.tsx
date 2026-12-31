@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Maximize, Minimize, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PlaneLanding, PlaneTakeoff } from "@/components/icons/planes";
@@ -195,6 +195,8 @@ export function MapView({
   const locale = useLocale();
   const t = useT("map");
   const ref = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  const [full, setFull] = useState(false);
   const [failed, setFailed] = useState(!apiKey);
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
   const [day, setDay] = useState<string | null>(null);
@@ -236,6 +238,13 @@ export function MapView({
     return () => window.removeEventListener(PIN_EVENT, onPin);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawn, loaded]);
+
+  // Also follows the Escape key, which leaves full screen without our button.
+  useEffect(() => {
+    const onChange = () => setFull(Boolean(frame) && document.fullscreenElement === frame);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, [frame]);
 
   // The pin whose details are open stays lit, so it's clear what they belong to.
   const openPin = open?.key;
@@ -281,7 +290,8 @@ export function MapView({
         disableDefaultUI: true,
         // Phones zoom with a pinch, so the buttons would only cover the small map there.
         zoomControl: !window.matchMedia("(max-width: 639px)").matches,
-        fullscreenControl: true,
+        // Ours enlarges the pins' details along with the map; Google's would leave them behind.
+        fullscreenControl: false,
       });
       setLoaded({
         map,
@@ -354,21 +364,35 @@ export function MapView({
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
       {days.length > 1 ? <DayStrip days={days} value={shownDay} onChange={(next) => { setDay(next); setOpenKey(null); }} /> : null}
-      <div className="relative">
+      <div ref={setFrame} className={cn("relative", full && "bg-background")}>
         {sketch ? (
           <Sketch groups={groups} missingKey={!apiKey} nameOf={nameOf} choose={(group, pin) => { setSketchPin(pin); choose(group); }} className={className} />
         ) : (
           <div
             ref={ref}
-            className={cn("h-64 w-full overflow-hidden rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[480px]", className)}
+            className={cn("h-64 w-full overflow-hidden rounded-3xl bg-secondary shadow-soft ring-1 ring-foreground/[0.05] sm:h-[480px]", className, full && "h-full! rounded-none!")}
           />
         )}
+        {/* iPhones can't show a part of a page in full screen. */}
+        {!sketch && loaded && document.fullscreenEnabled ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label={full ? t("view.exitFullScreen") : t("view.fullScreen")}
+            onClick={() => void (full ? document.exitFullscreen() : frame?.requestFullscreen())?.catch(() => {})}
+            className="absolute top-2.5 right-2.5 z-[5] bg-card shadow-soft hover:bg-card dark:bg-card dark:hover:bg-card"
+          >
+            {full ? <Minimize /> : <Maximize />}
+          </Button>
+        ) : null}
         {open ? (
           <PinDetails
             key={open.key}
             group={open}
             pin={drawn.find(({ group }) => group === open)?.element ?? sketchPin}
             map={sketch ? null : (loaded?.map ?? null)}
+            menuContainer={full ? frame : null}
             close={() => setOpenKey(null)}
           />
         ) : null}
@@ -446,6 +470,8 @@ function useByPin(pin: HTMLElement | null, map: LoadedMap["map"] | null) {
     const wide = window.matchMedia("(min-width: 640px)");
     let placed: { left: number; top: number; size: string } | null = null;
     let next = 0;
+    let last = "";
+    let still = 0;
 
     const follow = () => {
       next = requestAnimationFrame(follow);
@@ -465,9 +491,13 @@ function useByPin(pin: HTMLElement | null, map: LoadedMap["map"] | null) {
       // From its foot, which stays put while the pin grows.
       const y = at.bottom - pin.offsetHeight / 2 - box.top;
 
-      // Placed once, then moved along with the pin; again only if the map's size changes.
+      // Placed once, then moved along with the pin. When the map's size changes they're placed again, once Google
+      // has finished moving the pin.
       const size = `${box.width}x${box.height}`;
-      if (placed?.size !== size) {
+      const spot = `${size} ${Math.round(x)} ${Math.round(y)}`;
+      still = spot === last ? still + 1 : 0;
+      last = spot;
+      if (!placed || (placed.size !== size && still > 10)) {
         const [width, height] = [card.offsetWidth, card.offsetHeight];
         const { side, top, bottom } = DETAILS_EDGE;
         const missingAbove = Math.max(top + height + PIN_REACH.up - y, 0);
@@ -496,7 +526,19 @@ function useByPin(pin: HTMLElement | null, map: LoadedMap["map"] | null) {
 }
 
 /** What is at the tapped pin: right by it, or on phones over the bottom of the map. Google's logo has to stay in view. */
-function PinDetails({ group, pin: element, map, close }: { group: PinGroup; pin: HTMLElement | null; map: LoadedMap["map"] | null; close: () => void }) {
+function PinDetails({
+  group,
+  pin: element,
+  map,
+  menuContainer,
+  close,
+}: {
+  group: PinGroup;
+  pin: HTMLElement | null;
+  map: LoadedMap["map"] | null;
+  menuContainer: HTMLElement | null;
+  close: () => void;
+}) {
   const t = useT("map");
   const ref = useByPin(element, map);
   return (
@@ -521,7 +563,7 @@ function PinDetails({ group, pin: element, map, close }: { group: PinGroup; pin:
                   </span>
                   <p className="min-w-0 flex-1 font-heading text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]"><bdi>{pin.label}</bdi></p>
                   <span className="-me-1.5 flex shrink-0 items-center self-start">
-                    <DirectionsButton places={[{ place: { name: pin.label, lat: pin.lat, lng: pin.lng, placeId: pin.placeId } }]} />
+                    <DirectionsButton places={[{ place: { name: pin.label, lat: pin.lat, lng: pin.lng, placeId: pin.placeId } }]} menuContainer={menuContainer} />
                     {index === 0 ? (
                       <Button type="button" variant="ghost" size="icon-sm" aria-label={t("pins.close")} onClick={close}>
                         <X />

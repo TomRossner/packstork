@@ -39,6 +39,8 @@ const map: Translation<Messages["map"]> = {
     search: "Найти",
   },
   view: {
+    fullScreen: "На весь экран",
+    exitFullScreen: "Выйти из полноэкранного режима",
     noKey: "Добавьте GOOGLE_MAPS_API_KEY, чтобы показать Google Maps. Добавленные направления всё равно будут в списке.",
     addOne: "Добавьте направление, чтобы увидеть его на карте.",
     sketchNoKey: "Эта схема использует сохранённые координаты. Google Maps загрузится, когда задан GOOGLE_MAPS_API_KEY.",
