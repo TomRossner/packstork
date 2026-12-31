@@ -91,6 +91,8 @@ export async function linkGuestRecords(tx: Db, tripId: string, guestId: string, 
   });
   await tx.document.updateMany({ where: { tripId, userId: guestId }, data: { userId } });
   await tx.insurancePolicy.updateMany({ where: { tripId, userId: guestId }, data: { userId } });
+  const household = await tx.householdMember.findUnique({ where: { tripId_userId: { tripId, userId } } });
+  if (!household) await tx.householdMember.updateMany({ where: { tripId, userId: guestId }, data: { userId } });
 
   await tx.user.delete({ where: { id: guestId } });
 }

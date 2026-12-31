@@ -56,9 +56,12 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### 💸 Money
 
-- **Shared expenses.** Pay in any of about 150 currencies, converted to the trip currency at the rate of the day it was paid, and split equally, by exact amounts or by percent.
+- **Shared expenses.** Pay in any of about 150 currencies, converted to the trip currency at the rate of the day it was paid, and split equally, by exact amounts or by percent. An equal split can count each couple or family as one share.
 - **Receipts.** Scan a receipt from Money, or attach a photo or PDF to an expense, and AI fills it in.
 - **Settle up.** See who owes what, pay with PayPal, Bit or PayBox, and record it.
+- **Couples and families.** Put travelers together to settle up as one, with a single balance.
+- **Payment reminders.** Remind someone who owes you, once a day at most.
+- **Across trips.** The trips page adds up what’s open between you and others on all your trips.
 - **Budget sheets.** Plan flights, lodging, cars and custom tables, or import them from Excel.
 
 ### 🧳 Documents and packing

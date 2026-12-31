@@ -17,6 +17,18 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Du bist mit {guest} verknüpft",
     body: "{name} hat {guest} mit deinem Konto verknüpft. Kosten, Sitzplätze und Taschen gehören jetzt dir.",
   },
+  householdSaved: {
+    title: "Gemeinsame Abrechnung",
+    body: "{name} hat {people} zusammengefasst. Sie haben jetzt einen gemeinsamen Saldo.",
+  },
+  householdSplit: {
+    title: "Getrennte Abrechnung",
+    body: "{name} hat die Abrechnung von {people} wieder getrennt.",
+  },
+  payReminder: {
+    title: "Du schuldest {name} {amount}",
+    body: "Eine freundliche Erinnerung, für {trip} abzurechnen.",
+  },
   pollCreated: {
     title: "Neue Abstimmung",
     body: "{name} fragt: {question}",

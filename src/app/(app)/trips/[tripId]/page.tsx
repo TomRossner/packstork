@@ -24,9 +24,8 @@ import { PLAN_COLORS } from "@/lib/constants";
 import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
 import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDayRange, formatDateShort, formatTime } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
-import { coverGuests } from "@/lib/guests";
-import { guestPayers } from "@/lib/guest-records";
-import { netBalances } from "@/lib/money";
+import { settlerOf } from "@/lib/households";
+import { balancesOf, loadSettlers, SETTLED_BY } from "@/lib/settle-up";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
 import { activityLook } from "@/lib/tag-meta";
@@ -62,14 +61,14 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const nextUpFrom = timing.state === "now" ? new Date(today.getTime() + DAY_MS) : now;
   const upcoming = { OR: [{ startAt: { gte: nextUpFrom } }, { allDay: true, startAt: { gte: timing.state === "now" ? nextUpFrom : today } }] };
 
-  const [members, payers, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings, polls] =
+  const [members, settlers, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings, polls] =
     await Promise.all([
       acceptedMembers(tripId),
-      guestPayers(prisma, tripId),
+      loadSettlers(prisma, tripId, membership.userId),
       prisma.tripInvite.findMany({ where: { tripId, status: "PENDING" }, orderBy: { createdAt: "desc" } }),
       prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
       prisma.expense.findMany({
-        where: { tripId, OR: [{ phase: "ACTUAL" }, { phase: "PLANNED", paid: true }] },
+        where: { tripId, ...SETTLED_BY },
         include: { shares: true },
       }),
       prisma.scheduleItem.findMany({
@@ -197,17 +196,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
   const items = bags.flatMap((bag) => bag.items);
   const packed = items.filter((item) => item.packed).length;
 
-  const balances = coverGuests(
-    netBalances(
-      expenses.map((expense) => ({
-        paidById: expense.paidById,
-        amountInBase: Number(expense.amountInBase),
-        fxRate: Number(expense.fxRate),
-        shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
-      })),
-    ),
-    payers,
-  );
+  const balances = balancesOf(expenses, settlers);
   const myNet = balances.find((row) => row.userId === membership.userId)?.net ?? 0;
 
   const dateHint = t("overview.dateHint", {
@@ -242,7 +231,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         <QuickActions
           tripId={tripId}
           currency={trip.baseCurrency}
-          members={members.map(({ userId, user }) => ({ id: userId, name: user.name.trim().split(/\s+/)[0] || user.name, imageKey: user.imageKey }))}
+          members={members.map(({ userId, user }) => ({ id: userId, name: user.name.trim().split(/\s+/)[0] || user.name, imageKey: user.imageKey, settlerId: settlerOf(settlers, userId) }))}
           action={createExpense.bind(null, tripId, "ACTUAL")}
           scanReceipt={scanReceipt.bind(null, tripId)}
           canRead={documentReaderConfigured()}

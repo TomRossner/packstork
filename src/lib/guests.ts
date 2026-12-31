@@ -16,21 +16,6 @@ export function canManageGuest(viewer: { id: string; admin: boolean }, guest: Gu
   return viewer.admin || guest.guestAddedById === viewer.id || guest.guestPayerId === viewer.id;
 }
 
-/** The balances with each guest someone pays for counted as part of that person, so a parent settles up for their child. */
-export function coverGuests(rows: { userId: string; net: number }[], payers: ReadonlyMap<string, string>) {
-  const nets = new Map<string, number>();
-  for (const row of rows) {
-    const userId = payers.get(row.userId) ?? row.userId;
-    nets.set(userId, (nets.get(userId) ?? 0) + row.net);
-  }
-  return [...nets.entries()].map(([userId, net]) => ({ userId, net: Math.round(net * 100) / 100 }));
-}
-
-/** One traveler and every guest they pay for. */
-export function withGuestsOf(userId: string, payers: ReadonlyMap<string, string>) {
-  return [userId, ...[...payers].filter(([, payerId]) => payerId === userId).map(([guestId]) => guestId)];
-}
-
 /**
  * Puts one share into another: what a guest owed on an expense that also has a share of the person they turned
  * out to be. Works in hundredths, so the shares still add up to the expense.

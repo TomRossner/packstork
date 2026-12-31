@@ -9,7 +9,7 @@ import { ExpenseForm, type ExpenseFormDefaults, type ReceiptScan } from "@/compo
 import { buttonVariants } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 
-type Member = { id: string; name: string; imageKey?: string | null };
+type Member = { id: string; name: string; imageKey?: string | null; settlerId?: string };
 
 type Action = (
   state: { error?: string; ok?: boolean } | null | undefined,

@@ -23,7 +23,7 @@ const fr: LegalText = {
           [
             "<b>Votre compte :</b> nom, adresse e-mail et, si vous en utilisez un, votre mot de passe sous une forme illisible (hachée). À l’inscription, nous demandons votre date de naissance pour vérifier que vous avez l’âge requis. L’inscription par e-mail demande aussi votre genre, votre téléphone, votre pays, votre ville et votre adresse.",
             "<b>Informations facultatives :</b> une photo de profil, les pays de vos passeports et vos coordonnées PayPal, Bit ou PayBox pour qu’on puisse vous rembourser.",
-            "<b>Vos voyages :</b> lieux, dates, vols, hébergements, transports, activités, dépenses et qui doit quoi à qui, choses à faire, listes de bagages et adresses e-mail des personnes que vous invitez.",
+            "<b>Vos voyages :</b> lieux, dates, vols, hébergements, transports, activités, dépenses, qui doit quoi à qui et qui règle ensemble, choses à faire, listes de bagages et adresses e-mail des personnes que vous invitez.",
             "<b>Votes et commentaires dans un voyage :</b> les questions et options que vous ajoutez, ce que vous cochez et ce que vous écrivez.",
             "<b>Les voyageurs que vous ajoutez sans compte,</b> comme des enfants : le nom que vous leur donnez, qui paie pour eux, et leur part dans les dépenses, les sièges et les bagages du voyage.",
             "<b>Les fichiers que vous importez :</b> passeports, pièces d’identité, visas et autres documents, contrats d’assurance, reçus et photos de la garde-robe, avec des informations comme les numéros de document et les dates d’expiration.",

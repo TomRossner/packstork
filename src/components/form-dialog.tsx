@@ -43,6 +43,7 @@ export function FormDialog({
   open: controlledOpen,
   onOpenChange,
   wide = false,
+  withTrigger = false,
   triggerLabel,
   triggerIcon,
   triggerVariant = "default",
@@ -56,6 +57,8 @@ export function FormDialog({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   wide?: boolean;
+  /** Keeps the trigger button when the caller holds the open state, to reset something on closing. */
+  withTrigger?: boolean;
 } & TriggerProps) {
   const tCommon = useT("common");
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -72,7 +75,7 @@ export function FormDialog({
 
   return (
     <>
-      {controlled ? null : (
+      {controlled && !withTrigger ? null : (
         <Button
           type="button"
           variant={triggerVariant}

@@ -4,6 +4,7 @@ import { Avatar } from "@/components/avatar";
 import { BalanceSummary } from "@/components/balance-summary";
 import { BudgetSheets } from "@/components/budget-sheets";
 import { ExpenseCategoryIcon } from "@/components/expense-category";
+import { Households } from "@/components/households";
 import { IconTile } from "@/components/icon-tile";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { SectionStorbert } from "@/components/section-storbert";
@@ -27,9 +28,9 @@ import { MONEY_TAB_COOKIE } from "@/lib/constants";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
 import { storedSplit } from "@/lib/budget-split";
 import { convertToBase } from "@/lib/fx";
-import { guestPayers } from "@/lib/guest-records";
-import { coverGuests, withGuestsOf } from "@/lib/guests";
-import { netBalances, spendingTotals } from "@/lib/money";
+import { settlerOf, settlesWith } from "@/lib/households";
+import { spendingTotals } from "@/lib/money";
+import { balancesOf, loadSettlers, recentReminders } from "@/lib/settle-up";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { cn, formatMoney, roundMoney } from "@/lib/utils";
@@ -54,13 +55,13 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
   const { tripId } = await params;
   // Opens on the tab used last; Spent otherwise.
   const openTab = (await cookies()).get(MONEY_TAB_COOKIE)?.value === "planned" ? "planned" : "actual";
-  const { trip, user } = await requireTrip(tripId);
+  const { trip, user, membership } = await requireTrip(tripId);
   const t = await getT("money");
   const tCommon = await getT("common");
   const tLabels = await getT("labels");
-  const [members, payers, expenses, budgetTables] = await Promise.all([
+  const [members, settlers, expenses, budgetTables] = await Promise.all([
     acceptedMembers(tripId),
-    guestPayers(prisma, tripId),
+    loadSettlers(prisma, tripId, user.id),
     prisma.expense.findMany({
       where: { tripId },
       include: { shares: { include: { user: true } }, paidBy: true },
@@ -83,12 +84,16 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
       }),
     ),
   );
-  // You and the guests you pay for.
-  const yours = withGuestsOf(user.id, payers);
+  // You and everyone who settles up with you.
+  const yours = settlesWith(user.id, settlers);
+  const reminders = await recentReminders(tripId, user.id, settlers);
   const people = members.map((member) => ({
     id: member.userId,
     name: firstName(member.user.name),
     imageKey: member.user.imageKey,
+    settlerId: settlerOf(settlers, member.userId),
+    account: !member.user.guestTripId,
+    paidFor: Boolean(member.user.guestPayerId),
   }));
   const planned = expenses.filter((expense) => expense.phase === "PLANNED");
   const actual = expenses.filter((expense) => expense.phase === "ACTUAL" && expense.category !== "SETTLEMENT");
@@ -98,20 +103,8 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
   const ledger = [...spending, ...settlements].sort(
     (a, b) => a.date.getTime() - b.date.getTime() || a.createdAt.getTime() - b.createdAt.getTime(),
   );
-  const balances = coverGuests(
-    netBalances(
-      ledger.map((expense) => ({
-        paidById: expense.paidById,
-        amountInBase: Number(expense.amountInBase),
-        fxRate: Number(expense.fxRate),
-        shares: expense.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount) })),
-      })),
-    ),
-    payers,
-  );
+  const balances = balancesOf(ledger, settlers);
   const { group: groupTotal, yours: yourShare } = spendingTotals(spending, yours);
-  // Guests someone pays for settle up through that person.
-  const settlers = people.filter((person) => !payers.has(person.id));
   const viewerName = (person: { id: string; name: string }) =>
     person.id === user.id ? tCommon("you") : firstName(person.name);
   const searchEntries = ledger.map((expense) => {
@@ -239,7 +232,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                 />
               </div>
               <div className="grid gap-2 sm:contents">
-                <SettlementFormToggle tripId={tripId} members={settlers} currency={trip.baseCurrency} />
+                <SettlementFormToggle tripId={tripId} members={people.filter((person) => !person.paidFor)} currency={trip.baseCurrency} />
                 <div className="sm:ms-auto">
                   <ConvertCurrencyButton />
                 </div>
@@ -256,11 +249,9 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
               <BalanceSummary
                 tripId={tripId}
                 currency={trip.baseCurrency}
-                people={settlers}
-                covered={members.flatMap(({ user: { id, name } }) => {
-                  const payerId = payers.get(id);
-                  return payerId ? [{ name: firstName(name), payerId }] : [];
-                })}
+                people={people}
+                settlers={settlers}
+                reminders={reminders}
                 balances={balances}
                 viewerId={user.id}
                 payments={Object.fromEntries(
@@ -272,6 +263,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                   ).map(({ id, ...handles }) => [id, handles]),
                 )}
               />
+              <Households tripId={tripId} members={members} viewerId={user.id} isAdmin={membership.role === "ADMIN"} triggerClassName="w-full sm:w-fit" />
             </section>
 
             <section className="grid gap-3">
@@ -346,6 +338,7 @@ type LedgerRow = {
   receiptKey: string | null;
   receiptType: string | null;
   splitType: string;
+  byHousehold: boolean;
   paidBy: { id: string; name: string; imageKey: string | null };
   manualRate: boolean;
   shares: {
@@ -365,7 +358,7 @@ async function ExpenseList({
 }: {
   tripId: string;
   currency: string;
-  members: { id: string; name: string; imageKey?: string | null }[];
+  members: { id: string; name: string; imageKey?: string | null; settlerId: string }[];
   viewerId: string;
   yours: string[];
   rows: LedgerRow[];
@@ -430,15 +423,16 @@ async function ExpenseItem({
 }: {
   tripId: string;
   currency: string;
-  members: { id: string; name: string; imageKey?: string | null }[];
+  members: { id: string; name: string; imageKey?: string | null; settlerId: string }[];
   viewerId: string;
-  /** The viewer and the guests they pay for. */
+  /** The viewer and everyone who settles up with them. */
   yours: string[];
   row: LedgerRow;
 }) {
   const t = await getT("money");
   const tCommon = await getT("common");
   const tReceipts = await getT("receipts");
+  const tHouseholds = await getT("households");
   const settlement = row.category === "SETTLEMENT";
   const name = (person: { id: string; name: string }) =>
     person.id === viewerId ? tCommon("you") : firstName(person.name);
@@ -498,7 +492,7 @@ async function ExpenseItem({
           <details className="group/split text-xs text-muted-foreground">
             <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full hover:text-foreground [&::-webkit-details-marker]:hidden">
               <SplitTypeIcon splitType={row.splitType} />
-              {t("ledger.splitWays", { count: row.shares.length })}
+              {row.byHousehold ? tHouseholds("split.done", { count: row.shares.length }) : t("ledger.splitWays", { count: row.shares.length })}
               <ChevronDown className="size-3.5 transition-transform group-open/split:rotate-180" aria-hidden />
             </summary>
             <ul className="mt-1.5 flex flex-wrap gap-1.5">
@@ -542,6 +536,7 @@ async function ExpenseItem({
           category: row.category,
           paidById: row.paidBy.id,
           splitType: row.splitType,
+          byHousehold: row.byHousehold,
           participantIds: row.shares.map((share) => share.user.id),
           shareAmounts: Object.fromEntries(row.shares.map((share) => [share.user.id, Number(share.amount).toString()])),
           sharePercents: Object.fromEntries(

@@ -11,7 +11,7 @@ const money = {
     },
     yourShare: "Your share",
     yourShareHint: "Your part of everything spent",
-    yourShareGuests: "Including everyone you pay for",
+    yourShareGuests: "Including everyone who settles up with you",
     getBack: "You get back",
     owe: "You owe",
     balance: "Your balance",

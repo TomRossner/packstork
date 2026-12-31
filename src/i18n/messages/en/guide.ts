@@ -165,6 +165,8 @@ const guide = {
         p1: "Budget plan tables cover flights, lodging, cars and anything else. Import them from Excel, and turn a row into a real expense once it's paid.",
         p2: "On Settle up, pay straight from PayPal, Bit or PayBox when the other traveler has added them to their profile.",
         p3: "Pay in any currency. Each expense is converted at the rate of its own day, and keeps that rate when you edit it.",
+        p4: "Put a couple or a family together with Settle up as one and they share one balance. When you split an expense equally, you can count each couple or family as one share.",
+        p5: "Waiting to be paid back? Tap Remind next to the payment on Settle up, once a day at most. Trips adds up what's open between you and others across all your trips.",
       },
       documents: {
         title: "Documents",

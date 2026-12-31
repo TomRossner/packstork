@@ -1,3 +1,4 @@
+import { equalShares, type Settlers } from "@/lib/households";
 import { roundMoney } from "@/lib/utils";
 
 /** Short symbol for an ISO currency code ("USD" → "$", "ILS" → "₪"), or null when only the code exists. */
@@ -23,20 +24,15 @@ export function buildShares(
   amount: number,
   participantIds: string[],
   inputs: ShareInput[],
+  /** Counts everyone who settles together as one share of an equal split. */
+  settlers?: Settlers,
 ) {
   if (participantIds.length === 0) {
     return { error: "splitPeople" } as const;
   }
 
   if (splitType === "EQUAL") {
-    const totalCents = Math.round(amount * 100);
-    const base = Math.floor(totalCents / participantIds.length);
-    let remainder = totalCents - base * participantIds.length;
-    const shares = participantIds.map((userId) => {
-      const cents = base + (remainder > 0 ? 1 : 0);
-      if (remainder > 0) remainder -= 1;
-      return { userId, amount: cents / 100, percent: null as number | null };
-    });
+    const shares = equalShares(amount, participantIds, settlers).map((share) => ({ ...share, percent: null as number | null }));
     return { shares } as const;
   }
 

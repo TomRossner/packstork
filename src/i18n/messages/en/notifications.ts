@@ -14,6 +14,18 @@ const notifications = {
     title: "You're linked to {guest}",
     body: "{name} linked {guest} to your account. Their costs, seats and bags are yours now.",
   },
+  householdSaved: {
+    title: "Settling up as one",
+    body: "{name} put {people} together. They share one balance now.",
+  },
+  householdSplit: {
+    title: "Settling up separately",
+    body: "{name} set {people} to settle up separately again.",
+  },
+  payReminder: {
+    title: "You owe {name} {amount}",
+    body: "A friendly reminder to settle up for {trip}.",
+  },
   pollCreated: {
     title: "New vote",
     body: "{name} asks: {question}",

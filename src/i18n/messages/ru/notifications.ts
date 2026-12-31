@@ -17,6 +17,18 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Вас связали: {guest}",
     body: "{name} связывает {guest} с вашим аккаунтом. Расходы, места и сумки теперь ваши.",
   },
+  householdSaved: {
+    title: "Общий расчёт",
+    body: "{name} объединяет расчёты: {people}. Теперь у них один баланс.",
+  },
+  householdSplit: {
+    title: "Раздельный расчёт",
+    body: "{name} снова разделяет расчёты: {people}.",
+  },
+  payReminder: {
+    title: "Вы должны {amount}: {name}",
+    body: "Дружеское напоминание рассчитаться за поездку {trip}.",
+  },
   pollCreated: {
     title: "Новое голосование",
     body: "{name} спрашивает: {question}",

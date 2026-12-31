@@ -58,7 +58,7 @@ const tripSections: Feature[] = [
   { id: "stays", icon: BedFill, points: 1, tone: "tone-violet" },
   { id: "votes", icon: VoteFill, points: 2, tone: "tone-green" },
   { id: "assistant", icon: StorbertIcon, points: 4, tone: "tone-cyan" },
-  { id: "money", icon: WalletFill, points: 3, tone: "tone-lime" },
+  { id: "money", icon: WalletFill, points: 5, tone: "tone-lime" },
   { id: "documents", icon: DocumentFill, points: 2, tone: "tone-orange" },
   { id: "insurance", icon: InsuranceFill, points: 1, tone: "tone-rose" },
   { id: "packing", icon: LuggageFill, points: 2, tone: "tone-amber" },

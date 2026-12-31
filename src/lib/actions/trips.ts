@@ -21,7 +21,8 @@ import { claimPendingInvites } from "@/lib/invites";
 import { notifyTrip, notifyUsers } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
 import { requireTrip, requireUser, requireVerifiedUser } from "@/lib/trip-access";
-import { departTrip, tripBalance } from "@/lib/trip-departure";
+import { balanceOnLeaving } from "@/lib/settle-up";
+import { departTrip } from "@/lib/trip-departure";
 import { tripFileKeys } from "@/lib/trip-files";
 import { formatMoney } from "@/lib/utils";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
@@ -353,7 +354,7 @@ export async function leaveTrip(tripId: string) {
   const { user, trip } = await requireTrip(tripId);
   if (user.id === trip.ownerId) return { error: t("errors.ownerStays") };
 
-  const net = await tripBalance(prisma, tripId, user.id);
+  const net = await balanceOnLeaving(prisma, tripId, user.id);
   if (Math.abs(net) > 0.009) {
     const amount = formatMoney(Math.abs(net), trip.baseCurrency, t.locale);
     return { error: t(net < 0 ? "errors.leaveOwing" : "errors.leaveOwed", { amount }) };

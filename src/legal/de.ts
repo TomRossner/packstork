@@ -23,7 +23,7 @@ const de: LegalText = {
           [
             "<b>Dein Konto:</b> Name, E-Mail-Adresse und, falls du eines nutzt, dein Passwort in unkenntlicher (gehashter) Form. Bei der Registrierung fragen wir nach deinem Geburtsdatum, um zu prüfen, ob du alt genug bist. Bei der Registrierung per E-Mail fragen wir außerdem nach Geschlecht, Telefonnummer, Land, Stadt und Adresse.",
             "<b>Freiwillige Angaben:</b> ein Profilfoto, die Länder deiner Reisepässe und deine Angaben zu PayPal, Bit oder PayBox, damit andere dir Geld zurückzahlen können.",
-            "<b>Deine Reisen:</b> Orte, Daten, Flüge, Unterkünfte, Transport, Aktivitäten, Kosten und wer wem etwas schuldet, To-dos, Packlisten und die E-Mail-Adressen, die du einlädst.",
+            "<b>Deine Reisen:</b> Orte, Daten, Flüge, Unterkünfte, Transport, Aktivitäten, Kosten, wer wem etwas schuldet und wer gemeinsam abrechnet, To-dos, Packlisten und die E-Mail-Adressen, die du einlädst.",
             "<b>Abstimmungen und Kommentare innerhalb einer Reise:</b> die Fragen und Optionen, die du hinzufügst, was du anhakst und was du schreibst.",
             "<b>Mitreisende, die du ohne Konto hinzufügst,</b> etwa Kinder: der Name, den du angibst, wer für sie zahlt, und ihr Anteil an Kosten, Sitzplätzen und Gepäck der Reise.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",

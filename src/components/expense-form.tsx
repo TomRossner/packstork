@@ -17,9 +17,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
 import { isolateName } from "@/lib/bidi";
+import { groupBy } from "@/lib/households";
 import { useKeptForm } from "@/lib/use-kept-form";
 
-type Member = { id: string; name: string; imageKey?: string | null };
+/** `settlerId` is who they settle up through: the same for everyone in a household. */
+type Member = { id: string; name: string; imageKey?: string | null; settlerId?: string };
 
 type FormState = { error?: string; ok?: boolean } | null | undefined;
 
@@ -34,6 +36,7 @@ export type ExpenseFormDefaults = {
   category: string;
   paidById: string;
   splitType: string;
+  byHousehold: boolean;
   participantIds: string[];
   shareAmounts: Record<string, string>;
   sharePercents: Record<string, string>;
@@ -82,7 +85,9 @@ export function ExpenseForm({
   const featured = canRead && !defaults;
   const shown = { ...defaults, ...read };
   const tCommon = useT("common");
+  const tHouseholds = useT("households");
   const [splitType, setSplitType] = useState(defaults?.splitType ?? "EQUAL");
+  const [byHousehold, setByHousehold] = useState(defaults?.byHousehold ?? false);
   const [selected, setSelected] = useState<string[]>(defaults?.participantIds ?? members.map((member) => member.id));
   const [state, formAction, pending] = useActionState(action, null);
   const [keptRef, keptSubmit] = useKeptForm(formAction, state);
@@ -94,6 +99,10 @@ export function ExpenseForm({
     onSaved?.();
     closeDialog?.();
   }, [state, onSaved, closeDialog]);
+
+  const names = new Intl.ListFormat(t.locale, { type: "conjunction" });
+  // Couples, families, and guests with whoever pays for them.
+  const households = [...groupBy(members, (member) => member.settlerId ?? member.id).values()].filter((household) => household.length > 1);
 
   function toggle(id: string) {
     setSelected((current) =>
@@ -184,6 +193,19 @@ export function ExpenseForm({
           <SplitTypePicker name="splitType" value={splitType} onValueChange={setSplitType} />
         </FieldGroup>
       </div>
+      {splitType === "EQUAL" && households.length > 0 ? (
+        <label className="flex items-start gap-3 rounded-2xl bg-surface p-3.5 text-sm">
+          <CheckBox name="byHousehold" value="1" checked={byHousehold} onChange={(event) => setByHousehold(event.target.checked)} />
+          <span className="grid min-w-0 gap-0.5">
+            <span className="font-medium">{tHouseholds("split.option")}</span>
+            {households.map((household) => (
+              <span key={household[0].id} className="text-xs text-muted-foreground">
+                {tHouseholds("split.asOne", { names: names.format(household.map((member) => isolateName(member.name))) })}
+              </span>
+            ))}
+          </span>
+        </label>
+      ) : null}
       <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">{t("form.travelers")}</legend>
         {members.map((member) => (

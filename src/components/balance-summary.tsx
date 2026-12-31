@@ -2,14 +2,17 @@ import { ArrowRight, PartyPopper } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { SettlementFormToggle } from "@/components/money-panel";
 import { PayButtons } from "@/components/payment-links";
+import { RemindButton } from "@/components/remind-button";
 import { paymentOptions, type PaymentHandles } from "@/lib/payment-links";
 import { Money } from "@/components/money-view";
 import { getT } from "@/i18n/server";
 import { formatDate } from "@/lib/dates";
+import { type Settlers, settlesWith } from "@/lib/households";
 import { simplifyDebts, type BalanceRow } from "@/lib/money";
+import { timeAgo } from "@/lib/time-ago";
 import { cn } from "@/lib/utils";
 
-type Person = { id: string; name: string; imageKey?: string | null };
+type Person = { id: string; name: string; imageKey?: string | null; account: boolean; paidFor: boolean };
 
 /** Who pays whom to settle the trip, each with a one-tap Record, plus where each traveler stands overall. */
 export async function BalanceSummary({
@@ -19,26 +22,47 @@ export async function BalanceSummary({
   balances,
   viewerId,
   payments = {},
-  covered = [],
+  settlers,
+  reminders,
 }: {
   tripId: string;
   currency: string;
+  /** Everyone on the trip. `paidFor` is a guest whose part someone else pays. */
   people: Person[];
   balances: BalanceRow[];
-  /** Guests counted in with whoever pays for them. */
-  covered?: { name: string; payerId: string }[];
+  /** Who settles up for whom. */
+  settlers: Settlers;
+  /** When someone who owes the viewer was last reminded, if that was in the past day. */
+  reminders: ReadonlyMap<string, string>;
   viewerId: string;
   /** Each traveler's PayPal.me, Bit and PayBox details, offered to whoever owes them. */
   payments?: Record<string, PaymentHandles & { hiddenPaymentOptions: string[] }>;
 }) {
   const t = await getT("money");
   const tCommon = await getT("common");
+  const tHouseholds = await getT("households");
   const byId = new Map(people.map((person) => [person.id, person]));
   const person = (id: string) => byId.get(id) ?? { id, name: t("balance.traveler"), imageKey: null };
   const label = (id: string) => (id === viewerId ? tCommon("you") : person(id).name);
   const transfers = simplifyDebts(balances);
   const moneyFormat = new Intl.NumberFormat(t.locale, { style: "currency", currency });
   const today = formatDate(new Date());
+  // Everyone else counted in someone's balance, and all of them together.
+  const household = (id: string) => settlesWith(id, settlers).flatMap((memberId) => byId.get(memberId) ?? []);
+  const names = new Intl.ListFormat(t.locale, { type: "conjunction" });
+  const including = (id: string) => {
+    const others = household(id).filter((other) => other.id !== id);
+    return others.length > 0 ? t("balance.including", { names: names.format(others.map((other) => other.name)) }) : null;
+  };
+  // A payment goes to whoever in the household said how they can be paid.
+  const payOptions = (id: string, amount: number) => {
+    for (const { id: memberId } of [person(id), ...household(id)]) {
+      const handles = payments[memberId];
+      const options = handles ? paymentOptions(handles, amount, currency, handles.hiddenPaymentOptions) : [];
+      if (options.length > 0) return options;
+    }
+    return [];
+  };
 
   if (balances.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("balance.empty")}</p>;
@@ -59,6 +83,10 @@ export async function BalanceSummary({
             const from = person(transfer.fromUserId);
             const to = person(transfer.toUserId);
             const involvesViewer = from.id === viewerId || to.id === viewerId;
+            const withThem = including(from.id === viewerId ? to.id : from.id);
+            const options = from.id === viewerId ? payOptions(to.id, transfer.amount) : [];
+            const remindedAt = reminders.get(from.id);
+            const canRemind = to.id === viewerId && household(from.id).some((debtor) => debtor.account);
             return (
               <li
                 key={`${transfer.fromUserId}-${transfer.toUserId}`}
@@ -79,29 +107,40 @@ export async function BalanceSummary({
                     <bdi className="font-medium">{label(from.id)}</bdi>{" "}
                     <span className="text-muted-foreground">{from.id === viewerId ? t("balance.youPay") : t("balance.pays")}</span>{" "}
                     <bdi className="font-medium">{to.id === viewerId ? t("balance.you") : to.name}</bdi>
+                    {involvesViewer && withThem ? <span className="block text-xs text-muted-foreground">{withThem}</span> : null}
                   </p>
                 </div>
-                {from.id === viewerId && payments[to.id] ? (
+                {options.length > 0 ? (
                   <PayButtons
-                    options={paymentOptions(payments[to.id], transfer.amount, currency, payments[to.id].hiddenPaymentOptions)}
+                    options={options}
                     amountText={moneyFormat.format(transfer.amount)}
                     className="sm:order-last sm:basis-full"
                   />
                 ) : null}
-                <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3 sm:justify-end sm:border-0 sm:pt-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 sm:justify-end sm:border-0 sm:pt-0">
                   <Money amount={transfer.amount} currency={currency} className="font-heading text-lg font-semibold whitespace-nowrap tabular-nums" />
-                  <SettlementFormToggle
-                    tripId={tripId}
-                    members={people}
-                    currency={currency}
-                    defaults={{ fromUserId: from.id, toUserId: to.id, amount: transfer.amount, date: today }}
-                    triggerLabel={
-                      <>
-                        <span aria-hidden>{t("settleUp.record")}</span>
-                        <span className="sr-only">{t("settleUp.recordLabel", { from: from.name, to: to.name })}</span>
-                      </>
-                    }
-                  />
+                  {/* Two buttons get a line of their own on phones. */}
+                  <span className={cn("ms-auto flex flex-wrap items-center justify-end gap-2", canRemind && !remindedAt && "max-sm:basis-full")}>
+                    {canRemind ? (
+                      <RemindButton
+                        tripId={tripId}
+                        debtor={{ id: from.id, name: from.name }}
+                        reminded={remindedAt ? tHouseholds("remind.sent", { when: timeAgo(remindedAt, t.locale, tHouseholds("remind.justNow")) }) : null}
+                      />
+                    ) : null}
+                    <SettlementFormToggle
+                      tripId={tripId}
+                      members={people.filter((member) => !member.paidFor)}
+                      currency={currency}
+                      defaults={{ fromUserId: from.id, toUserId: to.id, amount: transfer.amount, date: today }}
+                      triggerLabel={
+                        <>
+                          <span aria-hidden>{t("settleUp.record")}</span>
+                          <span className="sr-only">{t("settleUp.recordLabel", { from: from.name, to: to.name })}</span>
+                        </>
+                      }
+                    />
+                  </span>
                 </div>
               </li>
             );
@@ -118,7 +157,7 @@ export async function BalanceSummary({
             const owes = row.net < -0.009;
             // "You get back", "Sam gets back": the viewer's own row takes the second-person verb.
             const self = row.userId === viewerId;
-            const guests = covered.filter((guest) => guest.payerId === row.userId).map((guest) => guest.name);
+            const withThem = including(row.userId);
             const verb = owed ? (self ? "balance.youGetBack" : "balance.getsBack") : self ? "balance.youOwe" : "balance.owes";
             return (
               <li
@@ -139,11 +178,7 @@ export async function BalanceSummary({
                 ) : (
                   <span className="text-muted-foreground">{t("balance.settled")}</span>
                 )}
-                {guests.length > 0 ? (
-                  <span className="text-xs opacity-80">
-                    {t("balance.including", { names: new Intl.ListFormat(t.locale, { type: "conjunction" }).format(guests) })}
-                  </span>
-                ) : null}
+                {withThem ? <span className="text-xs opacity-80">{withThem}</span> : null}
               </li>
             );
           })}

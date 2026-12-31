@@ -17,6 +17,18 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Te han vinculado con {guest}",
     body: "{name} vinculó a {guest} con tu cuenta. Sus gastos, asientos y maletas ahora son tuyos.",
   },
+  householdSaved: {
+    title: "Saldáis cuentas juntos",
+    body: "{name} juntó a {people}. Ahora tienen un solo saldo.",
+  },
+  householdSplit: {
+    title: "Cuentas por separado",
+    body: "{name} hizo que {people} vuelvan a saldar cuentas por separado.",
+  },
+  payReminder: {
+    title: "Debes {amount} a {name}",
+    body: "Un recordatorio amistoso para saldar cuentas de {trip}.",
+  },
   pollCreated: {
     title: "Nueva votación",
     body: "{name} pregunta: {question}",

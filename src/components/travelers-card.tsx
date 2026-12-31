@@ -4,6 +4,7 @@ import { Field } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { AddGuestButton, GuestMenu } from "@/components/guest-menu";
 import { HomeCard } from "@/components/home-card";
+import { Households, householdsOf } from "@/components/households";
 import { PeopleFill } from "@/components/icons/filled";
 import { MemberMenu } from "@/components/member-menu";
 import { MemberTag } from "@/components/member-tag";
@@ -38,7 +39,15 @@ export async function TravelersCard({
 }) {
   const t = await getT("trips");
   const accounts = members.filter((member) => !member.user.guestTripId).map((member) => ({ id: member.userId, name: member.user.name }));
+  const tHouseholds = await getT("households");
+  const households = await householdsOf(tripId, members);
+  const names = new Intl.ListFormat(t.locale, { type: "conjunction" });
+  const settlesUpWith = (userId: string) => {
+    const others = households.find((household) => household.members.some((member) => member.id === userId))?.members.filter((member) => member.id !== userId);
+    return others ? names.format(others.map((member) => firstName(member.name))) : null;
+  };
   const payerOf = (payerId: string | null) => accounts.find((account) => account.id === payerId);
+  const settleAsOne = <Households tripId={tripId} members={members} viewerId={viewerId} isAdmin={isAdmin} triggerClassName="w-full" />;
   return (
     <HomeCard icon={<PeopleFill />} tone="tone-orange" title={t("overview.travelers")} className={className}>
       <ul className="grid gap-2">
@@ -65,6 +74,11 @@ export async function TravelersCard({
                   guest={{ id: member.userId, name: member.user.name, payerId: member.user.guestPayerId }}
                   accounts={accounts}
                 />
+              ) : null}
+              {settlesUpWith(member.userId) ? (
+                <Badge variant="outline" className="max-w-36 sm:max-w-none">
+                  <span className="truncate">{tHouseholds("badge", { names: settlesUpWith(member.userId)! })}</span>
+                </Badge>
               ) : null}
               {member.role === "ADMIN" ? <Badge variant="secondary">{t("roles.admin")}</Badge> : null}
               {isAdmin && !member.user.guestTripId && member.userId !== trip.ownerId && member.userId !== viewerId ? (
@@ -100,8 +114,11 @@ export async function TravelersCard({
             </FormDialog>
           ) : null}
           <AddGuestButton tripId={tripId} accounts={accounts} />
+          {settleAsOne}
         </div>
-      ) : null}
+      ) : (
+        settleAsOne
+      )}
       {isAdmin && invites?.length ? (
         <div className="grid gap-1 text-xs text-muted-foreground">
           {invites.map((invite) => (

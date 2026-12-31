@@ -16,7 +16,7 @@ const money: Translation<Messages["money"]> = {
     },
     yourShare: "Ваша доля",
     yourShareHint: "Ваша часть всех расходов",
-    yourShareGuests: "Со всеми, за кого вы платите",
+    yourShareGuests: "Со всеми, кто рассчитывается вместе с вами",
     getBack: "Вам вернут",
     owe: "Вы должны",
     balance: "Ваш баланс",

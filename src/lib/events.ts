@@ -29,6 +29,9 @@ export type EventDetails = {
   votersInvited: Record<string, never>;
   /** Someone without an account was added to a trip. */
   guestAdded: Record<string, never>;
+  /** Travelers were put together to settle up as one; `size` is how many. */
+  householdSaved: { size: number };
+  payReminderSent: Record<string, never>;
   pollCreated: { kind: string; options: number };
   pollVoted: Record<string, never>;
   pollDecided: Record<string, never>;

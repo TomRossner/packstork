@@ -36,6 +36,7 @@ import report from "./report";
 import votes from "./votes";
 import polls from "./polls";
 import comments from "./comments";
+import households from "./households";
 
 export const messages = {
   assistant,
@@ -44,6 +45,7 @@ export const messages = {
   votes,
   polls,
   comments,
+  households,
   booking,
   bookingImport,
   planner,

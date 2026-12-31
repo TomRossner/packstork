@@ -168,6 +168,8 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Tabellen im Budgetplan erfassen Flüge, Unterkünfte, Autos und alles andere. Importiere sie aus Excel und mach aus einer Zeile eine echte Ausgabe, sobald sie bezahlt ist.",
         p2: "Unter Abrechnen bezahlst du direkt per PayPal, Bit oder PayBox, wenn die andere Person sie in ihrem Profil hinterlegt hat.",
         p3: "Bezahle in jeder Währung. Jede Ausgabe wird zum Kurs ihres Tages umgerechnet und behält ihn beim Bearbeiten.",
+        p4: "Fasse ein Paar oder eine Familie mit Gemeinsam abrechnen zusammen, dann haben sie einen Saldo. Teilst du eine Ausgabe gleichmäßig, kann jedes Paar oder jede Familie als ein Anteil zählen.",
+        p5: "Du wartest auf dein Geld? Tippe unter Abrechnen neben der Zahlung auf Erinnern, höchstens einmal am Tag. Unter Reisen siehst du zusammengezählt, was zwischen dir und anderen auf allen Reisen offen ist.",
       },
       documents: {
         title: "Dokumente",

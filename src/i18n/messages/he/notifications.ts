@@ -17,6 +17,18 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "חיברו אתכם אל {guest}",
     body: "{name} חיבר/ה את {guest} לחשבון שלכם. ההוצאות, המושבים והתיקים עברו אליכם.",
   },
+  householdSaved: {
+    title: "מתחשבנים ביחד",
+    body: "{name} חיבר/ה את {people}. עכשיו יש להם יתרה אחת.",
+  },
+  householdSplit: {
+    title: "מתחשבנים בנפרד",
+    body: "{name} הפריד/ה את ההתחשבנות של {people}.",
+  },
+  payReminder: {
+    title: "יש לך חוב של {amount} אל {name}",
+    body: "תזכורת ידידותית לסגור חשבון על {trip}.",
+  },
   pollCreated: {
     title: "הצבעה חדשה",
     body: "{name}: {question}",

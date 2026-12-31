@@ -168,6 +168,8 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Las tablas de Presupuesto cubren vuelos, alojamiento, coches y lo que sea. Impórtalas desde Excel y convierte una fila en un gasto real cuando se pague.",
         p2: "En Saldar cuentas, paga directamente con PayPal, Bit o PayBox si el otro viajero los añadió a su perfil.",
         p3: "Paga en cualquier moneda. Cada gasto se convierte al tipo de cambio de su día y lo conserva al editarlo.",
+        p4: "Junta a una pareja o familia con Saldar cuentas juntos y tendrán un solo saldo. Al dividir un gasto a partes iguales, puedes contar cada pareja o familia como una sola parte.",
+        p5: "¿Esperas que te devuelvan dinero? Toca Recordar junto al pago en Saldar cuentas, como mucho una vez al día. Viajes suma lo que queda pendiente entre tú y los demás en todos tus viajes.",
       },
       documents: {
         title: "Documentos",

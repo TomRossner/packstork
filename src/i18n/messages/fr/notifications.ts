@@ -17,6 +17,18 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Vous êtes associé à {guest}",
     body: "{name} a associé {guest} à votre compte. Ses dépenses, sièges et bagages sont maintenant les vôtres.",
   },
+  householdSaved: {
+    title: "Règlement commun",
+    body: "{name} a réuni {people}. Ils ont maintenant un seul solde.",
+  },
+  householdSplit: {
+    title: "Règlement séparé",
+    body: "{name} a de nouveau séparé les comptes de {people}.",
+  },
+  payReminder: {
+    title: "Vous devez {amount} à {name}",
+    body: "Petit rappel pour régler vos comptes de {trip}.",
+  },
   pollCreated: {
     title: "Nouveau vote",
     body: "{name} demande : {question}",

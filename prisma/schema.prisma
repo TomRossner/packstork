@@ -232,6 +232,7 @@ model User {
   pollsCreated        TripPoll[]
   pollVotes           PollVote[]
   comments            TripComment[]
+  households          HouseholdMember[]
 
   @@index([guestTripId])
 }
@@ -291,6 +292,7 @@ model Trip {
   guests                User[]     @relation("TripGuests")
   polls                 TripPoll[]
   comments              TripComment[]
+  households            HouseholdMember[]
 }
 
 model Notification {
@@ -337,6 +339,20 @@ model TripMember {
   user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([tripId, userId])
+  @@index([userId])
+}
+
+/// Travelers who settle up as one on a trip, like a couple or a family: everyone with the same `householdId`.
+/// Someone who leaves the trip stays in theirs, so what they owed or were owed still counts with the others.
+model HouseholdMember {
+  tripId      String
+  userId      String
+  householdId String
+  trip        Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([tripId, userId])
+  @@index([householdId])
   @@index([userId])
 }
 
@@ -609,6 +625,8 @@ model Expense {
   receiptType  String?
   paidById     String
   splitType    SplitType
+  /// An equal split that counts a household, or someone and the guests they pay for, as one share.
+  byHousehold  Boolean         @default(false)
   createdAt    DateTime        @default(now())
   trip         Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
   paidBy       User            @relation("ExpensePayer", fields: [paidById], references: [id])

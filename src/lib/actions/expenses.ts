@@ -7,6 +7,7 @@ import { createExpenseRecord, readExpenseForm, updateExpenseRecord } from "@/lib
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
+import { loadSettlers } from "@/lib/settle-up";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { CURRENCIES } from "@/lib/constants";
 import { convertToBase } from "@/lib/fx";
@@ -60,6 +61,7 @@ export async function createExpense(tripId: string, phase: "PLANNED" | "ACTUAL",
   const created = await createExpenseRecord({
     ...parsed.draft,
     memberIds: await memberIdsFor(tripId),
+    settlers: parsed.byHousehold ? await loadSettlers(prisma, tripId, user.id) : undefined,
   });
   if ("error" in created) {
     if (receipt.receipt?.receiptKey) await deleteObject(receipt.receipt.receiptKey).catch(() => {});
@@ -89,6 +91,7 @@ export async function updateExpense(tripId: string, expenseId: string, _: unknow
   const updated = await updateExpenseRecord(expenseId, {
     ...parsed.draft,
     memberIds: await memberIdsFor(tripId),
+    settlers: parsed.byHousehold ? await loadSettlers(prisma, tripId, user.id) : undefined,
   });
   if ("error" in updated) {
     if (receipt.receipt?.receiptKey) await deleteObject(receipt.receipt.receiptKey).catch(() => {});

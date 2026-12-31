@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { AcrossTrips } from "@/components/across-trips";
 import { StorbertIcon } from "@/components/storbert";
 import { StorbertSays } from "@/components/storbert-says";
 import { PageHeader, SectionHeading } from "@/components/page-header";
@@ -67,6 +68,7 @@ export default async function TripsPage() {
         }
       />
       <PendingInvites userId={user.id} />
+      <AcrossTrips userId={user.id} />
       {memberships.length === 0 ? <SavedPlans userId={user.id} /> : null}
       {memberships.length === 0 ? <WelcomeCard name={user.name} season={seasonToday()} /> : null}
       {memberships.length === 0 ? null : (

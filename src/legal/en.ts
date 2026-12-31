@@ -29,7 +29,7 @@ const en: LegalText = {
           [
             "<b>Your account:</b> name, email address and, if you use one, your password in scrambled (hashed) form. When you sign up, we ask for your birth date to check that you’re old enough. Signing up by email also asks for your gender, phone number, country, city and address.",
             "<b>Optional details:</b> a profile photo, the countries of your passports, and your PayPal, Bit or PayBox details so friends can pay you back.",
-            "<b>Your trips:</b> places, dates, flights, stays, transport, activities, costs and who owes whom, to-dos, packing lists, and the email addresses you invite.",
+            "<b>Your trips:</b> places, dates, flights, stays, transport, activities, costs, who owes whom and who settles up together, to-dos, packing lists, and the email addresses you invite.",
             "<b>Votes and comments inside a trip:</b> the questions and options you add, what you tick, and what you write.",
             "<b>Travelers you add without an account,</b> such as children: the name you give them, who pays for them, and their part in the trip’s costs, seats and packing.",
             "<b>Files you upload:</b> passports, IDs, visas and other documents, insurance policies, receipts and closet photos, along with details such as document numbers and expiry dates.",

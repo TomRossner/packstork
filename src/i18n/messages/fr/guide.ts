@@ -168,6 +168,8 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Les tableaux du Budget prévu couvrent vols, hébergement, voitures et le reste. Importez-les depuis Excel et transformez une ligne en vraie dépense une fois payée.",
         p2: "Dans Équilibrer les comptes, payez directement avec PayPal, Bit ou PayBox si l'autre voyageur les a ajoutés à son profil.",
         p3: "Payez dans n'importe quelle devise. Chaque dépense est convertie au taux de son jour et le garde quand vous la modifiez.",
+        p4: "Réunissez un couple ou une famille avec Régler ensemble : ils n'ont plus qu'un solde. Pour une dépense partagée à parts égales, chaque couple ou famille peut compter pour une seule part.",
+        p5: "Vous attendez un remboursement ? Touchez Relancer à côté du paiement dans Équilibrer les comptes, une fois par jour au plus. La page Voyages additionne ce qui reste ouvert entre vous et les autres sur tous vos voyages.",
       },
       documents: {
         title: "Documents",

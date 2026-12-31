@@ -3,6 +3,7 @@ import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
 import { formatDate, parseDate, sameDay } from "@/lib/dates";
 import { convertToBase } from "@/lib/fx";
+import type { Settlers } from "@/lib/households";
 import { buildShares, type ShareInput } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { CURRENCIES, EXPENSE_CATEGORIES } from "@/lib/constants";
@@ -24,6 +25,8 @@ export type ExpenseDraft = {
   inputs: ShareInput[];
   manualRate: number | null;
   memberIds: string[];
+  /** Set for an equal split that counts everyone who settles together as one share. */
+  settlers?: Settlers;
 };
 
 export function readExpenseForm(formData: FormData, tripId: string, phase: ExpensePhase, t: Translator<"money">) {
@@ -74,6 +77,7 @@ export function readExpenseForm(formData: FormData, tripId: string, phase: Expen
       manualRate,
       memberIds: [],
     } satisfies Omit<ExpenseDraft, "memberIds"> & { memberIds: string[] },
+    byHousehold: splitType === "EQUAL" && formData.get("byHousehold") === "1",
   } as const;
 }
 
@@ -100,7 +104,7 @@ export async function createExpenseRecord(
   );
   if ("error" in converted) return converted;
 
-  const shares = buildShares(draft.splitType, draft.amount, draft.participantIds, draft.inputs);
+  const shares = buildShares(draft.splitType, draft.amount, draft.participantIds, draft.inputs, draft.settlers);
   if ("error" in shares) return { error: t(`errors.${shares.error ?? "splitFailed"}`) };
 
   const expense = await prisma.expense.create({
@@ -119,6 +123,7 @@ export async function createExpenseRecord(
       notes: draft.notes,
       paidById: draft.paidById,
       splitType: draft.splitType,
+      byHousehold: Boolean(draft.settlers),
       shares: {
         create: shares.shares.map((share) => ({
           userId: share.userId,
@@ -138,6 +143,7 @@ export async function updateExpenseRecord(
 ): Promise<{ error: string } | { ok: true }> {
   const existing = await prisma.expense.findFirst({
     where: { id: expenseId, tripId: draft.tripId },
+    include: { shares: true },
   });
   const t = await getT("money");
   if (!existing) return { error: t("errors.expenseNotFound") };
@@ -166,7 +172,16 @@ export async function updateExpenseRecord(
     : await convertToBase(draft.amount, draft.currency, trip.baseCurrency, draft.manualRate, draft.date);
   if ("error" in converted) return converted;
 
-  const shares = buildShares(draft.splitType, draft.amount, draft.participantIds, draft.inputs);
+  // Households may have changed since. Like the rate, a split by household stays as it was until what it's based on changes.
+  const keepsShares =
+    draft.settlers &&
+    existing.byHousehold &&
+    existing.amount.equals(draft.amount) &&
+    existing.shares.length === draft.participantIds.length &&
+    existing.shares.every((share) => draft.participantIds.includes(share.userId));
+  const shares = keepsShares
+    ? { shares: existing.shares.map((share) => ({ userId: share.userId, amount: Number(share.amount), percent: null })) }
+    : buildShares(draft.splitType, draft.amount, draft.participantIds, draft.inputs, draft.settlers);
   if ("error" in shares) return { error: t(`errors.${shares.error ?? "splitFailed"}`) };
 
   await prisma.$transaction([
@@ -186,6 +201,7 @@ export async function updateExpenseRecord(
         notes: draft.notes,
         paidById: draft.paidById,
         splitType: draft.splitType,
+        byHousehold: Boolean(draft.settlers),
         shares: {
           create: shares.shares.map((share) => ({
             userId: share.userId,

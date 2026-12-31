@@ -23,7 +23,7 @@ const es: LegalText = {
           [
             "<b>Tu cuenta:</b> nombre, correo electrónico y, si usas contraseña, esta en forma cifrada e irreconocible (hash). Al registrarte te pedimos tu fecha de nacimiento para comprobar que tienes la edad mínima. Si te registras con tu correo, también te pedimos género, teléfono, país, ciudad y dirección.",
             "<b>Datos opcionales:</b> una foto de perfil, los países de tus pasaportes y tus datos de PayPal, Bit o PayBox para que puedan devolverte dinero.",
-            "<b>Tus viajes:</b> lugares, fechas, vuelos, alojamientos, transporte, actividades, gastos y quién debe a quién, pendientes, listas de equipaje y los correos de las personas a las que invitas.",
+            "<b>Tus viajes:</b> lugares, fechas, vuelos, alojamientos, transporte, actividades, gastos, quién debe a quién y quiénes saldan cuentas juntos, pendientes, listas de equipaje y los correos de las personas a las que invitas.",
             "<b>Votaciones y comentarios dentro de un viaje:</b> las preguntas y opciones que añades, lo que marcas y lo que escribes.",
             "<b>Viajeros que añades sin cuenta,</b> como los niños: el nombre que les das, quién paga por ellos y su parte en los gastos, los asientos y el equipaje del viaje.",
             "<b>Los archivos que subes:</b> pasaportes, documentos de identidad, visados y otros documentos, pólizas de seguro, recibos y fotos del armario, junto con datos como números de documento y fechas de caducidad.",
