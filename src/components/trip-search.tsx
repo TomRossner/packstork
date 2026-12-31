@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import { searchEntries } from "@/lib/text-search";
 import type { TripSearchEntry } from "@/lib/trip-search";
+import { BANNER_BUTTON } from "@/lib/banner-button";
 import { cn } from "@/lib/utils";
 
 const SHOWN = 30;
@@ -52,7 +53,7 @@ export function TripSearch({ tripId, className }: { tripId: string; className?: 
         if (next) void load();
       }}
     >
-      <Dialog.Trigger render={<Button type="button" variant="outline" size="sm" className={cn("glass shrink-0 border-transparent", className)} />}>
+      <Dialog.Trigger render={<Button type="button" variant="outline" size="sm" className={cn(BANNER_BUTTON, className)} />}>
         <Search />
         <span className="sr-only sm:not-sr-only">{t("open")}</span>
       </Dialog.Trigger>

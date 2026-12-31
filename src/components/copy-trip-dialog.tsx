@@ -7,6 +7,7 @@ import { FormDialog } from "@/components/form-dialog";
 import { Input } from "@/components/ui/input";
 import { getT } from "@/i18n/server";
 import { copyTrip } from "@/lib/actions/copy-trip";
+import { BANNER_BUTTON } from "@/lib/banner-button";
 import { formatDate, formatDateRange } from "@/lib/dates";
 
 const PARTS = ["plans", "bookings", "todos", "packing", "budget"] as const;
@@ -36,7 +37,7 @@ export async function CopyTripDialog({
       triggerLabel={label ?? (compact ? t("useAsTemplate") : <span className="sr-only sm:not-sr-only">{t("trigger")}</span>)}
       triggerVariant={label ? "default" : "outline"}
       triggerSize={label ? "default" : "sm"}
-      triggerClassName={label ? "w-full sm:w-fit" : compact ? "shrink-0" : "glass shrink-0 border-transparent"}
+      triggerClassName={label ? "w-full sm:w-fit" : compact ? "shrink-0" : BANNER_BUTTON}
     >
       <ActionForm action={copyTrip.bind(null, trip.id)} submitLabel={t("submit")} submitIcon={<CopyPlus />}>
         <Field label={t("name")}>

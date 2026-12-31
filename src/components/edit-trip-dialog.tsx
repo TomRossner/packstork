@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getT } from "@/i18n/server";
 import { deleteTrip, updateTrip } from "@/lib/actions/trips";
 import { formatDate } from "@/lib/dates";
+import { BANNER_BUTTON } from "@/lib/banner-button";
 import { isSeason, type Season } from "@/lib/season";
 
 /** The banner's Edit trip button: the trip's name, dates, countries, note and banner, plus deleting it for its creator. */
@@ -45,7 +46,7 @@ export async function EditTripDialog({
       triggerLabel={<span className="sr-only sm:not-sr-only">{t("home.editTrip")}</span>}
       triggerVariant="outline"
       triggerSize="sm"
-      triggerClassName="glass shrink-0 border-transparent"
+      triggerClassName={BANNER_BUTTON}
     >
       <TripDetailsForm
         action={updateTrip.bind(null, trip.id)}

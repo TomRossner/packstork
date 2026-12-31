@@ -18,9 +18,9 @@ export function CountryFlag({ code, className }: { code: string; className?: str
 const MOTION = "transition-[margin,rotate] duration-200 ease-out";
 const TILT = ["group-hover/flags:-rotate-6", "group-hover/flags:rotate-6"];
 const SIZES = {
-  default: { overlap: "-ms-3", spread: "-ms-3 group-hover/flags:ms-1.5", flag: "h-6 w-9", badge: "h-6 min-w-9 text-xs" },
+  default: { overlap: "-ms-2", spread: "-ms-2 group-hover/flags:ms-1.5", flag: "h-6 w-9", badge: "h-6 min-w-9 text-xs" },
   // The row under a trip's name.
-  sm: { overlap: "-ms-2.5", spread: "-ms-2.5 group-hover/flags:ms-1", flag: "h-5 w-7.5", badge: "h-5 min-w-7.5 text-[0.6875rem] leading-none" },
+  sm: { overlap: "-ms-1.5", spread: "-ms-1.5 group-hover/flags:ms-1", flag: "h-5 w-7.5", badge: "h-5 min-w-7.5 text-[0.6875rem] leading-none" },
 };
 type FlagSize = keyof typeof SIZES;
 
@@ -28,7 +28,7 @@ function StackedFlag({ code, index, zIndex, size }: { code: string; index: numbe
   return (
     <span
       className={cn(
-        "relative flex rounded-[4px] bg-background p-0.5",
+        "relative flex",
         MOTION,
         TILT[index % 2],
         index > 0 && SIZES[size].spread,
@@ -68,7 +68,7 @@ export function FlagStack({
         <>
           <span
             className={cn(
-              "relative flex rounded-[4px] bg-background p-0.5 group-hover/flags:hidden",
+              "relative flex group-hover/flags:hidden",
               SIZES[size].overlap,
             )}
             style={{ zIndex: hidden.length }}

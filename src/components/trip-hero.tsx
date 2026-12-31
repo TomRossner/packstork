@@ -67,21 +67,24 @@ export function TripHero({
           className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--atmo-from)_0%,color-mix(in_oklch,var(--atmo-from)_50%,transparent)_35%,transparent_60%)]"
         />
         <div className={cn("relative flex flex-col sm:gap-3 sm:p-7", home ? "min-h-56 justify-between gap-3 p-5 sm:min-h-64" : "gap-1.5 px-4 py-3")}>
-          {/* Phones: the flags and buttons share the top row, and the name and the search button the one below.
-              Wider: all buttons sit beside the flags and the name. Other sections on phones: one line for everything. */}
-          <div className={cn("items-start gap-x-3 gap-y-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_auto]", home ? "grid grid-cols-[minmax(0,1fr)_auto_auto]" : "flex max-sm:items-center")}>
+          {/* The flags and all the buttons share the top row, with the name below. Other sections on phones: one line for everything. */}
+          <div className={cn("items-center gap-x-3 gap-y-2 sm:grid sm:grid-cols-[minmax(0,1fr)_auto]", home ? "grid grid-cols-[minmax(0,1fr)_auto]" : "flex")}>
             {flags ? <div className="col-start-1 row-start-1 flex">{flags}</div> : null}
-            {/* Edit and Share live on the trip home; the other sections keep a slim banner. */}
-            {home && action ? <div className="col-span-2 col-start-2 row-start-1 flex items-center gap-2 sm:col-span-1 sm:row-span-2">{action}</div> : null}
+            {/* Edit, Copy and Share live on the trip home; the other sections keep a slim banner. */}
+            <div className={cn("col-start-2 row-start-1 flex items-center gap-1.5 sm:gap-2", !home && "order-last ms-auto")}>
+              {home ? action : null}
+              {search}
+            </div>
             <h1
               className={cn(
-                "col-span-2 col-start-1 min-w-0 font-heading font-semibold tracking-tight text-balance break-words [text-shadow:0_1px_2px_var(--atmo-from),0_0_18px_var(--atmo-from)] sm:col-span-1 sm:col-start-1",
+                "min-w-0 font-heading font-semibold tracking-tight text-balance break-words [text-shadow:0_1px_2px_var(--atmo-from),0_0_18px_var(--atmo-from)]",
+                // Without flags, the name takes their place beside the buttons where there's room.
+                flags ? "col-span-2 row-start-2" : "max-sm:col-span-2 max-sm:row-start-2 sm:col-start-1 sm:row-start-1",
                 home ? "text-3xl sm:text-4xl" : "text-lg leading-tight sm:text-3xl",
               )}
             >
               <bdi>{name}</bdi>
             </h1>
-            <div className="col-start-3 flex max-sm:ms-auto sm:row-span-2 sm:row-start-1">{search}</div>
           </div>
           <div className={cn("flex flex-wrap items-center", home ? "gap-2" : "gap-1.5 sm:gap-2")}>
             <span className={cn(pill, "glass font-medium text-foreground shadow-[0_1px_2px_var(--shadow-color-1)]")}>

@@ -75,7 +75,15 @@ export default async function TripLayout({
           live={timing.state === "now"}
           flags={
             trip.countries.length > 0 ? (
-              <FlagStack codes={trip.countries} label={countryList(trip.countries, t.locale)} size="sm" />
+              <>
+                {/* The narrowest phones have room for two beside the buttons. */}
+                <span className="flex min-[360px]:hidden">
+                  <FlagStack codes={trip.countries} label={countryList(trip.countries, t.locale)} max={2} size="sm" />
+                </span>
+                <span className="hidden min-[360px]:flex">
+                  <FlagStack codes={trip.countries} label={countryList(trip.countries, t.locale)} size="sm" />
+                </span>
+              </>
             ) : null
           }
           travelers={members.map((member) => member.user)}

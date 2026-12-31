@@ -6,6 +6,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { QRCodeSVG } from "qrcode.react";
 import { Check, Copy, Eye, Link2, RefreshCw, Share2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { BANNER_BUTTON } from "@/lib/banner-button";
 import { useT } from "@/i18n/client";
 
 type Result = { error?: string; ok?: boolean };
@@ -27,10 +28,9 @@ export function ShareTrip({ tripId, name, url, family }: { tripId: string; name:
 
   return (
     <>
-      <Button type="button" variant="outline" size="sm" className="glass shrink-0 border-transparent" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" size="sm" className={BANNER_BUTTON} onClick={() => setOpen(true)}>
         <Share2 />
-        {/* The narrowest phones need the room for the flags. */}
-        <span className="max-[359px]:sr-only">{t("header.share")}</span>
+        <span className="sr-only sm:not-sr-only">{t("header.share")}</span>
       </Button>
       <ShareTripDialog open={open} onOpenChange={setOpen} name={name} url={url} family={family} />
     </>
