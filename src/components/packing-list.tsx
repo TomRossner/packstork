@@ -612,7 +612,8 @@ function SuggestClothes({ tripId, bags }: { tripId: string; bags: PackingBag[] }
             <p className="text-sm opacity-85">{t("head.suggestBody")}</p>
           </div>
         </div>
-        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:items-center">
+        {/* On phones the bag gets its own line: beside the button, long labels leave no room for its name. */}
+        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)] gap-2 sm:flex sm:items-center">
           {bags.length > 1 ? (
             <Select
               form={formId}
@@ -631,7 +632,7 @@ function SuggestClothes({ tripId, bags }: { tripId: string; bags: PackingBag[] }
           ) : bags.length === 1 ? (
             <input type="hidden" form={formId} name="luggageId" value={bags[0].id} />
           ) : null}
-          <form id={formId} onSubmit={onSubmit} className={cn("flex", bags.length <= 1 && "col-span-2")}>
+          <form id={formId} onSubmit={onSubmit} className="flex">
             <Button type="submit" variant="outline" disabled={pending} className="w-full rounded-full bg-card">
               <Sparkles data-icon="inline-start" />
               {t("suggest.button")}
