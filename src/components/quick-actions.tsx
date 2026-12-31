@@ -27,7 +27,7 @@ export function QuickActions({
   storbert?: boolean;
   /** Just the two for expenses, for a trip that is over but not settled. */
   moneyOnly?: boolean;
-} & Pick<EntryProps, "currency" | "members" | "action" | "scanReceipt" | "canRead">) {
+} & Pick<EntryProps, "currency" | "members" | "payerId" | "action" | "scanReceipt" | "canRead">) {
   const t = useT("trips");
   const tMoney = useT("money");
   const tReceipts = useT("receipts");

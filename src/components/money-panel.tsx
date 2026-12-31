@@ -21,6 +21,8 @@ type ExpenseEntryProps = {
   description: string;
   action: Action;
   members: Member[];
+  /** Whoever is adding it, who paid unless they choose someone else. */
+  payerId: string;
   currency: string;
   submitLabel: string;
   scanReceipt?: ReceiptScan;
@@ -38,6 +40,7 @@ export function ExpenseEntry({
   description,
   action,
   members,
+  payerId,
   currency,
   submitLabel,
   scanReceipt,
@@ -74,6 +77,7 @@ export function ExpenseEntry({
         <ExpenseForm
           action={action}
           members={members}
+          payerId={payerId}
           currency={currency}
           submitLabel={submitLabel}
           scanReceipt={scanReceipt}

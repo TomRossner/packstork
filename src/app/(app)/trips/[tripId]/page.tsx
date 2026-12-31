@@ -240,6 +240,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           tripId={tripId}
           currency={trip.baseCurrency}
           members={members.map(({ userId, user }) => ({ id: userId, name: user.name.trim().split(/\s+/)[0] || user.name, imageKey: user.imageKey, settlerId: settlerOf(settlers, userId) }))}
+          payerId={membership.userId}
           action={createExpense.bind(null, tripId, "ACTUAL")}
           scanReceipt={scanReceipt.bind(null, tripId)}
           canRead={documentReaderConfigured()}

@@ -247,6 +247,7 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
                   action={createExpense.bind(null, tripId, "ACTUAL")}
                   scanReceipt={scanReceipt.bind(null, tripId)}
                   members={people}
+                  payerId={user.id}
                   currency={trip.baseCurrency}
                   submitLabel={t("add.submit")}
                   canRead={documentReaderConfigured()}

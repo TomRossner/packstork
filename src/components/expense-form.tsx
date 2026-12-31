@@ -59,6 +59,7 @@ function todayHere() {
 export function ExpenseForm({
   action,
   members,
+  payerId,
   currency,
   submitLabel,
   includeCategory = true,
@@ -71,6 +72,8 @@ export function ExpenseForm({
 }: {
   action: Action;
   members: Member[];
+  /** Who paid a new expense until someone else is chosen: whoever is adding it. */
+  payerId?: string;
   currency: string;
   submitLabel: string;
   includeCategory?: boolean;
@@ -201,7 +204,7 @@ export function ExpenseForm({
           <input type="hidden" name="category" value={defaultCategory} />
         )}
         <Field label={t("form.paidBy")}>
-          <Select name="paidById" defaultValue={shown.paidById ?? members[0]?.id}>
+          <Select name="paidById" defaultValue={shown.paidById ?? payerId ?? members[0]?.id}>
             {members.map((member) => (
               <option key={member.id} value={member.id}>
                 {isolateName(member.name)}

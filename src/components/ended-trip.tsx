@@ -164,6 +164,7 @@ export async function EndedTrip({
           moneyOnly
           currency={trip.baseCurrency}
           members={everyone}
+          payerId={userId}
           action={createExpense.bind(null, tripId, "ACTUAL")}
           scanReceipt={scanReceipt.bind(null, tripId)}
           canRead={documentReaderConfigured()}
