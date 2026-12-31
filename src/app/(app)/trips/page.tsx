@@ -136,7 +136,7 @@ export default async function TripsPage() {
                     flags={trip.countries}
                     flagsLabel={countryList(trip.countries, locale)}
                     morph
-                    className="stagger animate-fade-up bg-card shadow-soft"
+                    className="stagger animate-fade-up shadow-soft"
                     style={{ "--i": index++ } as React.CSSProperties}
                   />
                 ))}
