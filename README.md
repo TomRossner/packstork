@@ -186,4 +186,4 @@ To send to-do, passport expiry and check-in reminders, refresh forecasts and del
 
 If you run your own copy, put your name, contact email and country in `src/lib/legal.ts`, and change the policy text in `src/legal` to match the services you use.
 
-[`deploy/README.md`](deploy/README.md) walks through the setup behind [packstork.com](https://packstork.com): nginx in front, the app under systemd, release-by-release deploys with `deploy/deploy.sh`, and nightly backups with `deploy/backup.sh`.
+[`deploy/README.md`](deploy/README.md) walks through the setup behind [packstork.com](https://packstork.com): nginx in front, the app under systemd, release-by-release deploys with `deploy/deploy.sh`, run by GitHub Actions when a push to `master` passes its checks, and nightly backups with `deploy/backup.sh`.

@@ -11,7 +11,7 @@ Packstork used to be called Duffle. The server user, folders, database and servi
   shared/.env             production settings
   shared/uploads/         user images (UPLOADS_DIR)
   backups/                nightly database and upload backups
-  deploy.sh, backup.sh
+  deploy.sh, ci-deploy.sh, backup.sh
 ```
 
 ## 1. DNS
@@ -50,7 +50,7 @@ Get the deploy files from the repo:
 
 ```bash
 git clone --depth 1 https://github.com/TomRossner/packstork.git /tmp/duffle
-install -o duffle -g duffle -m 755 /tmp/duffle/deploy/deploy.sh /tmp/duffle/deploy/backup.sh /srv/duffle/
+install -o duffle -g duffle -m 755 /tmp/duffle/deploy/{deploy,ci-deploy,backup}.sh /srv/duffle/
 ```
 
 Let the deploy script restart the service without a password:
@@ -129,13 +129,44 @@ tar -xzf /srv/duffle/backups/uploads-<stamp>.tar.gz -C /srv/duffle/shared
 
 ## Deploying updates
 
-Push to `master`, then on the VPS:
+Push to `master`. GitHub Actions (`.github/workflows/check.yml`) runs the checks and, when they pass, has the VPS deploy that commit. Pushes that only change docs, `deploy/` or `.github/` don't restart the app.
+
+To deploy by hand, or without waiting for the checks:
 
 ```bash
 sudo -u duffle /srv/duffle/deploy.sh
 ```
 
+Only one deploy runs at a time; a second one waits.
+
 If the new release fails its health check, the script switches back to the previous release. Database migrations are not reverted, so keep migrations backward compatible.
+
+The scripts in `/srv/duffle` are copies. After changing one in `deploy/`, install it again as in step 4.
+
+### Connecting GitHub Actions
+
+GitHub signs in as `duffle` with its own key. On the VPS that key can only run `ci-deploy.sh`, which only accepts a commit that is on `master`: no shell, no file copying, no port forwarding.
+
+Make the key on your own computer:
+
+```bash
+ssh-keygen -t ed25519 -N '' -C github-actions-packstork -f packstork-deploy
+```
+
+On the VPS, as root, with the contents of `packstork-deploy.pub`:
+
+```bash
+install -d -o duffle -g duffle -m 700 /srv/duffle/.ssh
+echo 'restrict,command="/srv/duffle/ci-deploy.sh" ssh-ed25519 AAAA... github-actions-packstork' >> /srv/duffle/.ssh/authorized_keys
+chown duffle:duffle /srv/duffle/.ssh/authorized_keys && chmod 600 /srv/duffle/.ssh/authorized_keys
+```
+
+In the GitHub repo, under Settings > Environments, make a `production` environment that only `master` can deploy to, with:
+
+- secret `VPS_SSH_KEY`: the contents of `packstork-deploy`
+- variable `VPS_KNOWN_HOSTS`: `packstork.com` followed by the contents of `/etc/ssh/ssh_host_ed25519_key.pub` on the VPS
+
+Then delete both key files from your computer. To cut GitHub off, delete the line from `authorized_keys`.
 
 ## Checking on it
 

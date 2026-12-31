@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -39,3 +42,33 @@ jobs:
       - run: npm test
       # Applies every migration to a fresh database, then builds.
       - run: npm run build
+
+  # Puts a checked commit of master live. The VPS builds it, and decides whether there's anything to
+  # deploy: see deploy/ci-deploy.sh and deploy/deploy.sh.
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://packstork.com
+    permissions: {}
+    # Never stop a deploy halfway. If several are waiting, only the newest runs.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy on the VPS
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+            duffle@packstork.com "$GITHUB_SHA"
+      - name: Check the live site
+        run: curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://packstork.com/api/health

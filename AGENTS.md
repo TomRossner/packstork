@@ -8,4 +8,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-Before each commit, update the README.md, Privacy and How-it-works page if necessary. Commit and push to main and merge if these new changes are on a branch that is not main. After that, deploy to my VPS. If you have only updated README.md or any file that wouldn't apply to the app, don't deploy to the VPS.
+Before each commit, update the README.md, Privacy and How-it-works page if necessary. Commit and push to main and merge if these new changes are on a branch that is not main. Pushing to master deploys to my VPS by itself: GitHub Actions runs the checks, then deploys (`.github/workflows/check.yml`), and skips pushes that only change docs or deploy files. Don't deploy by hand. After pushing app changes, check that the run's deploy job passed.
