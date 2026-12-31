@@ -8,6 +8,7 @@ import { KindIcon } from "@/components/kind-icon";
 import { DirectionsButton } from "@/components/place-links";
 import { Button } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
+import { dragToScroll } from "@/lib/drag-to-scroll";
 import { formatDayRange, weekdayNames, dayOfWeek } from "@/lib/dates";
 import { daysWithPins, framePoints, groupPins, onDay, type MapPin, type PinTime } from "@/lib/map-pins";
 import { cn } from "@/lib/utils";
@@ -374,12 +375,18 @@ function DayStrip({ days, value, onChange }: { days: string[]; value: string | n
   const t = useT("map");
   const locale = useLocale();
   const weekdays = weekdayNames(locale);
+  const [drag] = useState(dragToScroll);
   const chip = (day: string | null, label: string) => (
     <button
       key={day ?? "all"}
       type="button"
       aria-pressed={day === value}
-      onClick={() => onChange(day)}
+      onClick={(event) => {
+        onChange(day);
+        // Brings the days on either side of it into view.
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        event.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: still ? "auto" : "smooth" });
+      }}
       className={cn(
         "h-9 shrink-0 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/30 sm:h-8",
         day === value ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground shadow-soft ring-1 ring-foreground/[0.05] hover:text-foreground",
@@ -389,7 +396,13 @@ function DayStrip({ days, value, onChange }: { days: string[]; value: string | n
     </button>
   );
   return (
-    <div role="group" aria-label={t("pins.oneDay")} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:thin] sm:-mx-1 sm:px-1 pointer-coarse:[scrollbar-width:none]">
+    // A finger swipes it and a mouse drags it. The faded edges hint at more days.
+    <div
+      {...drag}
+      role="group"
+      aria-label={t("pins.oneDay")}
+      className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto overscroll-x-contain px-4 py-1 select-none [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] data-dragging:cursor-grabbing data-dragging:*:cursor-grabbing"
+    >
       {chip(null, t("pins.allDays"))}
       {days.map((day, index) => {
         const date = new Date(`${day}T00:00:00Z`);
