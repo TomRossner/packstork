@@ -183,6 +183,12 @@ model User {
   hiddenPaymentOptions String[] @default([])
   /// Allergies and medical needs, in their own words, shown to everyone on their trips on the Emergency page.
   allergies    String?
+  /// The groups of notices (src/lib/notice-prefs.ts) this person doesn't want.
+  mutedNotices String[] @default([])
+  /// Phone and browser alerts for news come once in the evening instead of one by one. Reminders still come at once.
+  dailySummary Boolean  @default(false)
+  /// When the last evening summary was looked at, so there is at most one a day.
+  summarySentAt DateTime?
   /// The secret in this person's calendar feed address (/api/calendar/<token>). Null until they turn the feed on.
   calendarToken String?  @unique
   emailVerified  DateTime?
@@ -221,6 +227,7 @@ model User {
   pushSubscriptions  PushSubscription[]
   personalDocuments   PersonalDocument[]
   sharedPackingChecks SharedPackingCheck[]
+  packingToBring      SharedPackingItem[] @relation("PackingBringer")
   tasksAssigned       TripTask[]         @relation("TaskAssignee")
   tasksCreated        TripTask[]         @relation("TaskCreator")
   taskChecks          TripTaskCheck[]
@@ -310,6 +317,8 @@ model Notification {
   /// The title and body in every language, so the bell follows the app language. Null on older notices until read.
   texts     Json?
   href      String
+  /// Waiting for the evening summary, so no alert went out for it yet.
+  held      Boolean   @default(false)
   readAt    DateTime?
   createdAt DateTime  @default(now())
   user      User      @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
@@ -338,6 +347,8 @@ model TripMember {
   userId String
   role   MemberRole   @default(MEMBER)
   status MemberStatus @default(ACCEPTED)
+  /// This person wants no news from the trip. Reminders for them still come.
+  muted  Boolean      @default(false)
   trip   Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
   user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -630,6 +641,8 @@ model Expense {
   splitType    SplitType
   /// An equal split that counts a household, or someone and the guests they pay for, as one share.
   byHousehold  Boolean         @default(false)
+  /// The id the device gave an expense added offline, so sending it twice can't add it twice.
+  clientId     String?
   createdAt    DateTime        @default(now())
   trip         Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
   paidBy       User            @relation("ExpensePayer", fields: [paidById], references: [id])
@@ -641,6 +654,7 @@ model Expense {
   policy       InsurancePolicy?
   budgetRow    BudgetRow?
 
+  @@unique([tripId, clientId])
   @@index([tripId, phase])
 }
 
@@ -902,11 +916,17 @@ model SharedPackingItem {
   category  PackingCategory
   quantity  Int                  @default(1)
   sortOrder Int                  @default(0)
+  /// The group needs it once, like a first-aid kit, so one person brings it. Otherwise everyone brings their own.
+  onePerson Boolean              @default(false)
+  /// Who brings it. Null until someone takes it on.
+  bringerId String?
   createdAt DateTime             @default(now())
   trip      Trip                 @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  bringer   User?                @relation("PackingBringer", fields: [bringerId], references: [id], onDelete: SetNull)
   checks    SharedPackingCheck[]
 
   @@index([tripId])
+  @@index([bringerId])
 }
 
 model SharedPackingCheck {

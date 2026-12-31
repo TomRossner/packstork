@@ -37,7 +37,7 @@ const en: LegalText = {
             "<b>Votes on shared plans:</b> the name you enter, the plans you pick and your comment. Voting doesn’t need an account.",
             "<b>How you use the app:</b> which parts you open and what you do there, such as starting a plan or adding a cost, with simple details like the kind of trip or the number of travelers. This record never holds anything you typed.",
             "<b>Errors and problem reports:</b> when something breaks, what failed and on which kind of page, without who it happened to. If you report a problem, we keep your message, the kind of page you were on, your browser and language, and your account if you’re signed in.",
-            "<b>Technical data:</b> your language and time zone, the address your browser gives us for notifications if you turn them on, and server logs with your IP address, browser and the pages requested.",
+            "<b>Technical data:</b> your language, time zone and notification choices, the address your browser gives us for notifications if you turn them on, and server logs with your IP address, browser and the pages requested.",
           ],
           "A few of these can be sensitive. A policy or receipt might mention your health, for example, and allergies are health information. Add only what you want kept here.",
         ],
@@ -102,7 +102,7 @@ const en: LegalText = {
       {
         title: "Cookies and storage on your device",
         body: [
-          "We use cookies to keep you signed in and to remember your language, theme and a few display choices. None are used for advertising. Your browser also remembers some choices, and keeps an offline copy of trips that are under way or about to start, including their documents and emergency page, with the allergies of the people on the trip. That copy is removed when you sign out, so sign out on a shared device. If you vote on a plan without an account, a cookie remembers your vote for about six months so you can change it.",
+          "We use cookies to keep you signed in and to remember your language, theme and a few display choices. None are used for advertising. Your browser also remembers some choices, and keeps an offline copy of trips that are under way or about to start, including their documents and emergency page, with the allergies of the people on the trip, and your packing. Expenses you add offline wait there until they are sent. That copy is removed when you sign out, so sign out on a shared device. If you vote on a plan without an account, a cookie remembers your vote for about six months so you can change it.",
         ],
       },
       {

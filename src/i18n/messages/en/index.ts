@@ -9,7 +9,9 @@ import labels from "./labels";
 import mail from "./mail";
 import map from "./map";
 import money from "./money";
+import moneyExport from "./moneyExport";
 import nav from "./nav";
+import noticePrefs from "./noticePrefs";
 import notifications from "./notifications";
 import packing from "./packing";
 import profile from "./profile";
@@ -22,6 +24,7 @@ import transport from "./transport";
 import calendar from "./calendar";
 import today from "./today";
 import offline from "./offline";
+import offlineExpenses from "./offlineExpenses";
 import receipts from "./receipts";
 import copy from "./copy";
 import share from "./share";
@@ -57,6 +60,7 @@ export const messages = {
   copy,
   receipts,
   offline,
+  offlineExpenses,
   today,
   calendar,
   transport,
@@ -71,7 +75,9 @@ export const messages = {
   mail,
   map,
   money,
+  moneyExport,
   nav,
+  noticePrefs,
   notifications,
   packing,
   profile,

@@ -24,6 +24,23 @@ const money: Translation<Messages["money"]> = {
     balanceHint: "אתם מאוזנים",
     settled: "מאוזן",
   },
+  overview: {
+    title: "תקציב והוצאות",
+    hint: "מה תכננתם לעומת מה שהוצאתם.",
+    noBudget: "על מה הלך הכסף.",
+    export: "ייצוא ל-Excel",
+    spentOf: "הוצאתם {spent} מתוך {budget}",
+    left: "נשארו {amount}",
+    over: "חריגה של {amount} מהתקציב",
+    ofBudget: "{spent} מתוך {budget}",
+    missingRates: "לא נכלל, כי אין כרגע שער חליפין: {currencies}",
+    more: {
+      one: "עוד קטגוריה אחת",
+      two: "עוד שתי קטגוריות",
+      other: "עוד {count} קטגוריות",
+    },
+    empty: "עדיין אין הוצאות.",
+  },
   add: {
     title: "הוספת הוצאה משותפת",
     description: "סכומים במטבעות אחרים מומרים ל-{currency}.",

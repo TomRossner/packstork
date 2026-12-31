@@ -254,11 +254,30 @@ const notifications = {
     title: "Still to do: {item}",
     body: "{trip} starts today.",
   },
+  bringAsked: {
+    title: "{name} asked you to bring something",
+    body: "For the whole group: {item}.",
+  },
+  summary: {
+    title: "Today in {trips}",
+    body: {
+      one: "{count} new notification.",
+      other: "{count} new notifications.",
+    },
+  },
+  summaryPlain: {
+    title: "Today on Packstork",
+    body: {
+      one: "{count} new notification.",
+      other: "{count} new notifications.",
+    },
+  },
   bell: {
     label: "Notifications",
     labelUnread: "Notifications, {count} unread",
     fresh: "{count} new",
     close: "Close notifications",
+    settings: "Choose what you get",
     caughtUp: "You're all caught up",
     caughtUpHint: "Trip invites, changes and reminders will show up here.",
     new: "New",

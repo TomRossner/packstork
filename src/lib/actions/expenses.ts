@@ -62,6 +62,7 @@ export async function createExpense(tripId: string, phase: "PLANNED" | "ACTUAL",
     ...parsed.draft,
     memberIds: await memberIdsFor(tripId),
     settlers: parsed.byHousehold ? await loadSettlers(prisma, tripId, user.id) : undefined,
+    clientId: String(formData.get("clientId") ?? "") || null,
   });
   if ("error" in created) {
     if (receipt.receipt?.receiptKey) await deleteObject(receipt.receipt.receiptKey).catch(() => {});

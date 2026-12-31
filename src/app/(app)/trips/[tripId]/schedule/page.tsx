@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
-import { CalendarDays, CalendarPlus } from "lucide-react";
+import { CalendarDays, CalendarPlus, TriangleAlert } from "lucide-react";
 import { AddPlanButton, AddPlanProvider } from "@/components/add-plan";
+import { InlineAction } from "@/components/action-form";
 import { AirlineLogo } from "@/components/airline-logo";
 import { CommentCount, CommentsFold, type Thread } from "@/components/comments";
 import { SectionStorbert } from "@/components/section-storbert";
@@ -47,7 +48,8 @@ import {
   deleteStay,
   deleteTransport,
 } from "@/lib/actions/schedule";
-import { dateKey, eachDate, formatDateLong, formatTime } from "@/lib/dates";
+import { isolateName } from "@/lib/bidi";
+import { dateKey, eachDate, formatDateLong, formatDayRange, formatTime } from "@/lib/dates";
 import {
   airlineCodeOf,
   dayOffset,
@@ -59,11 +61,16 @@ import {
 } from "@/lib/flight-lookup";
 import type { CommentKey } from "@/lib/comment-targets";
 import { documentReaderConfigured } from "@/lib/document-reader";
+import { startTripEarlier } from "@/lib/actions/trips";
+import { leavesNightBefore, planOverlaps, type TimedPlan } from "@/lib/overlaps";
 import { prisma } from "@/lib/prisma";
 import { activityLook } from "@/lib/tag-meta";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { loadComments } from "@/lib/trip-comments";
 import { formatMoney } from "@/lib/utils";
+
+/** Clashing plans named one by one before the rest are counted. */
+const CLASHES_SHOWN = 3;
 
 export default async function SchedulePage({
   params,
@@ -197,6 +204,9 @@ export default async function SchedulePage({
     ),
   ].sort();
 
+  // A flight or train the night before is the start of the trip, not something outside it.
+  const startsEve = leavesNightBefore(trip.startDate, [...flights, ...transports].filter((ride) => ride.status === "BOOKED"));
+
   // Days each repeating plan/activity is on, so its edit form can show (and manage) all of them.
   const seriesDays = new Map<string, string[]>();
   const addSeriesDay = (seriesId: string | null, startAt: Date | null) => {
@@ -285,6 +295,50 @@ export default async function SchedulePage({
       allDay: item.allDay,
     })),
   ];
+  // Plans still ahead that someone would have to be at together. Rental cars span days, stays have flexible
+  // hours, and ideas aren't fixed yet, so none of those clash with anything.
+  const today = dateKey(new Date());
+  const ridePlan = (id: string, title: string, ride: { departAt: Date; arriveAt: Date; travelers: { userId: string }[] }): TimedPlan => ({
+    id,
+    title,
+    start: ride.departAt,
+    end: ride.arriveAt,
+    people: ride.travelers.map((traveler) => traveler.userId),
+  });
+  const clashes = planOverlaps(
+    [
+      ...flights.filter((flight) => flight.status === "BOOKED").map((flight) => ridePlan(`flight-${flight.id}`, `${flight.airline} ${flight.flightNumber}`, flight)),
+      ...transports
+        .filter((transport) => transport.status === "BOOKED" && transport.mode !== "CAR")
+        .map((transport) => ridePlan(`transport-${transport.id}`, transportName(transport, tTransport), transport)),
+      ...items
+        .filter((item) => !item.allDay)
+        .map((item) => ({ id: `item-${item.id}`, title: item.title, start: item.startAt, end: item.endAt, people: [] })),
+      ...destinations.flatMap((destination) =>
+        destination.activities.flatMap((activity) =>
+          activity.startAt && !activity.allDay
+            ? [{ id: `activity-${activity.id}`, title: activity.title, start: activity.startAt, end: activity.endAt, people: [] }]
+            : [],
+        ),
+      ),
+    ].filter((plan) => dateKey(plan.end ?? plan.start) >= today),
+  );
+  const clashesWith = new Map<string, string[]>();
+  for (const [a, b] of clashes) {
+    clashesWith.set(a.id, [...(clashesWith.get(a.id) ?? []), b.title]);
+    clashesWith.set(b.id, [...(clashesWith.get(b.id) ?? []), a.title]);
+  }
+  const names = new Intl.ListFormat(locale, { type: "conjunction" });
+  /** The line on a card that says what else is on then. */
+  const clashNote = (id: string) => {
+    const others = clashesWith.get(id);
+    return others ? (
+      <p className={`mt-1 flex items-start gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 ${detailClass}`}>
+        <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+        <span className="min-w-0 [overflow-wrap:anywhere]">{t("overlap.with", { names: names.format(others.map(isolateName)) })}</span>
+      </p>
+    ) : null;
+  };
   const threadOf = (target: CommentKey): Thread => ({ tripId, target, comments: comments.get(target) ?? [] });
   // The directions icon beside a card's menu. The full Maps and directions buttons are in its details dialog,
   // and calendar cells are too small for an extra button.
@@ -498,6 +552,7 @@ export default async function SchedulePage({
                       ))}
                     </p>
                   ) : null}
+                  {clashNote(`flight-${flight.id}`)}
                   <BookingStatus
                     tripId={tripId}
                     kind="flight"
@@ -679,6 +734,7 @@ export default async function SchedulePage({
                       ))}
                     </p>
                   ) : null}
+                  {clashNote(`transport-${transport.id}`)}
                   <BookingStatus
                     tripId={tripId}
                     kind="transport"
@@ -906,6 +962,7 @@ export default async function SchedulePage({
                         ? ` · ${formatTime(activity.startAt)}${activity.endAt ? `–${formatTime(activity.endAt)}` : ""}`
                         : ""}
                   </p>
+                  {clashNote(`activity-${activity.id}`)}
                 </div>
                 {cardActions(`activity-${activity.id}`, [{ place: activity.target }], menu)}
               </div>
@@ -1045,6 +1102,7 @@ export default async function SchedulePage({
                       {placeLine}
                     </p>
                   ) : null}
+                  {clashNote(`item-${item.id}`)}
                 </div>
                 {cardActions(`plan-${item.id}`, itemPlaces, menu, itemRoute)}
               </div>
@@ -1228,6 +1286,22 @@ export default async function SchedulePage({
             </ul>
           </section>
         ) : null}
+        {clashes.length > 0 ? (
+          <div className="tone-amber flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[var(--tone-icon)]" aria-hidden />
+            <div className="grid min-w-0 gap-0.5">
+              <p className="font-medium">{t("overlap.title", { count: clashes.length })}</p>
+              <ul className="grid gap-0.5">
+                {clashes.slice(0, CLASHES_SHOWN).map(([a, b]) => (
+                  <li key={`${a.id}+${b.id}`} className="[overflow-wrap:anywhere]">
+                    {formatDayRange(b.start, b.start, locale)}: {t("overlap.pair", { first: isolateName(a.title), second: isolateName(b.title) })}
+                  </li>
+                ))}
+                {clashes.length > CLASHES_SHOWN ? <li>{t("overlap.more", { count: clashes.length - CLASHES_SHOWN })}</li> : null}
+              </ul>
+            </div>
+          </div>
+        ) : null}
         {outsideDays.length > 0 ? (
           <section className="grid gap-3 rounded-3xl p-3 ring-1 ring-amber-500/40 sm:p-4" aria-labelledby="outside-days">
             <div>
@@ -1236,6 +1310,17 @@ export default async function SchedulePage({
               </h3>
               <p className="text-sm text-pretty text-muted-foreground">{t("outside.hint")}</p>
             </div>
+            {startsEve ? (
+              <div className="flex flex-col gap-3 rounded-2xl bg-secondary px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-pretty">{t("outside.nightBefore")}</p>
+                <InlineAction
+                  action={startTripEarlier.bind(null, tripId, dateKey(trip.startDate))}
+                  label={t("outside.startEarlier")}
+                  variant="default"
+                  fullWidthOnMobile
+                />
+              </div>
+            ) : null}
             {outsideDays.map((key) => {
               const day = scheduleDay(new Date(`${key}T00:00:00Z`), true);
               return (

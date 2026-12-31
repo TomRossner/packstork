@@ -257,11 +257,32 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "עדיין לביצוע: {item}",
     body: "{trip} מתחיל היום.",
   },
+  bringAsked: {
+    title: "בקשה מ{name}: להביא משהו לטיול",
+    body: "בשביל כל הקבוצה: {item}.",
+  },
+  summary: {
+    title: "היום ב{trips}",
+    body: {
+      one: "התראה חדשה אחת.",
+      two: "שתי התראות חדשות.",
+      other: "{count} התראות חדשות.",
+    },
+  },
+  summaryPlain: {
+    title: "היום ב-Packstork",
+    body: {
+      one: "התראה חדשה אחת.",
+      two: "שתי התראות חדשות.",
+      other: "{count} התראות חדשות.",
+    },
+  },
   bell: {
     label: "התראות",
     labelUnread: "התראות, {count} שלא נקראו",
     fresh: "{count} חדשות",
     close: "סגירת ההתראות",
+    settings: "בחירת ההתראות",
     caughtUp: "אין שום דבר חדש",
     caughtUpHint: "הזמנות לטיולים, שינויים ותזכורות יופיעו כאן.",
     new: "חדש",

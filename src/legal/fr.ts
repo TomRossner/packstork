@@ -31,7 +31,7 @@ const fr: LegalText = {
             "<b>Votes sur les plans partagés :</b> le nom que vous indiquez, les plans que vous choisissez et votre commentaire. Voter ne demande pas de compte.",
             "<b>Votre utilisation de l’application :</b> les parties que vous ouvrez et ce que vous y faites, comme lancer un plan ou ajouter une dépense, avec des détails simples comme le type de voyage ou le nombre de voyageurs. Ce relevé ne contient jamais ce que vous avez saisi.",
             "<b>Erreurs et problèmes signalés :</b> quand quelque chose ne fonctionne pas, ce qui a échoué et sur quel type de page, sans indiquer à qui c’est arrivé. Si vous signalez un problème, nous conservons votre message, le type de page où vous étiez, votre navigateur et votre langue, ainsi que votre compte si vous êtes connecté.",
-            "<b>Données techniques :</b> votre langue et votre fuseau horaire, l’adresse que votre navigateur nous donne pour les notifications si vous les activez, et des journaux du serveur contenant votre adresse IP, votre navigateur et les pages demandées.",
+            "<b>Données techniques :</b> votre langue, votre fuseau horaire et vos choix de notifications, l’adresse que votre navigateur nous donne pour les notifications si vous les activez, et des journaux du serveur contenant votre adresse IP, votre navigateur et les pages demandées.",
           ],
           "Certaines de ces données peuvent être sensibles. Un contrat ou un reçu peut par exemple mentionner votre santé, et les allergies sont des données de santé. N’ajoutez que ce que vous voulez conserver ici.",
         ],
@@ -96,7 +96,7 @@ const fr: LegalText = {
       {
         title: "Cookies et stockage sur votre appareil",
         body: [
-          "Nous utilisons des cookies pour vous garder connecté et retenir votre langue, le thème et quelques choix d’affichage. Aucun ne sert à la publicité. Votre navigateur retient aussi certains choix et garde une copie hors ligne des voyages en cours ou sur le point de commencer, avec leurs documents et leur page Urgences, y compris les allergies des personnes du voyage. Cette copie est supprimée à la déconnexion : déconnectez-vous donc sur un appareil partagé. Si vous votez sur un plan sans compte, un cookie retient votre vote environ six mois pour que vous puissiez le modifier.",
+          "Nous utilisons des cookies pour vous garder connecté et retenir votre langue, le thème et quelques choix d’affichage. Aucun ne sert à la publicité. Votre navigateur retient aussi certains choix et garde une copie hors ligne des voyages en cours ou sur le point de commencer, avec leurs documents et leur page Urgences, y compris les allergies des personnes du voyage, et vos bagages. Les dépenses ajoutées hors ligne y attendent d’être envoyées. Cette copie est supprimée à la déconnexion : déconnectez-vous donc sur un appareil partagé. Si vous votez sur un plan sans compte, un cookie retient votre vote environ six mois pour que vous puissiez le modifier.",
         ],
       },
       {

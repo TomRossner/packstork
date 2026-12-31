@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { parseDateTime } from "@/lib/dates";
 import {
   describeChange,
@@ -12,10 +13,11 @@ import { prisma } from "@/lib/prisma";
 import { takeRateLimit } from "@/lib/rate-limit";
 
 /**
- * Checks a traveler's upcoming flights against the airline's current schedule. When the departure or
- * arrival time or a terminal changed, it updates the flight and notifies everyone on it.
+ * Checks upcoming flights against the airline's current schedule. When the departure or arrival time or a
+ * terminal changed, it updates the flight and notifies everyone on it.
  *
- * It runs after a page of the app is sent (see AppShell), so it never slows a page down. Each check is
+ * It runs after a page of the app is sent (see AppShell), so it never slows a page down, and for flights in
+ * the next days from the server's 15-minute job, so a change is noticed with the app closed. Each check is
  * a paid AeroDataBox call, so a flight is checked at most every few hours near departure and once a day
  * before that (`recheckAfterMinutes`), a visit checks a few flights at most, and one traveler's visits
  * start a check at most every 15 minutes.
@@ -24,6 +26,9 @@ import { takeRateLimit } from "@/lib/rate-limit";
 /** How far ahead flights are checked. Schedules settle closer in, and the API has times a year out. */
 const LOOKAHEAD_DAYS = 60;
 const FLIGHTS_PER_VISIT = 4;
+/** The server's job only looks at flights this close, to keep the paid calls for when a change matters most. */
+const SOON_DAYS = 3;
+const FLIGHTS_PER_RUN = 20;
 
 /** Flight times are stored as each airport's local wall-clock time, so the ISO string is that local time. */
 const localTime = (date: Date) => date.toISOString().slice(0, 16);
@@ -31,18 +36,27 @@ const localTime = (date: Date) => date.toISOString().slice(0, 16);
 export async function refreshUpcomingFlights(userId: string) {
   if (!process.env.AERODATABOX_API_KEY) return;
   if (!takeRateLimit(`flight-refresh:${userId}`, 1, 15 * 60 * 1000).ok) return;
+  await refreshWhere({ trip: { members: { some: { userId, status: "ACCEPTED" } } } }, LOOKAHEAD_DAYS, FLIGHTS_PER_VISIT);
+}
 
+/** Every trip's flights in the next few days, for the server's job. */
+export async function refreshFlightsSoon() {
+  if (!process.env.AERODATABOX_API_KEY) return;
+  await refreshWhere({}, SOON_DAYS, FLIGHTS_PER_RUN);
+}
+
+async function refreshWhere(where: Prisma.FlightWhereInput, daysAhead: number, limit: number) {
   const now = new Date();
   // Local times stored as UTC are up to about 14 hours off real time, so allow for that at both ends.
   const flights = await prisma.flight.findMany({
     where: {
       // Ideas aren't booked, so there is no schedule change to tell anyone about.
       status: "BOOKED",
-      departAt: { gte: new Date(now.getTime() - 14 * 60 * 60 * 1000), lte: new Date(now.getTime() + LOOKAHEAD_DAYS * 86_400_000) },
-      trip: { members: { some: { userId, status: "ACCEPTED" } } },
+      departAt: { gte: new Date(now.getTime() - 14 * 60 * 60 * 1000), lte: new Date(now.getTime() + daysAhead * 86_400_000) },
+      ...where,
     },
     orderBy: { departAt: "asc" },
-    take: 40,
+    take: limit * 10,
     include: { travelers: { select: { userId: true } } },
   });
 
@@ -52,7 +66,7 @@ export async function refreshUpcomingFlights(userId: string) {
       const minutesToDeparture = (flight.departAt.getTime() - now.getTime()) / 60_000;
       return now.getTime() - flight.checkedAt.getTime() >= recheckAfterMinutes(minutesToDeparture) * 60_000;
     })
-    .slice(0, FLIGHTS_PER_VISIT);
+    .slice(0, limit);
 
   for (const flight of due) {
     // Claim the flight first, so two travelers on the same trip opening the app don't both check it.
@@ -74,7 +88,7 @@ export async function refreshUpcomingFlights(userId: string) {
       durationMinutes: flight.durationMinutes,
     };
     const result = await fetchFlights(number, saved.departAt.slice(0, 10), { fresh: true });
-    // Out of quota or unreachable: stop for this visit. The flight is checked again at its next turn.
+    // Out of quota or unreachable: stop for now. The flight is checked again at its next turn.
     if ("error" in result) break;
     // No match is not a change: the flight may have been typed by hand, or the airline renumbered it.
     const leg = findSavedLeg(result.legs, saved);

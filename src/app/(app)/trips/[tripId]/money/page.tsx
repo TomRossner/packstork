@@ -12,6 +12,7 @@ import { plannerConfigured } from "@/lib/planner-agent";
 import { ExpenseRowMenu } from "@/components/expense-editor";
 import { ExpenseSearch } from "@/components/expense-search";
 import { ExpenseFormToggle, SettlementFormToggle } from "@/components/money-panel";
+import { SpendingOverview } from "@/components/spending-overview";
 import { SplitTypeIcon } from "@/components/split-type";
 import { ConvertCurrencyButton, DisplayCurrencyProvider, Money, OriginalAmount } from "@/components/money-view";
 import { Badge } from "@/components/ui/badge";
@@ -27,9 +28,11 @@ import { documentReaderConfigured } from "@/lib/document-reader";
 import { MONEY_TAB_COOKIE } from "@/lib/constants";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
 import { storedSplit } from "@/lib/budget-split";
+import { BUDGET_TABLE_CATEGORY } from "@/lib/budget-sheet";
 import { convertToBase } from "@/lib/fx";
 import { settlerOf, settlesWith } from "@/lib/households";
 import { spendingTotals } from "@/lib/money";
+import { budgetTotal, categoryTotals } from "@/lib/spending";
 import { balancesOf, loadSettlers, recentReminders } from "@/lib/settle-up";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
@@ -105,6 +108,20 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
   );
   const balances = balancesOf(ledger, settlers);
   const { group: groupTotal, yours: yourShare } = spendingTotals(spending, yours);
+  // What was planned next to what was spent. Only tables about one thing can be held against a category.
+  const plan = budgetTotal(budgetTables, trip.baseCurrency, rates);
+  const spentOn = categoryTotals(spending);
+  const plannedFor = new Map<string, number>();
+  for (const table of budgetTables) {
+    if (table.kind === "CUSTOM") continue;
+    const { total, missing } = budgetTotal([table], trip.baseCurrency, rates);
+    const category = BUDGET_TABLE_CATEGORY[table.kind];
+    if (total > 0 && missing.length === 0) plannedFor.set(category, roundMoney((plannedFor.get(category) ?? 0) + total));
+  }
+  const categoryRows = [
+    ...spentOn.map((row) => ({ ...row, budget: plannedFor.get(row.category) ?? null })),
+    ...[...plannedFor].filter(([category]) => !spentOn.some((row) => row.category === category)).map(([category, budget]) => ({ category, amount: 0, budget })),
+  ];
   const viewerName = (person: { id: string; name: string }) =>
     person.id === user.id ? tCommon("you") : firstName(person.name);
   const searchEntries = ledger.map((expense) => {
@@ -265,6 +282,10 @@ export default async function MoneyPage({ params }: { params: Promise<{ tripId: 
               />
               <Households tripId={tripId} members={members} viewerId={user.id} isAdmin={membership.role === "ADMIN"} triggerClassName="w-full sm:w-fit" />
             </section>
+
+            {ledger.length > 0 || plan.total > 0 ? (
+              <SpendingOverview tripId={tripId} spent={groupTotal} budget={plan.total} missingRates={plan.missing} rows={categoryRows} />
+            ) : null}
 
             <section className="grid gap-3">
               <SectionHeading title={t("list.heading")} />

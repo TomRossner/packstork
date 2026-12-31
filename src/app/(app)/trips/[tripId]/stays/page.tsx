@@ -1,4 +1,4 @@
-import { BedDouble, CalendarX2, CircleCheck } from "lucide-react";
+import { BedDouble, CalendarX2, CircleCheck, Copy } from "lucide-react";
 import { bookingIdeaOf } from "@/lib/booking";
 import { SectionStorbert } from "@/components/section-storbert";
 import { AskStorbertButton } from "@/components/storbert-panel";
@@ -11,23 +11,14 @@ import { deleteStay } from "@/lib/actions/schedule";
 import { getT } from "@/i18n/server";
 import { dateKey, formatDayRange } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
+import { nightsBetween, stayOverlaps } from "@/lib/overlaps";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { loadComments } from "@/lib/trip-comments";
 import { formatMoney } from "@/lib/utils";
 
-const DAY_MS = 86_400_000;
 /** Missing nights named one by one before the rest are counted. */
 const GAP_DATES_SHOWN = 3;
-
-/** Each night from the first date up to (not including) the last, as "2026-11-28" keys. */
-function nightsFrom(first: string, last: string) {
-  const keys: string[] = [];
-  for (let time = Date.parse(first); time < Date.parse(last); time += DAY_MS) {
-    keys.push(new Date(time).toISOString().slice(0, 10));
-  }
-  return keys;
-}
 
 export default async function StaysPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
@@ -35,7 +26,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
   const t = await getT("schedule");
   const tCommon = await getT("common");
   const locale = t.locale;
-  const [members, destinations, stays, comments] = await Promise.all([
+  const [members, destinations, stays, comments, flights, transports] = await Promise.all([
     acceptedMembers(tripId),
     prisma.destination.findMany({ where: { tripId }, orderBy: [{ startDate: "asc" }, { endDate: "asc" }, { sortOrder: "asc" }] }),
     prisma.stay.findMany({
@@ -44,22 +35,27 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
       orderBy: { checkIn: "asc" },
     }),
     loadComments(tripId, { id: membership.userId, admin: membership.role === "ADMIN" }),
+    prisma.flight.findMany({ where: { tripId }, select: { departAt: true, arriveAt: true } }),
+    prisma.transport.findMany({ where: { tripId, mode: { not: "CAR" } }, select: { departAt: true, arriveAt: true } }),
   ]);
   const destinationOptions = destinations.map(({ id, name }) => ({ id, name }));
   // Stay times are the place's local wall-clock time, so compare by calendar day rather than to the minute.
   const today = dateKey(new Date());
   const statusOf = (checkIn: Date, checkOut: Date): StayStatus =>
     dateKey(checkOut) < today ? "past" : dateKey(checkIn) <= today ? "current" : "upcoming";
-  const nightsOf = (stay: (typeof stays)[number]) => nightsFrom(dateKey(stay.checkIn), dateKey(stay.checkOut));
+  const nightsOf = (stay: (typeof stays)[number]) => nightsBetween(stay.checkIn, stay.checkOut);
   const nights = stays.reduce((sum, stay) => sum + nightsOf(stay).length, 0);
 
-  // Nights of the trip that no stay covers.
-  const covered = new Set(stays.flatMap(nightsOf));
-  const tripNights = nightsFrom(dateKey(trip.startDate), dateKey(trip.endDate));
+  // Nights of the trip that no stay covers, and that aren't spent on the way.
+  const covered = new Set([...stays.flatMap(nightsOf), ...[...flights, ...transports].flatMap((ride) => nightsBetween(ride.departAt, ride.arriveAt))]);
+  const tripNights = nightsBetween(trip.startDate, trip.endDate);
   const gaps = tripNights.filter((night) => !covered.has(night));
   const shownGaps = gaps.slice(0, GAP_DATES_SHOWN).map((night) => formatDayRange(new Date(night), new Date(night), locale));
   if (gaps.length > GAP_DATES_SHOWN) shownGaps.push(t("staysPage.more", { count: gaps.length - GAP_DATES_SHOWN }));
   const gapDates = new Intl.ListFormat(locale, { type: "conjunction" }).format(shownGaps);
+
+  // Two booked stays for the same nights: a double booking, or a group that splits up. Ideas are there to choose from.
+  const doubles = stayOverlaps(stays.filter((stay) => stay.status === "BOOKED" && dateKey(stay.checkOut) >= today));
 
   const cardFor = (stay: (typeof stays)[number], index: number) => {
     const status = statusOf(stay.checkIn, stay.checkOut);
@@ -69,7 +65,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
         ? undefined
         : dateKey(stay.checkOut) === today
           ? ("checkout" as const)
-          : { current: nightsFrom(dateKey(stay.checkIn), today).length + 1, total: stayNights };
+          : { current: nightsBetween(stay.checkIn, new Date(today)).length + 1, total: stayNights };
     return (
       <div key={stay.id} style={{ "--i": index } as React.CSSProperties} className="contents">
         <StayCard
@@ -135,7 +131,7 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
               <BedDouble className="size-3.5" aria-hidden />
               {t("stays.count", { count: stays.length })} · {tCommon("nights", { count: nights })}
             </span>
-            {tripNights.length > 0 && gaps.length === 0 ? (
+            {tripNights.length > 0 && gaps.length === 0 && doubles.length === 0 ? (
               <span className="tone-green inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
                 <CircleCheck className="size-3.5 text-[var(--tone-icon)]" aria-hidden />
                 {t("staysPage.covered")}
@@ -148,6 +144,24 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
               <CalendarX2 className="mt-0.5 size-4 shrink-0 text-[var(--tone-icon)]" aria-hidden />
               {t("staysPage.gap", { count: gaps.length, dates: gapDates })}
             </p>
+          ) : null}
+          {doubles.length > 0 ? (
+            <div className="tone-amber flex items-start gap-2.5 rounded-2xl px-4 py-3 text-sm">
+              <Copy className="mt-0.5 size-4 shrink-0 text-[var(--tone-icon)]" aria-hidden />
+              <div className="grid min-w-0 gap-0.5">
+                {doubles.map(({ a, b, nights: shared }) => (
+                  <p key={`${a.id}-${b.id}`} className="font-medium [overflow-wrap:anywhere]">
+                    {t.rich("staysPage.double", {
+                      count: shared.length,
+                      first: <bdi>{a.name}</bdi>,
+                      second: <bdi>{b.name}</bdi>,
+                      dates: formatDayRange(new Date(shared[0]), new Date(shared[shared.length - 1]), locale),
+                    })}
+                  </p>
+                ))}
+                <p>{t("staysPage.doubleHint")}</p>
+              </div>
+            </div>
           ) : null}
 
           {ahead.length > 0 ? (

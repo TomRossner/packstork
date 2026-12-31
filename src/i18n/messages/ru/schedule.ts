@@ -21,6 +21,24 @@ const schedule: Translation<Messages["schedule"]> = {
   outside: {
     title: "Вне дат поездки",
     hint: "Эти дни больше не входят в поездку. Перенесите планы на другой день или измените даты поездки, чтобы вернуть их.",
+    nightBefore: "Рейс или поездка начинается вечером накануне путешествия.",
+    startEarlier: "Начать поездку на день раньше",
+  },
+  overlap: {
+    title: {
+      one: "Планы пересекаются по времени: {count} пара",
+      few: "Планы пересекаются по времени: {count} пары",
+      many: "Планы пересекаются по времени: {count} пар",
+      other: "Планы пересекаются по времени: {count} пары",
+    },
+    pair: "{first} и {second}",
+    with: "В это же время: {names}",
+    more: {
+      one: "ещё {count}",
+      few: "ещё {count}",
+      many: "ещё {count}",
+      other: "ещё {count}",
+    },
   },
   undated: {
     title: "Пока без дня",
@@ -276,6 +294,13 @@ const schedule: Translation<Messages["schedule"]> = {
       many: "Нет жилья на ночи {dates}",
       other: "Нет жилья на ночи {dates}",
     },
+    double: {
+      one: "{first} и {second} забронированы на одну и ту же ночь: {dates}",
+      few: "{first} и {second} забронированы на одни и те же ночи: {dates}",
+      many: "{first} и {second} забронированы на одни и те же ночи: {dates}",
+      other: "{first} и {second} забронированы на одни и те же ночи: {dates}",
+    },
+    doubleHint: "Всё в порядке, если группа разделяется. Если нет, отмените одно, пока это возможно.",
     more: {
       one: "ещё {count}",
       few: "ещё {count}",

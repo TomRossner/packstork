@@ -30,6 +30,7 @@ export async function removeGuestRecords(tx: Db, tripId: string, guestId: string
     await tx.user.delete({ where: { id: guestId } });
     return;
   }
+  await tx.sharedPackingItem.updateMany({ where: { bringerId: guestId }, data: { bringerId: null } });
   await tx.sharedPackingCheck.deleteMany({ where: { userId: guestId } });
   await tx.luggage.deleteMany({ where: { userId: guestId } });
   await tx.flightTraveler.deleteMany({ where: { userId: guestId } });
@@ -91,6 +92,7 @@ export async function linkGuestRecords(tx: Db, tripId: string, guestId: string, 
     where: { userId: guestId, sharedItemId: { notIn: ticked.map((check) => check.sharedItemId) } },
     data: { userId },
   });
+  await tx.sharedPackingItem.updateMany({ where: { bringerId: guestId }, data: { bringerId: userId } });
   await tx.document.updateMany({ where: { tripId, userId: guestId }, data: { userId } });
   await tx.insurancePolicy.updateMany({ where: { tripId, userId: guestId }, data: { userId } });
   const household = await tx.householdMember.findUnique({ where: { tripId_userId: { tripId, userId } } });

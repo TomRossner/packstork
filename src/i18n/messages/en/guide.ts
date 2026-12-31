@@ -139,11 +139,13 @@ const guide = {
         body: "Every day of the trip as a list or a calendar, with flights and plans in order.",
         p1: "Something added without a day, such as an event Storbert found, waits at the top until you choose one. After you shorten a trip, plans from the removed days are listed there too.",
         p2: "Packstork keeps checking upcoming flights and notifies everyone on board when times or terminals change. The day before a flight, it reminds everyone on board to check in, with the confirmation number.",
+        p3: "When two plans are on at the same time for the same people, the schedule says so. If your flight leaves the night before, you can start the trip a day earlier with one tap.",
       },
       stays: {
         title: "Stays",
         body: "Hotels and rentals with check-in and check-out dates, the address, and the confirmation number.",
         p1: "Save links with a stay, like its booking page. A stay whose dates fall outside the trip is flagged so you can fix it.",
+        p2: "You're told about nights with no stay, and about two stays booked for the same night.",
       },
       votes: {
         title: "Votes",
@@ -167,6 +169,7 @@ const guide = {
         p3: "Pay in any currency. Each expense is converted at the rate of its own day, and keeps that rate when you edit it.",
         p4: "Put a couple or a family together with Settle up as one and they share one balance. When you split an expense equally, you can count each couple or family as one share.",
         p5: "Waiting to be paid back? Tap Remind next to the payment on Settle up, once a day at most. Trips adds up what's open between you and others across all your trips.",
+        p6: "See what you've spent next to your budget, by category, and export everything to Excel.",
       },
       documents: {
         title: "Documents",
@@ -190,6 +193,7 @@ const guide = {
         body: "Your bags and what goes in each one, plus a shared list for the group.",
         p1: "Suggest clothes picks items from your closet that fit the forecast and the plans for each day, and explains why.",
         p2: "The shared list is for things everyone should bring. Each person picks which of their bags an item goes in and ticks off their own copy.",
+        p3: "For things the group needs once, like a first-aid kit, choose who brings it.",
       },
       todos: {
         title: "To-dos",
@@ -215,12 +219,14 @@ const guide = {
         title: "Notifications",
         body: "The bell shows trip changes, new expenses, invites and flight updates.",
         p1: "Turn on push alerts once in the panel to get them even when Packstork is closed. Each device remembers it, and you can turn them off there any time.",
+        p2: "On your profile, choose what you hear about, mute a trip, or get one summary in the evening.",
       },
       app: {
         title: "Install the app",
         body: "Add Packstork to your home screen or desktop and it opens in its own window, like any other app.",
         p1: "Use Install the app on your profile page. On an iPhone, tap Share in Safari, then Add to Home Screen.",
-        p2: "Without a connection, the offline page still shows trips that are on or start within two weeks, with their days, stays, emergency details and attached documents.",
+        p2: "Without a connection, the offline page still shows trips that are on or start within two weeks, with their days, stays, packing, emergency details and attached documents.",
+        p3: "You can also add an expense there. It's added to the trip when you open Packstork with a connection.",
       },
       profile: {
         title: "Profile",

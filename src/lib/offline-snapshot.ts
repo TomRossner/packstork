@@ -1,7 +1,9 @@
 import { translatorFor } from "@/i18n/server";
 import { dirOf, isLocale, DEFAULT_LOCALE } from "@/i18n/config";
+import { CURRENCIES } from "@/lib/currencies";
 import { dateKey, formatDateLong, formatDateRange, formatTime } from "@/lib/dates";
 import { telHref } from "@/lib/emergency";
+import { EXPENSE_CATEGORY_LABELS, EXPENSE_GROUPS } from "@/lib/expense-categories";
 import { prisma } from "@/lib/prisma";
 import { transportName } from "@/lib/transport";
 import { tripEmergency } from "@/lib/trip-emergency";
@@ -14,7 +16,7 @@ type Entry = { time: string; title: string; detail: string | null; lines: string
 
 /**
  * What the offline page shows of each trip that is on or about to start: its days with every plan already
- * put into words in the traveler's language, the stays, who to call in an emergency, and the documents to open. Built on the server so
+ * put into words in the traveler's language, the stays, the packing, who to call in an emergency, the documents to open, and what the form for an expense needs. Built on the server so
  * the offline page (plain HTML, no app code) only lays it out.
  */
 export async function offlineSnapshot(userId: string, localeRaw: string | null, now = new Date()) {
@@ -23,6 +25,8 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
   const tTransport = translatorFor(locale, "transport");
   const tLabels = translatorFor(locale, "labels");
   const tEmergency = translatorFor(locale, "emergency");
+  const tPacking = translatorFor(locale, "packing");
+  const you = translatorFor(locale, "common")("you");
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const trips = await prisma.trip.findMany({
     where: {
@@ -32,13 +36,18 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
     },
     orderBy: { startDate: "asc" },
     include: {
-      members: { where: { status: "ACCEPTED" }, select: { user: { select: { name: true } } } },
+      members: { where: { status: "ACCEPTED" }, select: { user: { select: { id: true, name: true } } } },
       destinations: { orderBy: { startDate: "asc" }, include: { activities: { where: { startAt: { not: null } } } } },
       // The offline copy is what's booked; planner ideas need a connection to book anyway.
       flights: { where: { status: "BOOKED" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
       transports: { where: { status: "BOOKED" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
       stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" } },
       scheduleItems: true,
+      luggage: { where: { userId }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], include: { items: { orderBy: { createdAt: "asc" } } } },
+      sharedPackingItems: {
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        include: { bringer: { select: { id: true, name: true } }, checks: { select: { userId: true, packingItem: { select: { packed: true } } } } },
+      },
       documents: { select: { id: true, title: true, storageKey: true, mimeType: true } },
       documentAttachments: {
         where: { personalDocument: { userId } },
@@ -92,7 +101,33 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
       numbersHint: tEmergency("numbers.hint"),
       insurance: translatorFor(locale, "nav")("insurance"),
       allergies: tEmergency("allergies.title"),
+      packing: translatorFor(locale, "nav")("packing"),
+      everyone: tPacking("shared.title"),
+      group: tPacking("group.title"),
+      expense: {
+        add: t("expense.add"),
+        hint: t("expense.hint"),
+        title: t("expense.title"),
+        amount: t("expense.amount"),
+        currency: t("expense.currency"),
+        date: t("expense.date"),
+        category: t("expense.category"),
+        paidBy: t("expense.paidBy"),
+        sharedBy: t("expense.sharedBy"),
+        notes: t("expense.notes"),
+        save: t("expense.save"),
+        cancel: t("expense.cancel"),
+        waiting: t("expense.waiting"),
+        remove: t("expense.remove"),
+        missing: t("expense.missing"),
+        notSaved: t("expense.notSaved"),
+      },
     },
+    currencies: [...CURRENCIES],
+    categories: EXPENSE_GROUPS.map((group) => ({
+      label: tLabels.dynamic(`expenseGroups.${group.id}`, undefined, group.label),
+      items: group.items.map((id) => ({ id, label: tLabels.dynamic(`expenseCategories.${id}`, undefined, EXPENSE_CATEGORY_LABELS[id]) })),
+    })),
     trips: trips.map((trip, index) => {
       const days = new Map<string, (Entry & { at: number })[]>();
       const add = (at: Date, entry: Entry, allDay = false) => {
@@ -179,6 +214,27 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
             entries: entries.sort((a, b) => a.at - b.at).map((entry): Entry => ({ time: entry.time, title: entry.title, detail: entry.detail, lines: entry.lines })),
           })),
         files,
+        /** Read-only: what's in this person's own bags, and the two shared lists. */
+        packing: {
+          bags: trip.luggage.map((bag) => ({ name: bag.name, items: bag.items.map((item) => ({ name: item.name, quantity: item.quantity, packed: item.packed })) })),
+          everyone: trip.sharedPackingItems
+            .filter((item) => !item.onePerson)
+            .map((item) => ({ name: item.name, quantity: item.quantity, packed: item.checks.some((check) => check.userId === userId && check.packingItem?.packed) })),
+          group: trip.sharedPackingItems
+            .filter((item) => item.onePerson)
+            .map((item) => ({
+              name: item.name,
+              quantity: item.quantity,
+              packed: item.checks.some((check) => check.userId === item.bringerId && check.packingItem?.packed),
+              who: item.bringer ? (item.bringer.id === userId ? you : item.bringer.name) : tPacking("group.nobody"),
+            })),
+        },
+        /** What the form for adding an expense offers. */
+        expense: {
+          currency: trip.baseCurrency,
+          me: userId,
+          people: trip.members.map(({ user }) => ({ id: user.id, name: user.id === userId ? you : user.name })),
+        },
         emergency: emergency(emergencies[index]),
       };
     }),

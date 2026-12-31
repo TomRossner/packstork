@@ -27,7 +27,7 @@ export default async function PackingPage({
   const guest = guests.find((member) => member.id === forId) ?? null;
   const packerId = guest?.id ?? user.id;
   const tMoney = await getT("money");
-  const [bags, closet, shared] = await Promise.all([
+  const [bags, closet, list] = await Promise.all([
     prisma.luggage.findMany({
       where: { tripId, userId: packerId },
       include: {
@@ -47,6 +47,7 @@ export default async function PackingPage({
       where: { tripId },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       include: {
+        bringer: { select: { id: true, name: true, imageKey: true, guestTripId: true } },
         checks: {
           include: {
             user: { select: { id: true } },
@@ -57,6 +58,8 @@ export default async function PackingPage({
     }),
   ]);
 
+  // What everyone brings for themselves, and what the group needs once.
+  const shared = list.filter((item) => !item.onePerson);
   const packedByUser = new Map<string, number>();
   for (const item of shared) {
     for (const check of item.checks) {
@@ -103,6 +106,19 @@ export default async function PackingPage({
           inBag: Boolean(mine?.packingItem),
         };
       })}
+      groupItems={list
+        .filter((item) => item.onePerson)
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          quantity: item.quantity,
+          bringer: item.bringer && { id: item.bringer.id, name: item.bringer.name, imageKey: item.bringer.imageKey },
+          // Whoever brings it checks it off. Anyone can for a traveler without an account.
+          canPack: item.bringerId === user.id || Boolean(item.bringer?.guestTripId),
+          packed: item.checks.some((check) => check.user.id === item.bringerId && check.packingItem?.packed),
+        }))}
+      viewerId={user.id}
       travelers={members.map((member) => ({
         id: member.user.id,
         name: member.user.name ?? tMoney("balance.traveler"),

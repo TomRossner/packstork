@@ -86,7 +86,7 @@ function AccountDropdown({ user, admin, onReport }: { user: User; admin: boolean
               {tr("title")}
             </Menu.Item>
             <div className="my-1 h-px bg-border" />
-            <form action={signOutAction}>
+            <form data-sign-out action={signOutAction}>
               <Menu.Item className="menu-item w-full text-destructive" nativeButton render={<button type="submit" />} closeOnClick={false}>
                 <LogOut />
                 {tc("signOut")}
@@ -161,7 +161,7 @@ function AccountSheet({ user, admin, onReport }: { user: User; admin: boolean; o
                 <ChevronRight className="size-4 text-muted-foreground rtl:rotate-180" aria-hidden />
               </button>
             </div>
-            <form action={signOutAction} className="mt-4">
+            <form data-sign-out action={signOutAction} className="mt-4">
               <button
                 type="submit"
                 className="flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"

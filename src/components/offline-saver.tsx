@@ -3,6 +3,8 @@
 import { useEffect } from "react";
 import {
   clearOfflineCopy,
+  clearOfflineTrips,
+  OFFLINE_EXPENSES_URL,
   OFFLINE_CACHE,
   OFFLINE_DATA_URL,
   OFFLINE_FILES_BUDGET,
@@ -15,8 +17,9 @@ async function saveCopy(userId: string) {
   const cache = await caches.open(OFFLINE_CACHE);
   const previous = await cache.match(OFFLINE_DATA_URL);
   const old = previous ? ((await previous.json().catch(() => null)) as Snapshot | null) : null;
+  const waiting = (await (await cache.match(OFFLINE_EXPENSES_URL))?.json().catch(() => null)) as { userId: string } | null | undefined;
   // Another person used this device: nothing of theirs stays.
-  if (old && old.userId !== userId) {
+  if ((old && old.userId !== userId) || (waiting && waiting.userId !== userId)) {
     await clearOfflineCopy();
     return saveCopy(userId);
   }
@@ -50,8 +53,8 @@ async function saveCopy(userId: string) {
 }
 
 /**
- * Keeps a read-only copy of the traveler's current and coming trips (the next two weeks) on the device, so
- * the offline page can show the schedule, stays and documents without a connection. It refreshes at most
+ * Keeps a copy of the traveler's current and coming trips (the next two weeks) on the device, so
+ * the offline page can show the schedule, stays, packing and documents without a connection. It refreshes at most
  * every 15 minutes while the app is open.
  */
 export function OfflineSaver({ userId }: { userId: string }) {
@@ -69,10 +72,18 @@ export function OfflineSaver({ userId }: { userId: string }) {
   return null;
 }
 
-/** Wipes the offline copy whenever nobody is signed in, such as right after signing out. */
+/**
+ * Wipes the offline copy whenever nobody is signed in. Signing out (a form marked data-sign-out) wipes all of it.
+ * When the sign-in just ran out, expenses that were never sent stay until the same person is back.
+ */
 export function OfflineCopyGuard({ signedIn }: { signedIn: boolean }) {
   useEffect(() => {
-    if (!signedIn) void clearOfflineCopy().catch(() => {});
+    if (!signedIn) void clearOfflineTrips().catch(() => {});
+    const onSubmit = (event: SubmitEvent) => {
+      if (event.target instanceof HTMLElement && "signOut" in event.target.dataset) void clearOfflineCopy().catch(() => {});
+    };
+    document.addEventListener("submit", onSubmit, true);
+    return () => document.removeEventListener("submit", onSubmit, true);
   }, [signedIn]);
   return null;
 }

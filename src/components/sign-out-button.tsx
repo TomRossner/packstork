@@ -8,6 +8,7 @@ export async function SignOutButton({ className, label }: { className?: string; 
   const t = await getT("common");
   return (
     <form
+      data-sign-out
       action={async () => {
         "use server";
         await signOut({ redirectTo: "/" });

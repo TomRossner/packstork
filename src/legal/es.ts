@@ -31,7 +31,7 @@ const es: LegalText = {
             "<b>Votos en planes compartidos:</b> el nombre que escribes, los planes que eliges y tu comentario. No hace falta cuenta para votar.",
             "<b>Cómo usas la app:</b> qué partes abres y qué haces en ellas, como empezar un plan o añadir un gasto, con detalles sencillos como el tipo de viaje o el número de viajeros. Este registro nunca contiene nada que hayas escrito.",
             "<b>Errores y avisos de problemas:</b> cuando algo falla, qué ha fallado y en qué tipo de página, sin indicar a quién le pasó. Si informas de un problema, guardamos tu mensaje, el tipo de página en la que estabas, tu navegador y tu idioma, y tu cuenta si has iniciado sesión.",
-            "<b>Datos técnicos:</b> tu idioma y zona horaria, la dirección que tu navegador nos da para las notificaciones si las activas, y registros del servidor con tu dirección IP, tu navegador y las páginas solicitadas.",
+            "<b>Datos técnicos:</b> tu idioma, tu zona horaria y qué notificaciones has elegido, la dirección que tu navegador nos da para las notificaciones si las activas, y registros del servidor con tu dirección IP, tu navegador y las páginas solicitadas.",
           ],
           "Algunos de estos datos pueden ser delicados. Una póliza o un recibo, por ejemplo, puede mencionar tu salud, y las alergias son datos de salud. Añade solo lo que quieras guardar aquí.",
         ],
@@ -96,7 +96,7 @@ const es: LegalText = {
       {
         title: "Cookies y almacenamiento en tu dispositivo",
         body: [
-          "Usamos cookies para mantener tu sesión iniciada y recordar tu idioma, el tema y algunas opciones de visualización. Ninguna se usa para publicidad. Tu navegador también recuerda algunas opciones y guarda una copia sin conexión de los viajes en curso o a punto de empezar, con sus documentos y su página de emergencias, incluidas las alergias de las personas del viaje. Esa copia se borra al cerrar sesión, así que ciérrala si compartes el dispositivo. Si votas un plan sin tener cuenta, una cookie recuerda tu voto unos seis meses para que puedas cambiarlo.",
+          "Usamos cookies para mantener tu sesión iniciada y recordar tu idioma, el tema y algunas opciones de visualización. Ninguna se usa para publicidad. Tu navegador también recuerda algunas opciones y guarda una copia sin conexión de los viajes en curso o a punto de empezar, con sus documentos y su página de emergencias, incluidas las alergias de las personas del viaje, y tu equipaje. Los gastos que añades sin conexión esperan ahí hasta que se envían. Esa copia se borra al cerrar sesión, así que ciérrala si compartes el dispositivo. Si votas un plan sin tener cuenta, una cookie recuerda tu voto unos seis meses para que puedas cambiarlo.",
         ],
       },
       {

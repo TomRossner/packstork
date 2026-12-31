@@ -55,15 +55,15 @@ const tripSections: Feature[] = [
   { id: "overview", icon: HomeFill, points: 4, tone: "tone-emerald" },
   { id: "map", icon: MapFill, points: 1, tone: "tone-teal" },
   { id: "weather", icon: PartlyCloudyFill, points: 2, tone: "tone-sky" },
-  { id: "schedule", icon: CalendarFill, points: 2, tone: "tone-indigo" },
-  { id: "stays", icon: BedFill, points: 1, tone: "tone-violet" },
+  { id: "schedule", icon: CalendarFill, points: 3, tone: "tone-indigo" },
+  { id: "stays", icon: BedFill, points: 2, tone: "tone-violet" },
   { id: "votes", icon: VoteFill, points: 2, tone: "tone-green" },
   { id: "assistant", icon: StorbertIcon, points: 4, tone: "tone-cyan" },
-  { id: "money", icon: WalletFill, points: 5, tone: "tone-lime" },
+  { id: "money", icon: WalletFill, points: 6, tone: "tone-lime" },
   { id: "documents", icon: DocumentFill, points: 2, tone: "tone-orange" },
   { id: "insurance", icon: InsuranceFill, points: 1, tone: "tone-rose" },
   { id: "emergency", icon: SirenFill, points: 2, tone: "tone-red" },
-  { id: "packing", icon: LuggageFill, points: 2, tone: "tone-amber" },
+  { id: "packing", icon: LuggageFill, points: 3, tone: "tone-amber" },
   { id: "todos", icon: ChecklistFill, points: 2, tone: "tone-fuchsia" },
 ];
 
@@ -80,8 +80,8 @@ const tips: { id: string; icon: LucideIcon; tone: string }[] = [
 const accountSections: Feature[] = [
   { id: "closet", icon: HangerFill, points: 1, tone: "tone-violet" },
   { id: "documents", icon: IdCardFill, points: 1, tone: "tone-orange" },
-  { id: "notifications", icon: BellFill, points: 1, tone: "tone-sky" },
-  { id: "app", icon: Smartphone, points: 2, tone: "tone-teal" },
+  { id: "notifications", icon: BellFill, points: 2, tone: "tone-sky" },
+  { id: "app", icon: Smartphone, points: 3, tone: "tone-teal" },
   { id: "profile", icon: PersonFill, points: 3, tone: "tone-emerald" },
 ];
 

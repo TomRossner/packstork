@@ -2,6 +2,7 @@ import webpush from "web-push";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/messages/en";
 import type { Values } from "@/i18n/translate";
+import { noticeDelivery, noticeGroup } from "@/lib/notice-prefs";
 import { renderAll } from "@/lib/notice-texts";
 import { prisma } from "@/lib/prisma";
 
@@ -56,12 +57,22 @@ async function deliver(
   notice: TripNotice,
   actorId?: string,
 ) {
+  const group = noticeGroup(notice.kind, notice.message);
+  const [prefs, muted] = await Promise.all([
+    prisma.user.findMany({ where: { id: { in: users.map((user) => user.id) } }, select: { id: true, mutedNotices: true, dailySummary: true } }),
+    tripId ? prisma.tripMember.findMany({ where: { tripId, muted: true }, select: { userId: true } }) : [],
+  ]);
+  const mutedBy = new Set(muted.map((member) => member.userId));
+  const delivery = new Map(prefs.map(({ id, ...pref }) => [id, noticeDelivery(group, { ...pref, tripMuted: mutedBy.has(id) })]));
+  const wanted = users.filter((user) => (delivery.get(user.id) ?? "now") !== "skip");
+  if (wanted.length === 0) return;
+
   // Every language is stored, so the bell shows the notice in whatever language the app is in when it is
   // read. The push alert goes out in the language the person has now.
   const texts = renderAll(notice.message, notice.values);
-  const messages = new Map(users.map((user) => [user.id, texts[localeOf(user.locale)]]));
+  const messages = new Map(wanted.map((user) => [user.id, texts[localeOf(user.locale)]]));
   await prisma.notification.createMany({
-    data: users.map((user) => ({
+    data: wanted.map((user) => ({
       userId: user.id,
       tripId,
       ...(actorId ? { actorId } : {}),
@@ -69,12 +80,15 @@ async function deliver(
       ...messages.get(user.id)!,
       texts,
       href: notice.href,
+      held: delivery.get(user.id) === "later",
     })),
   });
-  await sendPush(messages, notice.href);
+  await sendPush(new Map([...messages].filter(([id]) => delivery.get(id) !== "later")), notice.href);
 }
 
-async function sendPush(messages: Map<string, { title: string; body: string }>, href: string) {
+/** An alert on each of these people's devices that have them turned on. */
+export async function sendPush(messages: Map<string, { title: string; body: string }>, href: string) {
+  if (messages.size === 0) return;
   const publicKey = process.env.VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!publicKey || !privateKey) return;

@@ -67,6 +67,20 @@
       a.call b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
       .entry-sos { margin: 8px 0; }
       .pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      .form { display: grid; gap: 12px; }
+      .form label.field { display: grid; gap: 4px; font-size: 0.8125rem; font-weight: 600; }
+      .form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .form input:not([type="checkbox"]), .form select, .form textarea {
+        font: inherit; font-size: 1rem; font-weight: 400; width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 12px;
+        border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); background: var(--bg); color: var(--fg);
+      }
+      .form fieldset { border: 0; padding: 0; margin: 0; }
+      .form legend { font-size: 0.8125rem; font-weight: 600; padding: 0; margin-bottom: 4px; }
+      .form .check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 0.9375rem; }
+      .form .check input { width: 20px; height: 20px; accent-color: var(--primary); }
+      .error { color: var(--sos) !important; font-weight: 600; }
+      .waiting { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .done { color: var(--muted) !important; text-decoration: line-through; }
       ul { padding-inline-start: 18px; margin: 0; }
       .actions { display: flex; gap: 8px; margin: 8px 0 16px; flex-wrap: wrap; }
       .ghost { background: transparent; color: var(--primary); padding: 8px 4px; }
@@ -111,7 +125,9 @@
       document.getElementById("body").textContent = text[lang][1];
       document.getElementById("retry").textContent = text[lang][2];
       document.getElementById("retry").addEventListener("click", function () { location.reload(); });
-      window.addEventListener("online", function () { location.reload(); });
+      // Not while an expense is being written: saving it reloads the page then.
+      var writing = false;
+      window.addEventListener("online", function () { if (!writing) location.reload(); });
 
       // The copy of the traveler's current and coming trips that the app keeps on this device, if any.
       function el(tag, attrs, children) {
@@ -123,7 +139,8 @@
         (children || []).forEach(function (child) { if (child) node.appendChild(child); });
         return node;
       }
-      function showTrips(data) {
+      var EXPENSES = "/offline-data/expenses.json";
+      function showTrips(data, waiting) {
         var labels = data.labels;
         document.documentElement.lang = data.lang;
         document.documentElement.dir = data.dir;
@@ -195,6 +212,122 @@
           }
           return el("details", { class: "card sos" }, parts);
         }
+        // Expenses written down here wait on the device until the app sends them (offline-expenses.tsx).
+        function store(items) {
+          return caches.open("duffle-offline").then(function (cache) {
+            var body = JSON.stringify({ userId: data.userId, items: items });
+            return cache.put(EXPENSES, new Response(body, { headers: { "Content-Type": "application/json" } }));
+          }).then(function () { waiting = items; });
+        }
+        function newId() {
+          if (crypto.randomUUID) return crypto.randomUUID();
+          var bytes = crypto.getRandomValues(new Uint8Array(16));
+          bytes[6] = (bytes[6] & 15) | 64;
+          bytes[8] = (bytes[8] & 63) | 128;
+          var hex = Array.prototype.map.call(bytes, function (byte) { return (byte + 256).toString(16).slice(1); }).join("");
+          return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+        }
+        function field(label, control) {
+          return el("label", { class: "field" }, [el("span", { text: label }), control]);
+        }
+        function option(value, label, selected) {
+          var node = el("option", { value: value, text: label });
+          node.selected = Boolean(selected);
+          return node;
+        }
+        function expenses(trip) {
+          var words = labels.expense;
+          var mine = waiting.filter(function (item) { return item.tripId === trip.id; });
+          var add = el("button", { type: "button", text: words.add });
+          var box = el("section", { class: "card" }, [el("h2", { text: words.add }), el("p", { class: "muted", text: words.hint }), el("div", { class: "actions" }, [add])]);
+          add.addEventListener("click", function () { box.replaceChildren(form(trip)); box.querySelector("input").focus(); });
+          if (mine.length) {
+            box.appendChild(el("h3", { text: words.waiting }));
+            mine.forEach(function (item) {
+              var remove = el("button", { type: "button", class: "ghost", text: words.remove });
+              remove.setAttribute("aria-label", words.remove + ": " + item.title);
+              remove.addEventListener("click", function () {
+                store(waiting.filter(function (other) { return other.id !== item.id; })).then(function () { detail(trip); });
+              });
+              var amount = Number(item.amount).toLocaleString(data.lang, { style: "currency", currency: item.currency });
+              box.appendChild(el("div", { class: "waiting" }, [
+                el("p", {}, [el("bdi", { text: item.title }), el("span", { text: " · " }), el("bdi", { text: amount })]),
+                remove,
+              ]));
+            });
+          }
+          return box;
+        }
+        function form(trip) {
+          var words = labels.expense;
+          writing = true;
+          var now = new Date();
+          var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+          var title = el("input", { name: "title", required: "", maxlength: "200", autocomplete: "off", dir: "auto" });
+          var amount = el("input", { name: "amount", type: "number", inputmode: "decimal", min: "0.01", step: "0.01", required: "" });
+          var currency = el("select", { name: "currency" }, data.currencies.map(function (code) { return option(code, code, code === trip.expense.currency); }));
+          var date = el("input", { name: "date", type: "date", required: "", value: today });
+          var category = el("select", { name: "category" }, data.categories.map(function (group) {
+            return el("optgroup", { label: group.label }, group.items.map(function (item) { return option(item.id, item.label, item.id === "FOOD"); }));
+          }));
+          var paidBy = el("select", { name: "paidById" }, trip.expense.people.map(function (person) { return option(person.id, person.name, person.id === trip.expense.me); }));
+          var sharing = trip.expense.people.map(function (person) {
+            var box = el("input", { type: "checkbox", value: person.id });
+            box.checked = true;
+            return box;
+          });
+          var notes = el("textarea", { name: "notes", rows: "2", maxlength: "1000", dir: "auto" });
+          var error = el("p", { class: "error", role: "alert" });
+          var cancel = el("button", { type: "button", class: "ghost", text: words.cancel });
+          var node = el("form", { class: "form" }, [
+            el("h2", { text: words.add }),
+            field(words.title, title),
+            el("div", { class: "two" }, [field(words.amount, amount), field(words.currency, currency)]),
+            el("div", { class: "two" }, [field(words.date, date), field(words.category, category)]),
+            field(words.paidBy, paidBy),
+            el("fieldset", {}, [el("legend", { text: words.sharedBy })].concat(trip.expense.people.map(function (person, index) {
+              return el("label", { class: "check" }, [sharing[index], el("bdi", { text: person.name })]);
+            }))),
+            field(words.notes, notes),
+            error,
+            el("div", { class: "actions" }, [el("button", { type: "submit", text: words.save }), cancel]),
+          ]);
+          function close() {
+            writing = false;
+            // The connection came back meanwhile: reloading opens the app, which sends it.
+            if (navigator.onLine) location.reload(); else detail(trip);
+          }
+          cancel.addEventListener("click", close);
+          node.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var people = sharing.filter(function (box) { return box.checked; }).map(function (box) { return box.value; });
+            if (!title.value.trim() || !(Number(amount.value) > 0) || !people.length) {
+              error.textContent = words.missing;
+              return;
+            }
+            store(waiting.concat([{
+              id: newId(), tripId: trip.id, title: title.value.trim(), amount: amount.value, currency: currency.value, date: date.value,
+              category: category.value, paidById: paidBy.value, participantIds: people, notes: notes.value,
+            }])).then(close, function () { error.textContent = words.notSaved; });
+          });
+          return node;
+        }
+        function packing(lists) {
+          function items(entries) {
+            return el("ul", {}, entries.map(function (item) {
+              return el("li", {}, [
+                el("bdi", { class: item.packed ? "done" : "", text: item.name + (item.quantity > 1 ? " × " + item.quantity : "") }),
+                item.packed ? el("span", { text: " ✓" }) : null,
+                item.who ? el("span", { class: "muted", text: " · " + item.who }) : null,
+              ]);
+            }));
+          }
+          var parts = [el("summary", { text: labels.packing })];
+          lists.bags.concat([{ name: labels.everyone, items: lists.everyone }, { name: labels.group, items: lists.group }]).forEach(function (list) {
+            if (list.items.length) parts.push(el("h3", { dir: "auto", text: list.name }), items(list.items));
+          });
+          return parts.length > 1 ? el("details", { class: "card" }, parts) : null;
+        }
         function detail(trip) {
           var back = el("button", { type: "button", class: "ghost", text: labels.back });
           back.addEventListener("click", function () { location.hash = ""; });
@@ -202,6 +335,9 @@
           if (trip.travelers) main.appendChild(el("p", { class: "muted", text: labels.travelers + ": " + trip.travelers }));
           // A copy saved before the app had this has none.
           if (trip.emergency) main.appendChild(emergency(trip.emergency));
+          if (trip.expense) main.appendChild(expenses(trip));
+          var lists = trip.packing && packing(trip.packing);
+          if (lists) main.appendChild(lists);
           trip.days.forEach(function (day) {
             main.appendChild(
               el("section", { class: "card" }, [el("h2", { text: day.date })].concat(
@@ -241,6 +377,7 @@
           )));
         }
         function route() {
+          writing = false;
           var id = location.hash.slice(1);
           var trip = data.trips.find(function (entry) { return entry.id === id; });
           if (trip) detail(trip); else list();
@@ -251,9 +388,13 @@
       }
       if (window.caches) {
         caches.open("duffle-offline")
-          .then(function (cache) { return cache.match("/offline-data/trips.json"); })
-          .then(function (response) { return response ? response.json() : null; })
-          .then(function (data) { if (data && data.trips && data.trips.length) showTrips(data); })
+          .then(function (cache) { return Promise.all([cache.match("/offline-data/trips.json"), cache.match(EXPENSES)]); })
+          .then(function (saved) { return Promise.all(saved.map(function (response) { return response ? response.json() : null; })); })
+          .then(function (saved) {
+            var data = saved[0];
+            var waiting = saved[1] && data && saved[1].userId === data.userId ? saved[1].items : [];
+            if (data && data.trips && data.trips.length) showTrips(data, waiting);
+          })
           .catch(function () {});
       }
     </script>

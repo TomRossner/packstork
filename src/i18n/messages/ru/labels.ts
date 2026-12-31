@@ -135,6 +135,7 @@ const labels: Translation<Messages["labels"]> = {
     TRANSIT: "Транспорт",
     GAS: "Бензин",
     PARKING: "Парковка",
+    TRANSPORT: "Транспорт",
     TAXI: "Такси",
     TRAIN: "Поезд",
     BICYCLE: "Велосипед",

@@ -142,11 +142,13 @@ const guide: Translation<Messages["guide"]> = {
         body: "Cada día del viaje como lista o calendario, con vuelos y planes en orden.",
         p1: "Lo que aún no tiene día, como un evento que encontró Storbert, espera arriba hasta que elijas uno. Si acortas un viaje, los planes de los días quitados también aparecen ahí.",
         p2: "Packstork sigue comprobando los próximos vuelos y avisa a todos los pasajeros cuando cambian las horas o las terminales. El día antes de un vuelo recuerda a todos los que viajan que facturen, con el número de confirmación.",
+        p3: "Si dos planes de las mismas personas coinciden en hora, el itinerario te avisa. Si tu vuelo sale la noche anterior, puedes empezar el viaje un día antes con un toque.",
       },
       stays: {
         title: "Alojamientos",
         body: "Hoteles y alquileres con fechas de entrada y salida, dirección y número de confirmación.",
         p1: "Guarda enlaces con un alojamiento, como su página de reserva. Si sus fechas quedan fuera del viaje, se marca para que lo corrijas.",
+        p2: "Te avisa de las noches sin alojamiento y de si hay dos reservados para la misma noche.",
       },
       votes: {
         title: "Votaciones",
@@ -170,6 +172,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Paga en cualquier moneda. Cada gasto se convierte al tipo de cambio de su día y lo conserva al editarlo.",
         p4: "Junta a una pareja o familia con Saldar cuentas juntos y tendrán un solo saldo. Al dividir un gasto a partes iguales, puedes contar cada pareja o familia como una sola parte.",
         p5: "¿Esperas que te devuelvan dinero? Toca Recordar junto al pago en Saldar cuentas, como mucho una vez al día. Viajes suma lo que queda pendiente entre tú y los demás en todos tus viajes.",
+        p6: "Compara lo gastado con tu presupuesto, por categoría, y expórtalo todo a Excel.",
       },
       documents: {
         title: "Documentos",
@@ -193,6 +196,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Tus bolsas y lo que va en cada una, más una lista compartida para el grupo.",
         p1: "Sugerir ropa elige prendas de tu armario según la previsión y los planes de cada día, y explica por qué.",
         p2: "La lista compartida es para lo que todos deberían llevar. Cada uno elige en cuál de sus bolsas va cada cosa y marca su propia copia.",
+        p3: "Para lo que el grupo necesita una sola vez, como un botiquín, elige quién lo lleva.",
       },
       todos: {
         title: "Pendientes",
@@ -218,12 +222,14 @@ const guide: Translation<Messages["guide"]> = {
         title: "Notificaciones",
         body: "La campana muestra cambios del viaje, gastos nuevos, invitaciones y novedades de vuelos.",
         p1: "Activa las alertas push una vez en el panel para recibirlas aunque Packstork esté cerrada. Cada dispositivo lo recuerda y puedes desactivarlas ahí cuando quieras.",
+        p2: "En tu perfil, elige de qué enterarte, silencia un viaje o recibe un solo resumen por la tarde.",
       },
       app: {
         title: "Instala la app",
         body: "Añade Packstork a tu pantalla de inicio o escritorio y se abrirá en su propia ventana, como cualquier otra app.",
         p1: "Usa Instala la app en tu página de perfil. En iPhone, toca Compartir en Safari y luego Añadir a pantalla de inicio.",
-        p2: "Sin conexión, la página sin conexión sigue mostrando los viajes en curso o que empiezan en dos semanas, con sus días, alojamientos, datos de emergencia y documentos adjuntos.",
+        p2: "Sin conexión, la página sin conexión sigue mostrando los viajes en curso o que empiezan en dos semanas, con sus días, alojamientos, equipaje, datos de emergencia y documentos adjuntos.",
+        p3: "Ahí también puedes añadir un gasto. Se añade al viaje cuando abras Packstork con conexión.",
       },
       profile: {
         title: "Perfil",

@@ -21,6 +21,22 @@ const schedule: Translation<Messages["schedule"]> = {
   outside: {
     title: "מחוץ לתאריכי הטיול",
     hint: "הימים האלה כבר לא חלק מהטיול. העבירו את התוכניות ליום אחר, או שנו את תאריכי הטיול כדי להחזיר אותן.",
+    nightBefore: "טיסה או נסיעה יוצאת בלילה שלפני תחילת הטיול.",
+    startEarlier: "להתחיל את הטיול יום קודם",
+  },
+  overlap: {
+    title: {
+      one: "שתי תוכניות מתנגשות בשעות",
+      two: "שני זוגות של תוכניות מתנגשים בשעות",
+      other: "{count} זוגות של תוכניות מתנגשים בשעות",
+    },
+    pair: "{first} וגם {second}",
+    with: "באותו זמן: {names}",
+    more: {
+      one: "ועוד אחת",
+      two: "ועוד {count}",
+      other: "ועוד {count}",
+    },
   },
   undated: {
     title: "עדיין בלי יום",
@@ -264,6 +280,12 @@ const schedule: Translation<Messages["schedule"]> = {
       two: "אין לינה מוזמנת ללילות של {dates}",
       other: "אין לינה מוזמנת ללילות של {dates}",
     },
+    double: {
+      one: "{first} וגם {second} הוזמנו ללילה של {dates}",
+      two: "{first} וגם {second} הוזמנו ללילות {dates}",
+      other: "{first} וגם {second} הוזמנו ללילות {dates}",
+    },
+    doubleHint: "זה בסדר אם הקבוצה מתפצלת. אם לא, כדאי לבטל אחת כל עוד אפשר.",
     more: {
       one: "ועוד {count}",
       two: "ועוד {count}",

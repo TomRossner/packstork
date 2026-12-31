@@ -142,11 +142,13 @@ const guide: Translation<Messages["guide"]> = {
         body: "Chaque jour du voyage en liste ou en calendrier, avec vols et activités dans l'ordre.",
         p1: "Ce qui n’a pas encore de jour, comme un événement trouvé par Storbert, attend en haut jusqu’à ce que vous en choisissiez un. Si vous raccourcissez un voyage, ce qui était prévu les jours retirés y apparaît aussi.",
         p2: "Packstork surveille les vols à venir et prévient tous les passagers quand les horaires ou terminaux changent. La veille d'un vol, il rappelle à tous les passagers de s'enregistrer, avec le numéro de confirmation.",
+        p3: "Quand deux activités des mêmes personnes tombent en même temps, le programme le signale. Si votre vol part la veille, vous pouvez commencer le voyage un jour plus tôt d'un seul geste.",
       },
       stays: {
         title: "Hébergements",
         body: "Hôtels et locations avec dates d'arrivée et de départ, adresse et numéro de confirmation.",
         p1: "Enregistrez des liens avec un hébergement, comme sa page de réservation. Un hébergement dont les dates sortent du voyage est signalé pour que vous le corrigiez.",
+        p2: "Vous voyez les nuits sans hébergement, et les nuits où deux hébergements sont réservés.",
       },
       votes: {
         title: "Votes",
@@ -170,6 +172,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Payez dans n'importe quelle devise. Chaque dépense est convertie au taux de son jour et le garde quand vous la modifiez.",
         p4: "Réunissez un couple ou une famille avec Régler ensemble : ils n'ont plus qu'un solde. Pour une dépense partagée à parts égales, chaque couple ou famille peut compter pour une seule part.",
         p5: "Vous attendez un remboursement ? Touchez Relancer à côté du paiement dans Équilibrer les comptes, une fois par jour au plus. La page Voyages additionne ce qui reste ouvert entre vous et les autres sur tous vos voyages.",
+        p6: "Comparez vos dépenses à votre budget, par catégorie, et exportez le tout vers Excel.",
       },
       documents: {
         title: "Documents",
@@ -193,6 +196,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Vos sacs et ce qu'il y a dans chacun, plus une liste partagée pour le groupe.",
         p1: "La suggestion de vêtements choisit dans votre garde-robe selon la météo et le programme de chaque jour, et explique pourquoi.",
         p2: "La liste partagée sert aux affaires que chacun doit apporter. Chacun choisit dans lequel de ses bagages va chaque objet et coche sa propre copie.",
+        p3: "Pour ce dont le groupe n'a besoin qu'une fois, comme une trousse de secours, choisissez qui l'apporte.",
       },
       todos: {
         title: "À faire",
@@ -218,12 +222,14 @@ const guide: Translation<Messages["guide"]> = {
         title: "Notifications",
         body: "La cloche affiche les changements de voyage, nouvelles dépenses, invitations et mises à jour de vols.",
         p1: "Activez les alertes push une fois dans le panneau pour les recevoir même quand Packstork est fermée. Chaque appareil s'en souvient, et vous pouvez les désactiver au même endroit à tout moment.",
+        p2: "Dans votre profil, choisissez ce dont vous voulez être informé, mettez un voyage en sourdine ou recevez un seul résumé le soir.",
       },
       app: {
         title: "Installer l'app",
         body: "Ajoutez Packstork à votre écran d'accueil ou à votre bureau : elle s'ouvre dans sa propre fenêtre, comme toute autre app.",
         p1: "Utilisez Installer l'app sur votre page de profil. Sur iPhone, touchez Partager dans Safari, puis Sur l'écran d'accueil.",
-        p2: "Sans connexion, la page hors ligne affiche encore les voyages en cours ou qui commencent dans les deux semaines, avec leurs jours, hébergements, informations d'urgence et documents joints.",
+        p2: "Sans connexion, la page hors ligne affiche encore les voyages en cours ou qui commencent dans les deux semaines, avec leurs jours, hébergements, bagages, informations d'urgence et documents joints.",
+        p3: "Vous pouvez aussi y ajouter une dépense. Elle rejoint le voyage quand vous ouvrez Packstork avec une connexion.",
       },
       profile: {
         title: "Profil",

@@ -5,6 +5,7 @@ import { InstallApp } from "@/components/install-app";
 import { PaymentLinksForm } from "@/components/payment-links";
 import { PassportsForm } from "@/components/passports-form";
 import { AllergiesForm } from "@/components/emergency-dialogs";
+import { MuteTrips, NoticePrefsForm } from "@/components/notice-prefs-form";
 import { CalendarFeed } from "@/components/calendar-feed";
 import { LanguagePicker } from "@/components/language-picker";
 import { ThemePicker } from "@/components/theme-picker";
@@ -81,6 +82,8 @@ export default async function ProfilePage() {
       calendarToken: true,
       passportCountries: true,
       allergies: true,
+      mutedNotices: true,
+      dailySummary: true,
       paypalMe: true,
       bit: true,
       paybox: true,
@@ -117,6 +120,12 @@ export default async function ProfilePage() {
   const tPayments = await getT("payments");
   const tEntry = await getT("entry");
   const tEmergency = await getT("emergency");
+  const tNotices = await getT("noticePrefs");
+  const yesterday = new Date();
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  const mutableTrips = user.memberships
+    .filter((membership) => membership.trip.endDate >= yesterday)
+    .map((membership) => ({ id: membership.trip.id, name: membership.trip.name, muted: membership.muted }));
   const calendarUrl = user.calendarToken
     ? `${(process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/api/calendar/${user.calendarToken}.ics`
     : null;
@@ -223,6 +232,17 @@ export default async function ProfilePage() {
         </CardHeader>
         <CardContent>
           <ThemePicker initial={isTheme(savedTheme) ? savedTheme : "system"} />
+        </CardContent>
+      </Card>
+
+      <Card id="notifications" className="scroll-mt-24">
+        <CardHeader>
+          <CardTitle>{tNotices("title")}</CardTitle>
+          <CardDescription>{tNotices("hint")}</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-5">
+          <NoticePrefsForm muted={user.mutedNotices} daily={user.dailySummary} />
+          {mutableTrips.length > 0 ? <MuteTrips trips={mutableTrips} /> : null}
         </CardContent>
       </Card>
 

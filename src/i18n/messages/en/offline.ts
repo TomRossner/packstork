@@ -1,6 +1,6 @@
 const offline = {
   title: "Your trips, offline",
-  intro: "You're offline. This is the copy of your current and coming trips saved on this device. It can't be changed until you're back online.",
+  intro: "You're offline. This is the copy of your current and coming trips saved on this device. You can add expenses now; everything else can be changed once you're back online.",
   saved: "Saved {time}",
   back: "All trips",
   stays: "Stays",
@@ -15,6 +15,24 @@ const offline = {
   checkIn: "Check in: {name}",
   checkOut: "Check out: {name}",
   allDay: "All day",
+  expense: {
+    add: "Add an expense",
+    hint: "It's saved on this device and added to the trip when you open Packstork with a connection.",
+    title: "Title",
+    amount: "Amount",
+    currency: "Currency",
+    date: "Date",
+    category: "Category",
+    paidBy: "Paid by",
+    sharedBy: "Split equally between",
+    notes: "Notes",
+    save: "Save expense",
+    cancel: "Cancel",
+    waiting: "Waiting to be sent",
+    remove: "Remove",
+    missing: "Fill in a title and an amount, and choose at least one person.",
+    notSaved: "Couldn't save it on this device. Try again.",
+  },
 };
 
 export default offline;

@@ -3,7 +3,7 @@ import type { Translation } from "@/i18n/translate";
 
 const offline: Translation<Messages["offline"]> = {
   title: "הטיולים שלך, בלי חיבור",
-  intro: "אין חיבור לאינטרנט. זה העותק של הטיולים הנוכחיים והקרובים שנשמר במכשיר. אפשר לשנות אותו רק כשהחיבור חוזר.",
+  intro: "אין חיבור לאינטרנט. זה העותק של הטיולים הנוכחיים והקרובים שנשמר במכשיר. אפשר להוסיף הוצאות כבר עכשיו, ואת כל השאר אפשר לשנות כשהחיבור חוזר.",
   saved: "נשמר {time}",
   back: "כל הטיולים",
   stays: "לינה",
@@ -18,6 +18,24 @@ const offline: Translation<Messages["offline"]> = {
   checkIn: "צ'ק־אין: {name}",
   checkOut: "צ'ק־אאוט: {name}",
   allDay: "כל היום",
+  expense: {
+    add: "הוספת הוצאה",
+    hint: "ההוצאה נשמרת במכשיר ומתווספת לטיול כשפותחים את Packstork עם חיבור.",
+    title: "כותרת",
+    amount: "סכום",
+    currency: "מטבע",
+    date: "תאריך",
+    category: "קטגוריה",
+    paidBy: "שולם ע\"י",
+    sharedBy: "חלוקה שווה בין",
+    notes: "הערות",
+    save: "שמירת ההוצאה",
+    cancel: "ביטול",
+    waiting: "מחכות לשליחה",
+    remove: "הסרה",
+    missing: "מלאו כותרת וסכום, ובחרו לפחות אדם אחד.",
+    notSaved: "לא הצלחנו לשמור במכשיר. נסו שוב.",
+  },
 };
 
 export default offline;

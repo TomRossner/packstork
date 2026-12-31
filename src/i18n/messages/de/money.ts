@@ -23,6 +23,22 @@ const money: Translation<Messages["money"]> = {
     balanceHint: "Du bist quitt",
     settled: "Ausgeglichen",
   },
+  overview: {
+    title: "Budget und Ausgaben",
+    hint: "Was geplant war und was ausgegeben wurde.",
+    noBudget: "Wofür das Geld ausgegeben wurde.",
+    export: "Nach Excel exportieren",
+    spentOf: "{spent} von {budget} ausgegeben",
+    left: "{amount} übrig",
+    over: "{amount} über dem Budget",
+    ofBudget: "{spent} von {budget}",
+    missingRates: "Nicht mitgezählt, weil es gerade keinen Wechselkurs gibt: {currencies}",
+    more: {
+      one: "{count} weitere Kategorie",
+      other: "{count} weitere Kategorien",
+    },
+    empty: "Noch nichts ausgegeben.",
+  },
   add: {
     title: "Gemeinsame Ausgabe hinzufügen",
     description: "Beträge in anderen Währungen werden in {currency} umgerechnet.",

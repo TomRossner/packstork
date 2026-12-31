@@ -12,6 +12,7 @@ import {
   isPackingCategory,
   readQuantity,
 } from "@/lib/packing-list";
+import { notifyUsers } from "@/lib/notify";
 import { requireTrip } from "@/lib/trip-access";
 
 type ActionState = { error?: string; ok?: boolean; count?: number } | null;
@@ -356,7 +357,7 @@ export async function createSharedPackingItem(tripId: string, _state: ActionStat
 export async function updateSharedPackingItem(tripId: string, itemId: string, _state: ActionState, formData: FormData) {
   const t = await getT("packing");
   const { user } = await requireTrip(tripId);
-  const item = await prisma.sharedPackingItem.findFirst({ where: { id: itemId, tripId } });
+  const item = await prisma.sharedPackingItem.findFirst({ where: { id: itemId, tripId, onePerson: false } });
   if (!item) return { error: t("errors.notShared") };
   const name = cleanName(formData.get("name"));
   const category = String(formData.get("category") ?? "");
@@ -410,6 +411,7 @@ export async function setSharedPackingChecked(tripId: string, itemId: string, ch
   if (!packerId) return { error: t("errors.notAvailable") };
   const shared = await prisma.sharedPackingItem.findFirst({ where: { id: itemId, tripId } });
   if (!shared) return { error: t("errors.notShared") };
+  if (shared.onePerson && shared.bringerId !== packerId) return { error: t("errors.notBringer") };
   const existing = await prisma.sharedPackingCheck.findUnique({
     where: { sharedItemId_userId: { sharedItemId: shared.id, userId: packerId } },
     include: { packingItem: true },
@@ -453,4 +455,75 @@ export async function setSharedPackingChecked(tripId: string, itemId: string, ch
   }
   revalidatePath(`/trips/${tripId}/packing`);
   return { ok: true };
+}
+
+/** Reads who brings a group item: "" means nobody has taken it on yet. */
+async function readBringer(tripId: string, formData: FormData) {
+  const bringerId = String(formData.get("bringerId") ?? "");
+  if (!bringerId) return { bringerId: null };
+  const member = await prisma.tripMember.findFirst({ where: { tripId, userId: bringerId, status: "ACCEPTED" }, select: { userId: true } });
+  return member ? { bringerId: member.userId } : { error: true as const };
+}
+
+/** Tells someone they were asked to bring something. */
+async function askToBring(tripId: string, bringerId: string | null, actor: { id: string; name?: string | null }, item: string) {
+  if (!bringerId || bringerId === actor.id) return;
+  await notifyUsers(
+    tripId,
+    [bringerId],
+    { kind: "PACKING", message: "bringAsked", values: { name: actor.name ?? "", item }, href: `/trips/${tripId}/packing` },
+    actor.id,
+  );
+}
+
+/** Takes the item out of the bag of whoever was going to bring it, since it is someone else's now. */
+async function handOver(itemId: string) {
+  const checks = await prisma.sharedPackingCheck.findMany({ where: { sharedItemId: itemId }, select: { packingItemId: true } });
+  await prisma.$transaction([
+    prisma.sharedPackingCheck.deleteMany({ where: { sharedItemId: itemId } }),
+    prisma.packingItem.deleteMany({ where: { id: { in: checks.flatMap((check) => check.packingItemId ?? []) } } }),
+  ]);
+}
+
+/** Adds something the group needs once, or changes it when `itemId` is given. */
+export async function saveGroupItem(tripId: string, itemId: string | null, _state: ActionState, formData: FormData) {
+  const t = await getT("packing");
+  const { user } = await requireTrip(tripId);
+  const name = cleanName(formData.get("name"));
+  const category = String(formData.get("category") ?? "");
+  const quantity = readQuantity(formData.get("quantity"));
+  if (!name) return { error: t("errors.nameItem") };
+  if (!isPackingCategory(category)) return { error: t("errors.chooseCategory") };
+  if (quantity == null) return { error: t("errors.quantity") };
+  const bringer = await readBringer(tripId, formData);
+  if ("error" in bringer) return { error: t("errors.chooseBringer") };
+  const values = { name, category: category as PrismaCategory, quantity, bringerId: bringer.bringerId };
+
+  if (!itemId) {
+    const count = await prisma.sharedPackingItem.count({ where: { tripId } });
+    await prisma.sharedPackingItem.create({ data: { tripId, ...values, onePerson: true, sortOrder: count } });
+    await askToBring(tripId, bringer.bringerId, user, name);
+  } else {
+    const item = await prisma.sharedPackingItem.findFirst({ where: { id: itemId, tripId, onePerson: true }, include: { checks: true } });
+    if (!item) return { error: t("errors.notShared") };
+    const moved = item.bringerId !== bringer.bringerId;
+    if (moved) await handOver(item.id);
+    else {
+      const copies = item.checks.flatMap((check) => check.packingItemId ?? []);
+      await prisma.packingItem.updateMany({ where: { id: { in: copies } }, data: { name, category: category as PrismaCategory, quantity } });
+    }
+    await prisma.sharedPackingItem.update({ where: { id: item.id }, data: values });
+    if (moved) await askToBring(tripId, bringer.bringerId, user, name);
+  }
+  revalidatePath(`/trips/${tripId}/packing`);
+  return { ok: true };
+}
+
+/** "I'll bring it": takes on a group item nobody has yet. */
+export async function bringGroupItem(tripId: string, itemId: string) {
+  const t = await getT("packing");
+  const { user } = await requireTrip(tripId);
+  const taken = await prisma.sharedPackingItem.updateMany({ where: { id: itemId, tripId, onePerson: true, bringerId: null }, data: { bringerId: user.id } });
+  revalidatePath(`/trips/${tripId}/packing`);
+  return taken.count > 0 ? { ok: true } : { error: t("errors.alreadyBrought") };
 }

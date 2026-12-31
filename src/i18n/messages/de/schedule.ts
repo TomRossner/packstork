@@ -21,6 +21,20 @@ const schedule: Translation<Messages["schedule"]> = {
   outside: {
     title: "Außerhalb der Reisedaten",
     hint: "Diese Tage gehören nicht mehr zur Reise. Verschiebe die Pläne auf einen anderen Tag oder ändere die Reisedaten, um sie zurückzuholen.",
+    nightBefore: "Ein Flug oder eine Fahrt startet am Abend vor Reisebeginn.",
+    startEarlier: "Reise einen Tag früher beginnen",
+  },
+  overlap: {
+    title: {
+      one: "Zwei Pläne liegen zur selben Zeit",
+      other: "{count} Paare von Plänen liegen zur selben Zeit",
+    },
+    pair: "{first} und {second}",
+    with: "Zur selben Zeit: {names}",
+    more: {
+      one: "{count} weiteres",
+      other: "{count} weitere",
+    },
   },
   undated: {
     title: "Noch ohne Tag",
@@ -256,6 +270,11 @@ const schedule: Translation<Messages["schedule"]> = {
       one: "Keine Unterkunft für die Nacht vom {dates}",
       other: "Keine Unterkunft für die Nächte vom {dates}",
     },
+    double: {
+      one: "{first} und {second} sind beide für die Nacht {dates} gebucht",
+      other: "{first} und {second} sind beide für die Nächte {dates} gebucht",
+    },
+    doubleHint: "Kein Problem, wenn sich die Gruppe aufteilt. Sonst storniere eine, solange es noch geht.",
     more: {
       one: "{count} weitere",
       other: "{count} weitere",

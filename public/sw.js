@@ -2,8 +2,8 @@
 // shows an offline page when there's no connection, and delivers push notifications.
 // Pages and API responses are never cached here. The one exception is the offline copy of the signed-in
 // traveler's current and coming trips, which the app writes to its own cache (src/components/offline-saver.tsx)
-// and wipes on sign-out; the offline page reads it, and document files fall back to it without a connection.
-const CACHE = "packstork-v4";
+// and wipes on sign-out; the offline page reads it, adds the expenses written down there, and document files fall back to it without a connection.
+const CACHE = "packstork-v5";
 const OFFLINE_CACHE = "duffle-offline";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png"];

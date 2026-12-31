@@ -18,6 +18,20 @@ const schedule = {
   outside: {
     title: "Outside the trip's dates",
     hint: "The trip no longer covers these days. Move the plans to another day, or change the trip's dates to bring them back.",
+    nightBefore: "A flight or ride leaves the night before the trip starts.",
+    startEarlier: "Start the trip a day earlier",
+  },
+  overlap: {
+    title: {
+      one: "Two plans are on at the same time",
+      other: "{count} pairs of plans are on at the same time",
+    },
+    pair: "{first} and {second}",
+    with: "Same time as {names}",
+    more: {
+      one: "{count} more",
+      other: "{count} more",
+    },
   },
   undated: {
     title: "No day yet",
@@ -253,6 +267,11 @@ const schedule = {
       one: "No stay booked for the night of {dates}",
       other: "No stay booked for the nights of {dates}",
     },
+    double: {
+      one: "{first} and {second} are both booked for the night of {dates}",
+      other: "{first} and {second} are both booked for the nights of {dates}",
+    },
+    doubleHint: "Fine if the group splits up. If not, cancel one while you still can.",
     more: {
       one: "{count} more",
       other: "{count} more",

@@ -132,6 +132,7 @@ const labels = {
     TRANSIT: "Transport",
     GAS: "Gas",
     PARKING: "Parking",
+    TRANSPORT: "Transport",
     TAXI: "Taxi",
     TRAIN: "Train",
     BICYCLE: "Bicycle",

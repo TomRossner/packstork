@@ -21,6 +21,20 @@ const schedule: Translation<Messages["schedule"]> = {
   outside: {
     title: "Fuera de las fechas del viaje",
     hint: "Estos días ya no forman parte del viaje. Mueve los planes a otro día o cambia las fechas del viaje para recuperarlos.",
+    nightBefore: "Un vuelo o trayecto sale la noche antes de que empiece el viaje.",
+    startEarlier: "Empezar el viaje un día antes",
+  },
+  overlap: {
+    title: {
+      one: "Dos planes coinciden en la misma hora",
+      other: "{count} pares de planes coinciden en la misma hora",
+    },
+    pair: "{first} y {second}",
+    with: "A la misma hora: {names}",
+    more: {
+      one: "{count} más",
+      other: "{count} más",
+    },
   },
   undated: {
     title: "Aún sin día",
@@ -256,6 +270,11 @@ const schedule: Translation<Messages["schedule"]> = {
       one: "Sin alojamiento para la noche del {dates}",
       other: "Sin alojamiento para las noches del {dates}",
     },
+    double: {
+      one: "{first} y {second} están reservados para la noche del {dates}",
+      other: "{first} y {second} están reservados para las noches del {dates}",
+    },
+    doubleHint: "No pasa nada si el grupo se divide. Si no, cancela uno mientras puedas.",
     more: {
       one: "{count} más",
       other: "{count} más",

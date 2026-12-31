@@ -32,14 +32,14 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Travelers without an account.** Add a child, or a friend who won’t sign up. They count in costs, seats and packing, you choose who pays for them, and they can be linked to an account later.
 - **Votes.** Ask the group which restaurant, stay or day suits them. Everyone ticks what works and can suggest more, and the option you pick goes to the schedule or the stays.
 - **Comments.** Talk about a vote, a stay or anything on the schedule right where it is.
-- **Notifications.** Travelers hear about trip changes in the app, and by push if they turn it on.
+- **Notifications.** Travelers hear about trip changes in the app, and by push if they turn it on. Each person chooses what they hear about, can mute a trip, and can get one push summary in the evening instead.
 - **To-dos.** Set them for everyone or one person, due a number of days before the trip, with reminders.
 - **Family link.** Share a read-only page that needs no account and leaves out money, documents, notes, confirmation numbers, seats and addresses.
 
 ### 🗺️ Places, schedule and weather
 
 - **Map.** See stops, stays, activities, plans and airports on one map, for the whole trip or one day. Search places with Google Maps, and tap a pin for details and directions.
-- **Schedule.** Lay the days out as a timeline or a board, with all-day and repeating plans.
+- **Schedule.** Lay the days out as a timeline or a board, with all-day and repeating plans. Plans that clash for the same people are pointed out, and a trip can start a day earlier when a flight leaves the night before.
 - **Today.** During the trip, see what's next, tonight's stay, the weather and the next flight, with quick buttons to scan a receipt, add an expense, open tickets or ask Storbert.
 - **Weather.** Get a daily forecast for each destination from [Open-Meteo](https://open-meteo.com/), or typical weather for dates further out. Forecasts refresh by themselves.
 - **Calendar feed.** Subscribe to your trips from Google Calendar, Apple Calendar or Outlook with a private link.
@@ -47,9 +47,9 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 ### ✈️ Flights, stays and transport
 
 - **Flight lookup.** Fill in a flight from its number and date, including every leg when it stops on the way.
-- **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and everyone on board is told when times or terminals change.
+- **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and in the last three days before departure even when nobody does. Everyone on board is told when times or terminals change.
 - **Check-in reminders.** The day before a flight, everyone on board is reminded to check in, with the confirmation number and a link to the airline.
-- **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers.
+- **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers. Nights without a stay, and nights with two, are pointed out.
 - **Add from a confirmation.** Upload a PDF or picture, or paste the email, and AI fills in its flights, stays, trains and cars to check. A booking can replace the idea it was for. The file is kept under Documents only if you ask.
 - **Start from bookings.** On the new trip form, confirmations fill in the name, dates, countries and bookings, and all are saved together. A trip without flights or stays offers the same on its home.
 - **Booked or not yet.** Flights, trains and stays stay marked as ideas until someone books them.
@@ -63,6 +63,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Payment reminders.** Remind someone who owes you, once a day at most.
 - **Across trips.** The trips page adds up what’s open between you and others on all your trips.
 - **Budget sheets.** Plan flights, lodging, cars and custom tables, or import them from Excel.
+- **Budget and spending.** See what was spent next to the budget and by category, and export expenses, totals, balances and the budget to Excel.
 
 ### 🧳 Documents and packing
 
@@ -73,14 +74,14 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Emergency.** Tap to call the police, an ambulance or the fire brigade in each country on the trip. Save the embassies your group needs and your insurers' emergency numbers, and see everyone's allergies and medical needs, for those who add them. It opens offline too.
 - **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon. Always check the official rules before you travel.
 - **Closet.** Photograph several clothes at once or tick off the basics you own, and get packing suggestions from the forecast and the day's plans.
-- **Packing lists.** Pack items into your own bags, keep a shared list for the group, and pack for travelers without an account.
+- **Packing lists.** Pack items into your own bags, keep a shared list of what everyone brings, choose who brings the things the group needs once, and pack for travelers without an account.
 
 ### 📱 Your account and device
 
 - **Sign in** with Google or with email and password. Accounts are for people aged 16 and over.
 - **Six languages.** English, Hebrew, Spanish, French, German and Russian.
 - **Install it** as an app on a phone or computer.
-- **Offline trips.** Read trips that are on or start within two weeks without a connection. Signing out deletes the offline copy.
+- **Offline trips.** Read trips that are on or start within two weeks without a connection, and add expenses that are sent once you're back online. Signing out deletes the offline copy.
 - **Report a problem** from the account menu or an error page. Reports are saved and emailed to whoever runs the app.
 - **Privacy and terms** are public at [`/privacy`](https://packstork.com/privacy) and [`/terms`](https://packstork.com/terms).
 
@@ -125,7 +126,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `GOOGLE_MAPS_API_KEY` | The trip map in the browser (Maps JavaScript API). Also used for place search when no server key is set |
 | `GOOGLE_MAPS_MAP_ID` | Optional. Map ID for the trip map, which Google's advanced markers require. Create one under Map Management in Google Cloud. Unset, the map uses Google's `DEMO_MAP_ID` |
 | `GOOGLE_MAPS_SERVER_KEY` | Optional. Place search and address lookup from the server (Places API (New), Geocoding API). In production, restrict it by server IP, since a key restricted to websites is rejected on the server |
-| `AERODATABOX_API_KEY` | Optional. RapidAPI key for AeroDataBox, used by the flight form's Look up button. Lookups are cached for 6 hours and limited to 30 per traveler per hour. The same key checks saved flights in the next 60 days for schedule changes, at most 4 per page view. The planner and Ask Storbert look up flights with it as well, and stop when 100 of the month's units are left. Unset, flights are filled in by hand and never rechecked |
+| `AERODATABOX_API_KEY` | Optional. RapidAPI key for AeroDataBox, used by the flight form's Look up button. Lookups are cached for 6 hours and limited to 30 per traveler per hour. The same key checks saved flights in the next 60 days for schedule changes, at most 4 per page view, and the 15-minute job checks those leaving within 3 days, at most 20 per run and each at most every 3 hours. The planner and Ask Storbert look up flights with it as well, and stop when 100 of the month's units are left. Unset, flights are filled in by hand and never rechecked |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Confirmation and password-reset email. Unset locally, the link is printed in the server log |
 | `UPLOADS_DIR` | Upload directory when `S3_*` is unset. On a server, put this outside the app directory |
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |

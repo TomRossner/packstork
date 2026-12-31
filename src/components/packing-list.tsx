@@ -1,18 +1,19 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { Check, CloudSun, EllipsisVertical, GripVertical, Luggage, Pencil, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { Check, CloudSun, GripVertical, Luggage, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { PeopleFill } from "@/components/icons/filled";
 import { Hanger } from "@/components/icons/hanger";
-import { useActionState, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
+import { GroupPacking, type GroupItem } from "@/components/group-packing";
+import { EditorDialog, ItemFields, ItemMenu, menuItemClass, useLabels } from "@/components/packing-parts";
 import { CheckBox } from "@/components/checkbox";
 import { CheckList, Field, Select } from "@/components/fields";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader, SectionHeading } from "@/components/page-header";
 import { ProgressRing } from "@/components/progress-ring";
@@ -38,8 +39,6 @@ import {
   KIND_COLORS,
   LuggageKindIcon,
   PackingCategoryIcon,
-  categoryLabel,
-  luggageLabel,
 } from "@/lib/packing-meta";
 import {
   LUGGAGE_KINDS,
@@ -54,15 +53,6 @@ import {
 import { useT } from "@/i18n/client";
 import { isolateName } from "@/lib/bidi";
 import { cn } from "@/lib/utils";
-
-function useLabels() {
-  const tLabels = useT("labels");
-  return {
-    category: (category: string) =>
-      tLabels.dynamic(`packingCategories.${category}`, undefined, categoryLabel(category)),
-    luggage: (kind: string) => tLabels.dynamic(`luggage.${kind}`, undefined, luggageLabel(kind)),
-  };
-}
 
 export type PackingListItem = {
   id: string;
@@ -107,9 +97,6 @@ export type SharedTraveler = {
   packed: number;
 };
 
-const menuItemClass =
-  "menu-item";
-
 const PACKING_DRAG = "application/x-packing-item";
 
 let activeDrag: { itemId: string; fromBagId: string } | null = null;
@@ -132,6 +119,8 @@ export function PackingBoard({
   guests,
   closet,
   sharedItems,
+  groupItems,
+  viewerId,
   travelers,
   storbert,
   dev = false,
@@ -143,6 +132,8 @@ export function PackingBoard({
   guests: { id: string; name: string }[];
   closet: ClosetOption[];
   sharedItems: SharedListItem[];
+  groupItems: GroupItem[];
+  viewerId: string;
   travelers: SharedTraveler[];
   /** Storbert's button for this section, or null when the AI isn't set up. */
   storbert: React.ReactNode;
@@ -246,6 +237,7 @@ export function PackingBoard({
         forId={guest?.id ?? ""}
         hint={guest ? t("guests.sharedHint", { name: firstName(guest.name) }) : t("head.sharedHint")}
         items={sharedItems} bags={optimisticBags} travelers={travelers} />
+      <GroupPacking tripId={tripId} viewerId={viewerId} items={groupItems} travelers={travelers} />
     </div>
   );
 }
@@ -1095,114 +1087,6 @@ function BagFields({ name = "", kind = "PACK" }: { name?: string; kind?: string 
         </Select>
       </Field>
     </div>
-  );
-}
-
-function ItemFields({
-  name = "",
-  category = "OTHER",
-  quantity = 1,
-  luggageId,
-  bags,
-  defaultBagOption = false,
-  bagHint,
-}: {
-  name?: string;
-  category?: string;
-  quantity?: number;
-  luggageId?: string;
-  bags?: PackingBag[];
-  /** Offer "Default bag" (value "") for a shared item that has no copy in a bag yet. */
-  defaultBagOption?: boolean;
-  bagHint?: string;
-}) {
-  const t = useT("packing");
-  const labels = useLabels();
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Field label={t("item.name")} className="sm:col-span-2">
-        <Input name="name" defaultValue={name} required />
-      </Field>
-      <Field label={t("item.category")}>
-        <Select name="category" defaultValue={category}>
-          {PACKING_CATEGORIES.map((option) => (
-            <option key={option} value={option}>
-              {labels.category(option)}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label={t("item.quantity")}>
-        <Input name="quantity" type="number" min={1} max={99} step={1} defaultValue={quantity} />
-      </Field>
-      {bags && bags.length > 0 && luggageId !== undefined ? (
-        <Field label={t("item.bag")} className="sm:col-span-2">
-          <Select name="luggageId" defaultValue={luggageId || (defaultBagOption ? "" : bags[0].id)}>
-            {defaultBagOption ? <option value="">{t("shared.defaultBag")}</option> : null}
-            {bags.map((bag) => (
-              <option key={bag.id} value={bag.id}>
-                {isolateName(bag.name)}
-              </option>
-            ))}
-          </Select>
-          {bagHint ? <span className="text-xs text-muted-foreground">{bagHint}</span> : null}
-        </Field>
-      ) : null}
-    </div>
-  );
-}
-
-function ItemMenu({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <Menu.Root>
-      <Menu.Trigger className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={label}>
-        <EllipsisVertical />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
-          <Menu.Popup className="menu-popup min-w-48 sm:min-w-36">
-            {children}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
-}
-
-function EditorDialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  children,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  const tCommon = useT("common");
-  return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="dialog-backdrop" />
-        <Dialog.Viewport className="dialog-viewport">
-          <Dialog.Popup className="dialog-popup max-w-lg">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <Dialog.Title className="text-lg font-medium">{title}</Dialog.Title>
-                <Dialog.Description className="text-sm text-muted-foreground">{description}</Dialog.Description>
-              </div>
-              <Dialog.Close className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={tCommon("close")}>
-                <X />
-              </Dialog.Close>
-            </div>
-            {children}
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
   );
 }
 

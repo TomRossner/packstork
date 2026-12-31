@@ -142,11 +142,13 @@ const guide: Translation<Messages["guide"]> = {
         body: "Jeder Reisetag als Liste oder Kalender, mit Flügen und Plänen in Reihenfolge.",
         p1: "Was noch keinen Tag hat, etwa eine Veranstaltung, die Storbert gefunden hat, wartet oben, bis du einen auswählst. Wenn du eine Reise kürzt, stehen dort auch die Pläne der entfernten Tage.",
         p2: "Packstork prüft kommende Flüge laufend und benachrichtigt alle an Bord, wenn sich Zeiten oder Terminals ändern. Am Tag vor einem Flug erinnert es alle an Bord ans Einchecken, mit der Buchungsnummer.",
+        p3: "Liegen zwei Pläne derselben Personen zur selben Zeit, weist der Zeitplan darauf hin. Startet dein Flug am Abend davor, beginnst du die Reise mit einem Tippen einen Tag früher.",
       },
       stays: {
         title: "Unterkünfte",
         body: "Hotels und Ferienwohnungen mit An- und Abreise, Adresse und Bestätigungsnummer.",
         p1: "Speichere Links zu einer Unterkunft, etwa ihre Buchungsseite. Liegen ihre Daten außerhalb der Reise, wird sie markiert, damit du sie korrigieren kannst.",
+        p2: "Du siehst, für welche Nächte eine Unterkunft fehlt und wann zwei für dieselbe Nacht gebucht sind.",
       },
       votes: {
         title: "Abstimmungen",
@@ -170,6 +172,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Bezahle in jeder Währung. Jede Ausgabe wird zum Kurs ihres Tages umgerechnet und behält ihn beim Bearbeiten.",
         p4: "Fasse ein Paar oder eine Familie mit Gemeinsam abrechnen zusammen, dann haben sie einen Saldo. Teilst du eine Ausgabe gleichmäßig, kann jedes Paar oder jede Familie als ein Anteil zählen.",
         p5: "Du wartest auf dein Geld? Tippe unter Abrechnen neben der Zahlung auf Erinnern, höchstens einmal am Tag. Unter Reisen siehst du zusammengezählt, was zwischen dir und anderen auf allen Reisen offen ist.",
+        p6: "Vergleiche Ausgaben und Budget nach Kategorie und exportiere alles nach Excel.",
       },
       documents: {
         title: "Dokumente",
@@ -193,6 +196,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Deine Taschen und was hineinkommt, dazu eine gemeinsame Liste für die Gruppe.",
         p1: "Kleidungsvorschläge wählen Teile aus deinem Schrank passend zu Vorhersage und Tagesplänen und erklären, warum.",
         p2: "Die gemeinsame Liste ist für Dinge, die alle mitbringen sollten. Alle wählen, in welche ihrer Taschen ein Gegenstand kommt, und haken ihre eigene Kopie ab.",
+        p3: "Für Dinge, die die Gruppe nur einmal braucht, wie ein Erste-Hilfe-Set, wählst du, wer sie mitbringt.",
       },
       todos: {
         title: "To-dos",
@@ -218,12 +222,14 @@ const guide: Translation<Messages["guide"]> = {
         title: "Benachrichtigungen",
         body: "Die Glocke zeigt Reiseänderungen, neue Ausgaben, Einladungen und Flugupdates.",
         p1: "Schalte Push-Benachrichtigungen einmal im Panel ein, um sie auch bei geschlossenem Packstork zu bekommen. Jedes Gerät merkt sich das, und du kannst sie dort jederzeit ausschalten.",
+        p2: "In deinem Profil wählst du, worüber du informiert wirst, schaltest eine Reise stumm oder bekommst abends eine Zusammenfassung.",
       },
       app: {
         title: "App installieren",
         body: "Füge Packstork zu deinem Startbildschirm oder Desktop hinzu – dann öffnet es sich wie jede andere App in einem eigenen Fenster.",
         p1: "Nutze App installieren auf deiner Profilseite. Auf dem iPhone tippst du in Safari auf Teilen und dann auf Zum Home-Bildschirm.",
-        p2: "Ohne Verbindung zeigt die Offline-Seite weiterhin Reisen, die laufen oder in den nächsten zwei Wochen beginnen, mit Tagen, Unterkünften, Notfalldaten und angehängten Dokumenten.",
+        p2: "Ohne Verbindung zeigt die Offline-Seite weiterhin Reisen, die laufen oder in den nächsten zwei Wochen beginnen, mit Tagen, Unterkünften, Packlisten, Notfalldaten und angehängten Dokumenten.",
+        p3: "Dort kannst du auch eine Ausgabe hinzufügen. Sie landet in der Reise, sobald du Packstork mit Verbindung öffnest.",
       },
       profile: {
         title: "Profil",

@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { AppNav, BottomNav } from "@/components/app-nav";
 import { BackButton } from "@/components/back-button";
 import { NotificationBell } from "@/components/notification-bell";
+import { OfflineExpenses } from "@/components/offline-expenses";
 import { OfflineSaver } from "@/components/offline-saver";
 import { StorbertWaiting } from "@/components/storbert-waiting";
 import { SiteFooter } from "@/components/site-footer";
@@ -44,6 +45,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pt-5 pb-8 sm:pt-8 sm:pb-12">
+        <OfflineExpenses userId={user.id} />
         <BackButton />
         {children}
       </main>

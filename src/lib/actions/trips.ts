@@ -10,7 +10,7 @@ import { removeGuest } from "@/lib/actions/guests";
 import { createPlan } from "@/lib/actions/schedule";
 import { MAX_TRIP_BOOKINGS } from "@/lib/booking-import";
 import { CURRENCIES } from "@/lib/constants";
-import { formatDateRange, parseDate, sameDay } from "@/lib/dates";
+import { formatDate, formatDateRange, parseDate, sameDay } from "@/lib/dates";
 import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { isSeason } from "@/lib/season";
@@ -172,6 +172,24 @@ export async function updateTrip(tripId: string, _: unknown, formData: FormData)
     after(() => refreshTripForecasts(tripId).catch((error) => reportError("weather", error)));
   }
   return { ok: true };
+}
+
+/** Starts the trip a day earlier, for a flight that leaves the night before. Everything on it keeps its date. */
+export async function startTripEarlier(tripId: string, from: string) {
+  const { user, trip } = await requireTrip(tripId);
+  // Only from the first day it was offered for, so two taps, or two people, can't move it twice.
+  if (formatDate(trip.startDate) !== from) return {};
+  const startDate = new Date(trip.startDate.getTime() - DAY_MS);
+  const moved = await prisma.trip.updateMany({ where: { id: tripId, startDate: trip.startDate }, data: { startDate } });
+  if (moved.count === 0) return {};
+  revalidatePath(`/trips/${tripId}`, "layout");
+  await notifyTrip(tripId, user.id, {
+    kind: "SCHEDULE",
+    message: "tripDates",
+    values: (locale) => ({ name: user.name ?? "", trip: trip.name, when: formatDateRange(startDate, trip.endDate, locale) }),
+    href: `/trips/${tripId}/schedule`,
+  });
+  return {};
 }
 
 export async function deleteTrip(tripId: string) {

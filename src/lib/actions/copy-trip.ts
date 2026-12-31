@@ -228,6 +228,8 @@ export async function copyTrip(tripId: string, _: unknown, formData: FormData) {
           category: item.category,
           quantity: item.quantity,
           sortOrder: item.sortOrder,
+          // Who brings it is for the new trip's travelers to say.
+          onePerson: item.onePerson,
         })),
       });
     }

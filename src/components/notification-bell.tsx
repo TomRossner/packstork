@@ -1,7 +1,8 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Bell, BellOff, BellRing, Smartphone, X } from "lucide-react";
+import { Bell, BellOff, BellRing, Settings2, Smartphone, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
@@ -210,9 +211,20 @@ export function NotificationBell() {
                   </span>
                 ) : null}
               </Popover.Title>
-              <Popover.Close className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={t("bell.close")}>
-                <X />
-              </Popover.Close>
+              <div className="flex shrink-0 items-center gap-1">
+                <Link
+                  href="/profile#notifications"
+                  onClick={() => setOpen(false)}
+                  className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+                  aria-label={t("bell.settings")}
+                  title={t("bell.settings")}
+                >
+                  <Settings2 />
+                </Link>
+                <Popover.Close className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label={t("bell.close")}>
+                  <X />
+                </Popover.Close>
+              </div>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto">

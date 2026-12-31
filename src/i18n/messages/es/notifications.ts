@@ -257,11 +257,30 @@ const notifications: Translation<Messages["notifications"]> = {
     title: "Aún pendiente: {item}",
     body: "{trip} empieza hoy.",
   },
+  bringAsked: {
+    title: "{name} te pide que lleves algo",
+    body: "Para todo el grupo: {item}.",
+  },
+  summary: {
+    title: "Hoy en {trips}",
+    body: {
+      one: "{count} notificación nueva.",
+      other: "{count} notificaciones nuevas.",
+    },
+  },
+  summaryPlain: {
+    title: "Hoy en Packstork",
+    body: {
+      one: "{count} notificación nueva.",
+      other: "{count} notificaciones nuevas.",
+    },
+  },
   bell: {
     label: "Notificaciones",
     labelUnread: "Notificaciones, {count} sin leer",
     fresh: "{count} nuevas",
     close: "Cerrar notificaciones",
+    settings: "Elegir qué recibes",
     caughtUp: "Estás al día",
     caughtUpHint: "Aquí aparecerán invitaciones, cambios y recordatorios.",
     new: "Nuevas",

@@ -31,7 +31,7 @@ const de: LegalText = {
             "<b>Stimmen zu geteilten Plänen:</b> der Name, den du angibst, die Pläne, die du auswählst, und dein Kommentar. Zum Abstimmen brauchst du kein Konto.",
             "<b>Wie du die App nutzt:</b> welche Bereiche du öffnest und was du dort tust, etwa einen Plan starten oder Kosten hinzufügen, mit einfachen Angaben wie der Art der Reise oder der Zahl der Reisenden. Was du eintippst, steht nie in diesen Aufzeichnungen.",
             "<b>Fehler und gemeldete Probleme:</b> wenn etwas nicht funktioniert, was fehlgeschlagen ist und auf welcher Art von Seite, ohne festzuhalten, bei wem. Wenn du ein Problem meldest, speichern wir deine Nachricht, die Art der Seite, auf der du warst, deinen Browser und deine Sprache, und dein Konto, wenn du angemeldet bist.",
-            "<b>Technische Daten:</b> deine Sprache und Zeitzone, die Adresse, die uns dein Browser für Benachrichtigungen gibt, wenn du sie einschaltest, und Serverprotokolle mit deiner IP-Adresse, deinem Browser und den aufgerufenen Seiten.",
+            "<b>Technische Daten:</b> deine Sprache, Zeitzone und Auswahl der Benachrichtigungen, die Adresse, die uns dein Browser für Benachrichtigungen gibt, wenn du sie einschaltest, und Serverprotokolle mit deiner IP-Adresse, deinem Browser und den aufgerufenen Seiten.",
           ],
           "Einiges davon kann sensibel sein. Eine Police oder ein Beleg kann zum Beispiel etwas über deine Gesundheit verraten, und Allergien sind Gesundheitsdaten. Füge nur hinzu, was hier gespeichert werden soll.",
         ],
@@ -96,7 +96,7 @@ const de: LegalText = {
       {
         title: "Cookies und Speicher auf deinem Gerät",
         body: [
-          "Wir nutzen Cookies, damit du angemeldet bleibst und um uns Sprache, Design und ein paar Anzeigeoptionen zu merken. Keines dient der Werbung. Auch dein Browser merkt sich einige Einstellungen und hält eine Offline-Kopie laufender oder bald beginnender Reisen samt ihren Dokumenten und ihrer Notfall-Seite bereit, mit den Allergien aller auf der Reise. Diese Kopie wird beim Abmelden gelöscht. Melde dich auf gemeinsam genutzten Geräten also ab. Wenn du ohne Konto über einen Plan abstimmst, merkt sich ein Cookie deine Stimme etwa sechs Monate lang, damit du sie ändern kannst.",
+          "Wir nutzen Cookies, damit du angemeldet bleibst und um uns Sprache, Design und ein paar Anzeigeoptionen zu merken. Keines dient der Werbung. Auch dein Browser merkt sich einige Einstellungen und hält eine Offline-Kopie laufender oder bald beginnender Reisen samt ihren Dokumenten und ihrer Notfall-Seite bereit, mit den Allergien aller auf der Reise und deinen Packlisten. Offline hinzugefügte Ausgaben warten dort, bis sie gesendet werden. Diese Kopie wird beim Abmelden gelöscht. Melde dich auf gemeinsam genutzten Geräten also ab. Wenn du ohne Konto über einen Plan abstimmst, merkt sich ein Cookie deine Stimme etwa sechs Monate lang, damit du sie ändern kannst.",
         ],
       },
       {

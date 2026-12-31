@@ -27,6 +27,8 @@ export type ExpenseDraft = {
   memberIds: string[];
   /** Set for an equal split that counts everyone who settles together as one share. */
   settlers?: Settlers;
+  /** The id the device gave an expense added offline. */
+  clientId?: string | null;
 };
 
 export function readExpenseForm(formData: FormData, tripId: string, phase: ExpensePhase, t: Translator<"money">) {
@@ -124,6 +126,7 @@ export async function createExpenseRecord(
       paidById: draft.paidById,
       splitType: draft.splitType,
       byHousehold: Boolean(draft.settlers),
+      clientId: draft.clientId ?? null,
       shares: {
         create: shares.shares.map((share) => ({
           userId: share.userId,

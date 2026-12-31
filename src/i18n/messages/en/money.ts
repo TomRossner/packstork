@@ -20,6 +20,22 @@ const money = {
     balanceHint: "You're all square",
     settled: "Settled",
   },
+  overview: {
+    title: "Budget and spending",
+    hint: "What you planned next to what you've spent.",
+    noBudget: "What the money went on.",
+    export: "Export to Excel",
+    spentOf: "{spent} of {budget} spent",
+    left: "{amount} left",
+    over: "{amount} over budget",
+    ofBudget: "{spent} of {budget}",
+    missingRates: "Not counted, because there is no exchange rate right now: {currencies}",
+    more: {
+      one: "{count} more category",
+      other: "{count} more categories",
+    },
+    empty: "Nothing spent yet.",
+  },
   add: {
     title: "Add a shared expense",
     description: "Amounts in other currencies are converted into {currency}.",

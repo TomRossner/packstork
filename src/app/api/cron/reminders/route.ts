@@ -2,6 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { sendCheckInReminders } from "@/lib/check-in-reminders";
 import { reportError } from "@/lib/errors";
+import { refreshFlightsSoon } from "@/lib/flight-refresh";
+import { sendDailySummaries } from "@/lib/notice-summary";
 import { deleteOldRecords } from "@/lib/record-cleanup";
 import { sendDueTaskReminders } from "@/lib/task-reminders";
 import { refreshAllForecasts } from "@/lib/weather-refresh";
@@ -17,7 +19,7 @@ function authorized(request: NextRequest) {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-/** Sends due to-do and flight check-in reminders and keeps forecasts fresh. Called every 15 minutes by a cron job on the server (see deploy/README.md). */
+/** Sends due to-do and flight check-in reminders and evening summaries, and keeps forecasts and close flights fresh. Called every 15 minutes by a cron job on the server (see deploy/README.md). */
 export async function POST(request: NextRequest) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   // Each on its own: a problem with one mustn't hold back the other.
@@ -27,6 +29,9 @@ export async function POST(request: NextRequest) {
   };
   const tasks = await sendDueTaskReminders().catch(failed);
   const checkIns = await sendCheckInReminders().catch(failed);
+  // Before the summaries: an airline's change goes out on its own.
+  await refreshFlightsSoon().catch((error) => reportError("flight-refresh", error));
+  await sendDailySummaries().catch((error) => reportError("reminders", error, "Could not send evening summaries"));
   await deleteOldRecords().catch((error) => reportError("cleanup", error, "Could not delete old records"));
   await refreshAllForecasts().catch((error) => reportError("weather", error, "Could not refresh forecasts"));
   if (!tasks || checkIns === null) return NextResponse.json({ ok: false }, { status: 500 });
