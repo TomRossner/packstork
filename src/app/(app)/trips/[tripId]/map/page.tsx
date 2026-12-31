@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { ChevronRight, MapPin as MapPinIcon, Plus } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { ActivityComposer } from "@/components/activity-composer";
@@ -23,8 +24,8 @@ import { ACTIVITY_TAGS, planColor } from "@/lib/constants";
 import type { Locale } from "@/i18n/config";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
-import { eachDate, formatDate, formatDateLong, formatDateRange, formatTime } from "@/lib/dates";
-import { airportPins, type MapPin } from "@/lib/map-pins";
+import { eachDate, formatDate, formatDateLong, formatDateRange, formatTime, formatWeekdayDate } from "@/lib/dates";
+import { addTime, airportPins, type MapPin, type PinTime } from "@/lib/map-pins";
 import { activityPlace } from "@/lib/place-links";
 import { prisma } from "@/lib/prisma";
 import { WhoField, WhoLine } from "@/components/trip-people";
@@ -38,6 +39,16 @@ export const generateMetadata = () => navTitle("map");
 
 const stayLabel = (start: Date, end: Date, locale: Locale) =>
   formatDate(start) === formatDate(end) ? formatDateLong(start, locale) : formatDateRange(start, end, locale);
+
+/** When an activity is, for its pin's details. */
+function activityTime(start: Date, end: Date | null, allDay: boolean, locale: Locale, tSchedule: Translator<"schedule">): PinTime {
+  const day = formatWeekdayDate(start, locale);
+  const until = end && end > start ? end : null;
+  if (allDay) return { day: until && formatDate(until) !== formatDate(start) ? `${day} – ${formatWeekdayDate(until, locale)}` : day, time: tSchedule("page.allDay") };
+  if (!until) return { day, time: formatTime(start) };
+  if (formatDate(start) === formatDate(until)) return { day, time: `${formatTime(start)}–${formatTime(until)}` };
+  return { day: `${day}, ${formatTime(start)} – ${formatWeekdayDate(until, locale)}, ${formatTime(until)}` };
+}
 
 function activityWhen(start: Date, end: Date | null, allDay: boolean, locale: Locale, tSchedule: Translator<"schedule">) {
   const day = formatDateLong(start, locale);
@@ -76,7 +87,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
     const same = pins.find((one) => one.id === id);
     if (!same) return pins.push({ ...pin, id });
     same.days.push(...pin.days);
-    same.detail.push(...pin.detail.filter((line) => !same.detail.includes(line)));
+    for (const time of pin.times) addTime(same.times, time);
   };
   const planned: MapPin[] = [];
   for (const activity of destinations.flatMap((destination) => destination.activities)) {
@@ -91,7 +102,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
       lng: activity.lng,
       placeId: activity.placeId,
       label: activity.title,
-      detail: activity.startAt ? [activityWhen(activity.startAt, activity.endAt, activity.allDay, locale, tSchedule)] : [],
+      times: activity.startAt ? [activityTime(activity.startAt, activity.endAt, activity.allDay, locale, tSchedule)] : [],
       days: activity.startAt ? daysOf(activity.startAt, activity.endAt) : [],
     });
   }
@@ -111,7 +122,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
         lng,
         placeId,
         label: item.kind === "TRANSFER" && name ? `${item.title} · ${name}` : item.title,
-        detail: [activityWhen(item.startAt, item.endAt, item.allDay, locale, tSchedule)],
+        times: [activityTime(item.startAt, item.endAt, item.allDay, locale, tSchedule)],
         days: daysOf(item.startAt, item.endAt),
       });
     }
@@ -127,7 +138,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
       lng: destination.lng,
       placeId: destination.placeId,
       label: destination.name,
-      detail: [stayLabel(destination.startDate, destination.endDate, locale)],
+      times: [{ day: stayLabel(destination.startDate, destination.endDate, locale) }],
       days: daysOf(destination.startDate, destination.endDate),
     })),
     ...stays.map((stay) => ({
@@ -138,16 +149,21 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
       lat: stay.lat!,
       lng: stay.lng!,
       label: stay.name,
-      detail: [formatDateRange(stay.checkIn, stay.checkOut, locale)],
+      times: [{ day: formatDateRange(stay.checkIn, stay.checkOut, locale) }],
       days: daysOf(stay.checkIn, stay.checkOut),
     })),
     ...planned,
     ...airportPins(
       flights.flatMap((flight) => {
-        const line = (at: Date) => `${flight.airline} ${flight.flightNumber} · ${formatDateLong(at, locale)} · ${formatTime(at)}`;
+        const time = (at: Date, way: "from" | "to"): PinTime => ({
+          title: `${flight.airline} ${flight.flightNumber}`,
+          day: formatWeekdayDate(at, locale),
+          time: formatTime(at),
+          way,
+        });
         return [
-          { code: flight.fromAirport, lat: flight.fromLat, lng: flight.fromLng, day: formatDate(flight.departAt), line: line(flight.departAt) },
-          { code: flight.toAirport, lat: flight.toLat, lng: flight.toLng, day: formatDate(flight.arriveAt), line: line(flight.arriveAt) },
+          { code: flight.fromAirport, lat: flight.fromLat, lng: flight.fromLng, day: formatDate(flight.departAt), time: time(flight.departAt, "from") },
+          { code: flight.toAirport, lat: flight.toLat, lng: flight.toLng, day: formatDate(flight.arriveAt), time: time(flight.arriveAt, "to") },
         ];
       }),
       (code) => t("pins.airportName", { code }),
@@ -258,18 +274,21 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                         {destination.activities.map((activity) => (
                           <li key={activity.id} className="flex items-start justify-between gap-3 rounded-2xl bg-surface px-3.5 py-2.5 text-sm">
                             <span className="min-w-0 flex-1">
-                              <span className="inline-flex flex-wrap items-center gap-1.5">
+                              {/* In one line of text, so a tag follows the title's last word. */}
+                              <span className="block leading-[1.375rem] [overflow-wrap:anywhere]">
                                 <span className="font-medium"><bdi>{activity.title}</bdi></span>
                                 {activity.tags.filter(isActivityTag).map((tag) => (
-                                  <span
-                                    key={tag}
-                                    className={cn(
-                                      "inline-flex items-center rounded-full px-2 py-0.5 text-xs",
-                                      ACTIVITY_COLORS[tag],
-                                    )}
-                                  >
-                                    <ActivityTagLabel tag={tag} iconClassName="size-3.5" />
-                                  </span>
+                                  <Fragment key={tag}>
+                                    {" "}
+                                    <span
+                                      className={cn(
+                                        "ms-0.5 inline-flex items-center rounded-full px-2 py-0.5 align-middle text-xs leading-4 whitespace-nowrap",
+                                        ACTIVITY_COLORS[tag],
+                                      )}
+                                    >
+                                      <ActivityTagLabel tag={tag} iconClassName="size-3.5" />
+                                    </span>
+                                  </Fragment>
                                 ))}
                               </span>
                               {activity.startAt ? (

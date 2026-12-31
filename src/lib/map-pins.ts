@@ -4,6 +4,17 @@
 
 export type PinKind = "stop" | "stay" | "activity" | "plan" | "airport";
 
+/** One time a thing is on, as a row in the pin's details. */
+export type PinTime = {
+  /** The day or days, such as "Sat, 13 Mar". */
+  day: string;
+  /** Its hours, or that it's all day. */
+  time?: string;
+  /** What it is, where a pin stands for several things: the flight at an airport, and whether it leaves or lands there. */
+  title?: string;
+  way?: "from" | "to";
+};
+
 export type MapPin = {
   id: string;
   kind: PinKind;
@@ -14,8 +25,8 @@ export type MapPin = {
   lat: number;
   lng: number;
   label: string;
-  /** When it is on, one line per time. */
-  detail: string[];
+  /** When it is on. */
+  times: PinTime[];
   /** The days it is on, as first and last day (YYYY-MM-DD). None means it has no day yet. */
   days: [string, string][];
   placeId?: string | null;
@@ -61,7 +72,13 @@ export function framePoints(pins: MapPin[]): Point[] {
   return [...places, ...pins.filter((pin) => pin.kind === "airport" && places.some((place) => kilometers(pin, place) <= NEAR_KM))];
 }
 
-type AirportStop = { code: string; lat: number | null; lng: number | null; day: string; line: string };
+/** Adds a time to a pin, unless it already says the same. */
+export function addTime(times: PinTime[], time: PinTime) {
+  const same = (one: PinTime) => one.day === time.day && one.time === time.time && one.title === time.title && one.way === time.way;
+  if (!times.some(same)) times.push(time);
+}
+
+type AirportStop = { code: string; lat: number | null; lng: number | null; day: string; time: PinTime };
 
 /** One pin per airport, however many flights use it. */
 export function airportPins(stops: AirportStop[], label: (code: string) => string, look: { icon: string; tone: string }): MapPin[] {
@@ -75,10 +92,10 @@ export function airportPins(stops: AirportStop[], label: (code: string) => strin
       lat: stop.lat,
       lng: stop.lng,
       label: label(stop.code),
-      detail: [],
+      times: [],
       days: [],
     };
-    if (!pin.detail.includes(stop.line)) pin.detail.push(stop.line);
+    addTime(pin.times, stop.time);
     pin.days.push([stop.day, stop.day]);
     pins.set(stop.code, pin);
   }

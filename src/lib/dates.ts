@@ -125,6 +125,12 @@ export function formatDayRange(start: Date, end: Date, locale: Locale = "en") {
   return `${sameMonth ? start.getUTCDate() : `${start.getUTCDate()} ${shortMonth.format(start)}`} – ${toText}`;
 }
 
+/** A day without its year, for where the trip already says it: "Sat, 13 Mar". */
+export function formatWeekdayDate(date: Date, locale: Locale = "en") {
+  if (locale === "en") return `${shortWeekday.format(date)}, ${date.getUTCDate()} ${shortMonth.format(date)}`;
+  return dateFormat(locale, { weekday: "short", month: "short", day: "numeric" }).format(date);
+}
+
 export function formatDateText(date: Date, locale: Locale = "en") {
   return formatDateShort(date, locale);
 }

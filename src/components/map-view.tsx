@@ -3,12 +3,13 @@
 import { X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { PlaneLanding, PlaneTakeoff } from "@/components/icons/planes";
 import { KindIcon } from "@/components/kind-icon";
 import { DirectionsButton } from "@/components/place-links";
 import { Button } from "@/components/ui/button";
 import { useLocale, useT } from "@/i18n/client";
 import { formatDayRange, weekdayNames, dayOfWeek } from "@/lib/dates";
-import { daysWithPins, framePoints, groupPins, onDay, type MapPin } from "@/lib/map-pins";
+import { daysWithPins, framePoints, groupPins, onDay, type MapPin, type PinTime } from "@/lib/map-pins";
 import { cn } from "@/lib/utils";
 
 type Point = { lat: number; lng: number };
@@ -35,11 +36,10 @@ type MapsLibrary = {
   AdvancedMarkerElement: new (options: {
     position: Point;
     map: unknown;
-    title: string;
     content?: HTMLElement;
     gmpClickable?: boolean;
     zIndex?: number;
-  }) => { map: unknown };
+  }) => { map: unknown; zIndex?: number | null };
   LatLngBounds: new () => {
     extend: (position: Point) => void;
   };
@@ -122,10 +122,13 @@ type LoadedMap = {
 /** Zoom for a single place: near enough to see its streets, or the city around a stop. */
 const ONE_PLACE_ZOOM = { stop: 11, other: 14 };
 
-/** What a marker shows: the numbers of its stops, then an icon for each other kind of thing there. */
+/** One pin for each kind of thing at a spot, besides its stops. */
+const otherKinds = (group: PinGroup) => [...new Map(group.pins.filter((pin) => pin.kind !== "stop").map((pin) => [pin.icon, pin])).values()];
+
+/** What a pin on the sketch shows: the numbers of its stops, then an icon for each other kind of thing there. */
 function PinContent({ group }: { group: PinGroup }) {
   const numbers = group.pins.flatMap((pin) => pin.number ?? []);
-  const others = [...new Map(group.pins.filter((pin) => pin.kind !== "stop").map((pin) => [pin.icon, pin])).values()].slice(0, 3);
+  const others = otherKinds(group).slice(0, 3);
   return (
     <span className="flex items-center gap-1">
       {numbers.length > 0 ? <span>{numbers.join(" · ")}</span> : null}
@@ -136,6 +139,35 @@ function PinContent({ group }: { group: PinGroup }) {
       ))}
     </span>
   );
+}
+
+/** A marker on the Google map (styled as .map-pin): a dot for its stops and one for each other kind of thing there, and its name on hover. */
+function MarkerContent({ group }: { group: PinGroup }) {
+  const numbers = group.pins.flatMap((pin) => pin.number ?? []);
+  const others = otherKinds(group).slice(0, 3);
+  return (
+    <>
+      {numbers.length > 0 ? <span className="map-pin-dot">{numbers.join(" · ")}</span> : null}
+      {others.map((pin) => (
+        <span key={pin.icon} className={cn("map-pin-dot", pin.tone)} data-kind="">
+          <KindIcon kind={pin.icon} className="size-3.5" />
+        </span>
+      ))}
+      <span className="map-pin-name" aria-hidden><bdi>{group.pins.map((pin) => pin.label).join(", ")}</bdi></span>
+    </>
+  );
+}
+
+/** Keeps a pin's name inside the map: below the pin at the top edge, and moved sideways at the others. */
+function placeName(pin: HTMLElement, map: HTMLElement) {
+  const name = pin.querySelector<HTMLElement>(".map-pin-name");
+  if (!name) return;
+  const [box, frame] = [pin.getBoundingClientRect(), map.getBoundingClientRect()];
+  pin.toggleAttribute("data-below", box.top - frame.top < 44);
+  const middle = box.left + box.width / 2;
+  const half = name.offsetWidth * 0.56 + 8;
+  const shift = Math.max(frame.left + half - middle, 0) || Math.min(frame.right - half - middle, 0);
+  pin.style.setProperty("--name-shift", `${Math.round(shift)}px`);
 }
 
 const onlyStops = (group: PinGroup) => group.pins.every((pin) => pin.kind === "stop");
@@ -201,6 +233,12 @@ export function MapView({
     return () => window.removeEventListener(PIN_EVENT, onPin);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawn, loaded]);
+
+  // The pin whose details are open stays lit, so it's clear what they belong to.
+  const openPin = open?.key;
+  useEffect(() => {
+    for (const { group, element } of drawn) element.toggleAttribute("data-open", group.key === openPin);
+  }, [drawn, openPin]);
 
   // The map itself, once. Every load is billed, so a new day or an edited stop only redraws the pins below.
   useEffect(() => {
@@ -271,19 +309,27 @@ export function MapView({
     if (!Marker) return;
     const markers = drawn.map(({ group, element }) => {
       element.type = "button";
-      element.className = "map-pin";
-      if (!group.pins.some((pin) => pin.kind === "stop")) element.toggleAttribute("data-small", true);
+      const zIndex = group.pins.some((pin) => pin.kind === "stop") ? 2 : 1;
+      const kinds = otherKinds(group);
+      // A pin with one kind of thing glows in its color.
+      element.className = cn("map-pin", zIndex === 1 && kinds.length === 1 && kinds[0].tone);
       element.setAttribute("aria-label", group.pins.map(nameOf).join(", "));
       element.onclick = () => choose(group);
-      return new Marker({
+      const marker = new Marker({
         position: group.position,
         map,
-        title: group.pins.map((pin) => pin.label).join(", "),
         content: element,
         gmpClickable: true,
         // Zoomed out, the stops' numbers stay readable over the smaller pins around them.
-        zIndex: group.pins.some((pin) => pin.kind === "stop") ? 2 : 1,
+        zIndex,
       });
+      // The one being pointed at comes to the front, so its name isn't behind another pin.
+      element.onpointerenter = element.onfocus = () => {
+        marker.zIndex = 3;
+        if (ref.current) placeName(element, ref.current);
+      };
+      element.onpointerleave = element.onblur = () => { marker.zIndex = zIndex; };
+      return marker;
     });
 
     const frame = framePoints(groups.flatMap((group) => group.pins));
@@ -319,7 +365,7 @@ export function MapView({
       {sketch && pins.length > 0 ? (
         <p className="text-sm text-muted-foreground">{apiKey ? t("view.sketchFailed") : t("view.sketchNoKey")}</p>
       ) : null}
-      {drawn.map(({ group, element }) => createPortal(<PinContent group={group} />, element, group.key))}
+      {drawn.map(({ group, element }) => createPortal(<MarkerContent group={group} />, element, group.key))}
     </div>
   );
 }
@@ -355,34 +401,66 @@ function DayStrip({ days, value, onChange }: { days: string[]; value: string | n
   );
 }
 
-/** What is at the tapped pin, over the bottom of the map. */
+/** What is at the tapped pin: over the bottom of the map, but clear of Google's logo, which has to stay in view. */
 function PinDetails({ group, close }: { group: PinGroup; close: () => void }) {
   const t = useT("map");
   return (
     <div
       role="status"
-      className="absolute inset-x-2 bottom-2 z-10 max-h-[calc(100%-1rem)] animate-fade-up overflow-y-auto rounded-2xl bg-card p-3 pe-11 shadow-lift ring-1 ring-foreground/[0.08] sm:inset-x-auto sm:start-3 sm:bottom-3 sm:w-80"
+      className="absolute inset-x-2 bottom-8 z-10 max-h-[calc(100%-2.5rem)] animate-fade-up overflow-y-auto rounded-2xl bg-card p-3.5 shadow-lift ring-1 ring-foreground/[0.08] sm:inset-x-auto sm:start-3 sm:w-80"
     >
-      <ul className="grid gap-3">
-        {group.pins.map((pin) => (
-          <li key={pin.id} className="flex min-w-0 items-start gap-3">
-            <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", pin.kind === "stop" ? "bg-primary text-primary-foreground" : pin.tone)}>
-              {pin.kind === "stop" ? pin.number : <KindIcon kind={pin.icon} className="size-4 text-[var(--tone-icon)]" />}
-            </span>
-            <div className="min-w-0 flex-1 text-sm">
-              <p className="font-medium [overflow-wrap:anywhere]"><bdi>{pin.label}</bdi></p>
-              {pin.detail.map((line) => (
-                <p key={line} className="text-muted-foreground"><bdi>{line}</bdi></p>
-              ))}
+      <ul className="grid gap-4">
+        {group.pins.map((pin, index) => (
+          <li key={pin.id} className="grid min-w-0 gap-2.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", pin.kind === "stop" ? "bg-primary text-primary-foreground" : pin.tone)}>
+                {pin.kind === "stop" ? pin.number : <KindIcon kind={pin.icon} className="size-4.5 text-[var(--tone-icon)]" />}
+              </span>
+              <p className="min-w-0 flex-1 font-heading text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]"><bdi>{pin.label}</bdi></p>
+              <span className="-me-1.5 flex shrink-0 items-center self-start">
+                <DirectionsButton places={[{ place: { name: pin.label, lat: pin.lat, lng: pin.lng, placeId: pin.placeId } }]} />
+                {index === 0 ? (
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("pins.close")} onClick={close}>
+                    <X />
+                  </Button>
+                ) : null}
+              </span>
             </div>
-            <DirectionsButton places={[{ place: { name: pin.label, lat: pin.lat, lng: pin.lng, placeId: pin.placeId } }]} />
+            {pin.times.length > 0 ? (
+              <ul className="grid divide-y divide-foreground/[0.07] rounded-xl bg-surface px-3 text-sm">
+                {pin.times.map((time) => (
+                  <PinTimeRow key={`${time.title}${time.way}${time.day}${time.time}`} time={time} />
+                ))}
+              </ul>
+            ) : null}
           </li>
         ))}
       </ul>
-      <Button type="button" variant="ghost" size="icon-sm" className="absolute end-2 top-2" aria-label={t("pins.close")} onClick={close}>
-        <X />
-      </Button>
     </div>
+  );
+}
+
+/** One time a thing is on: what and which day at the start, the hours at the end. */
+function PinTimeRow({ time }: { time: PinTime }) {
+  const t = useT("schedule");
+  const Way = time.way === "from" ? PlaneTakeoff : PlaneLanding;
+  return (
+    <li className="flex min-w-0 items-center justify-between gap-3 py-2">
+      <span className="grid min-w-0 gap-0.5">
+        {time.title ? <span className="font-medium [overflow-wrap:anywhere]"><bdi>{time.title}</bdi></span> : null}
+        <span className={cn("flex min-w-0 flex-wrap items-center gap-x-1.5", time.title && "text-muted-foreground")}>
+          {time.way ? (
+            <>
+              <Way className="size-3.5 shrink-0 rtl:-scale-x-100" aria-hidden />
+              {time.way === "from" ? t("form.departs") : t("form.arrives")}
+              <span aria-hidden>·</span>
+            </>
+          ) : null}
+          <span>{time.day}</span>
+        </span>
+      </span>
+      {time.time ? <span className={cn("shrink-0 whitespace-nowrap tabular-nums", time.title ? "text-base font-semibold" : "text-muted-foreground")}>{time.time}</span> : null}
+    </li>
   );
 }
 
