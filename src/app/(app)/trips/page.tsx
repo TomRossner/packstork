@@ -7,7 +7,8 @@ import { PageHeader, SectionHeading } from "@/components/page-header";
 import { PendingInvites } from "@/components/pending-invites";
 import { SavedPlans } from "@/components/saved-plans";
 import { ScanQrButton } from "@/components/scan-qr-button";
-import { TripCard } from "@/components/trip-card";
+import { NextTripCard } from "@/components/next-trip-card";
+import { PastTripCard, TripCard } from "@/components/trip-card";
 import { WelcomeCard } from "@/components/welcome-card";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
@@ -19,6 +20,7 @@ import { timingLabel } from "@/lib/timing-label";
 import { requireUser } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
 import { navTitle } from "@/lib/page-title";
+import { cn } from "@/lib/utils";
 
 export const generateMetadata = () => navTitle("trips");
 
@@ -46,12 +48,11 @@ export default async function TripsPage() {
   });
 
   const trips = memberships.map(({ trip }) => ({ trip, timing: tripTiming(trip.startDate, trip.endDate) }));
-  const groups = [
-    { key: "now", items: trips.filter((item) => item.timing.state === "now") },
-    { key: "upcoming", items: trips.filter((item) => item.timing.state === "upcoming") },
-    // Most recent first.
-    { key: "past", items: trips.filter((item) => item.timing.state === "past").reverse() },
-  ] as const;
+  // The trip that's on, or else the first one coming up, gets the big card.
+  const next = trips.find((item) => item.timing.state === "now") ?? trips.find((item) => item.timing.state === "upcoming");
+  const groups = (["now", "upcoming"] as const).map((key) => ({ key, items: trips.filter((item) => item.timing.state === key && item !== next) }));
+  // Most recent first.
+  const past = trips.filter((item) => item.timing.state === "past").reverse();
   const firstName = user.name?.trim().split(/\s+/)[0];
   let index = 0;
 
@@ -71,52 +72,78 @@ export default async function TripsPage() {
         }
       />
       <PendingInvites userId={user.id} />
-      <AcrossTrips userId={user.id} />
-      {memberships.length === 0 ? <SavedPlans userId={user.id} /> : null}
-      {memberships.length === 0 ? <WelcomeCard name={user.name} season={seasonToday()} /> : null}
-      {memberships.length === 0 ? null : (
-        groups.map((group) =>
-          group.items.length === 0 ? null : (
-            <section key={group.key} className="grid gap-4">
-              <SectionHeading title={t(`list.${group.key}`)} />
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {group.items.map(({ trip, timing }) => (
-                  <TripCard
+      {memberships.length === 0 ? (
+        <>
+          <AcrossTrips userId={user.id} />
+          <SavedPlans userId={user.id} />
+          <WelcomeCard name={user.name} season={seasonToday()} />
+        </>
+      ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-8 lg:grid-cols-3">
+          {next ? <NextTripCard trip={next.trip} timing={next.timing} userId={user.id} className="lg:col-span-2 lg:self-start" /> : null}
+          {/* Beside the next trip on wide screens. On phones the money comes right after it, and Storbert last. */}
+          <div className={cn("contents lg:gap-4", next ? "lg:flex lg:flex-col" : "lg:col-span-3 lg:grid lg:grid-flow-col lg:auto-cols-fr lg:items-start")}>
+            <AcrossTrips userId={user.id} />
+            <section aria-labelledby="storbert-next" className="grid content-start gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] max-lg:order-last">
+              <h2 id="storbert-next" className="font-heading text-lg font-semibold tracking-tight">
+                {tStorbert("next.title")}
+              </h2>
+              <StorbertSays lines={[tStorbert("next.body"), tStorbert("planner.places"), tStorbert("planner.children"), tStorbert("planner.booking")]} className="max-w-xl" />
+              <Button nativeButton={false} variant="outline" className="w-full sm:w-auto sm:justify-self-start" render={<Link href="/trips/plan" />}>
+                <StorbertIcon className="size-6" />
+                {tStorbert("plan")}
+              </Button>
+            </section>
+          </div>
+          {groups.map((group) =>
+            group.items.length === 0 ? null : (
+              <section key={group.key} className="grid gap-4 lg:col-span-3">
+                <SectionHeading title={t(`list.${group.key}`)} />
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.items.map(({ trip, timing }) => (
+                    <TripCard
+                      key={trip.id}
+                      id={trip.id}
+                      index={index++}
+                      name={trip.name}
+                      season={tripSeason(trip)}
+                      dates={formatDateRange(trip.startDate, trip.endDate, locale)}
+                      timing={timingLabel(t, timing)}
+                      live={timing.state === "now"}
+                      flags={trip.countries}
+                      flagsLabel={countryList(trip.countries, locale)}
+                      note={trip.coverNote}
+                      travelers={trip.members.map((member) => member.user)}
+                      travelerCount={t("list.travelersShort", { count: trip._count.members })}
+                    />
+                  ))}
+                </div>
+              </section>
+            ),
+          )}
+          {past.length > 0 ? (
+            <section className="grid gap-4 lg:col-span-3">
+              <SectionHeading title={t("list.past")} />
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {past.map(({ trip }) => (
+                  <PastTripCard
                     key={trip.id}
                     id={trip.id}
                     index={index++}
                     name={trip.name}
                     season={tripSeason(trip)}
                     dates={formatDateRange(trip.startDate, trip.endDate, locale)}
-                    timing={timingLabel(t, timing)}
-                    live={timing.state === "now"}
-                    past={timing.state === "past"}
                     flags={trip.countries}
                     flagsLabel={countryList(trip.countries, locale)}
-                    note={trip.coverNote}
-                    travelers={trip.members.map((member) => member.user)}
-                    travelerCount={t("list.travelersShort", { count: trip._count.members })}
                   />
                 ))}
               </div>
             </section>
-          ),
-        )
-      )}
-      {memberships.length === 0 ? null : <SavedPlans userId={user.id} />}
-      {memberships.length === 0 ? null : (
-        <section aria-labelledby="storbert-next" className="grid gap-4 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05] sm:flex sm:items-end sm:justify-between sm:p-6">
-          <div className="grid min-w-0 flex-1 gap-3">
-            <h2 id="storbert-next" className="font-heading text-lg font-semibold tracking-tight">
-              {tStorbert("next.title")}
-            </h2>
-            <StorbertSays lines={[tStorbert("next.body"), tStorbert("planner.places"), tStorbert("planner.children"), tStorbert("planner.booking")]} className="max-w-xl" />
+          ) : null}
+          <div className="empty:hidden lg:col-span-3">
+            <SavedPlans userId={user.id} />
           </div>
-          <Button nativeButton={false} variant="outline" render={<Link href="/trips/plan" />}>
-            <StorbertIcon className="size-6" />
-            {tStorbert("plan")}
-          </Button>
-        </section>
+        </div>
       )}
     </div>
   );

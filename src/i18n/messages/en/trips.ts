@@ -10,6 +10,7 @@ const trips = {
     now: "Happening now",
     upcoming: "Coming up",
     past: "Past trips",
+    stillToDo: "Still to do",
     travelersShort: {
       one: "{count} traveler",
       other: "{count} travelers",

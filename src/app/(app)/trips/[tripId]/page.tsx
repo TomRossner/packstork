@@ -21,25 +21,22 @@ import { WeatherDayDialog } from "@/components/weather-day-dialog";
 import { weatherLook } from "@/components/weather-mark";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/i18n/server";
-import { PLAN_COLORS } from "@/lib/constants";
 import { FORECAST_DAYS_AHEAD } from "@/lib/weather";
-import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDayRange, formatDateShort, formatTime } from "@/lib/dates";
+import { dateKey, dayOfWeek, formatDate, weekdayNames, formatDateLong, formatDayRange, formatTime } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
+import { loadNextUp, nextUpDay } from "@/lib/next-up";
 import { settlerOf } from "@/lib/households";
 import { balancesOf, loadSettlers, SETTLED_BY } from "@/lib/settle-up";
 import { plannerConfigured } from "@/lib/planner-agent";
 import { prisma } from "@/lib/prisma";
-import { activityLook } from "@/lib/tag-meta";
 import { loadTaskViews } from "@/lib/task-views";
 import { loadPolls } from "@/lib/poll-views";
 import { unansweredPolls } from "@/lib/trip-polls";
-import { acceptedMembers, requireTrip, withTheirGuests } from "@/lib/trip-access";
+import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { tripTiming } from "@/lib/trip-timing";
-import { transportName } from "@/lib/transport";
 import { formatDegrees } from "@/lib/temperature";
 import { readsFahrenheit } from "@/lib/temperature-unit";
 import { wallClockNow } from "@/lib/wall-clock";
-import { forPeople } from "@/lib/who-goes";
 import { createExpense, scanReceipt } from "@/lib/actions/expenses";
 import { deleteDestination } from "@/lib/actions/destinations";
 import { cn } from "@/lib/utils";
@@ -49,7 +46,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export default async function TripOverviewPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   const { trip, membership } = await requireTrip(tripId);
-  const [t, tLabels, tTodos, tTransport, tVotes, tPolls] = await Promise.all([getT("trips"), getT("labels"), getT("todos"), getT("transport"), getT("votes"), getT("polls")]);
+  const [t, tLabels, tTodos, tVotes, tPolls] = await Promise.all([getT("trips"), getT("labels"), getT("todos"), getT("votes"), getT("polls")]);
   const timing = tripTiming(trip.startDate, trip.endDate);
   const locale = t.locale;
   const me = await prisma.user.findUnique({ where: { id: membership.userId }, select: { timeZone: true } });
@@ -63,13 +60,9 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
 
   // During the trip the Today card lists today, so "Next up" starts tomorrow. Before it, what's over is left out.
   const nextUpFrom = timing.state === "now" ? new Date(today.getTime() + DAY_MS) : now;
-  const upcoming = { OR: [{ startAt: { gte: nextUpFrom } }, { allDay: true, startAt: { gte: timing.state === "now" ? nextUpFrom : today } }] };
 
   const fahrenheit = await readsFahrenheit();
-  // What the group does without them, or their children, stays on the Schedule.
-  const mine = forPeople(await withTheirGuests(tripId, membership.userId));
-
-  const [members, settlers, invites, destinations, expenses, plans, activities, flights, transports, weather, bags, todoViews, votedPlan, hasBookings, polls] =
+  const [members, settlers, invites, destinations, expenses, nextUp, weather, bags, todoViews, votedPlan, hasBookings, polls] =
     await Promise.all([
       acceptedMembers(tripId),
       loadSettlers(prisma, tripId, membership.userId),
@@ -79,30 +72,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
         where: { tripId, ...SETTLED_BY },
         include: { shares: true },
       }),
-      prisma.scheduleItem.findMany({
-        where: { tripId, AND: [upcoming, mine] },
-        orderBy: { startAt: "asc" },
-        take: 4,
-        select: { id: true, title: true, kind: true, startAt: true, allDay: true, placeName: true },
-      }),
-      prisma.activity.findMany({
-        where: { destination: { tripId }, AND: [upcoming, mine] },
-        orderBy: { startAt: "asc" },
-        take: 4,
-        select: { id: true, title: true, tags: true, startAt: true, allDay: true, placeName: true, destination: { select: { name: true } } },
-      }),
-      prisma.flight.findMany({
-        where: { tripId, departAt: { gte: nextUpFrom } },
-        orderBy: { departAt: "asc" },
-        take: 4,
-        select: { id: true, airline: true, flightNumber: true, fromAirport: true, toAirport: true, departAt: true },
-      }),
-      prisma.transport.findMany({
-        where: { tripId, departAt: { gte: nextUpFrom } },
-        orderBy: { departAt: "asc" },
-        take: 4,
-        select: { id: true, mode: true, operator: true, number: true, fromName: true, toName: true, departAt: true },
-      }),
+      loadNextUp(tripId, membership.userId, { from: nextUpFrom, take: 4 }),
       prisma.weatherDay.findMany({
         where: { destination: { tripId }, date: { gte: today > trip.startDate ? today : trip.startDate } },
         orderBy: { date: "asc" },
@@ -135,57 +105,8 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
       loadPolls(tripId, { id: membership.userId, admin: isAdmin }),
     ]);
 
-  // The next few things on the calendar, whatever kind they are.
-  const nextUp = [
-    ...plans.map((plan) => ({
-      id: plan.id,
-      title: plan.title,
-      kind: plan.kind,
-      tone: PLAN_COLORS[plan.kind as keyof typeof PLAN_COLORS] ?? "tone-slate",
-      at: plan.startAt,
-      allDay: plan.allDay,
-      where: plan.placeName,
-    })),
-    ...activities.map((activity) => {
-      return {
-        ...activityLook(activity.tags),
-        id: activity.id,
-        title: activity.title,
-        at: activity.startAt!,
-        allDay: activity.allDay,
-        where: activity.placeName ?? activity.destination.name,
-      };
-    }),
-    ...flights.map((flight) => ({
-      id: flight.id,
-      title: `${flight.airline} ${flight.flightNumber}`,
-      kind: "FLIGHT",
-      tone: PLAN_COLORS.FLIGHT,
-      at: flight.departAt,
-      allDay: false,
-      where: `${flight.fromAirport} → ${flight.toAirport}`,
-    })),
-    ...transports.map((transport) => ({
-      id: transport.id,
-      title: transportName(transport, tTransport),
-      kind: `TRANSPORT_${transport.mode}`,
-      tone: "tone-cyan",
-      at: transport.departAt,
-      allDay: false,
-      where: [transport.fromName, transport.toName].filter(Boolean).join(" → "),
-    })),
-  ]
-    .sort((a, b) => a.at.getTime() - b.at.getTime())
-    .slice(0, 4);
-
   const weekdays = weekdayNames(locale);
   const weekday = (date: Date) => weekdays[dayOfWeek(date, locale)];
-  const dayLabel = (date: Date) => {
-    const diff = Math.round((new Date(`${dateKey(date)}T00:00:00Z`).getTime() - today.getTime()) / DAY_MS);
-    if (diff === 0) return t("home.today");
-    if (diff === 1) return t("home.tomorrow");
-    return `${weekday(date)}, ${formatDateShort(date, locale)}`;
-  };
 
   // One forecast per day: the first destination listed for that date.
   const forecast = [...new Map(weather.map((day) => [dateKey(day.date), day])).values()].slice(0, 7);
@@ -312,7 +233,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
                   {item.where ? <p className="truncate text-sm text-muted-foreground"><bdi>{item.where}</bdi></p> : null}
                 </div>
                 <div className="shrink-0 text-end">
-                  <p className={cn("text-sm font-medium", index === 0 && "text-primary")}>{dayLabel(item.at)}</p>
+                  <p className={cn("text-sm font-medium", index === 0 && "text-primary")}>{nextUpDay(item.at, today, t)}</p>
                   {item.allDay ? null : <p className="text-sm text-muted-foreground tabular-nums">{formatTime(item.at)}</p>}
                 </div>
               </li>

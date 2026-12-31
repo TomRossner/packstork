@@ -14,7 +14,6 @@ export function TripCard({
   dates,
   timing,
   live,
-  past,
   flags,
   flagsLabel,
   note,
@@ -28,7 +27,6 @@ export function TripCard({
   dates: string;
   timing: string;
   live: boolean;
-  past: boolean;
   flags: string[];
   flagsLabel: string;
   note?: string | null;
@@ -43,7 +41,7 @@ export function TripCard({
       className="group lift stagger flex animate-fade-up flex-col overflow-hidden rounded-[1.75rem] bg-card shadow-soft ring-1 ring-foreground/[0.05] outline-none focus-visible:ring-4 focus-visible:ring-ring/30"
     >
       <ViewTransition name={`trip-cover-${id}`} share="auto" default="none">
-        <div data-season={season} className={cn("atmo-hero relative isolate h-36 overflow-hidden", past && "saturate-[0.6]")}>
+        <div data-season={season} className="atmo-hero relative isolate h-36 overflow-hidden">
           <SeasonArt
             season={season}
             animated={false}
@@ -83,6 +81,44 @@ export function TripCard({
           <span className="text-xs text-muted-foreground">{travelerCount}</span>
         </div>
       </div>
+    </Link>
+  );
+}
+
+/** A trip that's over: one compact line with a small faded cover, so it doesn't compete with what's coming up. */
+export function PastTripCard({
+  id,
+  name,
+  season,
+  dates,
+  flags,
+  flagsLabel,
+  index,
+}: {
+  id: string;
+  name: string;
+  season: Season;
+  dates: string;
+  flags: string[];
+  flagsLabel: string;
+  index: number;
+}) {
+  return (
+    <Link
+      href={`/trips/${id}`}
+      style={{ "--i": index } as React.CSSProperties}
+      className="group lift stagger flex min-w-0 animate-fade-up items-center gap-3 rounded-2xl bg-card p-2.5 pe-4 shadow-soft ring-1 ring-foreground/[0.05] outline-none focus-visible:ring-4 focus-visible:ring-ring/30"
+    >
+      <ViewTransition name={`trip-cover-${id}`} share="auto" default="none">
+        <div data-season={season} className="atmo-hero relative isolate size-14 shrink-0 overflow-hidden rounded-xl saturate-[0.6]">
+          <SeasonArt season={season} animated={false} sun={false} className="absolute inset-0 -z-10 h-full w-full" />
+        </div>
+      </ViewTransition>
+      <div className="min-w-0 flex-1">
+        <h3 className="line-clamp-2 font-heading leading-snug font-semibold tracking-tight [overflow-wrap:anywhere]"><bdi>{name}</bdi></h3>
+        <p className="text-sm text-muted-foreground">{dates}</p>
+      </div>
+      <FlagStack codes={flags} label={flagsLabel} size="sm" />
     </Link>
   );
 }

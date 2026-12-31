@@ -24,7 +24,8 @@ export function BackButton() {
     setCanGoBack(stack.length > 1);
   }, [pathname]);
 
-  if (!canGoBack) return null;
+  // Trips is where the app starts, so there's nothing behind it.
+  if (!canGoBack || pathname === "/trips") return null;
 
   return (
     <Button type="button" variant="ghost" size="sm" className="-ms-2.5 mb-4" onClick={() => router.back()}>

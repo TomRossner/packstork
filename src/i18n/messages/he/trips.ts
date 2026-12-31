@@ -13,6 +13,7 @@ const trips: Translation<Messages["trips"]> = {
     now: "קורה עכשיו",
     upcoming: "בקרוב",
     past: "טיולים קודמים",
+    stillToDo: "מה נשאר לעשות",
     travelersShort: {
       one: "מטייל אחד",
       other: "{count} מטיילים",

@@ -10,36 +10,10 @@ import { planColor } from "@/lib/constants";
 import { dateKey, formatDateLong, formatTime } from "@/lib/dates";
 import { isFlightDay } from "@/lib/flight-day";
 import { formatMinutes } from "@/lib/flight-lookup";
-import type { PlaceTarget } from "@/lib/place-links";
-import { prisma } from "@/lib/prisma";
-import { activityLook } from "@/lib/tag-meta";
-import { transportName } from "@/lib/transport";
-import { wallClockNow } from "@/lib/wall-clock";
 import { formatDegrees } from "@/lib/temperature";
 import { readsFahrenheit } from "@/lib/temperature-unit";
-import { withTheirGuests } from "@/lib/trip-access";
+import { isOn, isOver, loadToday, point, type TodayItem } from "@/lib/today";
 import { cn } from "@/lib/utils";
-import { forPeople } from "@/lib/who-goes";
-
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-
-type TodayItem = {
-  id: string;
-  kind: string;
-  /** The color of its icon, for kinds without one of their own. */
-  tone?: string;
-  title: string;
-  where: string | null;
-  at: Date;
-  end: Date | null;
-  allDay: boolean;
-  places: { label?: string; place: PlaceTarget }[];
-  route?: { from: PlaceTarget; to: PlaceTarget } | null;
-};
-
-const point = (name: string | null, lat: number | null, lng: number | null, placeId?: string | null, address?: string | null) =>
-  ({ name, lat, lng, placeId, address }) satisfies PlaceTarget;
 
 /**
  * The trip home's first card while the trip is on: today's plans in order with directions, what's next and
@@ -48,118 +22,12 @@ const point = (name: string | null, lat: number | null, lng: number | null, plac
  */
 export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: string; userId: string; day: number; totalDays: number }) {
   const t = await getT("today");
-  const tTransport = await getT("transport");
   const tLabels = await getT("labels");
   const locale = t.locale;
-  const me = await prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } });
-  const now = wallClockNow(me?.timeZone);
-  const todayKey = dateKey(now);
-  const dayStart = new Date(`${todayKey}T00:00:00Z`);
-  const dayEnd = new Date(dayStart.getTime() + DAY);
-
-  // What the group does without them, or their children, stays on the Schedule.
-  const fahrenheit = await readsFahrenheit();
-  const mine = forPeople(await withTheirGuests(tripId, userId));
-
-  // Today is about what is booked: an unbooked idea from the planner gets no check-in nudge or "tonight".
-  const [destinations, flights, transports, stays, items, weather] = await Promise.all([
-    prisma.destination.findMany({
-      where: { tripId },
-      orderBy: [{ startDate: "asc" }, { sortOrder: "asc" }],
-      include: { activities: { where: { startAt: { gte: dayStart, lt: dayEnd }, ...mine } } },
-    }),
-    prisma.flight.findMany({
-      where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: new Date(dayStart.getTime() + 3 * DAY) } },
-      orderBy: { departAt: "asc" },
-      include: { travelers: { select: { userId: true } }, checkInNotices: { where: { userId }, select: { departOn: true } } },
-    }),
-    prisma.transport.findMany({ where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: dayEnd } }, orderBy: { departAt: "asc" } }),
-    prisma.stay.findMany({ where: { tripId, status: "BOOKED", checkIn: { lt: dayEnd }, checkOut: { gte: dayStart }, ...mine }, orderBy: { checkIn: "asc" } }),
-    prisma.scheduleItem.findMany({ where: { tripId, startAt: { gte: dayStart, lt: dayEnd }, ...mine }, orderBy: { startAt: "asc" } }),
-    prisma.weatherDay.findMany({ where: { destination: { tripId }, date: dayStart }, include: { destination: { select: { id: true } } } }),
-  ]);
-
-  const here =
-    destinations.find((destination) => dateKey(destination.startDate) <= todayKey && dateKey(destination.endDate) >= todayKey) ?? null;
-  const todaysWeather = weather.find((entry) => entry.destination.id === here?.id) ?? weather[0] ?? null;
-
-  const list: TodayItem[] = [
-    ...flights
-      .filter((flight) => dateKey(flight.departAt) === todayKey)
-      .map((flight) => ({
-        id: `flight-${flight.id}`,
-        kind: "FLIGHT",
-        title: `${flight.airline} ${flight.flightNumber}`,
-        where: `${flight.fromAirport} → ${flight.toAirport}`,
-        at: flight.departAt,
-        end: null,
-        allDay: false,
-        places: [{ label: t("airport", { code: flight.fromAirport }), place: point(t("airport", { code: flight.fromAirport }), flight.fromLat, flight.fromLng) }],
-      })),
-    ...transports.map((transport) => {
-      const from = point(transport.fromName, transport.fromLat, transport.fromLng, transport.fromPlaceId);
-      const to = transport.toName ? point(transport.toName, transport.toLat, transport.toLng, transport.toPlaceId) : null;
-      return {
-        id: `transport-${transport.id}`,
-        kind: `TRANSPORT_${transport.mode}`,
-        title: transportName(transport, tTransport),
-        where: [transport.fromName, transport.toName].filter(Boolean).join(" → "),
-        at: transport.departAt,
-        end: transport.arriveAt,
-        allDay: false,
-        places: [{ place: from }],
-        route: to ? { from, to } : null,
-      };
-    }),
-    ...stays.flatMap((stay) => {
-      const place = point(stay.name, stay.lat, stay.lng, null, stay.address);
-      return [
-        ...(dateKey(stay.checkIn) === todayKey
-          ? [{ id: `in-${stay.id}`, kind: "STAY", title: t("checkIn", { name: stay.name }), where: stay.address, at: stay.checkIn, end: null, allDay: false, places: [{ place }] }]
-          : []),
-        ...(dateKey(stay.checkOut) === todayKey
-          ? [{ id: `out-${stay.id}`, kind: "STAY", title: t("checkOut", { name: stay.name }), where: stay.address, at: stay.checkOut, end: null, allDay: false, places: [{ place }] }]
-          : []),
-      ];
-    }),
-    ...items.map((item) => {
-      const from = item.placeName ? point(item.placeName, item.lat, item.lng, item.placeId) : null;
-      const to = item.toPlaceName ? point(item.toPlaceName, item.toLat, item.toLng, item.toPlaceId) : null;
-      return {
-        id: `item-${item.id}`,
-        kind: item.kind,
-        title: item.title,
-        where: [item.placeName, item.toPlaceName].filter(Boolean).join(" → ") || null,
-        at: item.startAt,
-        end: item.endAt,
-        allDay: item.allDay,
-        places: [...(from ? [{ place: from }] : []), ...(to ? [{ place: to }] : [])],
-        route: from && to ? { from, to } : null,
-      };
-    }),
-    ...destinations.flatMap((destination) =>
-      destination.activities.map((activity) => ({
-        id: `activity-${activity.id}`,
-        ...activityLook(activity.tags),
-        title: activity.title,
-        where: activity.placeName ?? destination.name,
-        at: activity.startAt!,
-        end: activity.endAt,
-        allDay: activity.allDay,
-        places: [
-          {
-            place:
-              activity.lat != null && activity.lng != null
-                ? point(activity.placeName ?? activity.title, activity.lat, activity.lng, activity.placeId)
-                : point(destination.name, destination.lat, destination.lng, destination.placeId, destination.address),
-          },
-        ],
-      })),
-    ),
-  ].sort((a, b) => (a.allDay === b.allDay ? a.at.getTime() - b.at.getTime() : a.allDay ? -1 : 1));
+  const [fahrenheit, { now, todayKey, here, todaysWeather, list, flights, stays }] = await Promise.all([readsFahrenheit(), loadToday(tripId, userId)]);
 
   // What's on now (started, not yet over) and the next thing still to start.
-  const isNow = (item: TodayItem) => !item.allDay && item.at <= now && item.end != null && item.end > now;
+  const isNow = (item: TodayItem) => isOn(item, now);
   const next = list.find((item) => !item.allDay && item.at > now) ?? null;
 
   // Tonight's bed: the stay whose nights include tonight.
@@ -217,7 +85,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
       ) : (
         <ol className="grid grid-cols-[minmax(0,1fr)] gap-2">
           {list.map((item) => {
-            const over = !item.allDay && (item.end ?? item.at) < now && !isNow(item);
+            const over = isOver(item, now);
             return (
               <li
                 key={item.id}

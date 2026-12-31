@@ -126,6 +126,7 @@ const guide: Translation<Messages["guide"]> = {
         p3: "Kopiere die Reise über ihr Banner, um sie zu neuen Daten noch einmal zu planen, und wähle, welche Orte, Pläne, Buchungen und Listen mitkommen. Kopierte Buchungen stehen auf „Noch nicht gebucht“, bis du auf „Gebucht“ tippst.",
         p4: "Füge ein Kind oder jemanden, der sich nicht registrieren möchte, über die Liste der Reisenden hinzu. Die Person zählt bei Kosten, Sitzplätzen und beim Packen mit, und du wählst, wer für sie zahlt. Tritt sie später bei, verknüpfe sie mit ihrem Konto.",
         p5: "Tippe oben auf jeder Reiseseite auf Suchen, um eine Buchungsnummer, einen Plan, eine Unterkunft, ein Dokument, eine Ausgabe, eine Aufgabe oder einen Kommentar zu finden und direkt dorthin zu springen. Die Taschen der anderen bleiben privat.",
+        p6: "Auf der Seite „Reisen“ steht deine nächste Reise oben: wie viele Tage es noch sind, was als Nächstes kommt, was noch zu tun ist und ab zwei Wochen vorher dein Gepäck. Während der Reise siehst du dort die Pläne für heute.",
       },
       map: {
         title: "Karte",
