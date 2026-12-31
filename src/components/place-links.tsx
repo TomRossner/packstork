@@ -18,13 +18,7 @@ function GoogleMapsIcon() {
 }
 
 function WazeIcon() {
-  return (
-    <img
-      src="/waze-icon-design-can-use-web-mobile-app-vector-illustration-288650671.webp"
-      alt=""
-      className="size-4 shrink-0 object-contain"
-    />
-  );
+  return <img src="/waze.svg" alt="" className="size-4 shrink-0" />;
 }
 
 // A stronger edge than the default outline, so the buttons stand out on the grey cards they sit on.
