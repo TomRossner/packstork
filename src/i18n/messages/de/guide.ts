@@ -186,6 +186,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Dein Pass und Ausweis werden nur geteilt, wenn du sie an diese Reise anhängst.",
         p2: "Einreise und Visa zeigt, was jedes Land vom Pass der Reisenden verlangt, und warnt, wenn deiner zu früh abläuft.",
         p3: "Speichere das Ablaufdatum deines Passes unter Dokumente, und Packstork erinnert dich Monate vorher, wenn er für eine Reise zu kurz gilt oder bald abläuft. Nur du bekommst die Erinnerung.",
+        p4: "„Beliebiges Dokument hinzufügen“ nimmt eine Buchung, Police, einen Beleg, ein Ticket oder einen Reisepass und findet die richtige Stelle. Du prüfst jedes vor dem Speichern, und eine Datei auf der falschen Seite kann auf die richtige umziehen.",
       },
       insurance: {
         title: "Versicherung",

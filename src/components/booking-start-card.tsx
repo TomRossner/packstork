@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { ImportSteps, type BookingContext } from "@/components/booking-import";
+import { AnyDocumentButton } from "@/components/file-sorter";
 import { FormDialog } from "@/components/form-dialog";
 import { Storbert } from "@/components/storbert";
 import { Button } from "@/components/ui/button";
@@ -23,10 +24,13 @@ export function BookingStartCard({ show, ...context }: BookingContext & { show: 
           <p className="text-sm text-pretty text-muted-foreground">{t("start.body")}</p>
         </div>
       </div>
-      <Button type="button" onClick={() => setOpen(true)}>
-        <Sparkles />
-        {t("start.open")}
-      </Button>
+      <div className="grid gap-2">
+        <Button type="button" onClick={() => setOpen(true)}>
+          <Sparkles />
+          {t("start.open")}
+        </Button>
+        <AnyDocumentButton tripId={context.tripId} variant="outline" />
+      </div>
       <FormDialog title={t("start.open")} open={open} onOpenChange={setOpen}>
         <ImportSteps {...context} />
       </FormDialog>

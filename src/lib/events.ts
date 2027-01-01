@@ -21,7 +21,7 @@ export type EventDetails = {
   assistantApplied: { changes: string[] };
   booked: { kind: string };
   expenseAdded: { phase: string; receipt: boolean };
-  fileRead: { kind: "document" | "policy" | "receipt" | "clothing" | "budget" | "booking"; outcome: "read" | "failed" | "limit" };
+  fileRead: { kind: "document" | "policy" | "receipt" | "clothing" | "budget" | "booking" | "sort"; outcome: "read" | "failed" | "limit" };
   clothesSuggested: Record<string, never>;
   planShared: Record<string, never>;
   /** Only votes by people with an account: a guest's vote isn't counted as anyone's action. */

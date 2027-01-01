@@ -159,6 +159,7 @@ export function ExpenseForm({
             featured={featured}
             startFile={receiptFile}
             reader={{
+              place: "expense",
               read: scanReceipt,
               fields: [],
               hint: featured ? tReceipts("fillHint") : tReceipts("hint"),

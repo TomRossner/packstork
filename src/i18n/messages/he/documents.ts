@@ -82,9 +82,12 @@ const documents: Translation<Messages["documents"]> = {
     prompt: "<em>העלו קובץ</em> או גררו אותו לכאן",
     limit: "PDF או תמונה, עד 5MB.",
     reading: "קורא את המסמך…",
-    personalHint: "הסוג, השם, המספר והתאריכים ימולאו בשבילכם.",
+    personalHint: "הכותרת, הסוג, השם, המספר והתאריכים ימולאו בשבילכם.",
+    tripHint: "הכותרת והסוג מתמלאים בשבילכם.",
+    tripNothing: "לא הצלחנו לזהות את המסמך. מלאו את הכותרת בעצמכם.",
     personalNothing: "לא נמצאו במסמך הסוג, השם, המספר או התאריכים. מלאו אותם בעצמכם.",
     fields: {
+      title: "הכותרת",
       type: "הסוג",
       name: "השם",
       number: "המספר",

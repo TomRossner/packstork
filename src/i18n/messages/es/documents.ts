@@ -82,9 +82,12 @@ const documents: Translation<Messages["documents"]> = {
     prompt: "<em>Sube un archivo</em> o suéltalo aquí",
     limit: "PDF o imagen, hasta 5 MB.",
     reading: "Leyendo el documento…",
-    personalHint: "El tipo, el nombre, el número y las fechas se rellenan solos.",
+    personalHint: "El título, el tipo, el nombre, el número y las fechas se rellenan solos.",
+    tripHint: "El título y el tipo se rellenan solos.",
+    tripNothing: "No se ha podido saber qué documento es. Escribe tú el título.",
     personalNothing: "No se encontraron el tipo, el nombre, el número ni las fechas en este documento. Rellénalos tú mismo.",
     fields: {
+      title: "el título",
       type: "el tipo",
       name: "el nombre",
       number: "el número",

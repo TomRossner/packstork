@@ -186,6 +186,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Tu pasaporte y tu DNI solo se comparten con el grupo cuando los adjuntas a este viaje.",
         p2: "Entrada y visados muestra lo que cada país pide al pasaporte de cada viajero y avisa si el tuyo caduca demasiado pronto.",
         p3: "Guarda la caducidad de tu pasaporte en Documentos y Packstork te avisa con meses de antelación si no basta para un viaje o está por caducar. Solo te llega a ti.",
+        p4: "Añadir cualquier documento acepta una reserva, póliza, recibo, entrada o pasaporte y encuentra su sitio. Tú revisas cada uno antes de guardarlo, y un archivo añadido en la página equivocada puede pasar a la correcta.",
       },
       insurance: {
         title: "Seguro",

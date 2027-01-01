@@ -1,0 +1,71 @@
+import type { Messages } from "@/i18n/messages/en";
+import type { Translation } from "@/i18n/translate";
+
+const files: Translation<Messages["files"]> = {
+  title: "Beliebiges Dokument hinzufügen",
+  hint: "Buchung, Police, Beleg oder Reisepass: Storbert legt es an die richtige Stelle.",
+  description: "Füge Buchungen, Policen, Belege, Tickets oder einen Reisepass hinzu. Storbert findet für jedes die richtige Stelle, und du prüfst es vor dem Speichern.",
+  privacy: "Eine KI liest jede Datei, um sie einzuordnen und die Angaben auszufüllen.",
+  byHand: "Von Hand hinzufügen",
+  sorting: "Die richtige Stelle wird gesucht …",
+  unsure: "Nicht erkennbar, was das ist. Wähle, wohin es gehört.",
+  goesTo: "Kommt zu",
+  open: "Prüfen und hinzufügen",
+  added: "Hinzugefügt",
+  see: "{page} öffnen",
+  done: "Fertig",
+  loadFailed: "Das ließ sich nicht öffnen. Prüfe deine Verbindung und versuche es noch einmal.",
+  identityNote: "Nur du siehst es, bis du es an eine Reise anhängst.",
+  documentNote: "Alle auf der Reise können es öffnen.",
+  keep: "Hier behalten",
+  toTrip: "Zu {trip} hinzufügen",
+  noTrip: "Öffne die passende Reise und füge es dort hinzu.",
+  kinds: {
+    INSURANCE: "Versicherungspolice",
+    RECEIPT: "Beleg",
+    FLIGHT: "Flugbuchung",
+    STAY: "Buchung einer Unterkunft",
+    TRANSPORT: "Transportbuchung",
+    IDENTITY: "Reisepass, Ausweis oder Visum",
+    TICKET: "Ticket oder Reservierung",
+    OTHER: "Dokument",
+  },
+  places: {
+    booking: "Flüge, Unterkünfte und Transport",
+    insurance: "Versicherung",
+    expense: "Ausgaben",
+    identity: "Deine eigenen Dokumente",
+    document: "Die Dokumente der Reise",
+  },
+  looks: {
+    INSURANCE: "Das sieht nach einer Versicherungspolice aus.",
+    RECEIPT: "Das sieht nach einem Beleg aus.",
+    FLIGHT: "Das sieht nach einer Flugbuchung aus.",
+    STAY: "Das sieht nach der Buchung einer Unterkunft aus.",
+    TRANSPORT: "Das sieht nach einer Buchung für Zug, Bus, Fähre oder Auto aus.",
+    IDENTITY: "Das sieht nach Reisepass, Ausweis oder Visum aus.",
+    TICKET: "Das sieht nach einem Ticket oder einer Reservierung aus.",
+    OTHER: "Das sieht nach einem anderen Dokument aus.",
+  },
+  add: {
+    INSURANCE: "Zur Versicherung hinzufügen",
+    RECEIPT: "Als Ausgabe hinzufügen",
+    FLIGHT: "Als Flug hinzufügen",
+    STAY: "Als Unterkunft hinzufügen",
+    TRANSPORT: "Als Transport hinzufügen",
+    IDENTITY: "Zu deinen Dokumenten hinzufügen",
+    TICKET: "Zu den Reisedokumenten hinzufügen",
+    OTHER: "Zu den Reisedokumenten hinzufügen",
+  },
+  /** Why the file is in question, by where it was added. */
+  why: {
+    booking: "Es wurde keine Buchung darin gefunden.",
+    insurance: "Hier gespeichert, sähe es aus, als wäre jemand versichert.",
+    expense: "Es ist kein Beleg, daher wurde nichts ausgefüllt.",
+    identity: "Es ist kein Ausweisdokument, daher wurde nichts ausgefüllt.",
+    documentIdentity: "Hier könnten es alle auf der Reise öffnen.",
+    documentInsurance: "Unter Versicherung zählt es auch dafür, wer abgesichert ist.",
+  },
+};
+
+export default files;

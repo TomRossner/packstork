@@ -1,9 +1,10 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, LoaderCircle, Pencil, Sparkles, TriangleAlert } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckBox } from "@/components/checkbox";
 import { ConfirmationReader, type ReadFile } from "@/components/confirmation-reader";
+import { WrongFileNotice } from "@/components/file-route";
 import { useCloseFormDialog } from "@/components/form-dialog";
 import { KeepFilesChoice, keepFiles } from "@/components/keep-files";
 import { KindIcon } from "@/components/kind-icon";
@@ -15,6 +16,7 @@ import { INTL_LOCALES } from "@/i18n/config";
 import { readBookings, type FoundBooking } from "@/lib/actions/booking-import";
 import { bookIdea, createPlan } from "@/lib/actions/schedule";
 import { endOf, needsDetails, startOf } from "@/lib/booking-import";
+import type { FileKind } from "@/lib/file-kinds";
 import { planColor, planIconColor, type TransportMode } from "@/lib/constants";
 import { parseDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -77,6 +79,35 @@ export function ImportSteps(context: BookingContext) {
   return <ConfirmationReader read={readBookings.bind(null, context.tripId)} onFound={(bookings, note, files) => setFound({ bookings, note, files })} />;
 }
 
+/** Reads one confirmation that was chosen elsewhere, and adds what it says. The file is kept unless that's turned off. */
+export function ImportFile({ file, ...context }: BookingContext & { file: File }) {
+  const t = useT("bookingImport");
+  const [read, setRead] = useState<{ bookings: FoundBooking[] } | { error: string; looksLike?: FileKind | null } | null>(null);
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const formData = new FormData();
+    formData.set("file", file);
+    readBookings(context.tripId, formData).then(setRead, () => setRead({ error: t("errors.failed") }));
+  }, [context.tripId, file, t]);
+  if (!read) {
+    return (
+      <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+        <LoaderCircle className="size-4 animate-spin" aria-hidden />
+        {t("reading")}
+      </p>
+    );
+  }
+  if ("bookings" in read) return <FoundBookings {...context} found={read.bookings} note={null} files={[{ file, bookings: read.bookings }]} keepAtFirst />;
+  if (read.looksLike) return <WrongFileNotice kind={read.looksLike} place="booking" file={file} />;
+  return (
+    <p role="alert" className="text-sm text-destructive">
+      {read.error}
+    </p>
+  );
+}
+
 type Row = { chosen: boolean; open: boolean; replace: boolean; added: boolean; error: string | null; /** What the card's title shows, kept up to date with the form. */ shown: Record<string, string> };
 
 const firstRow = ({ kind, fields, match }: FoundBooking): Row => ({
@@ -122,14 +153,14 @@ export function useFoundBookings(initial: FoundBooking[]) {
   };
 }
 
-function FoundBookings({ found, note, files, onAgain, ...context }: BookingContext & { found: FoundBooking[]; note: string | null; files: ReadFile[]; onAgain: () => void }) {
+function FoundBookings({ found, note, files, keepAtFirst = false, onAgain, ...context }: BookingContext & { found: FoundBooking[]; note: string | null; files: ReadFile[]; keepAtFirst?: boolean; onAgain?: () => void }) {
   const t = useT("bookingImport");
   const close = useCloseFormDialog();
   const list = useFoundBookings(found);
   const { forms, rows, change, valuesOf } = list;
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
-  const [keep, setKeep] = useState(false);
+  const [keep, setKeep] = useState(keepAtFirst);
   const [unkept, setUnkept] = useState<string[]>([]);
   const waiting = rows.filter((row) => row.chosen && !row.added).length;
 
@@ -185,9 +216,11 @@ function FoundBookings({ found, note, files, onAgain, ...context }: BookingConte
             {pending ? t("adding") : t("add", { count: waiting })}
           </Button>
         ) : null}
-        <Button type="button" variant="ghost" className="h-auto min-h-11 whitespace-normal sm:min-h-10" disabled={pending} onClick={onAgain}>
-          {t("again")}
-        </Button>
+        {onAgain ? (
+          <Button type="button" variant="ghost" className="h-auto min-h-11 whitespace-normal sm:min-h-10" disabled={pending} onClick={onAgain}>
+            {t("again")}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { Check, ChevronDown, FileImage, X } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DocumentCard } from "@/components/document-card";
 import { EmptyState } from "@/components/empty-state";
+import { AnyDocumentButton } from "@/components/file-sorter";
 import { EntryRequirements } from "@/components/entry-requirements";
 import { PageHeader } from "@/components/page-header";
 import { DocumentFormToggle } from "@/components/document-form";
@@ -10,6 +11,7 @@ import { AttachedPersonalDocumentCard, BringDocuments } from "@/components/perso
 import { getT } from "@/i18n/server";
 import { documentKindLabel } from "@/lib/constants";
 import { formatDate } from "@/lib/dates";
+import { documentReaderConfigured } from "@/lib/document-reader";
 import { NOT_A_FLIGHT } from "@/lib/flight-day";
 import { flightOption } from "@/lib/flight-option";
 import { cn } from "@/lib/utils";
@@ -54,6 +56,7 @@ export default async function DocumentsPage({
     prisma.flight.findMany({ where: { tripId }, orderBy: { departAt: "asc" } }),
   ]);
   const flightOptions = flights.map((flight) => flightOption(flight, t.locale));
+  const canRead = documentReaderConfigured();
   const scope = tripCountryScope(
     account?.country,
     destinations.map((destination) => destination.address),
@@ -133,7 +136,12 @@ export default async function DocumentsPage({
         as="h2"
         title={t("head.title")}
         description={t("head.intro")}
-        actions={<DocumentFormToggle tripId={tripId} currentUserId={user.id} members={memberOptions} flights={flightOptions} />}
+        actions={
+          <>
+            {canRead ? <AnyDocumentButton tripId={tripId} variant="cta" className="w-full sm:w-fit" /> : null}
+            <DocumentFormToggle tripId={tripId} currentUserId={user.id} members={memberOptions} flights={flightOptions} canRead={canRead} byHand={canRead} />
+          </>
+        }
       />
       {unkept ? (
         <p role="alert" className="rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">

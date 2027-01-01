@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FILE_KINDS } from "./file-kinds.ts";
 import { airportCodeOf, normalizeFlightNumber, normalizeSeats } from "./flight-lookup.ts";
 
 /*
@@ -18,6 +19,7 @@ type ReadKind = (typeof BOOKING_KINDS)[number];
 
 const text = z.string().nullable();
 export const BookingReading = z.object({
+  fileKind: z.enum(FILE_KINDS).nullable(),
   bookings: z.array(
     z.object({
       kind: z.enum(BOOKING_KINDS),

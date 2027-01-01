@@ -183,6 +183,7 @@ const guide = {
         p1: "Your passport and ID are shared with the group only when you attach them to this trip.",
         p2: "Entry and visas shows what each country asks of each traveler's passport, and warns when yours runs out too soon.",
         p3: "Save your passport's expiry date under Documents and Packstork reminds you months ahead when it's too short for a trip or about to run out. Only you get it.",
+        p4: "Add any document takes a booking, policy, receipt, ticket or passport and finds the right place for it. You check each one before it's saved, and a file added on the wrong page can move to the right one.",
       },
       insurance: {
         title: "Insurance",

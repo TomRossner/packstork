@@ -9,6 +9,7 @@ import { CURRENCIES } from "@/lib/constants";
 import { formatDate } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { recordEvent } from "@/lib/events";
+import { misfit, type FileKind } from "@/lib/file-kinds";
 import { prisma } from "@/lib/prisma";
 import { transportName } from "@/lib/transport";
 import { acceptedMembers, requireTrip, requireUser } from "@/lib/trip-access";
@@ -23,8 +24,11 @@ export type FoundBooking = TripBooking & {
   outside: boolean;
 };
 
+/** `looksLike` is what the file is instead, when it has no bookings but belongs somewhere else. */
+type ReadProblem = { error: string; looksLike?: FileKind | null };
+
 /** What a confirmation says, sent as a file or pasted text. Nothing is saved, the file included. */
-async function readConfirmation(userId: string, formData: FormData, days: Parameters<typeof readBookingFacts>[2]): Promise<{ error: string } | { bookings: ImportedBooking[] }> {
+async function readConfirmation(userId: string, formData: FormData, days: Parameters<typeof readBookingFacts>[2]): Promise<ReadProblem | { bookings: ImportedBooking[] }> {
   const t = await getT("bookingImport");
   const checked = checkUpload(formData.get("file"), { allowPdf: true });
   if (checked.status === "invalid") return { error: await uploadErrorText(checked.error) };
@@ -40,8 +44,8 @@ async function readConfirmation(userId: string, formData: FormData, days: Parame
   const read = await readBookingFacts(source, t.locale, days);
   recordEvent("fileRead", { userId }, { kind: "booking", outcome: read ? "read" : "failed" });
   if (!read) return { error: t("errors.failed") };
-  const bookings = cleanBookings(read, CURRENCIES);
-  return bookings.length === 0 ? { error: t("errors.nothing") } : { bookings };
+  const bookings = cleanBookings(read.bookings, CURRENCIES);
+  return bookings.length === 0 ? { error: t("errors.nothing"), looksLike: misfit("booking", read.fileKind) } : { bookings };
 }
 
 /** Where a booking is, with a flight's airports looked up: they're surer than what the AI made of them. */
@@ -51,7 +55,7 @@ function whereabouts({ kind, fields, place, country }: ImportedBooking) {
 }
 
 /** Reads a confirmation before there's a trip, to start one from it. */
-export async function readFirstBookings(formData: FormData): Promise<{ error: string } | { bookings: FoundBooking[] }> {
+export async function readFirstBookings(formData: FormData): Promise<ReadProblem | { bookings: FoundBooking[] }> {
   const user = await requireUser();
   const read = await readConfirmation(user.id, formData, { today: formatDate(new Date()) });
   if ("error" in read) return read;
@@ -61,7 +65,7 @@ export async function readFirstBookings(formData: FormData): Promise<{ error: st
 }
 
 /** Reads a confirmation for a trip into bookings to check, each with what the trip already has of it. */
-export async function readBookings(tripId: string, formData: FormData): Promise<{ error: string } | { bookings: FoundBooking[] }> {
+export async function readBookings(tripId: string, formData: FormData): Promise<ReadProblem | { bookings: FoundBooking[] }> {
   const { user, trip } = await requireTrip(tripId);
   const days = { start: formatDate(trip.startDate), end: formatDate(trip.endDate) };
   const read = await readConfirmation(user.id, formData, days);

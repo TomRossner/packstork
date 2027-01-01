@@ -1,0 +1,71 @@
+import type { Messages } from "@/i18n/messages/en";
+import type { Translation } from "@/i18n/translate";
+
+const files: Translation<Messages["files"]> = {
+  title: "Ajouter un document, quel qu’il soit",
+  hint: "Réservation, assurance, reçu ou passeport : Storbert le range au bon endroit.",
+  description: "Ajoutez des réservations, des assurances, des reçus, des billets ou un passeport. Storbert trouve la place de chacun, et vous vérifiez avant l’enregistrement.",
+  privacy: "Une IA lit chaque fichier pour le classer et remplir les détails.",
+  byHand: "Ajouter à la main",
+  sorting: "Recherche du bon endroit…",
+  unsure: "Impossible de savoir ce que c’est. Choisissez où le ranger.",
+  goesTo: "À ranger dans",
+  open: "Vérifier et ajouter",
+  added: "Ajouté",
+  see: "Ouvrir {page}",
+  done: "Terminé",
+  loadFailed: "Ouverture impossible. Vérifiez votre connexion et réessayez.",
+  identityNote: "Vous seul le voyez tant que vous ne le joignez pas à un voyage.",
+  documentNote: "Tous les voyageurs peuvent l’ouvrir.",
+  keep: "Le garder ici",
+  toTrip: "Ajouter à {trip}",
+  noTrip: "Ouvrez le voyage concerné et ajoutez-le là.",
+  kinds: {
+    INSURANCE: "Police d’assurance",
+    RECEIPT: "Reçu",
+    FLIGHT: "Réservation de vol",
+    STAY: "Réservation d’hébergement",
+    TRANSPORT: "Réservation de transport",
+    IDENTITY: "Passeport, carte d’identité ou visa",
+    TICKET: "Billet ou réservation",
+    OTHER: "Document",
+  },
+  places: {
+    booking: "Vols, hébergements et transports",
+    insurance: "Assurance",
+    expense: "Dépenses",
+    identity: "Vos documents personnels",
+    document: "Les documents du voyage",
+  },
+  looks: {
+    INSURANCE: "On dirait une police d’assurance.",
+    RECEIPT: "On dirait un reçu.",
+    FLIGHT: "On dirait une réservation de vol.",
+    STAY: "On dirait une réservation d’hébergement.",
+    TRANSPORT: "On dirait une réservation de train, de bus, de ferry ou de voiture.",
+    IDENTITY: "On dirait un passeport, une carte d’identité ou un visa.",
+    TICKET: "On dirait un billet ou une réservation.",
+    OTHER: "On dirait un autre type de document.",
+  },
+  add: {
+    INSURANCE: "Ajouter à Assurance",
+    RECEIPT: "Ajouter comme dépense",
+    FLIGHT: "Ajouter comme vol",
+    STAY: "Ajouter comme hébergement",
+    TRANSPORT: "Ajouter comme transport",
+    IDENTITY: "Ajouter à vos documents",
+    TICKET: "Ajouter aux documents du voyage",
+    OTHER: "Ajouter aux documents du voyage",
+  },
+  /** Why the file is in question, by where it was added. */
+  why: {
+    booking: "Aucune réservation n’y a été trouvée.",
+    insurance: "Enregistré ici, il ferait croire que quelqu’un est assuré.",
+    expense: "Ce n’est pas un reçu : rien n’a été rempli.",
+    identity: "Ce n’est pas une pièce d’identité : rien n’a été rempli.",
+    documentIdentity: "Ici, tous les voyageurs pourraient l’ouvrir.",
+    documentInsurance: "Dans Assurance, il compte aussi pour savoir qui est couvert.",
+  },
+};
+
+export default files;

@@ -8,6 +8,7 @@ import { parseDate } from "@/lib/dates";
 import { readPhone } from "@/lib/emergency";
 import { createSimplePlannedExpense, deleteExpenseById, updateExpenseRecord } from "@/lib/expenses";
 import { recordEvent } from "@/lib/events";
+import { misfit, type FileKind } from "@/lib/file-kinds";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
@@ -45,7 +46,7 @@ export async function scanPolicy(
   tripId: string,
   formData: FormData,
 ): Promise<
-  | { status: "read"; facts: Record<string, string | null> }
+  | { status: "read"; facts: Record<string, string | null>; looksLike: FileKind | null }
   | { status: "unavailable" }
   | { status: "error"; error: string }
 > {
@@ -67,6 +68,7 @@ export async function scanPolicy(
   const userId = facts.insuredName ? matchTraveler(facts.insuredName, await acceptedMembers(tripId)) : null;
   return {
     status: "read",
+    looksLike: misfit("insurance", facts.fileKind),
     facts: {
       provider: facts.provider,
       type: facts.type,
@@ -126,23 +128,6 @@ export async function createPolicy(tripId: string, _: unknown, formData: FormDat
     return { error: t("errors.chooseTraveler") };
   }
 
-  let documentId: string | undefined;
-  const stored = await storeImage(formData.get("file"), `documents/${tripId}`);
-  if ("error" in stored) return stored;
-  if (!("empty" in stored)) {
-    const document = await prisma.document.create({
-      data: {
-        tripId,
-        userId: insuredUserId,
-        title: t("documentTitle", { provider }),
-        kind: "INSURANCE",
-        storageKey: stored.key,
-        mimeType: stored.mimeType,
-      },
-    });
-    documentId = document.id;
-  }
-
   let expenseId: string | undefined;
   if (amountRaw) {
     const created = await createSimplePlannedExpense({
@@ -159,6 +144,27 @@ export async function createPolicy(tripId: string, _: unknown, formData: FormDat
     });
     if ("error" in created) return created;
     expenseId = created.expense.id;
+  }
+
+  // After the cost, which can be refused: a file saved first would stay behind.
+  let documentId: string | undefined;
+  const stored = await storeImage(formData.get("file"), `documents/${tripId}`, { allowPdf: true });
+  if ("error" in stored) {
+    await deleteExpenseById(expenseId);
+    return stored;
+  }
+  if (!("empty" in stored)) {
+    const document = await prisma.document.create({
+      data: {
+        tripId,
+        userId: insuredUserId,
+        title: t("documentTitle", { provider }),
+        kind: "INSURANCE",
+        storageKey: stored.key,
+        mimeType: stored.mimeType,
+      },
+    });
+    documentId = document.id;
   }
 
   await prisma.insurancePolicy.create({
@@ -207,7 +213,7 @@ export async function updatePolicy(tripId: string, policyId: string, _: unknown,
     return { error: t("errors.chooseTraveler") };
   }
 
-  const stored = await storeImage(formData.get("file"), `documents/${tripId}`);
+  const stored = await storeImage(formData.get("file"), `documents/${tripId}`, { allowPdf: true });
   if ("error" in stored) return stored;
 
   let documentId = policy.documentId;

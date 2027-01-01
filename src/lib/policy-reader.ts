@@ -2,9 +2,11 @@ import { z } from "zod";
 import { CURRENCIES, INSURANCE_TYPES } from "@/lib/constants";
 import { cleanReadDate, cleanReadNumber, readFileWithModel } from "@/lib/document-reader";
 import { readPhone } from "@/lib/emergency";
+import { FILE_KIND_RULE, FILE_KINDS, type FileKind } from "@/lib/file-kinds";
 
-const POLICY_INSTRUCTIONS = `You read one insurance policy, certificate of insurance, or insurance confirmation from an image or PDF and copy facts from it.
+const POLICY_INSTRUCTIONS = `You read an image or PDF that should be an insurance policy, certificate of insurance, or insurance confirmation, and copy facts from it. Travelers sometimes add the wrong file, so first say what it is.
 
+- fileKind: ${FILE_KIND_RULE}
 - provider: the insurance company that issues the policy (not an agent, broker, or bank), as printed.
 - type: TRAVEL for travel insurance (trip medical, baggage, delays), HEALTH for health or medical insurance that isn't sold for a trip, CANCEL for cancellation or interruption cover only, OTHER for anything else.
 - policyNumber: the policy or certificate number, exactly as printed, without spaces.
@@ -15,9 +17,10 @@ const POLICY_INSTRUCTIONS = `You read one insurance policy, certificate of insur
 - premium: the total price paid for the policy, as a plain number without symbols or thousands separators.
 - currency: the ISO 4217 code of the premium, such as USD, EUR, or ILS.
 
-Convert any printed date format to YYYY-MM-DD, including other languages and calendars. Use null for anything that isn't printed, is unreadable, or that you aren't sure of. Never guess. Never use a coverage limit, deductible, or excess as the premium.`;
+Convert any printed date format to YYYY-MM-DD, including other languages and calendars. Use null for anything that isn't printed, is unreadable, or that you aren't sure of. Never guess. Never use a coverage limit, deductible, or excess as the premium. When the file isn't INSURANCE, use null for everything except fileKind.`;
 
 const policyOutput = z.object({
+  fileKind: z.enum(FILE_KINDS).nullable().describe("What the file is, or null when unsure."),
   provider: z.string().nullable().describe("Insurance company name, or null."),
   type: z.enum(INSURANCE_TYPES).nullable().describe("Kind of policy, or null."),
   policyNumber: z.string().nullable().describe("Policy number as printed, or null."),
@@ -30,6 +33,7 @@ const policyOutput = z.object({
 });
 
 export type PolicyFacts = {
+  fileKind: FileKind | null;
   provider: string | null;
   type: (typeof INSURANCE_TYPES)[number] | null;
   policyNumber: string | null;
@@ -71,6 +75,7 @@ export async function readPolicyFacts(bytes: Uint8Array, mediaType: string): Pro
     knownCurrency && premium !== null && Number.isFinite(premium) && premium > 0 ? String(Math.round(premium * 100) / 100) : null;
 
   return {
+    fileKind: output.fileKind,
     provider,
     type: output.type,
     policyNumber: cleanReadNumber(output.policyNumber),

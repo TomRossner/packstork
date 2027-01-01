@@ -42,6 +42,7 @@ import search from "./search";
 import comments from "./comments";
 import households from "./households";
 import emergency from "./emergency";
+import files from "./files";
 
 export const messages = {
   assistant,
@@ -53,6 +54,7 @@ export const messages = {
   comments,
   households,
   emergency,
+  files,
   booking,
   bookingImport,
   planner,

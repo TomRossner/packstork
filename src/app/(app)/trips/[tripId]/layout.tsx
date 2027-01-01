@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { after } from "next/server";
+import { FileSorterProvider } from "@/components/file-sorter";
 import { FlagStack } from "@/components/country-flag";
 import { CopyTripDialog } from "@/components/copy-trip-dialog";
 import { resetShareLink, turnOffShareLink } from "@/lib/actions/share-link";
@@ -114,7 +115,9 @@ export default async function TripLayout({
         <TripTabs tripId={tripId} />
         <ShowFound />
         <TripPeopleProvider people={members.map(({ user }) => ({ id: user.id, name: user.name, imageKey: user.imageKey }))}>
-          <div className="min-w-0 animate-fade-up">{children}</div>
+          <FileSorterProvider tripId={tripId}>
+            <div className="min-w-0 animate-fade-up">{children}</div>
+          </FileSorterProvider>
         </TripPeopleProvider>
       </div>
       <TripBottomBar tripId={tripId} />

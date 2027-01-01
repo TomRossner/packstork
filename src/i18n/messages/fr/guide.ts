@@ -186,6 +186,7 @@ const guide: Translation<Messages["guide"]> = {
         p1: "Votre passeport et votre pièce d'identité ne sont partagés avec le groupe que si vous les joignez à ce voyage.",
         p2: "Entrée et visas montre ce que chaque pays demande au passeport de chaque voyageur et prévient si le vôtre expire trop tôt.",
         p3: "Enregistrez la date d'expiration de votre passeport dans Documents : Packstork vous prévient des mois à l'avance s'il est trop court pour un voyage ou expire bientôt. Vous seul recevez ce rappel.",
+        p4: "Ajouter un document, quel qu’il soit, accepte une réservation, une assurance, un reçu, un billet ou un passeport et trouve sa place. Vous vérifiez chacun avant l’enregistrement, et un fichier ajouté sur la mauvaise page peut aller sur la bonne.",
       },
       insurance: {
         title: "Assurance",

@@ -11,6 +11,7 @@ import { DateRangePicker } from "@/components/date-range-picker";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DocumentFileField } from "@/components/document-file-field";
 import { Field, Select } from "@/components/fields";
+import { CloseFormDialogProvider } from "@/components/form-dialog";
 import { MemberTag } from "@/components/member-tag";
 import { StoredImage } from "@/components/stored-image";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -266,6 +267,17 @@ function DocumentDetails({ document }: { document: DocumentFacts }) {
   );
 }
 
+/** A new identity document, from a file chosen here or before the form opened. */
+export function PersonalDocumentForm({ file }: { file?: File | null }) {
+  const t = useT("documents");
+  return (
+    <ActionForm action={createPersonalDocument} submitLabel={t("personal.saveDocument")}>
+      <DocumentFileField required startFile={file} />
+      <DocumentFields />
+    </ActionForm>
+  );
+}
+
 export function PersonalDocumentAddButton() {
   const t = useT("documents");
   const tCommon = useT("common");
@@ -293,10 +305,9 @@ export function PersonalDocumentAddButton() {
                   <X />
                 </Dialog.Close>
               </div>
-              <ActionForm action={createPersonalDocument} submitLabel={t("personal.saveDocument")} onSaved={() => setOpen(false)}>
-                <DocumentFileField required />
-                <DocumentFields />
-              </ActionForm>
+              <CloseFormDialogProvider close={() => setOpen(false)}>
+                <PersonalDocumentForm />
+              </CloseFormDialogProvider>
             </Dialog.Popup>
           </Dialog.Viewport>
         </Dialog.Portal>

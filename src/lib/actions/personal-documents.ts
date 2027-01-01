@@ -6,12 +6,14 @@ import type { Translator } from "@/i18n/translate";
 import { parseDate } from "@/lib/dates";
 import { notifyTrip } from "@/lib/notify";
 import { isPersonalDocumentKind } from "@/lib/personal-documents";
+import { documentKindLabel } from "@/lib/constants";
 import { recordEvent } from "@/lib/events";
+import { misfit, type FileKind } from "@/lib/file-kinds";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
 import { requireTrip, requireUser } from "@/lib/trip-access";
 import { takeAiRead } from "@/lib/allowances";
-import { documentReaderConfigured, readDocumentFacts, type DocumentFacts } from "@/lib/document-reader";
+import { documentReaderConfigured, readDocumentFacts } from "@/lib/document-reader";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
 
 function readOptionalDate(value: FormDataEntryValue | null, invalid: string) {
@@ -52,7 +54,7 @@ function readDetails(formData: FormData, t: Translator<"documents">) {
 /** Read the holder's name, number and dates from an uploaded document so the form can be filled in before saving. */
 export async function scanPersonalDocument(
   formData: FormData,
-): Promise<{ status: "read"; facts: DocumentFacts } | { status: "unavailable" } | { status: "error"; error: string }> {
+): Promise<{ status: "read"; facts: Record<string, string | null>; looksLike: FileKind | null } | { status: "unavailable" } | { status: "error"; error: string }> {
   const user = await requireUser();
   const t = await getT("documents");
   const checked = checkUpload(formData.get("file"), { allowPdf: true });
@@ -67,7 +69,11 @@ export async function scanPersonalDocument(
   const facts = await readDocumentFacts(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type);
   recordEvent("fileRead", { userId: user.id }, { kind: "document", outcome: facts ? "read" : "failed" });
   if (!facts) return { status: "error", error: t("file.readFailed") };
-  return { status: "read", facts };
+  const { fileKind, ...details } = facts;
+  // "Passport – Sam Chen". Without a name or a type there's nothing better than what the person would type.
+  const label = facts.kind && facts.kind !== "OTHER" ? documentKindLabel(await getT("labels"), facts.kind) : null;
+  const title = label ? [label, facts.fullName].filter(Boolean).join(" – ").slice(0, 80) : null;
+  return { status: "read", facts: { ...details, title }, looksLike: misfit("identity", fileKind) };
 }
 
 export async function createPersonalDocument(_: unknown, formData: FormData) {

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { PERSONAL_DOCUMENT_KINDS } from "@/lib/constants";
 import { formatDate, parseDate } from "@/lib/dates";
 import { reportError } from "@/lib/errors";
+import { FILE_KIND_RULE, FILE_KINDS, type FileKind } from "@/lib/file-kinds";
 
 type PersonalDocumentKind = (typeof PERSONAL_DOCUMENT_KINDS)[number];
 
@@ -66,8 +67,9 @@ export function cleanReadNumber(value: string | null) {
   return number && number.length <= 40 ? number : null;
 }
 
-const READER_INSTRUCTIONS = `You read one travel or identity document (passport, ID card, driver's license, visa, or similar) from an image or PDF, say what kind of document it is, and copy four facts from it.
+const READER_INSTRUCTIONS = `You read one travel or identity document (passport, ID card, driver's license, visa, or similar) from an image or PDF, say what kind of document it is, and copy four facts from it. Travelers sometimes add the wrong file, so first say what it is.
 
+- fileKind: ${FILE_KIND_RULE}
 - kind: what the document is.
   - PASSPORT: a passport (any type: ordinary, diplomatic, service, emergency or temporary). Only the passport's own data page counts; a visa or stamp inside a passport is VISA.
   - ID: a national identity card, or an identity card or residence permit card issued by a government.
@@ -83,6 +85,7 @@ const READER_INSTRUCTIONS = `You read one travel or identity document (passport,
 Convert any printed date format to YYYY-MM-DD, including the machine-readable zone and other languages and calendars. Use null for anything that isn't printed, is unreadable, or that you aren't sure of. Never guess.`;
 
 const readerOutput = z.object({
+  fileKind: z.enum(FILE_KINDS).nullable().describe("What the file is, or null when unsure."),
   kind: z
     .enum(PERSONAL_DOCUMENT_KINDS)
     .nullable()
@@ -94,6 +97,7 @@ const readerOutput = z.object({
 });
 
 export type DocumentFacts = {
+  fileKind: FileKind | null;
   kind: PersonalDocumentKind | null;
   fullName: string | null;
   documentNumber: string | null;
@@ -113,6 +117,7 @@ export async function readDocumentFacts(bytes: Uint8Array, mediaType: string): P
   if (!output) return null;
 
   const facts = {
+    fileKind: output.fileKind,
     kind: output.kind && (PERSONAL_DOCUMENT_KINDS as readonly string[]).includes(output.kind) ? output.kind : null,
     fullName: cleanReadName(output.fullName),
     documentNumber: cleanReadNumber(output.documentNumber),

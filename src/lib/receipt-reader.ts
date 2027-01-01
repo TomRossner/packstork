@@ -2,6 +2,7 @@ import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { CURRENCIES } from "@/lib/constants";
 import { cleanReadDate, readFileWithModel } from "@/lib/document-reader";
+import { FILE_KIND_RULE, FILE_KINDS, type FileKind } from "@/lib/file-kinds";
 
 /** The categories a receipt is sorted into; anything else is OTHER. */
 export const RECEIPT_CATEGORIES = [
@@ -22,8 +23,9 @@ export const RECEIPT_CATEGORIES = [
   "OTHER",
 ] as const;
 
-const instructions = (locale: Locale) => `You read one receipt, bill or invoice from a photo or PDF and copy what a traveler needs to log it as a shared trip expense.
+const instructions = (locale: Locale) => `You read one receipt, bill or invoice from a photo or PDF and copy what a traveler needs to log it as a shared trip expense. Travelers sometimes add the wrong file, so first say what it is.
 
+- fileKind: ${FILE_KIND_RULE}
 - merchant: the shop, restaurant or company, as printed (for example "Time Out Market" or "Uber"). Short: no address, legal suffix or branch number.
 - total: the final amount paid, including tax and any tip written on it. Never a subtotal, a single line, the change or the amount tendered. A number, like 42.5.
 - currency: the ISO 4217 code of the total, such as EUR, USD, CZK or ILS. Work it out from the symbol and the country on the receipt (€ in Portugal is EUR, $ in Canada is CAD). Null when you can't tell.
@@ -34,6 +36,7 @@ const instructions = (locale: Locale) => `You read one receipt, bill or invoice 
 Use null for anything not printed, unreadable, or that you aren't sure of. Never guess an amount.`;
 
 const output = z.object({
+  fileKind: z.enum(FILE_KINDS).nullable(),
   merchant: z.string().nullable(),
   total: z.number().nullable(),
   currency: z.string().nullable(),
@@ -43,6 +46,7 @@ const output = z.object({
 });
 
 export type ReceiptFacts = {
+  fileKind: FileKind | null;
   title: string | null;
   amount: string | null;
   currency: string | null;
@@ -65,6 +69,7 @@ export async function readReceiptFacts(bytes: Uint8Array, mediaType: string, loc
   const amount = total !== null && Number.isFinite(total) && total > 0 && total < 1e9 ? String(Math.round(total * 100) / 100) : null;
   const title = (read.title ?? read.merchant)?.replace(/\s+/g, " ").trim().slice(0, 120) || null;
   return {
+    fileKind: read.fileKind,
     title,
     amount,
     currency: (CURRENCIES as readonly string[]).includes(currency) ? currency : null,

@@ -82,9 +82,12 @@ const documents: Translation<Messages["documents"]> = {
     prompt: "<em>Importez un fichier</em> ou déposez-le ici",
     limit: "PDF ou image, jusqu'à 5 Mo.",
     reading: "Lecture du document…",
-    personalHint: "Le type, le nom, le numéro et les dates sont remplis pour vous.",
+    personalHint: "Le titre, le type, le nom, le numéro et les dates sont remplis pour vous.",
+    tripHint: "Le titre et le type sont remplis pour vous.",
+    tripNothing: "Impossible de reconnaître ce document. Saisissez le titre vous-même.",
     personalNothing: "Impossible de trouver le type, le nom, le numéro ou les dates sur ce document. Remplissez-les vous-même.",
     fields: {
+      title: "titre",
       type: "type",
       name: "nom",
       number: "numéro",

@@ -1,24 +1,21 @@
 "use client";
 
-import { FileText, LoaderCircle, Sparkles, Upload, X } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { FileText, LoaderCircle, Sparkles, X } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
 import { Field } from "@/components/fields";
+import { FileDrop, MAX_FILES, readyFiles } from "@/components/file-drop";
+import { WrongFileNotice } from "@/components/file-route";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/i18n/client";
 import type { FoundBooking } from "@/lib/actions/booking-import";
 import { MAX_PASTE, newBookings } from "@/lib/booking-import";
-import { compressImage, formatFileSize } from "@/lib/image-compress";
-import { cn } from "@/lib/utils";
-
-const accept = "application/pdf,image/jpeg,image/png,image/webp,image/gif";
-const acceptedTypes = new Set(accept.split(","));
-const serverLimit = 5 * 1024 * 1024;
-const MAX_FILES = 5;
+import type { FileKind } from "@/lib/file-kinds";
+import { formatFileSize } from "@/lib/image-compress";
 
 /** A file that was read, and what was in it. */
 export type ReadFile = { file: File; bookings: FoundBooking[] };
-export type ReadConfirmation = (formData: FormData) => Promise<{ error: string } | { bookings: FoundBooking[] }>;
+export type ReadConfirmation = (formData: FormData) => Promise<{ error: string; looksLike?: FileKind | null } | { bookings: FoundBooking[] }>;
 
 /** Takes confirmations, as files or a pasted email, and reads them one after the other. */
 export function ConfirmationReader({
@@ -34,10 +31,10 @@ export function ConfirmationReader({
 }) {
   const t = useT("bookingImport");
   const tDocuments = useT("documents");
-  const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState("");
-  const [dragging, setDragging] = useState(false);
+  // Files without a booking that belong somewhere else.
+  const [misfits, setMisfits] = useState<{ file: File; kind: FileKind }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState({ at: 0, of: 0 });
   const [pending, startTransition] = useTransition();
@@ -50,17 +47,9 @@ export function ConfirmationReader({
 
   async function addFiles(picked: File[]) {
     setError(null);
-    const ready: File[] = [];
-    for (const file of picked) {
-      if (!acceptedTypes.has(file.type)) {
-        setError(tDocuments("file.invalidType"));
-        continue;
-      }
-      // A photo stays sharp enough to read. One the browser can't open is sent as it is, for the server to check.
-      const upload = await compressImage(file, { maxDimension: 2400, lightBytes: 1.5 * 1024 * 1024, quality: 0.9 }).catch(() => file);
-      if (upload.size > serverLimit) setError(tDocuments(file.type === "application/pdf" ? "file.pdfTooLarge" : "file.imageTooLarge"));
-      else ready.push(upload);
-    }
+    setMisfits([]);
+    const { ready, problem } = await readyFiles(picked);
+    if (problem) setError(tDocuments(`file.${problem}`));
     const all = [...files, ...ready];
     if (all.length > MAX_FILES) setError(t("errors.tooMany", { count: MAX_FILES }));
     setFiles(all.slice(0, MAX_FILES));
@@ -73,24 +62,32 @@ export function ConfirmationReader({
     ];
     if (sources.length === 0) return setError(t("errors.empty"));
     setError(null);
+    setMisfits([]);
     startTransition(async () => {
       let found: FoundBooking[] = [];
       const readFiles: ReadFile[] = [];
       const failed: { name: string; error: string }[] = [];
+      const wrong: { file: File; kind: FileKind }[] = [];
       for (const [index, source] of sources.entries()) {
         setProgress({ at: index + 1, of: sources.length });
         const formData = new FormData();
         formData.set(source.field, source.value);
         // No connection rejects instead of returning an error.
-        const result = await read(formData).catch(() => ({ error: t("errors.failed") }));
-        if ("error" in result) failed.push({ name: source.name, error: result.error });
-        else {
+        const result: Awaited<ReturnType<ReadConfirmation>> = await read(formData).catch(() => ({ error: t("errors.failed") }));
+        if ("error" in result) {
+          failed.push({ name: source.name, error: result.error });
+          if (result.looksLike && typeof source.value !== "string") wrong.push({ file: source.value, kind: result.looksLike });
+        } else {
           found = [...found, ...newBookings(found, result.bookings)];
           if (typeof source.value !== "string") readFiles.push({ file: source.value, bookings: result.bookings });
         }
       }
-      if (found.length === 0) setError([...new Set(failed.map((one) => one.error))].join(" "));
-      else onFound(found, failed.length > 0 ? t("errors.skipped", { names: failed.map((one) => one.name).join(", ") }) : null, readFiles);
+      if (found.length === 0) {
+        setMisfits(wrong);
+        // The notice says what these are, which helps more than that no booking was found.
+        const others = failed.filter((one) => !wrong.some(({ file }) => file.name === one.name));
+        setError([...new Set(others.map((one) => one.error))].join(" ") || null);
+      } else onFound(found, failed.length > 0 ? t("errors.skipped", { names: failed.map((one) => one.name).join(", ") }) : null, readFiles);
     });
   }
 
@@ -121,47 +118,7 @@ export function ConfirmationReader({
           </ul>
         ) : null}
         {files.length < MAX_FILES ? (
-          <label
-            className={cn(
-              "flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-input p-3 transition-colors hover:bg-muted/50",
-              "has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-              dragging && "border-primary bg-primary/5",
-              pending && "pointer-events-none opacity-60",
-            )}
-            onDragOver={(event) => {
-              event.preventDefault();
-              event.dataTransfer.dropEffect = "copy";
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              void addFiles([...event.dataTransfer.files]);
-            }}
-          >
-            <input
-              ref={inputRef}
-              type="file"
-              accept={accept}
-              multiple
-              disabled={pending}
-              className="sr-only"
-              onChange={(event) => {
-                const picked = [...(event.currentTarget.files ?? [])];
-                // Cleared, so the same file can be chosen again after it was taken out.
-                event.currentTarget.value = "";
-                void addFiles(picked);
-              }}
-            />
-            <span className="grid size-11 shrink-0 place-items-center rounded-md bg-muted">
-              <Upload className="size-5 text-muted-foreground" aria-hidden />
-            </span>
-            <span className="grid min-w-0 gap-0.5">
-              <span className="text-sm font-medium text-primary">{files.length > 0 ? t("moreFiles") : t("chooseFiles")}</span>
-              <span className="text-xs text-muted-foreground">{t("fileLimit", { count: MAX_FILES })}</span>
-            </span>
-          </label>
+          <FileDrop label={files.length > 0 ? t("moreFiles") : t("chooseFiles")} disabled={pending} onFiles={(picked) => void addFiles(picked)} />
         ) : null}
       </div>
       <Field label={t("paste")}>
@@ -177,6 +134,16 @@ export function ConfirmationReader({
         />
       </Field>
       <p className="text-xs text-pretty text-muted-foreground">{t("privacy")}</p>
+      {misfits.map(({ file, kind }, index) => (
+        <div key={index} className="grid gap-1">
+          {files.length > 1 ? (
+            <p className="truncate text-sm font-medium">
+              <bdi>{file.name}</bdi>
+            </p>
+          ) : null}
+          <WrongFileNotice kind={kind} place="booking" file={file} />
+        </div>
+      ))}
       {error ? (
         <p role="alert" className="animate-fade-in rounded-2xl bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive">
           {error}

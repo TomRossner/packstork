@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { parseDate } from "@/lib/dates";
 import { createExpenseRecord, readExpenseForm, updateExpenseRecord } from "@/lib/expenses";
 import { recordEvent } from "@/lib/events";
+import { misfit } from "@/lib/file-kinds";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
 import { loadSettlers } from "@/lib/settle-up";
@@ -32,7 +33,8 @@ export async function scanReceipt(tripId: string, formData: FormData) {
   const facts = await readReceiptFacts(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, t.locale);
   recordEvent("fileRead", { userId: user.id }, { kind: "receipt", outcome: facts ? "read" : "failed" });
   if (!facts) return { status: "error" as const, error: t("errors.readFailed") };
-  return { status: "read" as const, facts };
+  const { fileKind, ...details } = facts;
+  return { status: "read" as const, facts: details, looksLike: misfit("expense", fileKind, Boolean(facts.amount)) };
 }
 
 /**

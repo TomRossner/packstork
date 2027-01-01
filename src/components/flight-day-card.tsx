@@ -10,6 +10,7 @@ import { formatTime } from "@/lib/dates";
 import { isFlightDay, ticketsByFlight } from "@/lib/flight-day";
 import { formatMinutes, terminalLabel } from "@/lib/flight-lookup";
 import { flightOption } from "@/lib/flight-option";
+import { documentReaderConfigured } from "@/lib/document-reader";
 import { prisma } from "@/lib/prisma";
 import { wallClockNow } from "@/lib/wall-clock";
 
@@ -115,7 +116,7 @@ export async function FlightDayCard({ tripId, userId, members }: { tripId: strin
               </div>
             ) : null}
             <FlightTickets tickets={tickets.map(view)} />
-            {covered ? null : <DocumentFormToggle tripId={tripId} currentUserId={userId} members={members} flights={options} flightId={flight.id} compact />}
+            {covered ? null : <DocumentFormToggle tripId={tripId} currentUserId={userId} members={members} flights={options} flightId={flight.id} canRead={documentReaderConfigured()} compact />}
           </div>
         );
       })}

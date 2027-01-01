@@ -226,7 +226,9 @@ export async function createSimplePlannedExpense(input: {
   amount: number;
   currency: string;
   date: Date;
+  /** Whoever is adding it, a traveler on the trip who may not be among those it's for. */
   paidById: string;
+  /** Who shares the cost. */
   memberIds: string[];
   manualRate: number | null;
   notes?: string | null;
@@ -252,7 +254,7 @@ export async function createSimplePlannedExpense(input: {
     participantIds: input.memberIds,
     inputs: [],
     manualRate: input.manualRate,
-    memberIds: input.memberIds,
+    memberIds: [...new Set([...input.memberIds, input.paidById])],
   });
 }
 

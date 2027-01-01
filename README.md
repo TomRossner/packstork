@@ -73,6 +73,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **After the trip.** Trip home switches from planning to settling up: who owes whom, the trip in numbers, what happened each day, and a button to copy the trip to new dates.
 - **Tickets on flight day.** From the day before a flight, its card tops the trip home with the seats, terminal and confirmation number. A tap shows each ticket full screen, ready to scan.
 - **Documents.** Keep passports on your account and attach them to the trips that need them. Share trip files and insurance policies with the group.
+- **Add any document.** Drop in up to five bookings, policies, receipts, tickets or passports from Trip home or Documents, and AI sorts each into the right place for you to check. A file added on the wrong page, such as a hotel booking under Insurance, is pointed out and can be moved.
 - **AI reading.** Fill in document and insurance details, including the insurer's emergency number, from an uploaded image or PDF. Insurance shows who isn't covered for the whole trip.
 - **Emergency.** Tap to call the police, an ambulance or the fire brigade in each country on the trip. Save the embassies your group needs and your insurers' emergency numbers, and see everyone's allergies and medical needs, for those who add them. It opens offline too.
 - **Entry rules.** See what each country asks of each traveler's passport, with a warning when yours expires too soon and a reminder months ahead. Always check the official rules before you travel.
@@ -136,9 +137,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |
 | `VAPID_*` | Optional web push. Generate keys with `npx web-push generate-vapid-keys`. The in-app bell works without them |
 | `CRON_SECRET` | Optional. Lets a cron job send to-do, passport expiry and flight check-in reminders and refresh forecasts with `POST /api/cron/reminders` and `Authorization: Bearer <secret>`. Without it the endpoint refuses every call and no reminders go out. Generate with `openssl rand -hex 32` |
-| `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Optional AI features: the packing agent, the Excel import agent, and the document, insurance, booking confirmation, and closet photo readers. `neon deploy` writes these after `aiGateway` is enabled in `neon.ts`. When they are unset, suggestions use the scored list, Excel imports use the built-in table detector, and forms are filled in by hand |
+| `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Optional AI features: the packing agent, the Excel import agent, and the file sorter, and the document, insurance, receipt, booking confirmation, and closet photo readers. `neon deploy` writes these after `aiGateway` is enabled in `neon.ts`. When they are unset, suggestions use the scored list, Excel imports use the built-in table detector, and forms are filled in by hand |
 | `PACKING_AGENT_MODEL` | Optional gateway model id for clothing suggestions. Defaults to `gemini-3-flash` |
-| `DOCUMENT_AGENT_MODEL` | Optional model for reading documents, insurance policies, receipts and booking confirmations. Must accept images and PDFs. Defaults to `gemini-3-flash` |
+| `DOCUMENT_AGENT_MODEL` | Optional model for sorting files and reading documents, insurance policies, receipts and booking confirmations. Must accept images and PDFs. Defaults to `gemini-3-flash` |
 | `CLOSET_AGENT_MODEL` | Optional model for reading closet photos. Must accept images. Defaults to `gemini-3-flash` |
 | `BUDGET_IMPORT_AGENT_MODEL` | Optional model for turning an uploaded Excel workbook into budget tables. Defaults to `gemini-3-flash` |
 | `TRANSLATION_AGENT_MODEL` | Optional model for translating trip plans. Defaults to `gemini-3-flash` |

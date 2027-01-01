@@ -82,9 +82,12 @@ const documents: Translation<Messages["documents"]> = {
     prompt: "<em>Datei hochladen</em> oder hier ablegen",
     limit: "PDF oder Bild, bis 5 MB.",
     reading: "Dokument wird gelesen…",
-    personalHint: "Typ, Name, Nummer und Daten werden für dich ausgefüllt.",
+    personalHint: "Titel, Typ, Name, Nummer und Daten werden für dich ausgefüllt.",
+    tripHint: "Titel und Typ werden für dich ausgefüllt.",
+    tripNothing: "Das Dokument wurde nicht erkannt. Trage den Titel selbst ein.",
     personalNothing: "Typ, Name, Nummer oder Daten wurden in diesem Dokument nicht gefunden. Fülle sie selbst aus.",
     fields: {
+      title: "Titel",
       type: "Typ",
       name: "Name",
       number: "Nummer",

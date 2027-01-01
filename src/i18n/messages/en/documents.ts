@@ -79,9 +79,12 @@ const documents = {
     prompt: "<em>Upload a file</em> or drop it here",
     limit: "PDF or image, up to 5MB.",
     reading: "Reading the document…",
-    personalHint: "The type, name, number and dates are filled in for you.",
+    personalHint: "The title, type, name, number and dates are filled in for you.",
+    tripHint: "The title and type are filled in for you.",
+    tripNothing: "Couldn't tell what this document is. Fill in the title yourself.",
     personalNothing: "Couldn't find the type, name, number or dates on this document. Fill them in yourself.",
     fields: {
+      title: "title",
       type: "type",
       name: "name",
       number: "number",

@@ -3,9 +3,11 @@
 import { FileText, LoaderCircle, Sparkles, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { scanPersonalDocument } from "@/lib/actions/personal-documents";
+import { WrongFileNotice } from "@/components/file-route";
 import { useLocale, useT } from "@/i18n/client";
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
 import type { Translator } from "@/i18n/translate";
+import type { FileKind, FilePlace } from "@/lib/file-kinds";
 import { compressImage, formatFileSize, setInputFile } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 
@@ -14,12 +16,14 @@ const acceptedTypes = new Set(accept.split(","));
 const serverLimit = 5 * 1024 * 1024;
 
 export type ScanResult =
-  | { status: "read"; facts: Record<string, string | null> }
+  | { status: "read"; facts: Record<string, string | null>; /** What the file is instead, when it isn't what this form is for. */ looksLike?: FileKind | null }
   | { status: "unavailable" }
   | { status: "error"; error: string };
 
 /** What the reader reads the file with, and which form inputs it may fill. */
 export type FileReader = {
+  /** What this form is for, to say why another kind of file is in question. */
+  place: FilePlace;
   read: (body: FormData) => Promise<ScanResult>;
   /**
    * Form inputs the reader can fill, with how to name them in the status message. `replaceDefault` lets the
@@ -41,8 +45,10 @@ export type FileReader = {
 
 export function personalDocumentReader(t: Translator<"documents">): FileReader {
   return {
+    place: "identity",
     read: scanPersonalDocument,
     fields: [
+      { name: "title", label: t("file.fields.title") },
       // The type always has a value (it opens on Passport), so the reading replaces it unless the traveler changed it.
       { name: "kind", label: t("file.fields.type"), replaceDefault: true },
       { name: "fullName", label: t("file.fields.name") },
@@ -74,7 +80,8 @@ type Status =
   | { kind: "reading" }
   | { kind: "filled"; text: string }
   | { kind: "note"; text: string }
-  | { kind: "error"; text: string };
+  | { kind: "error"; text: string }
+  | { kind: "wrong"; looksLike: FileKind; file: File; facts: Record<string, string | null> };
 
 function joinLabels(labels: string[], locale: Locale) {
   return new Intl.ListFormat(INTL_LOCALES[locale], { style: "long", type: "conjunction" }).format(labels);
@@ -105,6 +112,8 @@ export function DocumentFileField({
   const reader = readerProp === undefined ? personalDocumentReader(t) : readerProp;
   const inputRef = useRef<HTMLInputElement>(null);
   const scanId = useRef(0);
+  // What the last file filled in, so a better one can replace it.
+  const lastFilled = useRef(new Map<string, string>());
   const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<{ name: string; size: number; isPdf: boolean; preview: string | null } | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -172,11 +181,17 @@ export function DocumentFileField({
       return;
     }
 
-    const form = input.form;
-    const filled: string[] = reader.apply ? reader.apply(result.facts) : [];
+    if (result.looksLike) setStatus({ kind: "wrong", file: upload, looksLike: result.looksLike, facts: result.facts });
+    else fill(result.facts);
+  }
+
+  function fill(facts: Record<string, string | null>) {
+    if (!reader) return;
+    const form = inputRef.current?.form;
+    const filled: string[] = reader.apply ? reader.apply(facts) : [];
     const kept: string[] = [];
     for (const field of reader.apply ? [] : reader.fields) {
-      const value = result.facts[field.name];
+      const value = facts[field.name];
       const target = form?.elements.namedItem(field.name);
       if (!value || !isFillTarget(target)) continue;
       if (target instanceof HTMLSelectElement && !Array.from(target.options).some((option) => option.value === value)) {
@@ -186,12 +201,14 @@ export function DocumentFileField({
       const untouched =
         !current ||
         current === value ||
+        target.value === lastFilled.current.get(field.name) ||
         ((reader.replaceDefaults || field.replaceDefault) && target.value === initialValue(target));
       if (!untouched) {
         kept.push(field.label);
         continue;
       }
       target.value = value;
+      lastFilled.current.set(field.name, value);
       filled.push(field.label);
     }
 
@@ -314,6 +331,8 @@ export function DocumentFileField({
         <p className="text-xs text-destructive" aria-live="polite">
           {status.text}
         </p>
+      ) : status.kind === "wrong" && reader ? (
+        <WrongFileNotice kind={status.looksLike} place={reader.place} file={status.file} onKeep={() => fill(status.facts)} />
       ) : null}
     </div>
   );

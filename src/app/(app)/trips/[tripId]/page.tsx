@@ -6,6 +6,7 @@ import { EndedTrip } from "@/components/ended-trip";
 import { HomeCard } from "@/components/home-card";
 import { TravelersCard } from "@/components/travelers-card";
 import { DestinationRow } from "@/components/destination-card";
+import { AnyDocumentCard } from "@/components/file-sorter";
 import { FlightDayCard } from "@/components/flight-day-card";
 import { IconTile } from "@/components/icon-tile";
 import { KindIcon } from "@/components/kind-icon";
@@ -183,6 +184,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
           flightLookup={Boolean(process.env.AERODATABOX_API_KEY)}
         />
       ) : null}
+      {documentReaderConfigured() && hasBookings ? <AnyDocumentCard tripId={tripId} /> : null}
       {/* Only while an answer is missing: a vote everyone waits on shouldn't be easy to miss. */}
       {waiting.length > 0 ? (
         <HomeCard icon={<VoteFill />} tone="tone-green" title={tPolls("home.title", { count: waiting.length })} href={`${base}/votes`} linkLabel={tPolls("home.seeAll")} className="lg:col-span-6">

@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { DocumentFileField, type FileReader } from "@/components/document-file-field";
 import { CostFields, Field, Select } from "@/components/fields";
+import { CloseFormDialogProvider } from "@/components/form-dialog";
 import { DateRangePicker } from "@/components/date-range-picker";
 import { CopyButton } from "@/components/copy-button";
 import { MemberTag } from "@/components/member-tag";
@@ -64,6 +65,7 @@ function isPdf(mimeType?: string | null) {
 
 function policyReader(tripId: string, t: Translator<"insurance">): FileReader {
   return {
+    place: "insurance",
     read: scanPolicy.bind(null, tripId),
     fields: [
       { name: "provider", label: t("reader.insurer") },
@@ -104,11 +106,13 @@ function PolicyImageField({
   imageKey,
   imageMimeType,
   provider,
+  file,
 }: {
   tripId: string;
   imageKey?: string | null;
   imageMimeType?: string | null;
   provider?: string;
+  file?: File | null;
 }) {
   const t = useT("insurance");
   const [removed, setRemoved] = useState(false);
@@ -142,7 +146,7 @@ function PolicyImageField({
           </Button>
         </div>
       ) : null}
-      <DocumentFileField label={showing ? t("replacePolicy") : t("policyFile")} reader={policyReader(tripId, t)} />
+      <DocumentFileField label={showing ? t("replacePolicy") : t("policyFile")} reader={policyReader(tripId, t)} startFile={file} />
     </div>
   );
 }
@@ -152,10 +156,13 @@ function PolicyFields({
   members,
   currency,
   defaults,
+  file,
 }: {
   tripId: string;
   members: Member[];
   currency: string;
+  /** A policy chosen before the form opened. */
+  file?: File | null;
   defaults?: {
     provider?: string;
     type?: string;
@@ -180,6 +187,7 @@ function PolicyFields({
         imageKey={defaults?.imageKey}
         imageMimeType={defaults?.imageMimeType}
         provider={defaults?.provider}
+        file={file}
       />
       <Field label={t("insurer")}>
         <Input name="provider" defaultValue={defaults?.provider} required />
@@ -223,6 +231,16 @@ function PolicyFields({
   );
 }
 
+/** A new policy from a file that was chosen elsewhere. */
+export function PolicyForm({ tripId, ...fields }: ComponentProps<typeof PolicyFields>) {
+  const t = useT("insurance");
+  return (
+    <ActionForm action={createPolicy.bind(null, tripId)} submitLabel={t("savePolicy")}>
+      <PolicyFields tripId={tripId} {...fields} />
+    </ActionForm>
+  );
+}
+
 function PolicyDialog({
   tripId,
   open,
@@ -262,9 +280,11 @@ function PolicyDialog({
                 <X />
               </Dialog.Close>
             </div>
-            <ActionForm action={action} submitLabel={submitLabel} onSaved={() => onOpenChange(false)}>
-              <PolicyFields tripId={tripId} members={members} currency={currency} defaults={defaults} />
-            </ActionForm>
+            <CloseFormDialogProvider close={() => onOpenChange(false)}>
+              <ActionForm action={action} submitLabel={submitLabel}>
+                <PolicyFields tripId={tripId} members={members} currency={currency} defaults={defaults} />
+              </ActionForm>
+            </CloseFormDialogProvider>
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>

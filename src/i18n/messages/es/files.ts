@@ -1,0 +1,71 @@
+import type { Messages } from "@/i18n/messages/en";
+import type { Translation } from "@/i18n/translate";
+
+const files: Translation<Messages["files"]> = {
+  title: "Añadir cualquier documento",
+  hint: "Una reserva, póliza, recibo o pasaporte: Storbert lo pone en su sitio.",
+  description: "Añade reservas, pólizas, recibos, entradas o un pasaporte. Storbert encuentra el sitio de cada uno y tú lo revisas antes de guardarlo.",
+  privacy: "Una IA lee cada archivo para clasificarlo y rellenar los datos.",
+  byHand: "Añadir a mano",
+  sorting: "Buscando su sitio…",
+  unsure: "No se ha podido saber qué es. Elige dónde va.",
+  goesTo: "Va a",
+  open: "Revisar y añadir",
+  added: "Añadido",
+  see: "Abrir {page}",
+  done: "Listo",
+  loadFailed: "No se ha podido abrir. Comprueba la conexión e inténtalo de nuevo.",
+  identityNote: "Solo tú lo ves hasta que lo adjuntes a un viaje.",
+  documentNote: "Todos los del viaje pueden abrirlo.",
+  keep: "Dejarlo aquí",
+  toTrip: "Añadir a {trip}",
+  noTrip: "Abre el viaje al que pertenece y añádelo allí.",
+  kinds: {
+    INSURANCE: "Póliza de seguro",
+    RECEIPT: "Recibo",
+    FLIGHT: "Reserva de vuelo",
+    STAY: "Reserva de alojamiento",
+    TRANSPORT: "Reserva de transporte",
+    IDENTITY: "Pasaporte, DNI o visado",
+    TICKET: "Entrada o reserva",
+    OTHER: "Documento",
+  },
+  places: {
+    booking: "Vuelos, alojamientos y transporte",
+    insurance: "Seguro",
+    expense: "Gastos",
+    identity: "Tus documentos",
+    document: "Los documentos del viaje",
+  },
+  looks: {
+    INSURANCE: "Parece una póliza de seguro.",
+    RECEIPT: "Parece un recibo.",
+    FLIGHT: "Parece una reserva de vuelo.",
+    STAY: "Parece una reserva de alojamiento.",
+    TRANSPORT: "Parece una reserva de tren, autobús, ferri o coche.",
+    IDENTITY: "Parece un pasaporte, un DNI o un visado.",
+    TICKET: "Parece una entrada o una reserva.",
+    OTHER: "Parece otro tipo de documento.",
+  },
+  add: {
+    INSURANCE: "Añadir a Seguro",
+    RECEIPT: "Añadir como gasto",
+    FLIGHT: "Añadir como vuelo",
+    STAY: "Añadir como alojamiento",
+    TRANSPORT: "Añadir como transporte",
+    IDENTITY: "Añadir a tus documentos",
+    TICKET: "Añadir a los documentos del viaje",
+    OTHER: "Añadir a los documentos del viaje",
+  },
+  /** Why the file is in question, by where it was added. */
+  why: {
+    booking: "No se ha encontrado ninguna reserva.",
+    insurance: "Si se guarda aquí, parecerá que alguien está asegurado.",
+    expense: "No es un recibo, así que no se ha rellenado nada.",
+    identity: "No es un documento de identidad, así que no se ha rellenado nada.",
+    documentIdentity: "Aquí podrían abrirlo todos los del viaje.",
+    documentInsurance: "En Seguro, además cuenta para saber quién está cubierto.",
+  },
+};
+
+export default files;
