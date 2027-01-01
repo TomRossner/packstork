@@ -71,7 +71,8 @@ const es: LegalText = {
         body: [
           "A cada uno le enviamos solo lo que necesita:",
           [
-            "<b>Hostinger</b> aloja en Francia el servidor, la base de datos, los archivos subidos y las copias de seguridad.",
+            "<b>Hostinger</b> aloja en Francia el servidor, la base de datos y las copias de seguridad.",
+            "<b>Cloudflare</b> guarda los archivos que subes, cifrados, en la Unión Europea.",
             "<b>Resend</b> envía los correos de tu cuenta, como el enlace para confirmar tu dirección, y los avisos de problemas que nos mandas.",
             "<b>Neon</b> nos conecta con modelos de IA de Google y Anthropic, que explicamos en el apartado siguiente.",
             "<b>Google</b> ofrece el inicio de sesión, los mapas, la búsqueda de lugares y los logotipos de aerolíneas. Tu navegador carga los mapas y logotipos directamente, por lo que Google recibe tu dirección IP. Se les aplica la <googlePrivacy>Política de privacidad de Google</googlePrivacy>.",
