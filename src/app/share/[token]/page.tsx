@@ -13,6 +13,8 @@ import { getT } from "@/i18n/server";
 import { airportInfo } from "@/lib/airports";
 import { dateKey, eachDate, formatDateLong, formatDateRange, formatTime } from "@/lib/dates";
 import { planColor } from "@/lib/constants";
+import { orderDay, type DayPlan } from "@/lib/day-order";
+import { flightPlan, itemPlan, stayPlan, stayTimeLabel, transportPlan } from "@/lib/day-plans";
 import { activityLook } from "@/lib/tag-meta";
 import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
@@ -23,7 +25,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, ref
 
 const TOKEN = /^[A-Za-z0-9_-]{20,}$/;
 
-type Entry = { key: string; at: Date | null; title: string; icon: string; /** An activity's color; the other kinds have their own. */ tone?: string; detail?: string };
+type Entry = { key: string; plan: DayPlan; title: string; icon: string; /** An activity's color; the other kinds have their own. */ tone?: string; detail?: string };
 
 /** A row's icon in the color its kind has in the rest of the app. */
 function RowIcon({ kind, tone }: { kind: string; tone?: string }) {
@@ -32,13 +34,15 @@ function RowIcon({ kind, tone }: { kind: string; tone?: string }) {
 
 /**
  * The read-only page a trip's admins share with family at home: where the travelers are, how they get there
- * and what each day holds. No money, documents, notes, confirmation numbers, seats, addresses or contacts.
+ * and what each day holds. Places and who goes only decide the order of a day. No money, documents, notes, confirmation numbers, seats, addresses or contacts.
  */
 export default async function SharedTripPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!TOKEN.test(token)) notFound();
   const t = await getT("share");
   const tTransport = await getT("transport");
+  const tCommon = await getT("common");
+  const going = { travelers: { select: { userId: true } } } as const;
   const trip = await prisma.trip.findUnique({
     where: { shareToken: token },
     select: {
@@ -61,14 +65,14 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
         },
       },
       // Family and friends see what is booked, not ideas from the planner.
-      stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" }, select: { id: true, name: true, checkIn: true, checkOut: true, destination: { select: { name: true } } } },
-      flights: { where: { status: "BOOKED" }, orderBy: { departAt: "asc" }, select: { id: true, airline: true, flightNumber: true, fromAirport: true, toAirport: true, departAt: true, arriveAt: true } },
+      stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" }, select: { id: true, name: true, address: true, lat: true, lng: true, checkIn: true, checkOut: true, checkInTimed: true, checkOutTimed: true, destination: { select: { name: true } }, ...going } },
+      flights: { where: { status: "BOOKED" }, orderBy: { departAt: "asc" }, select: { id: true, airline: true, flightNumber: true, fromAirport: true, toAirport: true, fromLat: true, fromLng: true, toLat: true, toLng: true, departAt: true, arriveAt: true, ...going } },
       transports: {
         where: { status: "BOOKED" },
         orderBy: { departAt: "asc" },
-        select: { id: true, mode: true, operator: true, number: true, fromName: true, toName: true, departAt: true, arriveAt: true },
+        select: { id: true, mode: true, operator: true, number: true, fromName: true, toName: true, fromLat: true, fromLng: true, toLat: true, toLng: true, departAt: true, arriveAt: true, ...going },
       },
-      scheduleItems: { orderBy: { startAt: "asc" }, select: { id: true, title: true, kind: true, startAt: true, allDay: true } },
+      scheduleItems: { orderBy: { startAt: "asc" }, select: { id: true, title: true, kind: true, startAt: true, endAt: true, allDay: true, placeName: true, lat: true, lng: true, toPlaceName: true, toLat: true, toLng: true, ...going } },
     },
   });
   if (!trip) notFound();
@@ -88,7 +92,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
   for (const flight of trip.flights) {
     add(flight.departAt, {
       key: `f-${flight.id}`,
-      at: flight.departAt,
+      plan: flightPlan(flight),
       icon: "FLIGHT",
       title: t("day.flight", { from: place(flight.fromAirport), to: place(flight.toAirport) }),
       detail: t("day.flightDetail", { number: `${flight.airline} ${flight.flightNumber}`.trim(), arrive: formatTime(flight.arriveAt) }),
@@ -97,7 +101,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
   for (const transport of trip.transports) {
     add(transport.departAt, {
       key: `t-${transport.id}`,
-      at: transport.departAt,
+      plan: transportPlan(transport),
       icon: `TRANSPORT_${transport.mode}`,
       title: transport.toName
         ? t("day.transport", { name: transportName(transport, tTransport), from: transport.fromName, to: transport.toName })
@@ -106,17 +110,17 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
     });
   }
   for (const stay of trip.stays) {
-    add(stay.checkIn, { key: `in-${stay.id}`, at: null, icon: "STAY", title: t("day.checkIn", { name: stay.name }) });
-    add(stay.checkOut, { key: `out-${stay.id}`, at: null, icon: "STAY", title: t("day.checkOut", { name: stay.name }) });
+    add(stay.checkIn, { key: `in-${stay.id}`, plan: stayPlan(stay, "in", stay.destination?.name), icon: "STAY", title: t("day.checkIn", { name: stay.name }) });
+    add(stay.checkOut, { key: `out-${stay.id}`, plan: stayPlan(stay, "out", stay.destination?.name), icon: "STAY", title: t("day.checkOut", { name: stay.name }) });
   }
   for (const item of trip.scheduleItems) {
-    add(item.startAt, { key: `s-${item.id}`, at: item.allDay ? null : item.startAt, icon: item.kind, title: item.title });
+    add(item.startAt, { key: `s-${item.id}`, plan: itemPlan(item), icon: item.kind, title: item.title });
   }
   for (const destination of trip.destinations) {
     for (const activity of destination.activities) {
       if (!activity.startAt) continue;
       const look = activityLook(activity.tags);
-      add(activity.startAt, { key: `a-${activity.id}`, at: activity.allDay ? null : activity.startAt, icon: look.kind, tone: look.tone, title: activity.title });
+      add(activity.startAt, { key: `a-${activity.id}`, plan: { at: activity.startAt, allDay: activity.allDay }, icon: look.kind, tone: look.tone, title: activity.title });
     }
   }
   // Flights and stays in the order they happen. On the same day a flight comes first: you land, then check in.
@@ -127,7 +131,12 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
 
   const days = eachDate(trip.startDate, trip.endDate).map((day) => {
     const key = dateKey(day);
-    const entries = (byDay.get(key) ?? []).sort((a, b) => (a.at?.getTime() ?? -1) - (b.at?.getTime() ?? -1));
+    const entries = orderDay(byDay.get(key) ?? [], (entry) => entry.plan).map(({ thing: entry, moved }) => ({
+      ...entry,
+      time: entry.plan.allDay || entry.plan.noTime || moved ? "" : formatTime(entry.plan.at),
+      // "No time set" and "From 15:00" are too long for the column of times.
+      detail: entry.plan.noTime || moved ? stayTimeLabel(tCommon, entry.plan, moved) : entry.detail,
+    }));
     const where = trip.destinations.filter((destination) => destination.startDate <= day && destination.endDate >= day).map((d) => d.name);
     return { key, day, entries, where };
   });
@@ -248,7 +257,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
                   <ul className="grid gap-1 text-sm">
                     {entries.map((entry) => (
                       <li key={entry.key} className="flex items-start gap-2">
-                        <span className="w-12 shrink-0 pt-px text-xs tabular-nums text-muted-foreground">{entry.at ? formatTime(entry.at) : ""}</span>
+                        <span className="w-12 shrink-0 pt-px text-xs tabular-nums text-muted-foreground">{entry.time}</span>
                         <RowIcon kind={entry.icon} tone={entry.tone} />
                         <span className="grid">
                           <span><bdi>{entry.title}</bdi></span>

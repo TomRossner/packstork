@@ -150,6 +150,7 @@ const guide = {
         body: "Hotels and rentals with check-in and check-out dates, the address, and the confirmation number.",
         p1: "Save links with a stay, like its booking page. A stay whose dates fall outside the trip is flagged so you can fix it.",
         p2: "You're told about nights with no stay, and about two stays booked for the same night.",
+        p3: "Don't know the check-in or check-out time? Leave it empty. Check-in is listed after the ride that gets you there, and check-out before the one that takes you away.",
       },
       votes: {
         title: "Votes",

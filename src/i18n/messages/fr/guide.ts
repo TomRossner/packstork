@@ -153,6 +153,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Hôtels et locations avec dates d'arrivée et de départ, adresse et numéro de confirmation.",
         p1: "Enregistrez des liens avec un hébergement, comme sa page de réservation. Un hébergement dont les dates sortent du voyage est signalé pour que vous le corrigiez.",
         p2: "Vous voyez les nuits sans hébergement, et les nuits où deux hébergements sont réservés.",
+        p3: "Vous ne connaissez pas l’heure d’arrivée ou de départ ? Laissez-la vide. L’arrivée s’affiche après le trajet qui vous y amène, et le départ avant celui qui vous en éloigne.",
       },
       votes: {
         title: "Votes",

@@ -1,5 +1,8 @@
+import type { Translator } from "@/i18n/translate";
 import { getT } from "@/i18n/server";
-import { dateKey } from "@/lib/dates";
+import { dateKey, formatTime } from "@/lib/dates";
+import { orderDay, type DayPlan } from "@/lib/day-order";
+import { flightPlan, itemPlan, stayPlan, stayTimeLabel, transportPlan } from "@/lib/day-plans";
 import type { FoundKind } from "@/lib/found";
 import type { PlaceTarget } from "@/lib/place-links";
 import { prisma } from "@/lib/prisma";
@@ -23,6 +26,10 @@ export type TodayItem = {
   at: Date;
   end: Date | null;
   allDay: boolean;
+  /** How its time reads, for checking in and out. */
+  when?: string;
+  /** Checking in or out without a time: some time today. */
+  noTime?: boolean;
   places: { label?: string; place: PlaceTarget }[];
   route?: { from: PlaceTarget; to: PlaceTarget } | null;
 };
@@ -35,7 +42,7 @@ export const point = (name: string | null, lat: number | null, lng: number | nul
  * and stays around it. With `ownRides`, flights and transport others take without them are left out too.
  */
 export async function loadToday(tripId: string, userId: string, { ownRides = false } = {}) {
-  const [t, tTransport] = await Promise.all([getT("today"), getT("transport")]);
+  const [t, tTransport, tCommon] = await Promise.all([getT("today"), getT("transport"), getT("common")]);
   const me = await prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } });
   const now = wallClockNow(me?.timeZone);
   const todayKey = dateKey(now);
@@ -45,6 +52,8 @@ export async function loadToday(tripId: string, userId: string, { ownRides = fal
   // What the group does without them, or their children, stays on the Schedule.
   const mine = forPeople(await withTheirGuests(tripId, userId));
   const rides = ownRides ? mine : {};
+
+  const going = { travelers: { select: { userId: true } } } as const;
 
   // Today is about what is booked: an unbooked idea from the planner gets no check-in nudge or "tonight".
   const [destinations, flights, transports, stays, items, weather] = await Promise.all([
@@ -58,9 +67,9 @@ export async function loadToday(tripId: string, userId: string, { ownRides = fal
       orderBy: { departAt: "asc" },
       include: { travelers: { select: { userId: true } }, checkInNotices: { where: { userId }, select: { departOn: true } } },
     }),
-    prisma.transport.findMany({ where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: dayEnd }, ...rides }, orderBy: { departAt: "asc" } }),
-    prisma.stay.findMany({ where: { tripId, status: "BOOKED", checkIn: { lt: dayEnd }, checkOut: { gte: dayStart }, ...mine }, orderBy: { checkIn: "asc" } }),
-    prisma.scheduleItem.findMany({ where: { tripId, startAt: { gte: dayStart, lt: dayEnd }, ...mine }, orderBy: { startAt: "asc" } }),
+    prisma.transport.findMany({ where: { tripId, status: "BOOKED", departAt: { gte: dayStart, lt: dayEnd }, ...rides }, orderBy: { departAt: "asc" }, include: going }),
+    prisma.stay.findMany({ where: { tripId, status: "BOOKED", checkIn: { lt: dayEnd }, checkOut: { gte: dayStart }, ...mine }, orderBy: { checkIn: "asc" }, include: { ...going, destination: { select: { name: true } } } }),
+    prisma.scheduleItem.findMany({ where: { tripId, startAt: { gte: dayStart, lt: dayEnd }, ...mine }, orderBy: { startAt: "asc" }, include: going }),
     prisma.weatherDay.findMany({ where: { destination: { tripId }, date: dayStart }, include: { destination: { select: { id: true } } } }),
   ]);
 
@@ -68,7 +77,7 @@ export async function loadToday(tripId: string, userId: string, { ownRides = fal
     destinations.find((destination) => dateKey(destination.startDate) <= todayKey && dateKey(destination.endDate) >= todayKey) ?? null;
   const todaysWeather = weather.find((entry) => entry.destination.id === here?.id) ?? weather[0] ?? null;
 
-  const list: TodayItem[] = [
+  const list: (TodayItem & { plan?: DayPlan })[] = [
     ...flights
       .filter((flight) => dateKey(flight.departAt) === todayKey)
       .map((flight) => ({
@@ -80,6 +89,7 @@ export async function loadToday(tripId: string, userId: string, { ownRides = fal
         at: flight.departAt,
         end: null,
         allDay: false,
+        plan: flightPlan(flight),
         places: [{ label: t("airport", { code: flight.fromAirport }), place: point(t("airport", { code: flight.fromAirport }), flight.fromLat, flight.fromLng) }],
       })),
     ...transports.map((transport) => {
@@ -94,6 +104,7 @@ export async function loadToday(tripId: string, userId: string, { ownRides = fal
         at: transport.departAt,
         end: transport.arriveAt,
         allDay: false,
+        plan: transportPlan(transport),
         places: [{ place: from }],
         route: to ? { from, to } : null,
       };
@@ -102,10 +113,10 @@ export async function loadToday(tripId: string, userId: string, { ownRides = fal
       const place = point(stay.name, stay.lat, stay.lng, null, stay.address);
       return [
         ...(dateKey(stay.checkIn) === todayKey
-          ? [{ id: `in-${stay.id}`, found: { kind: "stay" as const, id: stay.id }, kind: "STAY", title: t("checkIn", { name: stay.name }), where: stay.address, at: stay.checkIn, end: null, allDay: false, places: [{ place }] }]
+          ? [{ id: `in-${stay.id}`, found: { kind: "stay" as const, id: stay.id }, kind: "STAY", title: t("checkIn", { name: stay.name }), where: stay.address, at: stay.checkIn, end: null, allDay: false, plan: stayPlan(stay, "in", stay.destination?.name), places: [{ place }] }]
           : []),
         ...(dateKey(stay.checkOut) === todayKey
-          ? [{ id: `out-${stay.id}`, found: { kind: "stay" as const, id: stay.id }, kind: "STAY", title: t("checkOut", { name: stay.name }), where: stay.address, at: stay.checkOut, end: null, allDay: false, places: [{ place }] }]
+          ? [{ id: `out-${stay.id}`, found: { kind: "stay" as const, id: stay.id }, kind: "STAY", title: t("checkOut", { name: stay.name }), where: stay.address, at: stay.checkOut, end: null, allDay: false, plan: stayPlan(stay, "out", stay.destination?.name), places: [{ place }] }]
           : []),
       ];
     }),
@@ -121,6 +132,7 @@ export async function loadToday(tripId: string, userId: string, { ownRides = fal
         at: item.startAt,
         end: item.endAt,
         allDay: item.allDay,
+        plan: itemPlan(item),
         places: [...(from ? [{ place: from }] : []), ...(to ? [{ place: to }] : [])],
         route: from && to ? { from, to } : null,
       };
@@ -145,11 +157,16 @@ export async function loadToday(tripId: string, userId: string, { ownRides = fal
         ],
       })),
     ),
-  ].sort((a, b) => (a.allDay === b.allDay ? a.at.getTime() - b.at.getTime() : a.allDay ? -1 : 1));
+  ];
+  const ordered: TodayItem[] = orderDay(list, (item) => item.plan ?? item).map(({ thing: { plan, ...item }, moved }) =>
+    plan?.stay ? { ...item, when: stayTimeLabel(tCommon, plan, moved), noTime: plan.noTime } : item,
+  );
 
-  return { now, todayKey, here, todaysWeather, list, flights, stays };
+  return { now, todayKey, here, todaysWeather, list: ordered, flights, stays };
 }
 
 /** Started, and not over yet. */
 export const isOn = (item: TodayItem, now: Date) => !item.allDay && item.at <= now && item.end != null && item.end > now;
-export const isOver = (item: TodayItem, now: Date) => !item.allDay && (item.end ?? item.at) < now && !isOn(item, now);
+export const isOver = (item: TodayItem, now: Date) => !item.allDay && !item.noTime && (item.end ?? item.at) < now && !isOn(item, now);
+/** What to show for its time: "09:40", "Now", "All day", or when a stay can be checked in to. */
+export const timeOf = (item: TodayItem, now: Date, t: Translator<"today">) => (item.allDay ? t("allDay") : isOn(item, now) ? t("now") : (item.when ?? formatTime(item.at)));

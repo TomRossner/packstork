@@ -10,6 +10,7 @@ import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
 import { linksOnlyOptions, TripBrief, type PlanProgress } from "@/lib/planner";
 import { plannerConfigured, runPlanner } from "@/lib/planner-agent";
+import { stayMoment } from "@/lib/day-order";
 import { prisma } from "@/lib/prisma";
 import type { SearchBudget } from "@/lib/search-budget";
 import { storbertSection, type StorbertSection } from "@/lib/storbert-sections";
@@ -270,8 +271,8 @@ export async function tripSnapshot(tripId: string): Promise<TripSnapshot | null>
     stays: trip.stays.map((stay) => ({
       id: ideaId(stay),
       name: stay.name,
-      checkIn: wallClock(stay.checkIn),
-      checkOut: wallClock(stay.checkOut),
+      checkIn: stayMoment(stay.checkIn, stay.checkInTimed),
+      checkOut: stayMoment(stay.checkOut, stay.checkOutTimed),
       booked: stay.status === "BOOKED",
       price: priceOf(stay),
     })),

@@ -13,6 +13,7 @@ import { isolateName } from "@/lib/bidi";
 import { dateKey, formatDayRange } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { missingBeds, nightsBetween, stayOverlaps } from "@/lib/overlaps";
+import { stayMoment } from "@/lib/day-order";
 import { prisma } from "@/lib/prisma";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { loadComments } from "@/lib/trip-comments";
@@ -102,8 +103,8 @@ export default async function StaysPage({ params }: { params: Promise<{ tripId: 
             notes: stay.notes ?? "",
             links: stay.links,
             who: stay.people,
-            checkIn: stay.checkIn.toISOString().slice(0, 16),
-            checkOut: stay.checkOut.toISOString().slice(0, 16),
+            checkIn: stayMoment(stay.checkIn, stay.checkInTimed),
+            checkOut: stayMoment(stay.checkOut, stay.checkOutTimed),
           }}
         />
       </div>

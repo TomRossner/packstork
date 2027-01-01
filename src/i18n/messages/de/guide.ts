@@ -153,6 +153,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Hotels und Ferienwohnungen mit An- und Abreise, Adresse und Bestätigungsnummer.",
         p1: "Speichere Links zu einer Unterkunft, etwa ihre Buchungsseite. Liegen ihre Daten außerhalb der Reise, wird sie markiert, damit du sie korrigieren kannst.",
         p2: "Du siehst, für welche Nächte eine Unterkunft fehlt und wann zwei für dieselbe Nacht gebucht sind.",
+        p3: "Check-in- oder Check-out-Zeit unbekannt? Lass sie leer. Der Check-in steht nach der Fahrt, die dich hinbringt, und der Check-out vor der, mit der du weiterreist.",
       },
       votes: {
         title: "Abstimmungen",

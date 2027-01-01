@@ -123,12 +123,13 @@ export function DirectionsSection({
   );
 }
 
-function TimeBlock({ label, date, align }: { label: string; date: Date; align: "start" | "end" }) {
+function TimeBlock({ label, date, align, timed = true }: { label: string; date: Date; align: "start" | "end"; timed?: boolean }) {
   const locale = useLocale();
+  const tCommon = useT("common");
   return (
     <div className={cn("grid min-w-0 gap-1", align === "end" ? "justify-items-end text-end" : "justify-items-start")}>
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
-      <p className="text-3xl font-semibold tabular-nums sm:text-4xl">{formatTime(date)}</p>
+      {timed ? <p className="text-3xl font-semibold tabular-nums sm:text-4xl">{formatTime(date)}</p> : <p className="text-lg font-semibold sm:text-xl">{tCommon("time.none")}</p>}
       <p className="text-xs text-muted-foreground">{formatDateShort(date, locale)}</p>
     </div>
   );
@@ -147,6 +148,8 @@ export function WhenPanel({
   span,
   icon: Icon = Clock,
   footnote,
+  startTimed = true,
+  endTimed = true,
 }: {
   start: Date;
   end?: Date | null;
@@ -157,6 +160,9 @@ export function WhenPanel({
   span?: string;
   icon?: React.ComponentType<{ className?: string }>;
   footnote?: React.ReactNode;
+  /** False while nobody has set that time. */
+  startTimed?: boolean;
+  endTimed?: boolean;
 }) {
   const t = useT("schedule");
   const locale = useLocale();
@@ -174,7 +180,7 @@ export function WhenPanel({
     </div>
   ) : end && end.getTime() > start.getTime() ? (
     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3">
-      <TimeBlock label={startText} date={start} align="start" />
+      <TimeBlock label={startText} date={start} align="start" timed={startTimed} />
       <div className="flex w-16 flex-col items-center gap-1.5 pt-7 sm:w-28" aria-hidden>
         <div className="flex w-full items-center gap-1 text-muted-foreground">
           <span className="size-1.5 shrink-0 rounded-full bg-current" />
@@ -187,7 +193,7 @@ export function WhenPanel({
           {span ?? formatMinutes((end.getTime() - start.getTime()) / 60000, locale)}
         </span>
       </div>
-      <TimeBlock label={endText} date={end} align="end" />
+      <TimeBlock label={endText} date={end} align="end" timed={endTimed} />
     </div>
   ) : (
     <TimeBlock label={startText} date={start} align="start" />
@@ -217,6 +223,8 @@ export type StayDetailsData = {
   lng: number | null;
   checkIn: Date;
   checkOut: Date;
+  checkInTimed: boolean;
+  checkOutTimed: boolean;
   confirmation: string | null;
   notes: string | null;
   links: string[];
@@ -237,6 +245,8 @@ export function StayDetails({ stay }: { stay: StayDetailsData }) {
       <WhenPanel
         start={stay.checkIn}
         end={stay.checkOut}
+        startTimed={stay.checkInTimed}
+        endTimed={stay.checkOutTimed}
         startLabel={t("page.checkIn")}
         endLabel={t("page.checkOut")}
         icon={Moon}

@@ -166,8 +166,9 @@ const timed = (value: string | undefined) => (value?.length ?? 0) >= 16;
 
 /** Whether the form can't be saved yet because the confirmation didn't say everything. */
 export function needsDetails(kind: ImportKind, fields: Record<string, string>) {
+  // A stay can be saved without its times, but not without its days.
+  if (kind === "STAY") return !fields.name || !startOf(fields) || !endOf(fields);
   if (!timed(startOf(fields)) || !timed(endOf(fields))) return true;
-  if (kind === "STAY") return !fields.name;
   if (kind === "FLIGHT") return !fields.airline || !fields.flightNumber || !fields.fromAirport || !fields.toAirport;
   return !fields.placeName;
 }

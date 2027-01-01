@@ -146,6 +146,8 @@ export async function copyTrip(tripId: string, _: unknown, formData: FormData) {
             lng: stay.lng,
             checkIn: shift(stay.checkIn),
             checkOut: shift(stay.checkOut),
+            checkInTimed: stay.checkInTimed,
+            checkOutTimed: stay.checkOutTimed,
             notes: stay.notes,
             links: stay.links,
             // The new dates aren't booked yet.

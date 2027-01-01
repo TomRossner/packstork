@@ -21,6 +21,7 @@ import { durationFromLocalTimes, timeZoneAt } from "@/lib/flight-duration";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { geocodeAddress } from "@/lib/places";
 import { readPlace } from "@/lib/plan-places";
+import { readStayTimes } from "@/lib/day-order";
 import { prisma } from "@/lib/prisma";
 import { notifyTrip } from "@/lib/notify";
 import { planSeries, readScheduleWhen, repeatTimes } from "@/lib/schedule-when";
@@ -333,7 +334,7 @@ export async function bookIdea(tripId: string, id: string, _: unknown, formData:
     const text = (name: string) => String(formData.get(name) ?? "").trim();
     const title = flight ? `${text("airline")} ${text("flightNumber")}` : stay ? text("name") : [text("operator"), text("number")].filter(Boolean).join(" ") || text("placeName");
     const category = flight ? "FLIGHT" : stay ? "STAY" : text("mode") === "TRAIN" ? "TRAIN" : "TRANSPORT";
-    const date = parseDateTime(text(stay ? "checkIn" : "departAt").slice(0, 16));
+    const date = stay ? (readStayTimes(text("checkIn"), text("checkOut"))?.checkIn ?? null) : parseDateTime(text("departAt").slice(0, 16));
     const cost = date ? await optionalCost(tripId, user.id, title, category, date, formData, text("notes") || null, sharedBy) : {};
     if ("error" in cost) return cost;
     if ("expenseId" in cost && cost.expenseId) {
@@ -393,8 +394,7 @@ export async function createStay(tripId: string, _: unknown, formData: FormData)
   const name = String(formData.get("name") ?? "").trim();
   const address = String(formData.get("address") ?? "").trim() || null;
   const destinationId = String(formData.get("destinationId") ?? "") || null;
-  const checkIn = parseDateTime(String(formData.get("checkIn") ?? "").slice(0, 16));
-  const checkOut = parseDateTime(String(formData.get("checkOut") ?? "").slice(0, 16));
+  const times = readStayTimes(String(formData.get("checkIn") ?? ""), String(formData.get("checkOut") ?? ""));
   const confirmation = String(formData.get("confirmation") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").trim() || null;
   const links = readStayLinks(formData);
@@ -402,8 +402,8 @@ export async function createStay(tripId: string, _: unknown, formData: FormData)
   if (!name) return { error: t("errors.stayName") };
   if (links === "invalid") return { error: t("errors.linkInvalid") };
   if (links === "tooMany") return { error: t("errors.linksMax", { max: MAX_STAY_LINKS }) };
-  if (!checkIn || !checkOut) return { error: t("errors.stayTimes") };
-  if (checkOut <= checkIn) return { error: t("errors.checkoutAfter") };
+  if (!times) return { error: t("errors.stayTimes") };
+  if (times.checkOut <= times.checkIn) return { error: t("errors.checkoutAfter") };
 
   if (destinationId) {
     const destination = await prisma.destination.findFirst({ where: { id: destinationId, tripId } });
@@ -414,7 +414,7 @@ export async function createStay(tripId: string, _: unknown, formData: FormData)
   if ("error" in going) return { error: t(`errors.${going.error}`) };
   const who = going.who ?? [];
   const point = address ? await geocodeAddress(address) : null;
-  const cost = await optionalCost(tripId, user.id, name, "STAY", checkIn, formData, notes, who);
+  const cost = await optionalCost(tripId, user.id, name, "STAY", times.checkIn, formData, notes, who);
   if ("error" in cost) return cost;
 
   await prisma.stay.create({
@@ -425,8 +425,7 @@ export async function createStay(tripId: string, _: unknown, formData: FormData)
       address,
       lat: point?.lat,
       lng: point?.lng,
-      checkIn,
-      checkOut,
+      ...times,
       confirmation,
       notes,
       links,
@@ -454,8 +453,7 @@ export async function updateStay(tripId: string, stayId: string, _: unknown, for
   const name = String(formData.get("name") ?? "").trim();
   const address = String(formData.get("address") ?? "").trim() || null;
   const destinationId = String(formData.get("destinationId") ?? "") || null;
-  const checkIn = parseDateTime(String(formData.get("checkIn") ?? "").slice(0, 16));
-  const checkOut = parseDateTime(String(formData.get("checkOut") ?? "").slice(0, 16));
+  const times = readStayTimes(String(formData.get("checkIn") ?? ""), String(formData.get("checkOut") ?? ""));
   const confirmation = String(formData.get("confirmation") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").trim() || null;
   const links = readStayLinks(formData);
@@ -463,8 +461,8 @@ export async function updateStay(tripId: string, stayId: string, _: unknown, for
   if (!name) return { error: t("errors.stayName") };
   if (links === "invalid") return { error: t("errors.linkInvalid") };
   if (links === "tooMany") return { error: t("errors.linksMax", { max: MAX_STAY_LINKS }) };
-  if (!checkIn || !checkOut) return { error: t("errors.stayTimes") };
-  if (checkOut <= checkIn) return { error: t("errors.checkoutAfter") };
+  if (!times) return { error: t("errors.stayTimes") };
+  if (times.checkOut <= times.checkIn) return { error: t("errors.checkoutAfter") };
 
   if (destinationId) {
     const destination = await prisma.destination.findFirst({ where: { id: destinationId, tripId } });
@@ -481,8 +479,7 @@ export async function updateStay(tripId: string, stayId: string, _: unknown, for
       name,
       address,
       destinationId,
-      checkIn,
-      checkOut,
+      ...times,
       confirmation,
       notes,
       links,

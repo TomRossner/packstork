@@ -609,6 +609,9 @@ model Stay {
   lng           Float?
   checkIn       DateTime
   checkOut      DateTime
+  /// False while nobody has set the time: checkIn and checkOut then only say the day.
+  checkInTimed  Boolean      @default(true)
+  checkOutTimed Boolean      @default(true)
   confirmation  String?
   notes         String?
   /// Web pages for the stay, such as its booking.com or Airbnb listing.

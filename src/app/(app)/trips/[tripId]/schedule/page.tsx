@@ -50,6 +50,8 @@ import {
 } from "@/lib/actions/schedule";
 import { isolateName } from "@/lib/bidi";
 import { dateKey, eachDate, formatDateLong, formatDayRange, formatTime } from "@/lib/dates";
+import { orderDay, stayMoment, type DayPlan } from "@/lib/day-order";
+import { flightPlan, itemPlan, stayPlan, stayTimeLabel, transportPlan } from "@/lib/day-plans";
 import {
   airlineCodeOf,
   dayOffset,
@@ -274,13 +276,13 @@ export default async function SchedulePage({
         id: `stay-${stay.id}-in`,
         start: localTime(stay.checkIn),
         end: null,
-        allDay: false,
+        allDay: !stay.checkInTimed,
       },
       {
         id: `stay-${stay.id}-out`,
         start: localTime(stay.checkOut),
         end: null,
-        allDay: false,
+        allDay: !stay.checkOutTimed,
       },
     ]),
     ...destinations.flatMap((destination) =>
@@ -447,7 +449,7 @@ export default async function SchedulePage({
             {t("page.nothingPlanned")}
           </p>
         ) : null}
-        {[
+        {orderDay<{ plan: DayPlan; node: React.ReactNode | ((moved: boolean) => React.ReactNode) }>([
           ...dayFlights.map((flight) => {
             const connection = connections.get(flight.id);
             const overnight = dayOffset(
@@ -596,7 +598,7 @@ export default async function SchedulePage({
               </div>
             );
             return {
-              at: flight.departAt.getTime(),
+              plan: flightPlan(flight),
               node: (
                 <ScheduleItem
                   key={flight.id}
@@ -767,7 +769,7 @@ export default async function SchedulePage({
               </div>
             );
             return {
-              at: transport.departAt.getTime(),
+              plan: transportPlan(transport),
               node: (
                 <ScheduleItem
                   key={transport.id}
@@ -808,6 +810,9 @@ export default async function SchedulePage({
             };
           }),
           ...dayStays.map((stay) => {
+            const checkingIn = dateKey(stay.checkIn) === key;
+            const stayDestination = destinationName(stay.destinationId);
+            const plan = stayPlan(stay, checkingIn ? "in" : "out", stayDestination);
             const menu = (
               <ScheduleItemMenu
                 label={stay.name}
@@ -826,41 +831,31 @@ export default async function SchedulePage({
                     notes: stay.notes ?? "",
                     links: stay.links,
                     who: idsOf(stay.travelers),
-                    checkIn: stay.checkIn.toISOString().slice(0, 16),
-                    checkOut: stay.checkOut.toISOString().slice(0, 16),
+                    checkIn: stayMoment(stay.checkIn, stay.checkInTimed),
+                    checkOut: stayMoment(stay.checkOut, stay.checkOutTimed),
                   }}
                 />
               </ScheduleItemMenu>
             );
-            const card = (
+            const card = (when: string) => (
               <div className={cardClass}>
                 <div className="min-w-0 flex-1">
                   <p className={titleClass}>
                     <PlanTag kind="STAY" />
                     <span className={titleTextClass}>
                       <span className="hidden in-data-[layout=calendar]:inline">
-                        {formatTime(
-                          dateKey(stay.checkIn) === key
-                            ? stay.checkIn
-                            : stay.checkOut,
-                        )}{" "}
+                        {plan.noTime ? null : `${formatTime(plan.at)} `}
                       </span>
-                      {dateKey(stay.checkIn) === key
-                        ? t("page.checkIn")
-                        : t("page.checkOut")}{" "}
+                      {checkingIn ? t("page.checkIn") : t("page.checkOut")}{" "}
                       · <bdi>{stay.name}</bdi>
                     </span>
                   </p>
                   <p className={`text-muted-foreground ${detailClass}`}>
-                    {formatTime(
-                      dateKey(stay.checkIn) === key
-                        ? stay.checkIn
-                        : stay.checkOut,
-                    )}
+                    {when}
                     {stay.address ? ` · ${stay.address}` : ""}
                   </p>
                   <WhoLine who={idsOf(stay.travelers)} staying className={detailClass} />
-                  {dateKey(stay.checkIn) === key ? (
+                  {checkingIn ? (
                     <BookingStatus
                       tripId={tripId}
                       kind="stay"
@@ -887,11 +882,9 @@ export default async function SchedulePage({
                 )}
               </div>
             );
-            const checkingIn = dateKey(stay.checkIn) === key;
-            const stayDestination = destinationName(stay.destinationId);
             return {
-              at: (checkingIn ? stay.checkIn : stay.checkOut).getTime(),
-              node: (
+              plan,
+              node: (moved: boolean) => (
                 <ScheduleItem
                   key={`${stay.id}-${key}`}
                   timeId={`stay-${stay.id}-${checkingIn ? "in" : "out"}`}
@@ -912,6 +905,8 @@ export default async function SchedulePage({
                         lng: stay.lng,
                         checkIn: stay.checkIn,
                         checkOut: stay.checkOut,
+                        checkInTimed: stay.checkInTimed,
+                        checkOutTimed: stay.checkOutTimed,
                         confirmation: stay.confirmation,
                         notes: stay.notes,
                         links: stay.links,
@@ -921,7 +916,7 @@ export default async function SchedulePage({
                     />
                   }
                 >
-                  {card}
+                  {card(stayTimeLabel(tCommon, plan, moved))}
                 </ScheduleItem>
               ),
             };
@@ -984,7 +979,7 @@ export default async function SchedulePage({
             // The filter above keeps only activities with a start time.
             const startAt = activity.startAt!;
             return {
-              at: activity.allDay ? 0 : startAt.getTime(),
+              plan: { at: startAt, allDay: activity.allDay } as DayPlan,
               node: (
                 <div key={activity.id} className="grid min-w-0 gap-2">
                   <ScheduleItem
@@ -1125,7 +1120,7 @@ export default async function SchedulePage({
               </div>
             );
             return {
-              at: item.allDay ? 0 : item.startAt.getTime(),
+              plan: itemPlan(item),
               node: (
                 <div key={item.id} className="grid min-w-0 gap-2">
                   <ScheduleItem
@@ -1169,10 +1164,8 @@ export default async function SchedulePage({
               ),
             };
           }),
-        ]
-          // Earliest first; all-day plans lead the day.
-          .sort((a, b) => a.at - b.at)
-          .map((entry) => entry.node)}
+        ], (entry) => entry.plan)
+          .map(({ thing: { node }, moved }) => (typeof node === "function" ? node(moved) : node))}
         {outside ? null : (
           <div className={`grid ${detailClass}`}>
             <AddPlanButton date={key} className="w-full border-dashed bg-transparent text-muted-foreground shadow-none hover:text-foreground" />

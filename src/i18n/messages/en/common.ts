@@ -1,4 +1,10 @@
 const common = {
+  /** When a stay is checked in to or out of. */
+  time: {
+    none: "No time set",
+    from: "From {time}",
+    by: "By {time}",
+  },
   save: "Save",
   saving: "Saving...",
   saved: "Saved",

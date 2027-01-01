@@ -2,6 +2,12 @@ import type { Messages } from "@/i18n/messages/en";
 import type { Translation } from "@/i18n/translate";
 
 const common: Translation<Messages["common"]> = {
+  /** When a stay is checked in to or out of. */
+  time: {
+    none: "Pas d’heure",
+    from: "Dès {time}",
+    by: "Avant {time}",
+  },
   save: "Enregistrer",
   saving: "Enregistrement...",
   saved: "Enregistré",

@@ -18,7 +18,7 @@ import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
 import { loadTaskViews } from "@/lib/task-views";
 import { timingLabel } from "@/lib/timing-label";
-import { isOn, isOver, loadToday } from "@/lib/today";
+import { isOn, isOver, loadToday, timeOf } from "@/lib/today";
 import type { TripTiming } from "@/lib/trip-timing";
 import { cn } from "@/lib/utils";
 import { wallClockNow } from "@/lib/wall-clock";
@@ -72,7 +72,7 @@ export async function NextTripCard({ trip, timing, userId, className }: { trip: 
             ...item,
             tone: item.tone ?? planColor(item.kind) ?? "tone-teal",
             day: null,
-            time: item.allDay ? tToday("allDay") : isOn(item, now) ? tToday("now") : formatTime(item.at),
+            time: timeOf(item, now, tToday),
             now: isOn(item, now),
           })),
         };

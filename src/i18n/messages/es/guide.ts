@@ -153,6 +153,7 @@ const guide: Translation<Messages["guide"]> = {
         body: "Hoteles y alquileres con fechas de entrada y salida, dirección y número de confirmación.",
         p1: "Guarda enlaces con un alojamiento, como su página de reserva. Si sus fechas quedan fuera del viaje, se marca para que lo corrijas.",
         p2: "Te avisa de las noches sin alojamiento y de si hay dos reservados para la misma noche.",
+        p3: "¿No sabes la hora de entrada o de salida? Déjala vacía. La entrada aparece después del trayecto que te lleva hasta allí, y la salida antes del que te saca de allí.",
       },
       votes: {
         title: "Votaciones",

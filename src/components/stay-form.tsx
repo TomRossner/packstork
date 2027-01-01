@@ -26,9 +26,9 @@ import { cn } from "@/lib/utils";
 const menuItemClass =
   "menu-item";
 
-/** "2026-11-14T15:00" (local wall-clock time) as its parts, read in UTC like the rest of the app. */
+/** "2026-11-14T15:00" (local wall-clock time), or only its day, as its parts, read in UTC like the rest of the app. */
 function parts(value: string, locale: Locale, withYear = false) {
-  const date = new Date(`${value}:00Z`);
+  const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
   const intl = INTL_LOCALES[locale];
   return {
     weekday: date.toLocaleDateString(intl, { weekday: "short", timeZone: "UTC" }),
@@ -63,6 +63,7 @@ function Moment({
   align: "start" | "end";
   withYear?: boolean;
 }) {
+  const tCommon = useT("common");
   const { weekday, date, time } = parts(value, useLocale(), withYear);
   return (
     <div className={cn("grid min-w-0 gap-0.5", align === "end" && "justify-items-end text-end")}>
@@ -72,7 +73,7 @@ function Moment({
       </span>
       <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
         <Clock className="size-3" />
-        {time}
+        {time || tCommon("time.none")}
       </span>
     </div>
   );

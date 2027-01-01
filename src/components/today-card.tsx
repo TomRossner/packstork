@@ -12,7 +12,7 @@ import { isFlightDay } from "@/lib/flight-day";
 import { formatMinutes } from "@/lib/flight-lookup";
 import { formatDegrees } from "@/lib/temperature";
 import { readsFahrenheit } from "@/lib/temperature-unit";
-import { isOn, isOver, loadToday, point, type TodayItem } from "@/lib/today";
+import { isOn, isOver, loadToday, point, timeOf, type TodayItem } from "@/lib/today";
 import { cn } from "@/lib/utils";
 
 /**
@@ -28,7 +28,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
 
   // What's on now (started, not yet over) and the next thing still to start.
   const isNow = (item: TodayItem) => isOn(item, now);
-  const next = list.find((item) => !item.allDay && item.at > now) ?? null;
+  const next = list.find((item) => !item.allDay && !item.noTime && item.at > now) ?? null;
 
   // Tonight's bed: the stay whose nights include tonight.
   const tonight =
@@ -113,7 +113,7 @@ export async function TodayCard({ tripId, userId, day, totalDays }: { tripId: st
                 </div>
                 <div className="shrink-0 text-end text-sm">
                   <p className={cn("font-medium tabular-nums", isNow(item) && "text-primary")}>
-                    {item.allDay ? t("allDay") : isNow(item) ? t("now") : formatTime(item.at)}
+                    {timeOf(item, now, t)}
                   </p>
                   {!item.allDay && item.end ? (
                     <p className="text-muted-foreground tabular-nums">{formatTime(item.end)}</p>

@@ -4,6 +4,8 @@ import { CURRENCIES } from "@/lib/currencies";
 import { dateKey, formatDateLong, formatDateRange, formatTime } from "@/lib/dates";
 import { telHref } from "@/lib/emergency";
 import { EXPENSE_CATEGORY_LABELS, EXPENSE_GROUPS } from "@/lib/expense-categories";
+import { orderDay, type DayPlan } from "@/lib/day-order";
+import { flightPlan, itemPlan, stayPlan, stayTimeLabel, transportPlan } from "@/lib/day-plans";
 import { prisma } from "@/lib/prisma";
 import { transportName } from "@/lib/transport";
 import { tripEmergency } from "@/lib/trip-emergency";
@@ -26,7 +28,8 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
   const tLabels = translatorFor(locale, "labels");
   const tEmergency = translatorFor(locale, "emergency");
   const tPacking = translatorFor(locale, "packing");
-  const you = translatorFor(locale, "common")("you");
+  const tCommon = translatorFor(locale, "common");
+  const you = tCommon("you");
   const today = new Date(`${dateKey(now)}T00:00:00Z`);
   const trips = await prisma.trip.findMany({
     where: {
@@ -37,12 +40,12 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
     orderBy: { startDate: "asc" },
     include: {
       members: { where: { status: "ACCEPTED" }, select: { user: { select: { id: true, name: true } } } },
-      destinations: { orderBy: { startDate: "asc" }, include: { activities: { where: { startAt: { not: null } }, include: { travelers: { select: { user: { select: { name: true } } } } } } } },
+      destinations: { orderBy: { startDate: "asc" }, include: { activities: { where: { startAt: { not: null } }, include: { travelers: { select: { userId: true, user: { select: { name: true } } } } } } } },
       // The offline copy is what's booked; planner ideas need a connection to book anyway.
-      flights: { where: { status: "BOOKED" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
-      transports: { where: { status: "BOOKED" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
-      stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" }, include: { travelers: { select: { user: { select: { name: true } } } } } },
-      scheduleItems: { include: { travelers: { select: { user: { select: { name: true } } } } } },
+      flights: { where: { status: "BOOKED" }, include: { travelers: { select: { userId: true, user: { select: { name: true } } } } } },
+      transports: { where: { status: "BOOKED" }, include: { travelers: { select: { userId: true, user: { select: { name: true } } } } } },
+      stays: { where: { status: "BOOKED" }, orderBy: { checkIn: "asc" }, include: { destination: { select: { name: true } }, travelers: { select: { userId: true, user: { select: { name: true } } } } } },
+      scheduleItems: { include: { travelers: { select: { userId: true, user: { select: { name: true } } } } } },
       luggage: { where: { userId }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], include: { items: { orderBy: { createdAt: "asc" } } } },
       sharedPackingItems: {
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
@@ -129,16 +132,16 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
       items: group.items.map((id) => ({ id, label: tLabels.dynamic(`expenseCategories.${id}`, undefined, EXPENSE_CATEGORY_LABELS[id]) })),
     })),
     trips: trips.map((trip, index) => {
-      const days = new Map<string, (Entry & { at: number })[]>();
-      const add = (at: Date, entry: Entry, allDay = false) => {
-        const key = dateKey(at);
-        days.set(key, [...(days.get(key) ?? []), { ...entry, at: allDay ? 0 : at.getTime() }]);
+      const days = new Map<string, { plan: DayPlan; entry: Entry }[]>();
+      const add = (plan: DayPlan, entry: Entry) => {
+        const key = dateKey(plan.at);
+        days.set(key, [...(days.get(key) ?? []), { plan, entry }]);
       };
       const names = (thing: { travelers: { user: { name: string } }[] }) => thing.travelers.map((traveler) => traveler.user.name).join(", ") || null;
       const code = (value: string | null) => (value ? t("confirmation", { code: value }) : null);
       const lines = (...parts: (string | null)[]) => parts.filter((line): line is string => Boolean(line));
       for (const flight of trip.flights) {
-        add(flight.departAt, {
+        add(flightPlan(flight), {
           time: formatTime(flight.departAt),
           title: `${flight.airline} ${flight.flightNumber}`,
           detail: `${flight.fromAirport}${flight.fromTerminal ? ` T${flight.fromTerminal}` : ""} → ${flight.toAirport}${flight.toTerminal ? ` T${flight.toTerminal}` : ""} · ${t("arrives", { time: formatTime(flight.arriveAt) })}`,
@@ -148,7 +151,7 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
         });
       }
       for (const transport of trip.transports) {
-        add(transport.departAt, {
+        add(transportPlan(transport), {
           time: formatTime(transport.departAt),
           title: transportName(transport, tTransport),
           detail: `${[transport.fromName, transport.toName].filter(Boolean).join(" → ")} · ${t("arrives", { time: formatTime(transport.arriveAt) })}`,
@@ -158,12 +161,12 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
         });
       }
       for (const stay of trip.stays) {
-        add(stay.checkIn, { time: formatTime(stay.checkIn), title: t("checkIn", { name: stay.name }), detail: stay.address, lines: lines(names(stay)) });
-        add(stay.checkOut, { time: formatTime(stay.checkOut), title: t("checkOut", { name: stay.name }), detail: stay.address, lines: lines(names(stay)) });
+        add(stayPlan(stay, "in", stay.destination?.name), { time: "", title: t("checkIn", { name: stay.name }), detail: stay.address, lines: lines(names(stay)) });
+        add(stayPlan(stay, "out", stay.destination?.name), { time: "", title: t("checkOut", { name: stay.name }), detail: stay.address, lines: lines(names(stay)) });
       }
       for (const item of trip.scheduleItems) {
         add(
-          item.startAt,
+          itemPlan(item),
           {
             time: item.allDay ? t("allDay") : `${formatTime(item.startAt)}${item.endAt ? `–${formatTime(item.endAt)}` : ""}`,
             title: item.title,
@@ -172,20 +175,18 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
               .join(" · "),
             lines: lines(names(item), item.notes),
           },
-          item.allDay,
         );
       }
       for (const destination of trip.destinations) {
         for (const activity of destination.activities) {
           add(
-            activity.startAt!,
+            { at: activity.startAt!, allDay: activity.allDay },
             {
               time: activity.allDay ? t("allDay") : `${formatTime(activity.startAt!)}${activity.endAt ? `–${formatTime(activity.endAt)}` : ""}`,
               title: activity.title,
               detail: activity.placeName ?? destination.name,
               lines: lines(names(activity), activity.notes),
             },
-            activity.allDay,
           );
         }
       }
@@ -205,7 +206,7 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
         stays: trip.stays.map((stay) => ({
           name: stay.name,
           address: stay.address,
-          dates: `${formatDateLong(stay.checkIn, locale)} ${formatTime(stay.checkIn)} → ${formatDateLong(stay.checkOut, locale)} ${formatTime(stay.checkOut)}`,
+          dates: `${formatDateLong(stay.checkIn, locale)}${stay.checkInTimed ? ` ${formatTime(stay.checkIn)}` : ""} → ${formatDateLong(stay.checkOut, locale)}${stay.checkOutTimed ? ` ${formatTime(stay.checkOut)}` : ""}`,
           confirmation: code(stay.confirmation),
           map: stay.lat != null && stay.lng != null ? `geo:${stay.lat},${stay.lng}` : null,
         })),
@@ -213,7 +214,7 @@ export async function offlineSnapshot(userId: string, localeRaw: string | null, 
           .sort(([a], [b]) => a.localeCompare(b))
           .map(([key, entries]) => ({
             date: formatDateLong(new Date(`${key}T00:00:00Z`), locale),
-            entries: entries.sort((a, b) => a.at - b.at).map((entry): Entry => ({ time: entry.time, title: entry.title, detail: entry.detail, lines: entry.lines })),
+            entries: orderDay(entries, ({ plan }) => plan).map(({ thing: { plan, entry }, moved }): Entry => (plan.stay ? { ...entry, time: stayTimeLabel(tCommon, plan, moved) } : entry)),
           })),
         files,
         /** Read-only: what's in this person's own bags, and the two shared lists. */

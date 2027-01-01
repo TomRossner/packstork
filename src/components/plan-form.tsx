@@ -113,7 +113,8 @@ export function KindTags({
 
 /**
  * A stay's check-in and check-out: both days in one range picker, then each time.
- * Submits checkIn / checkOut as "YYYY-MM-DDTHH:mm"; a stay picked as one day checks out that same day.
+ * Submits checkIn / checkOut as "YYYY-MM-DDTHH:mm", or only the day for a time left empty where that's allowed.
+ * A stay picked as one day checks out that same day.
  */
 export function StayDatesFields({
   checkInLabel,
@@ -122,6 +123,7 @@ export function StayDatesFields({
   defaultCheckOut = "",
   startName = "checkIn",
   endName = "checkOut",
+  timesOptional = false,
 }: {
   checkInLabel: string;
   checkOutLabel: string;
@@ -130,25 +132,32 @@ export function StayDatesFields({
   /** The fields' names, for other start-to-end bookings such as a train. */
   startName?: string;
   endName?: string;
+  /** Lets either time be left empty. */
+  timesOptional?: boolean;
 }) {
+  const tCommon = useT("common");
   const [range, setRange] = useState({ start: defaultCheckIn.slice(0, 10), end: defaultCheckOut.slice(0, 10) });
   const [inTime, setInTime] = useState(defaultCheckIn.slice(11, 16));
   const [outTime, setOutTime] = useState(defaultCheckOut.slice(11, 16));
   const outDate = range.end || range.start;
+  const moment = (day: string, time: string) => (!day ? "" : time ? `${day}T${time}` : timesOptional ? day : "");
+  const hint = (time: string) => (timesOptional && !time ? <span className="text-xs font-normal text-muted-foreground">{tCommon("time.none")}</span> : null);
 
   return (
     <>
       <DateRangePicker value={range} onChange={setRange} required />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 items-start gap-3">
         <Field label={checkInLabel}>
-          <Input type="time" step={60} value={inTime} required onChange={(event) => setInTime(event.target.value)} />
+          <Input type="time" step={60} value={inTime} required={!timesOptional} onChange={(event) => setInTime(event.target.value)} />
+          {hint(inTime)}
         </Field>
         <Field label={checkOutLabel}>
-          <Input type="time" step={60} value={outTime} required onChange={(event) => setOutTime(event.target.value)} />
+          <Input type="time" step={60} value={outTime} required={!timesOptional} onChange={(event) => setOutTime(event.target.value)} />
+          {hint(outTime)}
         </Field>
       </div>
-      <input type="hidden" name={startName} value={range.start && inTime ? `${range.start}T${inTime}` : ""} />
-      <input type="hidden" name={endName} value={outDate && outTime ? `${outDate}T${outTime}` : ""} />
+      <input type="hidden" name={startName} value={moment(range.start, inTime)} />
+      <input type="hidden" name={endName} value={moment(outDate, outTime)} />
     </>
   );
 }
@@ -831,6 +840,7 @@ export function StayFields({
         checkOutLabel={t("page.checkOut")}
         defaultCheckIn={checkIn}
         defaultCheckOut={checkOut}
+        timesOptional
       />
       <WhoField who={who} staying />
       <Field label={t("form.confirmation")}>
@@ -887,6 +897,7 @@ export type StayDraft = {
   links: string[];
   /** Who sleeps there. Empty for everyone. */
   who: string[];
+  /** "2026-11-14T15:00", or only the day when no time is set. */
   checkIn: string;
   checkOut: string;
 };
