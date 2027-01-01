@@ -9,6 +9,7 @@ import { DestinationRow } from "@/components/destination-card";
 import { AnyDocumentCard } from "@/components/file-sorter";
 import { FlightDayCard } from "@/components/flight-day-card";
 import { IconTile } from "@/components/icon-tile";
+import { JoinHint } from "@/components/join-hint";
 import { KindIcon } from "@/components/kind-icon";
 import { MissingCard } from "@/components/missing-card";
 import { MemberTag } from "@/components/member-tag";
@@ -157,6 +158,7 @@ export default async function TripOverviewPage({ params }: { params: Promise<{ t
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
+      {membership.joinHint ? <JoinHint tripId={tripId} tripName={trip.name} /> : null}
       {timing.state === "now" ? (
         <QuickActions
           tripId={tripId}

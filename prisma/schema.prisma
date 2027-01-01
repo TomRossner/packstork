@@ -355,6 +355,8 @@ model TripMember {
   status MemberStatus @default(ACCEPTED)
   /// This person wants no news from the trip. Reminders for them still come.
   muted  Boolean      @default(false)
+  /// Shows where to start on Trip home. Set when someone joins their first trip, cleared when they close it.
+  joinHint Boolean    @default(false)
   trip   Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
   user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 

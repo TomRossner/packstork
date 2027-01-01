@@ -1,7 +1,7 @@
 const ui = {
   openEmailLink: "Open the email link",
   smtpNote: " (shown because SMTP is not configured)",
-  inviteLinkHint: "Share this link with the traveler. It matches the email you entered.",
+  inviteLinkHint: "This personal link only works for the email you entered. You can also share it yourself.",
   confirmTitle: "Are you sure?",
   confirmGeneric: "Are you sure you want to do this?",
   costOptional: "Cost (optional)",

@@ -79,7 +79,7 @@ const en: LegalText = {
           [
             "<b>Hostinger</b> hosts the server, database and backups, in France.",
             "<b>Cloudflare</b> stores the files you upload, encrypted, in the European Union.",
-            "<b>Resend</b> delivers account emails, such as the link that confirms your address, and the problem reports you send us.",
+            "<b>Resend</b> delivers our emails: those about your account, such as the link that confirms your address, the problem reports you send us, and trip invitations. An invitation goes to the address you enter, with your name and the trip’s name and dates.",
             "<b>Neon</b> connects us to AI models made by Google and Anthropic, described in the next section.",
             "<b>Google</b> provides sign-in, maps, place search and airline logos. Your browser loads the maps and logos directly, so Google receives your IP address. <googlePrivacy>Google’s Privacy Policy</googlePrivacy> applies to them.",
             "<b>Tavily</b> receives the web searches Storbert makes.",
