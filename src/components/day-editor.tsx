@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils";
 import { ActionForm } from "@/components/action-form";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { CloseFormDialogProvider } from "@/components/form-dialog";
-import { CheckList, Field, FieldGroup } from "@/components/fields";
+import { ActivityTagPicker } from "@/components/activity-tag-picker";
+import { Field, FieldGroup } from "@/components/fields";
 import { PlaceField, PlanPlaceFields, type PlaceValue } from "@/components/place-field";
 import { KindTags } from "@/components/plan-form";
 import { ScheduleWhenFields } from "@/components/schedule-when-fields";
@@ -21,8 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { updateActivity } from "@/lib/actions/destinations";
 import { updateScheduleItem } from "@/lib/actions/schedule";
-import { ACTIVITY_TAGS, PLAN_KINDS, SCHEDULE_KINDS } from "@/lib/constants";
-import { ACTIVITY_COLORS, ActivityTagLabel } from "@/lib/tag-meta";
+import { PLAN_KINDS, SCHEDULE_KINDS } from "@/lib/constants";
 
 export type DayPlan = {
   id: string;
@@ -278,19 +278,7 @@ export function ActivityEditor({
       <PlaceField label={t("form.where")} prefix="place" defaultValue={activity.place} placeholder={t("form.wherePlaceholder")} />
       <WhoField who={activity.who} />
       {activity.tags ? (
-        <FieldGroup label={t("form.tags")}>
-          <input type="hidden" name="editTags" value="on" />
-          <CheckList
-            name="tags"
-            defaultChecked={false}
-            checkedIds={activity.tags}
-            options={ACTIVITY_TAGS.map((tag) => ({
-              id: tag,
-              color: ACTIVITY_COLORS[tag],
-              label: <ActivityTagLabel tag={tag} />,
-            }))}
-          />
-        </FieldGroup>
+        <ActivityTagPicker tags={activity.tags} />
       ) : null}
       <Field label={t("form.notes")}>
         <Textarea name="notes" rows={2} defaultValue={activity.notes} />

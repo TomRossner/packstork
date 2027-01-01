@@ -16,13 +16,13 @@ import {
   TrainFill,
 } from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
-import { ACTIVITY_ICONS } from "@/lib/tag-meta";
+import { ACTIVITY_ICONS, ACTIVITY_KIND_ICONS } from "@/lib/tag-meta";
 
 const ICONS: Record<string, LucideIcon> = {
   FLIGHT: Plane,
   STAY: BedFill,
   ACTIVITY: PinFill,
-  ...Object.fromEntries(Object.entries(ACTIVITY_ICONS).map(([tag, icon]) => [`ACTIVITY_${tag}`, icon])),
+  ...Object.fromEntries(Object.entries({ ...ACTIVITY_ICONS, ...ACTIVITY_KIND_ICONS }).map(([tag, icon]) => [`ACTIVITY_${tag}`, icon])),
   INSURANCE: ShieldFill,
   FOOD: FoodFill,
   TRANSPORT: CarFill,

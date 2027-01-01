@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getLocale, getT } from "@/i18n/server";
 import { Prisma } from "@/generated/prisma/client";
+import { cleanActivityTags } from "@/lib/activity-tags";
 import { runLimit } from "@/lib/allowances";
 import { SavedOperation, type Target } from "@/lib/assistant";
 import { parseDate, parseDateTime } from "@/lib/dates";
@@ -282,7 +283,7 @@ export async function applyAssistantChanges(requestId: string, indexes: number[]
               data: {
                 destinationId: place.id,
                 title: op.title,
-                tags: [...new Set(op.tags ?? [])].slice(0, 2),
+                tags: cleanActivityTags(op.tags ?? [], 2),
                 startAt,
                 allDay: Boolean(op.date && !op.time),
                 notes: [op.why, op.url].filter(Boolean).join("\n"),

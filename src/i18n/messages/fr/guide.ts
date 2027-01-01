@@ -132,6 +132,7 @@ const guide: Translation<Messages["guide"]> = {
         title: "Carte",
         body: "Étapes, hébergements, activités, plans et aéroports sur une carte partagée.",
         p1: "Donnez un lieu à une activité pour l'épingler. Choisissez un jour au-dessus de la carte pour ne voir que lui, et touchez un repère pour les détails et l'itinéraire.",
+        p2: "Ajoutez une étiquette à une activité pour lui donner une icône. Pour Sport, Événement, Ville et Plage, vous pouvez préciser le type, comme le ski ou un musée. Autre sport convient pour le reste.",
       },
       weather: {
         title: "Météo",

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { ChevronRight, MapPin as MapPinIcon, Plus } from "lucide-react";
+import { ActivityTagPicker } from "@/components/activity-tag-picker";
 import { ActionForm } from "@/components/action-form";
 import { ActivityComposer } from "@/components/activity-composer";
 import { ActivityEditor, ScheduleItemMenu } from "@/components/day-editor";
@@ -8,7 +9,7 @@ import { DirectionsButton } from "@/components/place-links";
 import { DestinationCard } from "@/components/destination-card";
 import { EmptyState } from "@/components/empty-state";
 import { DestinationForm } from "@/components/destination-form";
-import { CheckList, CostFields, Field, FieldGroup } from "@/components/fields";
+import { CostFields, Field } from "@/components/fields";
 import { FormDialog } from "@/components/form-dialog";
 import { MapView } from "@/components/map-view";
 import { PlaceField } from "@/components/place-field";
@@ -20,7 +21,7 @@ import { ScheduleWhenFields } from "@/components/schedule-when-fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createActivity, deleteActivity, deleteDestination } from "@/lib/actions/destinations";
-import { ACTIVITY_TAGS, planColor } from "@/lib/constants";
+import { planColor } from "@/lib/constants";
 import type { Locale } from "@/i18n/config";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
@@ -30,7 +31,7 @@ import { activityPlace } from "@/lib/place-links";
 import { prisma } from "@/lib/prisma";
 import { WhoField, WhoLine } from "@/components/trip-people";
 import { idsOf } from "@/lib/who-goes";
-import { ACTIVITY_COLORS, activityLook, ActivityTagLabel, isActivityTag } from "@/lib/tag-meta";
+import { activityColor, activityLabels, activityLook, ActivityTagLabel } from "@/lib/tag-meta";
 import { requireTrip } from "@/lib/trip-access";
 import { cn } from "@/lib/utils";
 import { navTitle } from "@/lib/page-title";
@@ -277,13 +278,13 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                               {/* In one line of text, so a tag follows the title's last word. */}
                               <span className="block leading-[1.375rem] [overflow-wrap:anywhere]">
                                 <span className="font-medium"><bdi>{activity.title}</bdi></span>
-                                {activity.tags.filter(isActivityTag).map((tag) => (
+                                {activityLabels(activity.tags).map((tag) => (
                                   <Fragment key={tag}>
                                     {" "}
                                     <span
                                       className={cn(
                                         "ms-0.5 inline-flex items-center rounded-full px-2 py-0.5 align-middle text-xs leading-4 whitespace-nowrap",
-                                        ACTIVITY_COLORS[tag],
+                                        activityColor(tag),
                                       )}
                                     >
                                       <ActivityTagLabel tag={tag} iconClassName="size-3.5" />
@@ -354,17 +355,7 @@ export default async function MapPage({ params }: { params: Promise<{ tripId: st
                         <ScheduleWhenFields tripDays={tripDays} />
                         <PlaceField label={tSchedule("form.where")} prefix="place" placeholder={tSchedule("form.wherePlaceholder")} />
                         <WhoField />
-                        <FieldGroup label={tSchedule("form.tags")}>
-                          <CheckList
-                            name="tags"
-                            defaultChecked={false}
-                            options={ACTIVITY_TAGS.map((tag) => ({
-                              id: tag,
-                              color: ACTIVITY_COLORS[tag],
-                              label: <ActivityTagLabel tag={tag} />,
-                            }))}
-                          />
-                        </FieldGroup>
+                        <ActivityTagPicker />
                         <Field label={tSchedule("form.notes")}>
                           <Textarea name="notes" rows={2} />
                         </Field>

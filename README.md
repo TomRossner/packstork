@@ -52,6 +52,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 - **Schedule changes.** Upcoming flights are rechecked while travelers use the app, and in the last three days before departure even when nobody does. Everyone on board is told when times or terminals change.
 - **Check-in reminders.** The day before a flight, everyone on board is reminded to check in, with the confirmation number and a link to the airline.
 - **Other bookings.** Keep stays, trains, buses, ferries and car hire with their times and confirmation numbers. Nights without a stay, and nights with two, are pointed out. Check-in and check-out times can be left empty, and a day lists check-in after the ride that gets you there.
+- **Activity tags.** Say what an activity is, such as a hike, a dinner or an event. Sport, Event, City and Beach can be narrowed down, to skiing or a museum for example, and it shows with its own icon.
 - **Who's going.** When the group splits up, choose who goes to a plan or activity and who sleeps at each stay. Warnings and new costs then only count them.
 - **Add from a confirmation.** Upload a PDF or picture, or paste the email, and AI fills in its flights, stays, trains and cars to check. A booking can replace the idea it was for. The file is kept under Documents only if you ask.
 - **Start from bookings.** On the new trip form, confirmations fill in the name, dates, countries and bookings, and all are saved together. A trip without flights or stays offers the same on its home.

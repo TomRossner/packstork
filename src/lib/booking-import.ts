@@ -15,7 +15,6 @@ export const MAX_TRIP_BOOKINGS = 20;
 export const MAX_PASTE = 30_000;
 
 export const BOOKING_KINDS = ["FLIGHT", "STAY", "TRAIN", "BUS", "FERRY", "CAR", "OTHER"] as const;
-type ReadKind = (typeof BOOKING_KINDS)[number];
 
 const text = z.string().nullable();
 export const BookingReading = z.object({

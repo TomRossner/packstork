@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createPlan, lookupFlight, updateFlight, updateStay } from "@/lib/actions/schedule";
 import { PLAN_KINDS, planColor, planIconColor } from "@/lib/constants";
+import { activityColor, activityLabels } from "@/lib/tag-meta";
 import {
   airlineCodeOf,
   dayOffset,
@@ -57,11 +58,27 @@ export type FlightDraft = {
   travelerIds: string[];
 };
 
+const planTagClass =
+  "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm max-sm:px-1.5 in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:px-1 in-data-[layout=calendar]:py-0.5 in-data-[layout=calendar]:text-xs";
+
+/** What an activity is, as plans show theirs: its first tag, or the kind within it. The details show them all. */
+export function ActivityTags({ tags }: { tags: string[] }) {
+  const tLabels = useT("labels");
+  const [tag] = activityLabels(tags);
+  if (!tag) return null;
+  return (
+    <span className={cn(planTagClass, activityColor(tag))}>
+      <KindIcon kind={`ACTIVITY_${tag}`} className="size-4 in-data-[layout=calendar]:size-3.5" />
+      <span className="max-sm:sr-only in-data-[layout=calendar]:sr-only">{tLabels.dynamic(`activityTags.${tag}`, undefined, tag)}</span>
+    </span>
+  );
+}
+
 export function PlanTag({ kind }: { kind: string }) {
   const tLabels = useT("labels");
   const color = planColor(kind) ?? "bg-muted text-foreground";
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm max-sm:px-1.5 in-data-[layout=calendar]:gap-1 in-data-[layout=calendar]:px-1 in-data-[layout=calendar]:py-0.5 in-data-[layout=calendar]:text-xs", color)}>
+    <span className={cn(planTagClass, color)}>
       <KindIcon kind={kind} className={cn("size-4 in-data-[layout=calendar]:size-3.5", planIconColor(kind))} />
       <span className="max-sm:sr-only in-data-[layout=calendar]:sr-only">{tLabels.dynamic(`planKinds.${kind}`, undefined, kind)}</span>
     </span>

@@ -35,6 +35,7 @@ import { MemberTag } from "@/components/member-tag";
 import {
   FlightEditor,
   PlanForm,
+  ActivityTags,
   PlanTag,
   StayEditor,
 } from "@/components/plan-form";
@@ -946,13 +947,14 @@ export default async function SchedulePage({
                 confirmMessage={tCommon("confirmRemove", { name: activity.title })}
                 remove={deleteActivity.bind(null, tripId, activity.id)}
               >
-                <ActivityEditor tripId={tripId} tripDays={tripDays} activity={fields} />
+                <ActivityEditor tripId={tripId} tripDays={tripDays} activity={{ ...fields, tags: activity.tags }} />
               </ScheduleItemMenu>
             );
             const card = (
               <div className={cardClass}>
                 <div className="min-w-0 flex-1">
                   <p className={titleClass}>
+                    <ActivityTags tags={activity.tags} />
                     <span className={titleTextClass}>
                       <span className="hidden in-data-[layout=calendar]:inline">
                         {activity.startAt && !activity.allDay
@@ -1284,6 +1286,7 @@ export default async function SchedulePage({
                             startAt: "",
                             endAt: "",
                             allDay: activity.allDay,
+                            tags: activity.tags,
                           }}
                         />
                       </ScheduleItemMenu>

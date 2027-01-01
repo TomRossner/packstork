@@ -132,6 +132,7 @@ const guide: Translation<Messages["guide"]> = {
         title: "Karte",
         body: "Halte, Unterkünfte, Aktivitäten, Pläne und Flughäfen auf einer gemeinsamen Karte.",
         p1: "Gib einer Aktivität einen Ort, um sie zu markieren. Wähle über der Karte einen Tag, um nur diesen zu sehen, und tippe auf eine Markierung für Details und Route.",
+        p2: "Gib einer Aktivität ein Schlagwort, dann bekommt sie ein Symbol. Bei Sport, Veranstaltung, Stadt und Strand kannst du die Art wählen, etwa Skifahren oder ein Museum. Anderer Sport passt für alles Übrige.",
       },
       weather: {
         title: "Wetter",

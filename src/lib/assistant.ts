@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PackingCategory } from "@/lib/packing-list";
+import { ALL_ACTIVITY_KINDS } from "./activity-tags.ts";
 import { ACTIVITY_TAGS } from "./constants.ts";
 
 /*
@@ -72,7 +73,7 @@ export const AssistantOperation = z.discriminatedUnion("op", [
     title: z.string().trim().min(2).max(120),
     date: LocalDate.optional().describe("the day, if it has one"),
     time: z.string().regex(/^\d{2}:\d{2}$/).optional().describe("start time, HH:mm"),
-    tags: z.array(z.enum(ACTIVITY_TAGS)).optional().describe("one or two that clearly fit, or none. EVENT is something to watch or attend, such as a race, concert or festival; SPORT is something they do themselves"),
+    tags: z.array(z.enum([...ACTIVITY_TAGS, ...ALL_ACTIVITY_KINDS])).optional().describe("one or two that clearly fit, or none. EVENT is something to watch or attend, such as a race, concert or festival; SPORT is something they do themselves. When one of the specific ones fits, such as SPORT_SKI or CITY_MUSEUM, use it instead of its general one"),
     url: Url.optional(),
     price: Price.nullable(),
     why: Why,

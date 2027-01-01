@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getT } from "@/i18n/server";
 import type { Translator } from "@/i18n/translate";
-import { ACTIVITY_TAGS } from "@/lib/constants";
+import { cleanActivityTags } from "@/lib/activity-tags";
 import { asDateOnly, parseDate } from "@/lib/dates";
 import { reportError } from "@/lib/errors";
 import { createSimplePlannedExpense, deleteExpenseById } from "@/lib/expenses";
@@ -147,10 +147,7 @@ export async function createActivity(tripId: string, destinationId: string, _: u
 
   const title = String(formData.get("title") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim() || null;
-  const tags = formData
-    .getAll("tags")
-    .map(String)
-    .filter((tag) => ACTIVITY_TAGS.includes(tag as (typeof ACTIVITY_TAGS)[number]));
+  const tags = cleanActivityTags(formData.getAll("tags").map(String));
 
   if (!title) return { error: t("errors.nameActivity") };
   // An activity may be left unscheduled; then there's nothing to repeat.
@@ -238,12 +235,7 @@ export async function updateActivity(tripId: string, activityId: string, _: unkn
   const notes = String(formData.get("notes") ?? "").trim() || null;
   if (!title) return { error: t("errors.nameActivity") };
   // Only forms that show the tag picker send this marker; others leave tags as they are.
-  const tags = formData.has("editTags")
-    ? formData
-        .getAll("tags")
-        .map(String)
-        .filter((tag) => ACTIVITY_TAGS.includes(tag as (typeof ACTIVITY_TAGS)[number]))
-    : undefined;
+  const tags = formData.has("editTags") ? cleanActivityTags(formData.getAll("tags").map(String)) : undefined;
 
   const when = readScheduleWhen(formData, trip, { requireStart: false });
   if ("error" in when) {

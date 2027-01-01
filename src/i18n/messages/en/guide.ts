@@ -129,6 +129,7 @@ const guide = {
         title: "Map",
         body: "Stops, stays, activities, plans and airports on one shared map.",
         p1: "Give an activity a place to pin it. Pick a day above the map to see only that day, and tap a pin for details and directions.",
+        p2: "Tag an activity to give it an icon. Sport, Event, City and Beach let you say which kind, such as skiing or a museum, and Other sport covers the rest.",
       },
       weather: {
         title: "Weather",

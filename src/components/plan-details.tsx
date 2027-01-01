@@ -23,7 +23,7 @@ import { planColor, planIconColor } from "@/lib/constants";
 import { dateKey, formatDateLong, formatDateShort, formatTime } from "@/lib/dates";
 import { formatMinutes } from "@/lib/flight-lookup";
 import type { PlaceTarget } from "@/lib/place-links";
-import { ACTIVITY_COLORS, ActivityTagLabel, isActivityTag } from "@/lib/tag-meta";
+import { activityColor, activityLabels, ActivityTagLabel } from "@/lib/tag-meta";
 import { useLocale, useT } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import type { Translator } from "@/i18n/translate";
@@ -322,7 +322,7 @@ function seriesText(days: string[], locale: Locale, t: Translator<"schedule">) {
 export function PlanDetails({ plan }: { plan: PlanDetailsData }) {
   const t = useT("schedule");
   const locale = useLocale();
-  const tags = plan.tags.filter(isActivityTag);
+  const tags = activityLabels(plan.tags);
   const who = useWhoNames(plan.who);
 
   return (
@@ -330,7 +330,7 @@ export function PlanDetails({ plan }: { plan: PlanDetailsData }) {
       {tags.length > 0 ? (
         <div className="flex flex-wrap gap-1.5" aria-label={t("details.tags")}>
           {tags.map((tag) => (
-            <span key={tag} className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-sm", ACTIVITY_COLORS[tag])}>
+            <span key={tag} className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-sm", activityColor(tag))}>
               <ActivityTagLabel tag={tag} iconClassName="size-4" />
             </span>
           ))}

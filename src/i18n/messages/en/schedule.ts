@@ -118,6 +118,7 @@ const schedule = {
     saveFlight: "Save flight",
     activity: "Activity",
     tags: "Tags",
+    tagKinds: { SPORT: "Which sport?", EVENT: "What kind of event?", CITY: "What in the city?", BEACH: "What at the beach?" },
     addActivityIn: "Add an activity in {place}",
     addActivity: "Add activity",
   },

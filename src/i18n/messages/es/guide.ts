@@ -132,6 +132,7 @@ const guide: Translation<Messages["guide"]> = {
         title: "Mapa",
         body: "Paradas, alojamientos, actividades, planes y aeropuertos en un mapa compartido.",
         p1: "Añade un lugar a una actividad para marcarla. Elige un día sobre el mapa para ver solo ese día y toca un marcador para ver detalles y cómo llegar.",
+        p2: "Etiqueta una actividad para darle un icono. En Deporte, Evento, Ciudad y Playa puedes decir de qué tipo es, como esquí o un museo, y Otro deporte sirve para el resto.",
       },
       weather: {
         title: "Tiempo",

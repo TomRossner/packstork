@@ -129,6 +129,7 @@ const schedule: Translation<Messages["schedule"]> = {
     saveFlight: "Сохранить рейс",
     activity: "Занятие",
     tags: "Теги",
+    tagKinds: { SPORT: "Какой спорт?", EVENT: "Какое мероприятие?", CITY: "Что в городе?", BEACH: "Что на пляже?" },
     addActivityIn: "Добавить занятие: {place}",
     addActivity: "Добавить занятие",
   },

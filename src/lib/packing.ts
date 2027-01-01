@@ -1,3 +1,4 @@
+import { isActivityKind, needsSwimwear } from "./activity-tags.ts";
 import { formatDegreeRange } from "./temperature.ts";
 import type { ClothingSlot } from "@/generated/prisma/client";
 import { slotFamily, type SlotFamily } from "@/lib/constants";
@@ -86,7 +87,7 @@ function neededSlots(day: PackingDayContext, conditions: Set<string>): SlotFamil
   if (conditions.has("COLD") || conditions.has("RAIN") || conditions.has("SNOW") || (day.tempMax ?? 99) < 16) {
     slots.push("OUTER");
   }
-  if (day.activityTags.includes("BEACH")) slots.push("SWIM");
+  if (needsSwimwear(day.activityTags)) slots.push("SWIM");
   if (day.activityTags.includes("DINNER")) slots.push("FORMAL");
   if (conditions.has("RAIN") || conditions.has("SUN") || conditions.has("SNOW")) slots.push("ACCESSORY");
   return slots;
@@ -97,7 +98,8 @@ function reasonFor(day: PackingDayContext, slot: SlotFamily, fahrenheit: boolean
     day.tempMin != null && day.tempMax != null
       ? formatDegreeRange(day.tempMin, day.tempMax, fahrenheit)
       : "no forecast";
-  const activity = day.activityTags.length > 0 ? day.activityTags.join(", ").toLowerCase() : day.condition ?? "day";
+  const tags = day.activityTags.filter((tag) => !isActivityKind(tag));
+  const activity = tags.length > 0 ? tags.join(", ").toLowerCase() : day.condition ?? "day";
   return `${weather}, ${activity}: ${slot.toLowerCase()}`;
 }
 
