@@ -28,7 +28,7 @@ const fr: LegalText = {
             "<b>Les voyageurs que vous ajoutez sans compte,</b> comme des enfants : le nom que vous leur donnez, qui paie pour eux, les allergies que vous indiquez, et leur part dans les dépenses, les sièges et les bagages du voyage.",
             "<b>Les fichiers que vous importez :</b> passeports, pièces d’identité, visas et autres documents, contrats d’assurance, reçus et photos de la garde-robe, avec des informations comme les numéros de document et les dates d’expiration.",
             "<b>Ce que vous demandez à Storbert,</b> notre planificateur et assistant de voyage par IA, et ses réponses.",
-            "<b>Votre formule et vos quotas :</b> si vous avez Premium, et ce que vous avez utilisé chaque mois de votre quota d’IA.",
+            "<b>Votre formule et vos quotas :</b> si vous avez Premium, et ce que vous avez utilisé chaque mois de votre quota d’IA. Si vous achetez Premium, nous conservons aussi le code de l’achat dans Google Play, ses dates et son renouvellement éventuel, mais jamais les données de votre carte. Nous notons aussi la quantité d’IA utilisée par chaque demande, pour savoir ce qu’elle coûte.",
             "<b>Votes sur les plans partagés :</b> le nom que vous indiquez, les plans que vous choisissez et votre commentaire. Voter ne demande pas de compte.",
             "<b>Votre utilisation de l’application :</b> les parties que vous ouvrez et ce que vous y faites, comme lancer un plan ou ajouter une dépense, avec des détails simples comme le type de voyage ou le nombre de voyageurs. Ce relevé ne contient jamais ce que vous avez saisi.",
             "<b>Erreurs et problèmes signalés :</b> quand quelque chose ne fonctionne pas, ce qui a échoué et sur quel type de page, sans indiquer à qui c’est arrivé. Si vous signalez un problème, nous conservons votre message, le type de page où vous étiez, votre navigateur et votre langue, ainsi que votre compte si vous êtes connecté.",
@@ -77,6 +77,7 @@ const fr: LegalText = {
             "<b>Resend</b> envoie nos e-mails : ceux liés à votre compte, comme le lien qui confirme votre adresse, les problèmes que vous nous signalez et les invitations à un voyage. Une invitation part à l’adresse que vous saisissez, avec votre nom, ainsi que le nom et les dates du voyage.",
             "<b>Neon</b> nous relie à des modèles d’IA de Google et d’Anthropic, décrits dans la partie suivante.",
             "<b>Google</b> fournit la connexion, les cartes, la recherche de lieux et les logos des compagnies aériennes. Votre navigateur charge directement les cartes et les logos : Google reçoit donc votre adresse IP. Les <googlePrivacy>règles de confidentialité de Google</googlePrivacy> s’y appliquent.",
+            "<b>Google Play</b> encaisse le paiement si vous achetez Premium dans l’application Android, et nous dit si l’abonnement est payé, annulé ou remboursé.",
             "<b>Tavily</b> reçoit les recherches web de Storbert.",
             "<b>AeroDataBox, via RapidAPI,</b> reçoit des numéros de vol, des aéroports et des dates. <b>Open-Meteo</b> reçoit les coordonnées d’un lieu et des dates. <b>Frankfurter</b> et une liste de taux de change servie par <b>jsDelivr</b> reçoivent des codes de devises et des dates. <b>DuckDuckGo</b> reçoit le nom d’un site que vous liez, pour trouver son icône. Aucun ne sait qui vous êtes.",
             "<b>L’éditeur de votre navigateur,</b> comme Google, Apple ou Mozilla, transmet les notifications si vous les activez.",
@@ -119,6 +120,7 @@ const fr: LegalText = {
         body: [
           "Vous pouvez supprimer votre compte depuis le menu de votre profil. Les voyages qui vous appartiennent passent à un autre voyageur, avec les documents et contrats que vous y avez ajoutés. Si personne d’autre ne participe à un voyage, il est supprimé.",
           "Votre profil, vos documents, votre garde-robe, vos listes de bagages, vos projets de voyage enregistrés, vos questions à l’assistant, les relevés d’utilisation et vos signalements de problèmes sont effacés, avec leurs fichiers. Si vous avez partagé des dépenses, elles sont conservées pour que les soldes restent justes, sous le nom « Deleted traveler » (voyageur supprimé) et sans aucune information de votre profil. Vos votes et vos commentaires sont aussi effacés. Les questions que vous avez posées au groupe et les voyageurs que vous avez ajoutés sans compte restent dans le voyage pour les autres.",
+          "Si vous avez un abonnement Premium, nous demandons à Google Play de l’arrêter, et ne gardons que le code de l’achat de Google jusqu’à ce que ce soit fait.",
         ],
       },
       {
@@ -157,6 +159,19 @@ const fr: LegalText = {
         title: "Ce qu’est Packstork",
         body: [
           "Packstork aide les groupes à organiser leurs voyages ensemble : lieux, réservations, dépenses, documents et bagages. Son utilisation est gratuite. Les plans de Storbert, les questions que vous lui posez et la lecture de fichiers par l’IA ont des quotas mensuels, que Premium augmente. Ce n’est ni une agence de voyages, ni un assureur, ni une banque. Packstork ne réserve pas de voyages, ne vend pas d’assurance et ne transfère pas d’argent.",
+        ],
+      },
+      {
+        title: "Premium",
+        body: [
+          "Premium est un abonnement facultatif qui augmente les quotas mensuels indiqués sur la page Premium. Quand il est en vente, il s’achète dans l’application Packstork pour Android, via Google Play. Il ne vaut que pour votre compte, et ce que vous n’utilisez pas un mois n’est pas reporté.",
+          [
+            "<b>Prix et paiement :</b> Google Play affiche le prix et la fréquence des paiements avant que vous confirmiez. Il encaisse le paiement selon ses propres conditions.",
+            "<b>Renouvellement :</b> l’abonnement se renouvelle tout seul à la fin de chaque période jusqu’à ce que vous l’annuliez. Vous pouvez l’annuler à tout moment dans Google Play, parmi vos abonnements. Vous gardez alors Premium jusqu’à la fin de la période payée. Désinstaller l’application ne l’annule pas.",
+            "<b>Remboursements :</b> demandez un remboursement dans Google Play, ou écrivez à {email} si cela ne fonctionne pas. L’annulation arrête le prochain paiement, mais ne rembourse pas le dernier. Vous gardez tout droit de vous rétracter ou d’être remboursé que la loi vous accorde.",
+            "<b>Suppression de votre compte :</b> elle arrête aussi l’abonnement, et le temps de Premium restant est perdu.",
+            "<b>Changements :</b> si nous augmentons le prix ou réduisons ce que Premium comprend, nous vous préviendrons avant que cela s’applique, pour que vous puissiez annuler.",
+          ],
         ],
       },
       {

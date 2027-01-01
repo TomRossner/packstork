@@ -40,6 +40,8 @@ export type EventDetails = {
   familyLinkOn: Record<string, never>;
   calendarFeedOn: Record<string, never>;
   problemReported: Record<string, never>;
+  /** A Premium purchase was confirmed. */
+  premiumStarted: Record<string, never>;
 };
 export type EventName = keyof EventDetails;
 

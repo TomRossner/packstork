@@ -61,7 +61,7 @@ export async function scanPolicy(
     return { status: "error", error: (await getT("common"))("aiLimit") };
   }
 
-  const facts = await readPolicyFacts(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type);
+  const facts = await readPolicyFacts(user.id, new Uint8Array(await checked.file.arrayBuffer()), checked.file.type);
   recordEvent("fileRead", { userId: user.id }, { kind: "policy", outcome: facts ? "read" : "failed" });
   if (!facts) return { status: "error", error: t("errors.readFailed") };
 

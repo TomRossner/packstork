@@ -6,6 +6,7 @@ import { refreshFlightsSoon } from "@/lib/flight-refresh";
 import { sendDailySummaries } from "@/lib/notice-summary";
 import { sendPassportReminders } from "@/lib/passport-reminders";
 import { deleteOldRecords } from "@/lib/record-cleanup";
+import { refreshPurchases } from "@/lib/play-purchases";
 import { sendDueTaskReminders } from "@/lib/task-reminders";
 import { refreshAllForecasts } from "@/lib/weather-refresh";
 
@@ -34,6 +35,7 @@ export async function POST(request: NextRequest) {
   // Before the summaries: an airline's change goes out on its own.
   await refreshFlightsSoon().catch((error) => reportError("flight-refresh", error));
   await sendDailySummaries().catch((error) => reportError("reminders", error, "Could not send evening summaries"));
+  await refreshPurchases().catch((error) => reportError("play", error, "Could not look up purchases"));
   await deleteOldRecords().catch((error) => reportError("cleanup", error, "Could not delete old records"));
   await refreshAllForecasts().catch((error) => reportError("weather", error, "Could not refresh forecasts"));
   if (!tasks || checkIns === null) return NextResponse.json({ ok: false }, { status: 500 });

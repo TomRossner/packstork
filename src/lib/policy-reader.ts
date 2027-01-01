@@ -46,11 +46,12 @@ export type PolicyFacts = {
 };
 
 /** Read the insurer, coverage, insured traveler, and price from a policy image or PDF. */
-export async function readPolicyFacts(bytes: Uint8Array, mediaType: string): Promise<PolicyFacts | null> {
+export async function readPolicyFacts(userId: string, bytes: Uint8Array, mediaType: string): Promise<PolicyFacts | null> {
   const output = await readFileWithModel({
     instructions: POLICY_INSTRUCTIONS,
     prompt: "Read this insurance policy.",
     schema: policyOutput,
+    reader: { userId, kind: "policy" },
     bytes,
     mediaType,
   });

@@ -26,6 +26,27 @@ const premium: Translation<Messages["premium"]> = {
     places: "כל מקום ש-Storbert מתכנן נספר כאחד. מקומות ושאלות שלא קיבלו תשובה חוזרים למכסה.",
   },
   notForSale: "עדיין אי אפשר לקנות Premium.",
+  member: {
+    renews: "ה-Premium שלכם מתחדש ב-{date}.",
+    grace: "Google Play לא הצליחה לגבות את התשלום האחרון, ומנסה שוב. עדכנו את אמצעי התשלום כדי לשמור על Premium.",
+    hold: "ה-Premium שלכם מושהה כי Google Play לא הצליחה לגבות את התשלום. עדכנו את אמצעי התשלום כדי לקבל אותו בחזרה.",
+    paused: "עצרתם את ה-Premium שלכם זמנית. אפשר לחדש אותו ב-Google Play.",
+    pending: "התשלום שלכם עוד בדרך. Premium יתחיל אחרי ש-Google Play תאשר אותו.",
+    manage: "ניהול המינוי ב-Google Play",
+  },
+  buy: {
+    button: "קבלו Premium",
+    buying: "פותחים את Google Play…",
+    year: "{price} לשנה",
+    month: "{price} לחודש",
+    renews: "המינוי מתחדש מעצמו עד שמבטלים אותו ב-Google Play. אחרי ביטול, Premium נשאר שלכם עד סוף התקופה ששילמתם עליה.",
+    terms: "תנאי תשלום והחזרים",
+    looking: "בודקים את המחיר…",
+    inApp: "אפשר לקנות Premium באפליקציית Packstork לאנדרואיד. אחר כך הוא עובד בכל מקום שבו אתם מחוברים.",
+    failed: "הקנייה לא הושלמה. נסו שוב.",
+    unconfirmed: "עוד לא הצלחנו לאשר את הקנייה. פתחו את העמוד הזה שוב בעוד כמה דקות, ואל תקנו פעמיים.",
+    otherAccount: "המינוי הזה ב-Google Play שייך לחשבון Packstork אחר. התחברו לחשבון ההוא כדי להשתמש בו.",
+  },
   left: {
     places: {
       one: "אפשר לתכנן עוד מקום אחד החודש.",

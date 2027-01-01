@@ -1,6 +1,7 @@
 import { neon } from "@neon/ai-sdk-provider";
 import { ToolLoopAgent, tool } from "ai";
 import { z } from "zod";
+import { addUsage, NO_TOKENS, type Tokens } from "@/lib/ai-cost";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { AssistantProposal, proposalProblems, tripGaps, type SavedOperation, type TripSnapshot } from "@/lib/assistant";
 import { reportError } from "@/lib/errors";
@@ -23,8 +24,7 @@ export type AssistantProgress = { stage: "thinking" | "searching" | "writing"; s
 export type AssistantRun = {
   proposal: AssistantProposal | null;
   toolCalls: number;
-  inputTokens: number;
-  outputTokens: number;
+  tokens: Tokens;
   error: string | null;
 };
 
@@ -63,7 +63,7 @@ export async function runAssistant(
   budget: SearchBudget,
   onProgress: (progress: AssistantProgress) => void,
 ): Promise<AssistantRun> {
-  const run: AssistantRun = { proposal: null, toolCalls: 0, inputTokens: 0, outputTokens: 0, error: null };
+  const run: AssistantRun = { proposal: null, toolCalls: 0, tokens: { ...NO_TOKENS }, error: null };
   if (!plannerConfigured()) return { ...run, error: "AI gateway not configured" };
   const progress: AssistantProgress = { stage: "thinking", searches: [] };
   const report = (change: Partial<AssistantProgress>) => {
@@ -142,6 +142,7 @@ export async function runAssistant(
     ].join("\n\n"),
     maxRetries: 1,
     stopWhen: ({ steps }) => steps.length >= 16 || run.proposal !== null,
+    onStepEnd: ({ usage }) => addUsage(run.tokens, usage),
     tools,
   });
 
@@ -162,9 +163,6 @@ export async function runAssistant(
     for await (const part of result.fullStream) {
       if (part.type === "tool-input-start" && part.toolName === "proposeChanges") report({ stage: "writing" });
     }
-    const usage = await result.totalUsage;
-    run.inputTokens = usage?.inputTokens ?? 0;
-    run.outputTokens = usage?.outputTokens ?? 0;
     if (!run.proposal) run.error = "The assistant finished without an answer";
   } catch (error) {
     run.error = error instanceof Error ? error.message.slice(0, 500) : "Assistant failed";

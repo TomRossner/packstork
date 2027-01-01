@@ -30,7 +30,7 @@ export async function scanReceipt(tripId: string, formData: FormData) {
     recordEvent("fileRead", { userId: user.id }, { kind: "receipt", outcome: "limit" });
     return { status: "error" as const, error: (await getT("common"))("aiLimit") };
   }
-  const facts = await readReceiptFacts(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, t.locale);
+  const facts = await readReceiptFacts(user.id, new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, t.locale);
   recordEvent("fileRead", { userId: user.id }, { kind: "receipt", outcome: facts ? "read" : "failed" });
   if (!facts) return { status: "error" as const, error: t("errors.readFailed") };
   const { fileKind, ...details } = facts;

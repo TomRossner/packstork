@@ -351,7 +351,7 @@ export async function importBudgetWorkbook(tripId: string, _: unknown, formData:
   const members = await acceptedMembers(tripId);
   const allowed = await takeFileRead(user.id);
   const fromAgent = allowed
-    ? await importBudgetWithAgent(matrices, {
+    ? await importBudgetWithAgent(user.id, matrices, {
         baseCurrency: trip.baseCurrency,
         tripStart: formatDate(trip.startDate),
         tripEnd: formatDate(trip.endDate),

@@ -55,11 +55,12 @@ export type ReceiptFacts = {
 };
 
 /** Read the merchant, total, currency, date and kind of spending from a receipt. Null when the reader is off or fails. */
-export async function readReceiptFacts(bytes: Uint8Array, mediaType: string, locale: Locale): Promise<ReceiptFacts | null> {
+export async function readReceiptFacts(userId: string, bytes: Uint8Array, mediaType: string, locale: Locale): Promise<ReceiptFacts | null> {
   const read = await readFileWithModel({
     instructions: instructions(locale),
     prompt: "Read this receipt.",
     schema: output,
+    reader: { userId, kind: "receipt" },
     bytes,
     mediaType,
   });

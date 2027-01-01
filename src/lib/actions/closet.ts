@@ -85,6 +85,7 @@ export async function scanClosetItem(
   }
 
   const facts = await readClosetItem(
+    user.id,
     new Uint8Array(await checked.file.arrayBuffer()),
     checked.file.type,
     await getLocale(),
@@ -109,7 +110,7 @@ export async function scanClosetGroup(formData: FormData): Promise<{ items: Foun
     recordEvent("fileRead", { userId: user.id }, { kind: "clothing", outcome: "limit" });
     return { error: (await getT("common"))("aiLimit") };
   }
-  const items = await readClosetGroup(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, await getLocale());
+  const items = await readClosetGroup(user.id, new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, await getLocale());
   recordEvent("fileRead", { userId: user.id }, { kind: "clothing", outcome: items?.length ? "read" : "failed" });
   if (!items) return { error: t("errors.groupFailed") };
   return items.length > 0 ? { items } : { error: t("errors.noClothes") };

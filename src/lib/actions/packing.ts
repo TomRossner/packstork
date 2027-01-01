@@ -85,7 +85,7 @@ export async function collectPackingSuggestions(
   // Past the day's limit, the scored list stands.
   if (packingAgentConfigured() && (await takeFileRead(user.id))) {
     await onStep?.("choose");
-    suggestions = (await suggestPackingWithAgent(closet, days, rules, await getLocale(), fahrenheit)) ?? rules;
+    suggestions = (await suggestPackingWithAgent(user.id, closet, days, rules, await getLocale(), fahrenheit)) ?? rules;
   }
 
   return { user, suggestions, items };

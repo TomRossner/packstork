@@ -1,18 +1,17 @@
 import { INTL_LOCALES, type Locale } from "@/i18n/config";
-import { MONTHLY_LIMITS, monthOf, nextReset, premiumIsOn, USE_KINDS, type UseKind } from "@/lib/premium";
+import { membershipOf } from "@/lib/membership";
+import { MONTHLY_LIMITS, monthOf, nextReset, USE_KINDS, type UseKind } from "@/lib/premium";
 import { prisma } from "@/lib/prisma";
 
 /** Whether someone has Premium, and what they've used of this month's allowances. */
 export async function monthlyUse(userId: string) {
-  const [premium, rows] = await Promise.all([
-    prisma.premium.findUnique({ where: { userId } }),
+  const [membership, rows] = await Promise.all([
+    membershipOf(userId),
     prisma.monthlyUse.findMany({ where: { userId, period: monthOf(Date.now()) } }),
   ]);
-  const on = premiumIsOn(premium);
-  const limits = MONTHLY_LIMITS[on ? "premium" : "free"];
+  const limits = MONTHLY_LIMITS[membership.premium ? "premium" : "free"];
   return {
-    premium: on,
-    endsAt: on ? premium!.endsAt : null,
+    membership,
     uses: USE_KINDS.map((kind) => {
       const used = rows.find((row) => row.kind === kind)?.count ?? 0;
       return { kind, used, limit: limits[kind], left: Math.max(0, limits[kind] - used) };

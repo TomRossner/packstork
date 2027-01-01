@@ -35,6 +35,7 @@ function nameOf(key: string) {
 }
 
 const number = new Intl.NumberFormat("en");
+const dollars = new Intl.NumberFormat("en", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 3 });
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 function Panel({ title, note, id, children, className }: { title: string; note?: string; id?: string; children: React.ReactNode; className?: string }) {
@@ -225,6 +226,31 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             nameOf(run.kind), run.model, run.runs, run.failed, run.seconds === null ? "–" : `${number.format(run.seconds)} s`, run.searches, compact.format(run.tokensIn), compact.format(run.tokensOut),
           ])}
         />
+      </Panel>
+
+      <Panel
+        title="What AI costs"
+        note={`An estimate from the tokens used, at list prices, with ${dollars.format(0.008)} for each web search even while they're free. Members are counted by what they have now.`}
+      >
+        {stats.costs.kinds.length === 0 ? (
+          <Nothing />
+        ) : (
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Table
+              head={["Members", "People", "In all", "Average", "Most for one"]}
+              rows={stats.costs.members.map((row) => [row.premium ? "Premium" : "Free", row.people, dollars.format(row.total), dollars.format(row.average), dollars.format(row.most)])}
+            />
+            <Table
+              head={["For", "Times", "In all", "Each"]}
+              rows={stats.costs.kinds.map((row) => [
+                row.kind.startsWith("read:") ? `Reading: ${nameOf(row.kind.slice(5)).toLowerCase()}` : nameOf(row.kind), row.times, dollars.format(row.cost), dollars.format(row.cost / row.times),
+              ])}
+            />
+          </div>
+        )}
+        {stats.costs.unpriced.length > 0 ? (
+          <p className="text-xs text-muted-foreground">Left out, without a price in src/lib/ai-cost.ts: {stats.costs.unpriced.join(", ")}.</p>
+        ) : null}
       </Panel>
 
       <Panel title="Files read by AI" note="Failed means the AI found nothing useful. Over limit means someone reached the daily limit.">

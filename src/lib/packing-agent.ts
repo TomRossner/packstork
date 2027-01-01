@@ -3,6 +3,7 @@ import { ToolLoopAgent, tool } from "ai";
 import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { slotLabel } from "@/lib/constants";
+import { recordRead } from "@/lib/ai-reads";
 import { reportError } from "@/lib/errors";
 import {
   applyPackingPicks,
@@ -44,6 +45,7 @@ export function packingAgentConfigured() {
 }
 
 export async function suggestPackingWithAgent(
+  userId: string,
   items: PackingClosetItem[],
   days: PackingDayContext[],
   ruleSuggestions: PackingSuggestion[],
@@ -55,7 +57,7 @@ export async function suggestPackingWithAgent(
   if (closet.length === 0) return null;
 
   try {
-    const suggestions = await runPackingAgent(closet, days, ruleSuggestions, locale, fahrenheit);
+    const suggestions = await runPackingAgent(userId, closet, days, ruleSuggestions, locale, fahrenheit);
     return suggestions.length > 0 ? suggestions : null;
   } catch (error) {
     reportError("packing", error, "Agent failed, using the scored list");
@@ -64,6 +66,7 @@ export async function suggestPackingWithAgent(
 }
 
 async function runPackingAgent(
+  userId: string,
   closet: PackingClosetItem[],
   days: PackingDayContext[],
   ruleSuggestions: PackingSuggestion[],
@@ -80,6 +83,7 @@ async function runPackingAgent(
     instructions: `${PACKING_INSTRUCTIONS}\n\n${agentLanguageRule(locale, "each reason")}${fahrenheit ? "\n\nGive temperatures in a reason in °F." : ""}`,
     maxRetries: 0,
     toolChoice: "required",
+    onStepEnd: ({ usage }) => recordRead({ userId, kind: "packing" }, modelId, usage),
     stopWhen: ({ steps }) => {
       if (steps.length >= 3) return true;
       const last = steps[steps.length - 1];

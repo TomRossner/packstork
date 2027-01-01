@@ -1,12 +1,14 @@
 import { Crown } from "lucide-react";
 import { InlineAction } from "@/components/action-form";
 import { PageHeader } from "@/components/page-header";
+import { PlayCheckout } from "@/components/play-checkout";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getT } from "@/i18n/server";
 import { clearTestUse, setTestPremium } from "@/lib/actions/premium";
 import { formatDateLong } from "@/lib/dates";
 import { monthlyUse, resetText } from "@/lib/monthly-use";
+import { playSettings, premiumOnSale } from "@/lib/play-store";
 import { MONTHLY_LIMITS, testSwitchOn, USE_KINDS } from "@/lib/premium";
 import { requireUser } from "@/lib/trip-access";
 
@@ -16,7 +18,11 @@ export const generateMetadata = async () => ({ title: (await getT("premium"))("t
 export default async function PremiumPage() {
   const user = await requireUser();
   const t = await getT("premium");
-  const { premium, endsAt, uses } = await monthlyUse(user.id);
+  const { membership, uses } = await monthlyUse(user.id);
+  const { premium, until, renews, play } = membership;
+  const store = playSettings();
+  // What someone has to sort out in Google Play, which a second purchase wouldn't.
+  const problem = play === "grace" || play === "hold" || play === "paused" || play === "pending" ? play : null;
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
       <PageHeader title={t("title")} description={t("intro")} icon={<Crown />} />
@@ -28,7 +34,7 @@ export default async function PremiumPage() {
             <Badge variant={premium ? "default" : "secondary"}>{premium ? t("premium") : t("free")}</Badge>
           </CardTitle>
           <CardDescription>
-            {t("month.resets", { date: resetText(t.locale) })} {endsAt ? t("month.ends", { date: formatDateLong(endsAt, t.locale) }) : null}
+            {t("month.resets", { date: resetText(t.locale) })} {until ? t(renews ? "member.renews" : "month.ends", { date: formatDateLong(until, t.locale) }) : null}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -45,6 +51,19 @@ export default async function PremiumPage() {
               </li>
             ))}
           </ul>
+          {play && store ? (
+            <div className="mt-5 grid gap-2 border-t pt-4 text-sm">
+              {problem ? <p role="status">{t(`member.${problem}`)}</p> : null}
+              <a
+                href={`https://play.google.com/store/account/subscriptions?sku=${encodeURIComponent(store.productId)}&package=${encodeURIComponent(store.packageName)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="w-fit underline"
+              >
+                {t("member.manage")}
+              </a>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -78,7 +97,11 @@ export default async function PremiumPage() {
             </tbody>
           </table>
           <p className="text-sm text-muted-foreground">{t("compare.places")}</p>
-          {premium ? null : <p className="rounded-2xl bg-secondary/60 p-3 text-sm">{t("notForSale")}</p>}
+          {premium || problem ? null : premiumOnSale() ? (
+            <PlayCheckout productId={store!.productId} />
+          ) : (
+            <p className="rounded-2xl bg-secondary/60 p-3 text-sm">{t("notForSale")}</p>
+          )}
         </CardContent>
       </Card>
 

@@ -2,6 +2,7 @@ import { neon } from "@neon/ai-sdk-provider";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { LOCALE_ENGLISH_NAMES, type Locale } from "@/i18n/config";
+import { addUsage, NO_TOKENS } from "@/lib/ai-cost";
 import { keepsFacts, type PlanText, type Translations } from "@/lib/plan-texts";
 
 const INSTRUCTIONS = `You translate the text of trip plans for a travel app. You get numbered texts: plan titles, names of flights, stays and activities, place names, and a sentence on why each was picked.
@@ -24,7 +25,7 @@ export const translatorModel = () => process.env.TRANSLATION_AGENT_MODEL?.trim()
 /** Translates the texts. One that comes back without its numbers or names is asked for once more, then left as it was. */
 export async function translateTexts(texts: PlanText[], from: Locale, to: Locale) {
   const translations: Translations = {};
-  const usage = { inputTokens: 0, outputTokens: 0 };
+  const tokens = { ...NO_TOKENS };
   let failure: unknown = null;
 
   async function batch(part: PlanText[]) {
@@ -37,8 +38,7 @@ export async function translateTexts(texts: PlanText[], from: Locale, to: Locale
         output: Output.object({ schema: output }),
         prompt: `Translate from ${LOCALE_ENGLISH_NAMES[from]} to ${LOCALE_ENGLISH_NAMES[to]}.\n\n${JSON.stringify(part.map(({ text, keep }, id) => ({ id, text, ...(keep.length > 0 ? { keep } : {}) })))}`,
       });
-      usage.inputTokens += result.usage.inputTokens ?? 0;
-      usage.outputTokens += result.usage.outputTokens ?? 0;
+      addUsage(tokens, result.usage);
       for (const { id, text } of result.output.texts) {
         const source = part[id];
         if (source && keepsFacts(source, text)) translations[source.text] = text.trim();
@@ -55,5 +55,5 @@ export async function translateTexts(texts: PlanText[], from: Locale, to: Locale
   }
   // Mostly untranslated plans would read as a mix of two languages.
   const done = Object.keys(translations).length >= texts.length * 0.8;
-  return { translations: done ? translations : null, ...usage, error: done ? null : (failure ?? new Error("Too few texts were translated")) };
+  return { translations: done ? translations : null, tokens, error: done ? null : (failure ?? new Error("Too few texts were translated")) };
 }

@@ -245,6 +245,8 @@ model User {
   events              AppEvent[]
   problemReports      ProblemReport[]
   premium             Premium?
+  playPurchases PlayPurchase[]
+  aiReads       AiRead[]
   monthlyUse          MonthlyUse[]
   pollsCreated        TripPoll[]
   pollVotes           PollVote[]
@@ -1151,6 +1153,9 @@ model PlanRun {
   /// Web searches it made, counted in the person's daily allowance (src/lib/allowances.ts).
   searches     Int       @default(0)
   inputTokens  Int       @default(0)
+  /// Of the input, what was read from and written to the prompt cache, which have their own prices (src/lib/ai-cost.ts).
+  cachedTokens Int       @default(0)
+  cacheWriteTokens Int   @default(0)
   outputTokens Int       @default(0)
   ms           Int       @default(0)
   error        String?
@@ -1363,4 +1368,46 @@ model MonthlyUse {
 
   @@id([userId, kind, period])
   @@index([period])
+}
+
+/// A Premium subscription bought through Google Play, as Google last described it (src/lib/play-purchases.ts).
+model PlayPurchase {
+  /// Google's purchase token.
+  token        String   @id
+  /// Null once the account was deleted, until its renewal has been canceled with Google. The row goes then.
+  userId       String?
+  productId    String
+  /// A PlayState (src/lib/play-billing.ts).
+  state        String
+  startedAt    DateTime
+  /// When the paid time ends, or renews.
+  expiresAt    DateTime
+  autoRenews   Boolean
+  /// Google refunds a purchase that isn't acknowledged within three days.
+  acknowledged Boolean
+  /// Bought by one of the app's testers, who don't pay.
+  test         Boolean  @default(false)
+  checkedAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([checkedAt])
+}
+
+/// What one AI call outside plans and questions used: a file or photo read, a workbook, clothing suggestions.
+model AiRead {
+  id               String   @id @default(cuid())
+  userId           String
+  /// A ReadKind (src/lib/ai-reads.ts).
+  kind             String
+  model            String
+  inputTokens      Int
+  cachedTokens     Int
+  cacheWriteTokens Int
+  outputTokens     Int
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([userId])
 }

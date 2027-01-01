@@ -18,8 +18,8 @@ const output = z.object({
 export type SortedFile = { kind: FileKind | null; title: string | null };
 
 /** What a file is and a name for it. Null when the reader is off or fails. */
-export async function readFileKind(bytes: Uint8Array, mediaType: string, locale: Locale): Promise<SortedFile | null> {
-  const read = await readFileWithModel({ instructions: instructions(locale), prompt: "What is this file?", schema: output, bytes, mediaType });
+export async function readFileKind(userId: string, bytes: Uint8Array, mediaType: string, locale: Locale): Promise<SortedFile | null> {
+  const read = await readFileWithModel({ instructions: instructions(locale), prompt: "What is this file?", schema: output, reader: { userId, kind: "sort" }, bytes, mediaType });
   if (!read) return null;
   return { kind: read.fileKind, title: read.title?.replace(/\s+/g, " ").trim().slice(0, 80) || null };
 }

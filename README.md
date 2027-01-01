@@ -98,7 +98,11 @@ Some features need optional API keys, listed under [Run it locally](#-run-it-loc
 
 Everything for planning and traveling together is free. What costs money to run has a monthly limit for each person, and Premium raises it: the places Storbert plans, the questions he answers, and the files AI reads. The numbers are in `src/lib/premium.ts`. `/premium` shows them with what's left this month.
 
-Premium can't be bought yet. It lives on the `premium` branch, which runs at premium.packstork.com with its own database ([`deploy/premium/README.md`](deploy/premium/README.md)).
+Part of what everyone shares, the day's AI runs and the month's web searches, is kept for people with Premium, and no one person can use more than a quarter of the month's searches.
+
+Premium is sold as a Google Play subscription, inside the Android app only. Each purchase is checked with Google before it counts, and again on news from Google (`/api/play/notices`) and by the 15-minute job (`src/lib/play-purchases.ts`). Deleting an account stops its subscription. To set it up, follow [`docs/google-play.md`](docs/google-play.md).
+
+It isn't on sale yet: the Android app doesn't exist. Premium lives on the `premium` branch, which runs at premium.packstork.com with its own database ([`deploy/premium/README.md`](deploy/premium/README.md)).
 
 ## 🛠️ Stack
 
@@ -158,6 +162,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `AI_DAILY_READS` | Optional. Files, closet photos, Excel imports and clothing suggestions AI handles for one person in a day. Defaults to 60 |
 | `ADMIN_EMAILS` | Optional. Who may open the private dashboard: the emails of their Packstork accounts, split by commas. Nobody can when it’s empty |
 | `PREMIUM_TEST_SWITCH` | Optional. `true` puts a switch on the Premium page that gives anyone signed in Premium for free. Only for trying it out, never on the live site |
+| `PLAY_PACKAGE_NAME`, `PLAY_PRODUCT_ID`, `PLAY_SERVICE_ACCOUNT` | Optional. The Android app, its Premium subscription, and the base64 JSON key of the service account that checks purchases |
+| `PLAY_SALES` | Optional. `true` shows the buy button in the Android app. Turning it off stops new sales only |
+| `PLAY_NOTICES_AUDIENCE`, `PLAY_NOTICES_EMAIL` | Optional. Who may send news from Google Play to `/api/play/notices`. Without them, subscriptions are checked at least once a day |
 | `REPORTS_EMAIL` | Optional. Where problem reports are sent. Defaults to the contact email in `src/lib/legal.ts` |
 | `TAVILY_API_KEY` | Optional. Lets the trip planner search the web for booking pages and prices, read from fare comparison and booking sites ([tavily.com](https://tavily.com), free plan of 1,000 searches a month). Each price is marked as found, typical (for other dates) or an estimate. Without a key, all are the model's estimates |
 
@@ -180,7 +187,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 The app keeps its own records, with no outside service. `AppEvent` counts actions listed in `src/lib/events.ts`, with fixed details and never text someone typed. `AppError` counts each kind of error once, with emails, links and codes taken out. Both are deleted after a while (`src/lib/record-cleanup.ts`), by the same cron job that sends to-do reminders. The daily limits on AI and web searches are in `src/lib/allowances.ts`, and the monthly ones in `src/lib/premium.ts`.
 
-`/dashboard` shows these records to the accounts in `ADMIN_EMAILS`, with a link in their account menu: active people, plans, questions, AI use, web searches, problem reports and errors. It shows counts, never who did what. Everyone else gets the "not found" page. `scripts/activity-report.mjs` prints much the same in a terminal.
+`/dashboard` shows these records to the accounts in `ADMIN_EMAILS`, with a link in their account menu: active people, plans, questions, AI use and what it costs for free and Premium members, web searches, problem reports and errors. The costs come from the tokens each call used (`PlanRun`, `AiRead`) and the prices in `src/lib/ai-cost.ts`, which need updating when a model or price changes. It shows counts, never who did what. Everyone else gets the "not found" page. `scripts/activity-report.mjs` prints much the same in a terminal.
 
 A plan or question that a restart cuts off starts again when the server is back.
 

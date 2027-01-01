@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/config";
+import { NO_TOKENS, type Tokens } from "@/lib/ai-cost";
 import { searchBudgetFor } from "@/lib/allowances";
 import { SavedOperation, savedOperations, type TripSnapshot } from "@/lib/assistant";
 import { giveBack } from "@/lib/monthly-use";
@@ -48,13 +49,12 @@ function saveProgress<Progress extends PlanProgress | AssistantProgress>(runId: 
   };
 }
 
-type Outcome = { toolCalls: number; inputTokens: number; outputTokens: number; error: string | null };
+type Outcome = { toolCalls: number; tokens: Tokens; error: string | null };
 
 /** What a finished run records about itself. */
 const finished = (outcome: Outcome, budget: SearchBudget, started: number) => ({
   toolCalls: outcome.toolCalls,
-  inputTokens: outcome.inputTokens,
-  outputTokens: outcome.outputTokens,
+  ...outcome.tokens,
   searches: budget.used(),
   // ms > 0 marks the run finished, even when it took under a millisecond.
   ms: Math.max(1, Date.now() - started),
@@ -73,7 +73,7 @@ export async function finishPlanRun({ planId, runId, userId, brief, locale }: Pl
   const progress = saveProgress<PlanProgress>(runId, budget);
   const result = plannerConfigured()
     ? await runPlanner(brief, locale, budget, progress.report).finally(progress.stop)
-    : { options: [], toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "AI gateway not configured" };
+    : { options: [], toolCalls: 0, tokens: NO_TOKENS, error: "AI gateway not configured" };
   await progress.stop();
   const options = result.options.length > 0 ? result.options : linksOnlyOptions(brief, locale);
   await prisma.tripPlan.update({ where: { id: planId }, data: { options } });
@@ -125,7 +125,7 @@ export async function finishAssistantRun({ requestId, runId, userId, tripId, req
   const progress = saveProgress<AssistantProgress>(runId, budget);
   const result = snapshot
     ? await runAssistant(snapshot, request, earlier, section, locale, budget, progress.report).finally(progress.stop)
-    : { proposal: null, toolCalls: 0, inputTokens: 0, outputTokens: 0, error: "Trip not found" };
+    : { proposal: null, toolCalls: 0, tokens: NO_TOKENS, error: "Trip not found" };
   await progress.stop();
   await prisma.$transaction([
     prisma.planRun.update({ where: { id: runId }, data: finished(result, budget, started) }),

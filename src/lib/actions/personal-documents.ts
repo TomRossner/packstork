@@ -66,7 +66,7 @@ export async function scanPersonalDocument(
     return { status: "error", error: (await getT("common"))("aiLimit") };
   }
 
-  const facts = await readDocumentFacts(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type);
+  const facts = await readDocumentFacts(user.id, new Uint8Array(await checked.file.arrayBuffer()), checked.file.type);
   recordEvent("fileRead", { userId: user.id }, { kind: "document", outcome: facts ? "read" : "failed" });
   if (!facts) return { status: "error", error: t("file.readFailed") };
   const { fileKind, ...details } = facts;

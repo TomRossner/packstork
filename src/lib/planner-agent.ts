@@ -1,6 +1,7 @@
 import { neon } from "@neon/ai-sdk-provider";
 import { ToolLoopAgent, tool } from "ai";
 import { z } from "zod";
+import { addUsage, NO_TOKENS, sumTokens, type Tokens } from "@/lib/ai-cost";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
 import { flightScheduleAvailable, nonstopFlights } from "@/lib/flight-schedule";
 import { reportError } from "@/lib/errors";
@@ -69,10 +70,7 @@ export function plannerModel() {
 export type PlannerRun = {
   options: PlanOption[];
   toolCalls: number;
-  inputTokens: number;
-  /** Of the input, how much came from the prompt cache, which costs a tenth. */
-  cachedTokens: number;
-  outputTokens: number;
+  tokens: Tokens;
   error: string | null;
 };
 
@@ -165,9 +163,7 @@ export async function runPlanner(
   return {
     options,
     toolCalls: runs.reduce((sum, one) => sum + one.toolCalls, 0),
-    inputTokens: runs.reduce((sum, one) => sum + one.inputTokens, 0),
-    cachedTokens: runs.reduce((sum, one) => sum + one.cachedTokens, 0),
-    outputTokens: runs.reduce((sum, one) => sum + one.outputTokens, 0),
+    tokens: sumTokens(runs.map((one) => one.tokens)),
     // A place that failed is noted, but the others' plans still count.
     error: runs.map((one) => one.error).filter(Boolean).join(" | ").slice(0, 500) || null,
   };
@@ -182,7 +178,7 @@ async function runForPlace(
   onProgress: (progress: PlanProgress) => void,
   schedules: boolean,
 ): Promise<PlannerRun> {
-  const run: PlannerRun = { options: [], toolCalls: 0, inputTokens: 0, cachedTokens: 0, outputTokens: 0, error: null };
+  const run: PlannerRun = { options: [], toolCalls: 0, tokens: { ...NO_TOKENS }, error: null };
   if (!plannerConfigured()) return { ...run, error: "AI gateway not configured" };
   let searches = 0;
   const canSearch = webSearchConfigured() && budget.left() > 0;
@@ -356,6 +352,8 @@ async function runForPlace(
     }),
     stopWhen: ({ steps }) =>
       steps.length >= 24 || done,
+    // Counted as it goes, so a run that fails or times out still says what it cost.
+    onStepEnd: ({ usage }) => addUsage(run.tokens, usage),
     tools,
   });
 
@@ -378,10 +376,6 @@ async function runForPlace(
     for await (const part of result.fullStream) {
       if (part.type === "tool-input-start" && part.toolName === "savePlanOption" && progress.stage !== "fixing") report({ stage: "writing" });
     }
-    const usage = await result.totalUsage;
-    run.inputTokens = usage?.inputTokens ?? 0;
-    run.cachedTokens = usage?.inputTokenDetails?.cacheReadTokens ?? 0;
-    run.outputTokens = usage?.outputTokens ?? 0;
     if (run.options.length === 0) run.error = "The agent finished without valid options";
   } catch (error) {
     run.error = error instanceof Error ? error.message.slice(0, 500) : "Planner failed";

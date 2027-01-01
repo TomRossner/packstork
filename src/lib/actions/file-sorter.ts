@@ -25,7 +25,7 @@ export async function sortFile(tripId: string, formData: FormData): Promise<({ s
     recordEvent("fileRead", { userId: user.id }, { kind: "sort", outcome: "limit" });
     return { status: "error", error: (await getT("common"))("aiLimit") };
   }
-  const sorted = await readFileKind(new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, t.locale);
+  const sorted = await readFileKind(user.id, new Uint8Array(await checked.file.arrayBuffer()), checked.file.type, t.locale);
   recordEvent("fileRead", { userId: user.id }, { kind: "sort", outcome: sorted ? "read" : "failed" });
   return sorted ? { status: "read", ...sorted } : { status: "error", error: t("file.readFailed") };
 }

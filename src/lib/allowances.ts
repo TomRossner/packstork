@@ -1,11 +1,13 @@
+import { membershipOf } from "@/lib/membership";
 import { takeUse } from "@/lib/monthly-use";
+import { monthOf, searchesLeft, sharedLimit } from "@/lib/premium";
 import { prisma } from "@/lib/prisma";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { searchBudget, type SearchBudget } from "@/lib/search-budget";
 
 /*
  * How much AI and web search one person, and everyone together, may use in a day. These only stop runaway use
- * and are the same for everyone. What the free plan and Premium include each month is in src/lib/premium.ts.
+ * and are the same for everyone, except that part of what everyone shares is kept for Premium. What the free plan and Premium include each month is in src/lib/premium.ts.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -43,21 +45,22 @@ export async function runLimit(userId: string): Promise<{ reason: "person"; coun
   const createdAt = { gte: new Date(Date.now() - DAY_MS) };
   // Translations are often asked for by the plan's voters, so they don't use up its owner's day.
   const kind = { not: TRANSLATION_RUN };
-  const [own, all] = await Promise.all([
+  const [own, all, { premium }] = await Promise.all([
     prisma.planRun.count({ where: { userId, createdAt, kind } }),
     prisma.planRun.count({ where: { createdAt, kind } }),
+    membershipOf(userId),
   ]);
   if (own >= limits.runs()) return { reason: "person", count: limits.runs() };
-  if (all >= limits.allRuns()) return { reason: "everyone" };
+  if (all >= sharedLimit(limits.allRuns(), premium)) return { reason: "everyone" };
   return null;
 }
 
 const SEARCHES = "web-search";
-const month = () => new Date().toISOString().slice(0, 7);
+const month = () => monthOf(Date.now());
 
 /** Takes one search from the month's shared allowance, in one step so two at once can't both take the last. */
-async function takeMonthlySearch() {
-  const limit = limits.allSearches();
+async function takeMonthlySearch(premium: boolean) {
+  const limit = sharedLimit(limits.allSearches(), premium);
   if (limit <= 0) return false;
   const taken = await prisma.$executeRaw`
     INSERT INTO "UsageCounter" ("key", "period", "count") VALUES (${SEARCHES}, ${month()}, 1)
@@ -72,19 +75,23 @@ export async function monthlySearches() {
   return { used: counter?.count ?? 0, limit: limits.allSearches() };
 }
 
-/** Web searches left this month for everyone. */
-export async function monthlySearchesLeft() {
-  const { used, limit } = await monthlySearches();
-  return Math.max(0, limit - used);
+/** Web searches someone may still make this month, out of what everyone shares. */
+export async function monthlySearchesLeft(userId: string, premium: boolean) {
+  const [shared, own] = await Promise.all([
+    monthlySearches(),
+    prisma.planRun.aggregate({ where: { userId, createdAt: { gte: new Date(`${month()}-01T00:00:00Z`) } }, _sum: { searches: true } }),
+  ]);
+  return searchesLeft({ ...shared, own: own._sum.searches ?? 0, premium });
 }
 
 /** The searches a person's next run may make: what's left of their day, and of everyone's month. */
 export async function searchBudgetFor(userId: string): Promise<SearchBudget> {
-  const [today, everyone] = await Promise.all([
+  const { premium } = await membershipOf(userId);
+  const [today, left] = await Promise.all([
     prisma.planRun.aggregate({ where: { userId, createdAt: { gte: new Date(Date.now() - DAY_MS) } }, _sum: { searches: true } }),
-    monthlySearchesLeft(),
+    monthlySearchesLeft(userId, premium),
   ]);
-  return searchBudget(Math.min(limits.searches() - (today._sum.searches ?? 0), everyone), takeMonthlySearch);
+  return searchBudget(Math.min(limits.searches() - (today._sum.searches ?? 0), left), () => takeMonthlySearch(premium));
 }
 
 /**

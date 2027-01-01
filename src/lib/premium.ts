@@ -13,6 +13,22 @@ export const MONTHLY_LIMITS: Record<"free" | "premium", Record<UseKind, number>>
   premium: { places: 15, questions: 40, reads: 300 },
 };
 
+/**
+ * The part of what everyone shares (the day's AI runs, the month's web searches) that's kept for people with
+ * Premium, so free use can't use up what they pay for.
+ */
+const KEPT_FOR_PREMIUM = 0.3;
+/** The most of the month's web searches one person can use, Premium or not. */
+const MOST_FOR_ONE = 0.25;
+
+/** How much of a shared limit someone may use up to, counting everyone's use. */
+export const sharedLimit = (limit: number, premium: boolean) => (premium ? limit : Math.floor(limit * (1 - KEPT_FOR_PREMIUM)));
+
+/** The web searches someone may still make this month, from what everyone and they themselves have used. */
+export function searchesLeft({ limit, used, own, premium }: { limit: number; used: number; own: number; premium: boolean }) {
+  return Math.max(0, Math.min(sharedLimit(limit, premium) - used, Math.ceil(limit * MOST_FOR_ONE) - own));
+}
+
 /** Whether someone's Premium record counts now. */
 export function premiumIsOn(premium: { endsAt: Date | null } | null | undefined, now = Date.now()) {
   return Boolean(premium) && (!premium!.endsAt || premium!.endsAt.getTime() > now);

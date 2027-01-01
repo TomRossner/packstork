@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { costOf, type Tokens } from "@/lib/ai-cost";
 import { monthlySearches } from "@/lib/allowances";
 import { prisma } from "@/lib/prisma";
 import { bucketStarts, fillBuckets, type Period } from "@/lib/usage-periods";
@@ -22,6 +23,28 @@ async function limitsOf(period: Period, timeZone: string) {
   return row;
 }
 
+type CostRow = Tokens & { userId: string; kind: string; model: string; times: number; searches: number; premium: boolean };
+
+/** What AI cost in dollars, by what it was for and by kind of member. Models without a known price are named, not guessed. */
+function costSummary(rows: CostRow[]) {
+  const kinds = new Map<string, { kind: string; times: number; cost: number }>();
+  const people = new Map<string, { premium: boolean; cost: number }>();
+  const unpriced = new Set<string>();
+  for (const row of rows) {
+    const cost = costOf(row.model, row, row.searches);
+    if (cost === null) unpriced.add(row.model);
+    const kind = kinds.get(row.kind) ?? { kind: row.kind, times: 0, cost: 0 };
+    kinds.set(row.kind, { ...kind, times: kind.times + row.times, cost: kind.cost + (cost ?? 0) });
+    people.set(row.userId, { premium: row.premium, cost: (people.get(row.userId)?.cost ?? 0) + (cost ?? 0) });
+  }
+  const members = (premium: boolean) => {
+    const costs = [...people.values()].filter((one) => one.premium === premium).map((one) => one.cost);
+    const total = costs.reduce((sum, one) => sum + one, 0);
+    return { premium, people: costs.length, total, average: costs.length > 0 ? total / costs.length : 0, most: Math.max(0, ...costs) };
+  };
+  return { kinds: [...kinds.values()].sort((a, b) => b.cost - a.cost), members: [members(false), members(true)], unpriced: [...unpriced] };
+}
+
 export async function usageStats(period: Period, timeZone: string, /** Leaves this person's own use out. */ without: string | null) {
   const { firstDay, start, previousStart, previousEnd } = await limitsOf(period, timeZone);
   const others = without ? Prisma.sql`AND "userId" IS DISTINCT FROM ${without}` : Prisma.empty;
@@ -40,7 +63,7 @@ export async function usageStats(period: Period, timeZone: string, /** Leaves th
     SELECT coalesce(props->>${detail}, 'unknown') AS name, count(*)::int AS times, count(DISTINCT "userId")::int AS people
     FROM "AppEvent" WHERE name = ${name} AND ${since} GROUP BY 1 ORDER BY 2 DESC, 1`;
 
-  const [now, previous, series, funnel, sections, purposes, asked, runs, files, votes, everyone, searches, errors, reports, openReports] = await Promise.all([
+  const [now, previous, series, funnel, sections, purposes, asked, runs, files, votes, everyone, searches, errors, reports, openReports, costs] = await Promise.all([
     totals(since),
     totals(before),
     prisma.$queryRaw<{ bucket: number; active: number; plans: number; questions: number }[]>`
@@ -82,6 +105,16 @@ export async function usageStats(period: Period, timeZone: string, /** Leaves th
       omit: { userAgent: true },
     }),
     prisma.problemReport.count({ where: { fixedAt: null } }),
+    prisma.$queryRaw<CostRow[]>`
+      SELECT "userId", kind, model, count(*)::int AS times, sum(searches)::int AS searches, sum("inputTokens")::float8 AS "inputTokens",
+             sum("cachedTokens")::float8 AS "cachedTokens", sum("cacheWriteTokens")::float8 AS "cacheWriteTokens", sum("outputTokens")::float8 AS "outputTokens",
+             EXISTS (SELECT 1 FROM "Premium" p WHERE p."userId" = used."userId" AND (p."endsAt" IS NULL OR p."endsAt" > now() AT TIME ZONE 'UTC'))
+               OR EXISTS (SELECT 1 FROM "PlayPurchase" p WHERE p."userId" = used."userId" AND p.state IN ('active', 'grace', 'canceled') AND p."expiresAt" > now() AT TIME ZONE 'UTC') AS premium
+      FROM (
+        SELECT "userId", kind, model, searches, "inputTokens", "cachedTokens", "cacheWriteTokens", "outputTokens", "createdAt" FROM "PlanRun"
+        UNION ALL
+        SELECT "userId", 'read:' || kind, model, 0, "inputTokens", "cachedTokens", "cacheWriteTokens", "outputTokens", "createdAt" FROM "AiRead"
+      ) used WHERE ${since} GROUP BY "userId", kind, model`,
   ]);
 
   const days = bucketStarts(firstDay, period);
@@ -106,5 +139,6 @@ export async function usageStats(period: Period, timeZone: string, /** Leaves th
     errors,
     reports,
     openReports,
+    costs: costSummary(costs),
   };
 }

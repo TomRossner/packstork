@@ -28,7 +28,7 @@ export type FoundBooking = TripBooking & {
 type ReadProblem = { error: string; looksLike?: FileKind | null };
 
 /** What a confirmation says, sent as a file or pasted text. Nothing is saved, the file included. */
-async function readConfirmation(userId: string, formData: FormData, days: Parameters<typeof readBookingFacts>[2]): Promise<ReadProblem | { bookings: ImportedBooking[] }> {
+async function readConfirmation(userId: string, formData: FormData, days: Parameters<typeof readBookingFacts>[3]): Promise<ReadProblem | { bookings: ImportedBooking[] }> {
   const t = await getT("bookingImport");
   const checked = checkUpload(formData.get("file"), { allowPdf: true });
   if (checked.status === "invalid") return { error: await uploadErrorText(checked.error) };
@@ -41,7 +41,7 @@ async function readConfirmation(userId: string, formData: FormData, days: Parame
   }
 
   const source = checked.status === "ok" ? { bytes: new Uint8Array(await checked.file.arrayBuffer()), mediaType: checked.file.type } : { text: pasted };
-  const read = await readBookingFacts(source, t.locale, days);
+  const read = await readBookingFacts(userId, source, t.locale, days);
   recordEvent("fileRead", { userId }, { kind: "booking", outcome: read ? "read" : "failed" });
   if (!read) return { error: t("errors.failed") };
   const bookings = cleanBookings(read.bookings, CURRENCIES);

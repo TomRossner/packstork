@@ -28,7 +28,7 @@ const es: LegalText = {
             "<b>Viajeros que añades sin cuenta,</b> como los niños: el nombre que les das, quién paga por ellos, las alergias que indiques y su parte en los gastos, los asientos y el equipaje del viaje.",
             "<b>Los archivos que subes:</b> pasaportes, documentos de identidad, visados y otros documentos, pólizas de seguro, recibos y fotos del armario, junto con datos como números de documento y fechas de caducidad.",
             "<b>Lo que preguntas a Storbert,</b> nuestro planificador y asistente de viaje con IA, y lo que responde.",
-            "<b>Tu plan y tus límites:</b> si tienes Premium y cuánto has usado cada mes de tu límite de IA.",
+            "<b>Tu plan y tus límites:</b> si tienes Premium y cuánto has usado cada mes de tu límite de IA. Si compras Premium, también guardamos el código de la compra en Google Play, sus fechas y si se renueva, pero nunca los datos de tu tarjeta. También anotamos cuánta IA usó cada petición, para saber lo que cuesta.",
             "<b>Votos en planes compartidos:</b> el nombre que escribes, los planes que eliges y tu comentario. No hace falta cuenta para votar.",
             "<b>Cómo usas la app:</b> qué partes abres y qué haces en ellas, como empezar un plan o añadir un gasto, con detalles sencillos como el tipo de viaje o el número de viajeros. Este registro nunca contiene nada que hayas escrito.",
             "<b>Errores y avisos de problemas:</b> cuando algo falla, qué ha fallado y en qué tipo de página, sin indicar a quién le pasó. Si informas de un problema, guardamos tu mensaje, el tipo de página en la que estabas, tu navegador y tu idioma, y tu cuenta si has iniciado sesión.",
@@ -77,6 +77,7 @@ const es: LegalText = {
             "<b>Resend</b> envía nuestros correos: los de tu cuenta, como el enlace para confirmar tu dirección, los avisos de problemas que nos mandas y las invitaciones a viajes. Una invitación llega a la dirección que escribes, con tu nombre y el nombre y las fechas del viaje.",
             "<b>Neon</b> nos conecta con modelos de IA de Google y Anthropic, que explicamos en el apartado siguiente.",
             "<b>Google</b> ofrece el inicio de sesión, los mapas, la búsqueda de lugares y los logotipos de aerolíneas. Tu navegador carga los mapas y logotipos directamente, por lo que Google recibe tu dirección IP. Se les aplica la <googlePrivacy>Política de privacidad de Google</googlePrivacy>.",
+            "<b>Google Play</b> cobra el pago si compras Premium en la app para Android, y nos dice si la suscripción está pagada, cancelada o reembolsada.",
             "<b>Tavily</b> recibe las búsquedas web que hace Storbert.",
             "<b>AeroDataBox, a través de RapidAPI,</b> recibe números de vuelo, aeropuertos y fechas. <b>Open-Meteo</b> recibe las coordenadas de un lugar y fechas. <b>Frankfurter</b> y una lista de tipos de cambio que sirve <b>jsDelivr</b> reciben códigos de moneda y fechas. <b>DuckDuckGo</b> recibe el nombre de un sitio web que enlazas, para encontrar su icono. A ninguno le decimos quién eres.",
             "<b>El fabricante de tu navegador,</b> como Google, Apple o Mozilla, entrega las notificaciones si las activas.",
@@ -119,6 +120,7 @@ const es: LegalText = {
         body: [
           "Puedes eliminar tu cuenta desde el menú de tu perfil. Los viajes que son tuyos pasan a otro viajero, junto con los documentos y pólizas que añadiste a ellos. Si no hay nadie más en un viaje, se elimina.",
           "Se borran tu perfil, tus documentos, tu armario, tus listas de equipaje, los planes de viaje guardados, tus preguntas al asistente, los registros de uso y tus avisos de problemas, junto con sus archivos. Si compartiste gastos con otras personas, esos gastos se conservan para que los saldos cuadren, con el nombre «Deleted traveler» (viajero eliminado) y sin ningún dato de tu perfil. También se borran tus votos y comentarios. Las preguntas que hiciste al grupo y los viajeros que añadiste sin cuenta se quedan en el viaje para los demás.",
+          "Si tienes una suscripción Premium, pedimos a Google Play que la detenga y guardamos solo el código de la compra de Google hasta que esté hecho.",
         ],
       },
       {
@@ -157,6 +159,19 @@ const es: LegalText = {
         title: "Qué es Packstork",
         body: [
           "Packstork ayuda a los grupos a planificar viajes juntos: lugares, reservas, gastos, documentos y equipaje. Es gratis. Planificar con Storbert, hacerle preguntas y la lectura de archivos con IA tienen límites mensuales, que Premium aumenta. No es una agencia de viajes, una aseguradora ni un banco. No reserva viajes, no vende seguros y no mueve dinero.",
+        ],
+      },
+      {
+        title: "Premium",
+        body: [
+          "Premium es una suscripción opcional que aumenta los límites mensuales que aparecen en la página de Premium. Cuando está a la venta, se compra en la app de Packstork para Android, a través de Google Play. Es solo para tu cuenta, y lo que no uses en un mes no pasa al siguiente.",
+          [
+            "<b>Precio y pago:</b> Google Play muestra el precio y cada cuánto se paga antes de que confirmes. Cobra el pago según sus propias condiciones.",
+            "<b>Renovación:</b> la suscripción se renueva sola al final de cada periodo hasta que la canceles. Puedes cancelarla en cualquier momento en Google Play, en tus suscripciones. Después conservas Premium hasta el final del periodo que pagaste. Desinstalar la app no la cancela.",
+            "<b>Reembolsos:</b> pide el reembolso en Google Play o escribe a {email} si eso no funciona. Cancelar detiene el próximo pago, pero no reembolsa el último. Conservas cualquier derecho a anular una compra o a recuperar tu dinero que te dé la ley.",
+            "<b>Eliminar tu cuenta:</b> también detiene la suscripción, y pierdes el tiempo de Premium que te quede.",
+            "<b>Cambios:</b> si subimos el precio o reducimos lo que incluye Premium, te avisaremos antes de que se aplique, para que puedas cancelar.",
+          ],
         ],
       },
       {

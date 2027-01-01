@@ -3,6 +3,7 @@
 import { randomBytes } from "crypto";
 import { compare, hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { deleteOrAnonymizeUser } from "@/lib/account-deletion";
 import { readAccountDetails, readTripCountries } from "@/lib/account-details";
 import { signOut } from "@/lib/auth";
@@ -10,6 +11,7 @@ import { getT } from "@/i18n/server";
 import { readAllergies } from "@/lib/emergency";
 import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
+import { stopDeletedAccounts } from "@/lib/play-purchases";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
 import { requireSignedIn, requireUser } from "@/lib/trip-access";
@@ -118,6 +120,7 @@ export async function deleteAccount() {
   }
 
   await deleteFiles(files);
+  after(stopDeletedAccounts);
   await signOut({ redirectTo: "/" });
 }
 

@@ -34,7 +34,7 @@ const en: LegalText = {
             "<b>Travelers you add without an account,</b> such as children: the name you give them, who pays for them, any allergies you add for them, and their part in the trip’s costs, seats and packing.",
             "<b>Files you upload:</b> passports, IDs, visas and other documents, insurance policies, receipts and closet photos, along with details such as document numbers and expiry dates.",
             "<b>What you ask Storbert,</b> our AI trip planner and assistant, and what he answers.",
-            "<b>Your plan and limits:</b> whether you have Premium, and how much of each month’s AI allowance you’ve used.",
+            "<b>Your plan and limits:</b> whether you have Premium, and how much of each month’s AI allowance you’ve used. If you buy Premium, we also keep Google Play’s code for the purchase, its dates and whether it renews, but never your card details. We also note how much AI each request used, to know what it costs.",
             "<b>Votes on shared plans:</b> the name you enter, the plans you pick and your comment. Voting doesn’t need an account.",
             "<b>How you use the app:</b> which parts you open and what you do there, such as starting a plan or adding a cost, with simple details like the kind of trip or the number of travelers. This record never holds anything you typed.",
             "<b>Errors and problem reports:</b> when something breaks, what failed and on which kind of page, without who it happened to. If you report a problem, we keep your message, the kind of page you were on, your browser and language, and your account if you’re signed in.",
@@ -83,6 +83,7 @@ const en: LegalText = {
             "<b>Resend</b> delivers our emails: those about your account, such as the link that confirms your address, the problem reports you send us, and trip invitations. An invitation goes to the address you enter, with your name and the trip’s name and dates.",
             "<b>Neon</b> connects us to AI models made by Google and Anthropic, described in the next section.",
             "<b>Google</b> provides sign-in, maps, place search and airline logos. Your browser loads the maps and logos directly, so Google receives your IP address. <googlePrivacy>Google’s Privacy Policy</googlePrivacy> applies to them.",
+            "<b>Google Play</b> takes the payment if you buy Premium in the Android app, and tells us whether the subscription is paid, canceled or refunded.",
             "<b>Tavily</b> receives the web searches Storbert makes.",
             "<b>AeroDataBox, through RapidAPI,</b> receives flight numbers, airports and dates. <b>Open-Meteo</b> receives a place’s coordinates and dates. <b>Frankfurter</b> and an exchange-rate list served by <b>jsDelivr</b> receive currency codes and dates. <b>DuckDuckGo</b> receives the name of a website you link, to find its icon. None of them is told who you are.",
             "<b>Your browser’s maker,</b> such as Google, Apple or Mozilla, delivers notifications if you turn them on.",
@@ -125,6 +126,7 @@ const en: LegalText = {
         body: [
           "You can delete your account from the menu on your profile. Trips you own pass to another traveler, along with the documents and policies you added to them. If nobody else is on a trip, it’s deleted.",
           "Your profile, documents, closet, packing lists, saved trip plans, questions to the assistant, usage records and problem reports are erased, along with their files. If you shared costs with others, those costs stay so their balances still add up, under the name “Deleted traveler” and without any of your profile details. Your votes and comments are erased too. Questions you asked the group and travelers you added without an account stay on the trip for the others.",
+          "If you have a Premium subscription, we ask Google Play to stop it, and keep only Google’s code for the purchase until that’s done.",
         ],
       },
       {
@@ -163,6 +165,19 @@ const en: LegalText = {
         title: "What Packstork is",
         body: [
           "Packstork helps groups plan trips together: places, bookings, costs, documents and packing. It’s free to use. Planning with Storbert, asking him questions and AI file reading have monthly limits, which Premium raises. It isn’t a travel agency, insurer or bank. It doesn’t book travel, sell insurance or move money.",
+        ],
+      },
+      {
+        title: "Premium",
+        body: [
+          "Premium is an optional subscription that raises the monthly limits shown on the Premium page. Where it’s on sale, you buy it in the Packstork app for Android, through Google Play. It’s for your account only, and what you don’t use in a month doesn’t carry over.",
+          [
+            "<b>Price and payment:</b> Google Play shows the price and how often you pay before you confirm. It takes the payment under its own terms.",
+            "<b>Renewal:</b> the subscription renews by itself at the end of each period until you cancel. You can cancel at any time in Google Play, under your subscriptions. You then keep Premium until the end of the period you paid for. Removing the app doesn’t cancel it.",
+            "<b>Refunds:</b> ask for a refund in Google Play, or write to {email} if that doesn’t work. Canceling stops the next payment but doesn’t refund the last one. You keep any right to cancel a purchase or get your money back that the law gives you.",
+            "<b>Deleting your account:</b> this also stops the subscription, and the Premium time you have left is lost.",
+            "<b>Changes:</b> if we raise the price or lower what Premium includes, we’ll tell you before it takes effect, so you can cancel first.",
+          ],
         ],
       },
       {

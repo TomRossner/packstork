@@ -26,6 +26,27 @@ const premium: Translation<Messages["premium"]> = {
     places: "Chaque lieu planifié par Storbert compte pour un. Les lieux et questions restés sans réponse vous sont rendus.",
   },
   notForSale: "Premium n'est pas encore en vente.",
+  member: {
+    renews: "Votre Premium se renouvelle le {date}.",
+    grace: "Google Play n'a pas pu encaisser votre dernier paiement et réessaie. Mettez à jour votre moyen de paiement pour garder Premium.",
+    hold: "Votre Premium est suspendu, car Google Play n'a pas pu encaisser le paiement. Mettez à jour votre moyen de paiement pour le retrouver.",
+    paused: "Votre Premium est en pause. Vous pouvez le reprendre dans Google Play.",
+    pending: "Votre paiement est en cours. Premium commencera dès que Google Play l'aura confirmé.",
+    manage: "Gérer votre abonnement dans Google Play",
+  },
+  buy: {
+    button: "Passer à Premium",
+    buying: "Ouverture de Google Play…",
+    year: "{price} par an",
+    month: "{price} par mois",
+    renews: "L'abonnement se renouvelle tout seul jusqu'à ce que vous l'annuliez dans Google Play. Si vous l'annulez, vous gardez Premium jusqu'à la fin de la période payée.",
+    terms: "Conditions de paiement et de remboursement",
+    looking: "Recherche du prix…",
+    inApp: "Vous pouvez acheter Premium dans l'application Packstork pour Android. Il fonctionne ensuite partout où vous vous connectez.",
+    failed: "L'achat n'a pas abouti. Veuillez réessayer.",
+    unconfirmed: "Nous n'avons pas encore pu confirmer votre achat. Rouvrez cette page dans quelques minutes, sans acheter une deuxième fois.",
+    otherAccount: "Cet abonnement Google Play appartient à un autre compte Packstork. Connectez-vous avec ce compte pour l'utiliser.",
+  },
   left: {
     places: {
       one: "Vous pouvez encore planifier {count} lieu ce mois-ci.",

@@ -9,6 +9,7 @@ import {
   type ImportSheet,
 } from "@/lib/budget-import";
 import { CURRENCIES } from "@/lib/constants";
+import { recordRead } from "@/lib/ai-reads";
 import { reportError } from "@/lib/errors";
 
 const IMPORT_INSTRUCTIONS = `You turn a traveler's Excel workbook into budget tables for their trip.
@@ -89,7 +90,7 @@ type ImportContext = {
 };
 
 /** Ask the agent to build budget tables from the workbook. Returns null when it is off, fails, or finds nothing. */
-export async function importBudgetWithAgent(sheets: ImportSheet[], context: ImportContext): Promise<CheckedTable[] | null> {
+export async function importBudgetWithAgent(userId: string, sheets: ImportSheet[], context: ImportContext): Promise<CheckedTable[] | null> {
   if (!budgetImportAgentConfigured()) return null;
   const workbook = sheetsForPrompt(sheets);
   if (!workbook) return null;
@@ -97,7 +98,7 @@ export async function importBudgetWithAgent(sheets: ImportSheet[], context: Impo
   // A good run takes 5-15s, but the gateway sometimes stalls. Two tries stay well inside nginx's 120s read timeout.
   for (const [attempt, totalMs] of ATTEMPT_TIMEOUTS_MS.entries()) {
     try {
-      const tables = await runImportAgent(workbook, context, totalMs);
+      const tables = await runImportAgent(userId, workbook, context, totalMs);
       if (tables && tables.length > 0) return tables;
     } catch (error) {
       reportError("budget-import", error, `Attempt ${attempt + 1} failed`);
@@ -109,7 +110,7 @@ export async function importBudgetWithAgent(sheets: ImportSheet[], context: Impo
 
 const ATTEMPT_TIMEOUTS_MS = [30_000, 35_000];
 
-async function runImportAgent(workbook: string, context: ImportContext, totalMs: number) {
+async function runImportAgent(userId: string, workbook: string, context: ImportContext, totalMs: number) {
   let saved: CheckedTable[] | null = null;
   const modelId = process.env.BUDGET_IMPORT_AGENT_MODEL?.trim() || "gemini-3-flash";
   const memberIds = context.travelers.map((traveler) => traveler.id);
@@ -120,6 +121,7 @@ async function runImportAgent(workbook: string, context: ImportContext, totalMs:
     instructions: IMPORT_INSTRUCTIONS,
     maxRetries: 0,
     toolChoice: "required",
+    onStepEnd: ({ usage }) => recordRead({ userId, kind: "budget" }, modelId, usage),
     stopWhen: ({ steps }) => saved != null || steps.length >= 3,
     tools: {
       saveTables: tool({

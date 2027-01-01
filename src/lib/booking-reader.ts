@@ -43,11 +43,12 @@ Keep names and addresses as printed. ${agentLanguageRule(locale, "place and a re
 Apart from place and country, use null for anything that isn't printed. Use null too for what is unreadable or that you aren't sure of. Never guess.`;
 
 /** Reads the bookings in a confirmation, from a file or pasted text. Null when the reader is off or fails. */
-export async function readBookingFacts(source: { bytes: Uint8Array; mediaType: string } | { text: string }, locale: Locale, trip: TripDays) {
+export async function readBookingFacts(userId: string, source: { bytes: Uint8Array; mediaType: string } | { text: string }, locale: Locale, trip: TripDays) {
   const read = await readFileWithModel({
     instructions: instructions(locale, trip),
     prompt: "Read the bookings in this confirmation.",
     schema: BookingReading,
+    reader: { userId, kind: "booking" },
     // Longer than one document: a family's flights with a hotel is several pages.
     timeoutMs: 45_000,
     ...source,

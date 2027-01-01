@@ -28,7 +28,7 @@ const de: LegalText = {
             "<b>Mitreisende, die du ohne Konto hinzufügst,</b> etwa Kinder: der Name, den du angibst, wer für sie zahlt, Allergien, die du für sie einträgst, und ihr Anteil an Kosten, Sitzplätzen und Gepäck der Reise.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",
             "<b>Was du Storbert fragst,</b> unseren KI-Reiseplaner und Assistenten, und was er antwortet.",
-            "<b>Dein Tarif und deine Kontingente:</b> ob du Premium hast und wie viel du jeden Monat von deinem KI-Kontingent genutzt hast.",
+            "<b>Dein Tarif und deine Kontingente:</b> ob du Premium hast und wie viel du jeden Monat von deinem KI-Kontingent genutzt hast. Wenn du Premium kaufst, speichern wir auch den Code des Kaufs bei Google Play, seine Daten und ob er sich verlängert, aber nie deine Kartendaten. Außerdem halten wir fest, wie viel KI jede Anfrage gebraucht hat, um zu wissen, was sie kostet.",
             "<b>Stimmen zu geteilten Plänen:</b> der Name, den du angibst, die Pläne, die du auswählst, und dein Kommentar. Zum Abstimmen brauchst du kein Konto.",
             "<b>Wie du die App nutzt:</b> welche Bereiche du öffnest und was du dort tust, etwa einen Plan starten oder Kosten hinzufügen, mit einfachen Angaben wie der Art der Reise oder der Zahl der Reisenden. Was du eintippst, steht nie in diesen Aufzeichnungen.",
             "<b>Fehler und gemeldete Probleme:</b> wenn etwas nicht funktioniert, was fehlgeschlagen ist und auf welcher Art von Seite, ohne festzuhalten, bei wem. Wenn du ein Problem meldest, speichern wir deine Nachricht, die Art der Seite, auf der du warst, deinen Browser und deine Sprache, und dein Konto, wenn du angemeldet bist.",
@@ -77,6 +77,7 @@ const de: LegalText = {
             "<b>Resend</b> verschickt unsere E-Mails: die zu deinem Konto, etwa den Link zur Bestätigung deiner Adresse, die Probleme, die du uns meldest, und Einladungen zu Reisen. Eine Einladung geht an die Adresse, die du eingibst, mit deinem Namen sowie Name und Daten der Reise.",
             "<b>Neon</b> verbindet uns mit KI-Modellen von Google und Anthropic. Mehr dazu im nächsten Abschnitt.",
             "<b>Google</b> liefert Anmeldung, Karten, Ortssuche und Airline-Logos. Karten und Logos lädt dein Browser direkt, deshalb erhält Google deine IP-Adresse. Dafür gilt die <googlePrivacy>Datenschutzerklärung von Google</googlePrivacy>.",
+            "<b>Google Play</b> nimmt die Zahlung entgegen, wenn du Premium in der Android-App kaufst, und sagt uns, ob das Abo bezahlt, gekündigt oder erstattet ist.",
             "<b>Tavily</b> erhält die Websuchen, die Storbert ausführt.",
             "<b>AeroDataBox (über RapidAPI)</b> erhält Flugnummern, Flughäfen und Daten. <b>Open-Meteo</b> erhält die Koordinaten eines Ortes und Daten. <b>Frankfurter</b> und eine über <b>jsDelivr</b> bereitgestellte Wechselkursliste erhalten Währungscodes und Daten. <b>DuckDuckGo</b> erhält den Namen einer Website, die du verlinkst, um ihr Symbol zu finden. Keiner dieser Dienste erfährt, wer du bist.",
             "<b>Der Hersteller deines Browsers,</b> etwa Google, Apple oder Mozilla, stellt Benachrichtigungen zu, wenn du sie einschaltest.",
@@ -119,6 +120,7 @@ const de: LegalText = {
         body: [
           "Du kannst dein Konto über das Menü in deinem Profil löschen. Reisen, die dir gehören, gehen an eine andere Person auf der Reise über, zusammen mit den Dokumenten und Policen, die du dort hinzugefügt hast. Ist sonst niemand auf einer Reise, wird sie gelöscht.",
           "Dein Profil, deine Dokumente, dein Kleiderschrank, deine Packlisten, gespeicherte Reisepläne, Fragen an den Assistenten, Aufzeichnungen zur Nutzung und gemeldete Probleme werden samt ihren Dateien gelöscht. Hast du Kosten mit anderen geteilt, bleiben diese Kosten erhalten, damit die Salden stimmen, unter dem Namen „Deleted traveler“ (gelöschte Person) und ohne deine Profilangaben. Auch deine Stimmen und Kommentare werden gelöscht. Fragen, die du der Gruppe gestellt hast, und Mitreisende, die du ohne Konto hinzugefügt hast, bleiben für die anderen auf der Reise.",
+          "Hast du ein Premium-Abo, bitten wir Google Play, es zu beenden, und behalten bis dahin nur den Code des Kaufs bei Google.",
         ],
       },
       {
@@ -157,6 +159,19 @@ const de: LegalText = {
         title: "Was Packstork ist",
         body: [
           "Packstork hilft Gruppen, gemeinsam Reisen zu planen: Orte, Buchungen, Kosten, Dokumente und Packen. Die Nutzung ist kostenlos. Für das Planen mit Storbert, Fragen an ihn und das Lesen von Dateien durch KI gelten Monatskontingente, die Premium erhöht. Packstork ist weder Reisebüro noch Versicherung oder Bank. Es bucht keine Reisen, verkauft keine Versicherungen und überweist kein Geld.",
+        ],
+      },
+      {
+        title: "Premium",
+        body: [
+          "Premium ist ein freiwilliges Abo, das die Monatskontingente erhöht, die auf der Premium-Seite stehen. Wo es angeboten wird, kaufst du es in der Packstork-App für Android über Google Play. Es gilt nur für dein Konto, und was du in einem Monat nicht nutzt, wird nicht übertragen.",
+          [
+            "<b>Preis und Zahlung:</b> Google Play zeigt dir den Preis und wie oft du zahlst, bevor du bestätigst. Die Zahlung läuft nach den Bedingungen von Google Play.",
+            "<b>Verlängerung:</b> Das Abo verlängert sich am Ende jedes Zeitraums von selbst, bis du kündigst. Kündigen kannst du jederzeit in Google Play unter deinen Abos. Danach behältst du Premium bis zum Ende des bezahlten Zeitraums. Die App zu löschen beendet das Abo nicht.",
+            "<b>Erstattungen:</b> Beantrage eine Erstattung in Google Play oder schreib an {email}, wenn das nicht klappt. Eine Kündigung stoppt die nächste Zahlung, erstattet aber nicht die letzte. Gesetzliche Rechte, einen Kauf zu widerrufen oder dein Geld zurückzubekommen, behältst du.",
+            "<b>Dein Konto löschen:</b> Das beendet auch das Abo, und die verbleibende Premium-Zeit verfällt.",
+            "<b>Änderungen:</b> Wenn wir den Preis erhöhen oder Premium weniger enthält, sagen wir dir vorher Bescheid, damit du rechtzeitig kündigen kannst.",
+          ],
         ],
       },
       {

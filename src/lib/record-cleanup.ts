@@ -14,6 +14,8 @@ export async function deleteOldRecords(now = Date.now()) {
   await prisma.$transaction([
     prisma.appEvent.deleteMany({ where: { createdAt: before(KEEP.events) } }),
     prisma.problemReport.deleteMany({ where: { createdAt: before(KEEP.reports) } }),
+    prisma.aiRead.deleteMany({ where: { createdAt: before(KEEP.events) } }),
+    prisma.playPurchase.deleteMany({ where: { state: "ended", expiresAt: before(KEEP.events) } }),
     prisma.monthlyUse.deleteMany({ where: { period: { lt: monthOf(now - KEEP.events * DAY_MS) } } }),
     prisma.appError.deleteMany({ where: { lastSeenAt: before(KEEP.errors) } }),
   ]);

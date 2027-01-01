@@ -1,6 +1,7 @@
 import { neon } from "@neon/ai-sdk-provider";
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import { failedUsage, recordRead, type Reader } from "@/lib/ai-reads";
 import { PERSONAL_DOCUMENT_KINDS } from "@/lib/constants";
 import { formatDate, parseDate } from "@/lib/dates";
 import { reportError } from "@/lib/errors";
@@ -18,18 +19,20 @@ export async function readFileWithModel<Schema extends z.ZodType>({
   prompt,
   schema,
   timeoutMs = 25_000,
+  reader,
   ...source
 }: {
   instructions: string;
   prompt: string;
   schema: Schema;
   timeoutMs?: number;
+  reader: Reader;
 } & ({ bytes: Uint8Array; mediaType: string } | { text: string })): Promise<z.infer<Schema> | null> {
   if (!documentReaderConfigured()) return null;
   const modelId = process.env.DOCUMENT_AGENT_MODEL?.trim() || "gemini-3-flash";
 
   try {
-    const { output } = await generateText({
+    const { output, usage } = await generateText({
       model: neon(modelId),
       system: instructions,
       maxRetries: 0,
@@ -45,8 +48,10 @@ export async function readFileWithModel<Schema extends z.ZodType>({
         },
       ],
     });
+    recordRead(reader, modelId, usage);
     return output as z.infer<Schema>;
   } catch (error) {
+    recordRead(reader, modelId, failedUsage(error));
     reportError("ai-reader", error, "Document failed");
     return null;
   }
@@ -106,11 +111,12 @@ export type DocumentFacts = {
 };
 
 /** Read the document's type and the holder's name, number and dates from a document image or PDF. Returns null when the reader is off or fails. */
-export async function readDocumentFacts(bytes: Uint8Array, mediaType: string): Promise<DocumentFacts | null> {
+export async function readDocumentFacts(userId: string, bytes: Uint8Array, mediaType: string): Promise<DocumentFacts | null> {
   const output = await readFileWithModel({
     instructions: READER_INSTRUCTIONS,
     prompt: "Read this document.",
     schema: readerOutput,
+    reader: { userId, kind: "document" },
     bytes,
     mediaType,
   });

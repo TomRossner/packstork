@@ -2,6 +2,7 @@ import { neon } from "@neon/ai-sdk-provider";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { agentLanguageRule, type Locale } from "@/i18n/config";
+import { failedUsage, recordRead } from "@/lib/ai-reads";
 import { reportError } from "@/lib/errors";
 import {
   CLOSET_ACTIVITY_TAGS,
@@ -69,6 +70,7 @@ export function closetReaderConfigured() {
 
 /** Describe a clothing photo so the closet form can be filled in. Returns "not-clothing", or null when the reader is off or fails. */
 export async function readClosetItem(
+  userId: string,
   bytes: Uint8Array,
   mediaType: string,
   locale: Locale,
@@ -77,7 +79,7 @@ export async function readClosetItem(
   const modelId = process.env.CLOSET_AGENT_MODEL?.trim() || "gemini-3-flash";
 
   try {
-    const { output } = await generateText({
+    const { output, usage } = await generateText({
       model: neon(modelId),
       system: `${READER_INSTRUCTIONS}\n\n${agentLanguageRule(locale, "name and description")}`,
       maxRetries: 0,
@@ -94,22 +96,24 @@ export async function readClosetItem(
       ],
     });
 
+    recordRead({ userId, kind: "clothing" }, modelId, usage);
     if (!output.isClothing) return "not-clothing";
 
     return cleanFacts(output);
   } catch (error) {
+    recordRead({ userId, kind: "clothing" }, modelId, failedUsage(error));
     reportError("ai-reader", error, "Closet photo failed");
     return null;
   }
 }
 
 /** List the pieces in a photo of several. Empty when there are none, or null when the reader is off or fails. */
-export async function readClosetGroup(bytes: Uint8Array, mediaType: string, locale: Locale): Promise<FoundClothing[] | null> {
+export async function readClosetGroup(userId: string, bytes: Uint8Array, mediaType: string, locale: Locale): Promise<FoundClothing[] | null> {
   if (!closetReaderConfigured()) return null;
   const modelId = process.env.CLOSET_AGENT_MODEL?.trim() || "gemini-3-flash";
 
   try {
-    const { output } = await generateText({
+    const { output, usage } = await generateText({
       model: neon(modelId),
       system: `${GROUP_INSTRUCTIONS}\n\n${agentLanguageRule(locale, "name and description")}`,
       maxRetries: 0,
@@ -125,8 +129,10 @@ export async function readClosetGroup(bytes: Uint8Array, mediaType: string, loca
         },
       ],
     });
+    recordRead({ userId, kind: "clothing" }, modelId, usage);
     return cleanClothing(output.items);
   } catch (error) {
+    recordRead({ userId, kind: "clothing" }, modelId, failedUsage(error));
     reportError("ai-reader", error, "Closet group photo failed");
     return null;
   }

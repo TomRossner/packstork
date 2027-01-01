@@ -128,6 +128,10 @@ async function wipePrivateRows(tx: Prisma.TransactionClient, userId: string) {
   await tx.appEvent.deleteMany({ where: { userId } });
   await tx.premium.deleteMany({ where: { userId } });
   await tx.monthlyUse.deleteMany({ where: { userId } });
+  await tx.aiRead.deleteMany({ where: { userId } });
+  // A subscription would go on charging them. It's kept without the account until Google has stopped it (stopDeletedAccounts).
+  await tx.playPurchase.deleteMany({ where: { userId, state: "ended" } });
+  await tx.playPurchase.updateMany({ where: { userId }, data: { userId: null } });
   await tx.problemReport.deleteMany({ where: { userId } });
 }
 

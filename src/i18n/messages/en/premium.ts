@@ -23,6 +23,27 @@ const premium = {
     places: "Each place Storbert plans for counts as one. Places and questions that get no answer are given back.",
   },
   notForSale: "Premium isn't on sale yet.",
+  member: {
+    renews: "Your Premium renews on {date}.",
+    grace: "Google Play couldn't take your last payment and is trying again. Update your payment method to keep Premium.",
+    hold: "Your Premium is on hold because Google Play couldn't take the payment. Update your payment method to get it back.",
+    paused: "Your Premium is paused. You can resume it in Google Play.",
+    pending: "Your payment is still on its way. Premium starts once Google Play confirms it.",
+    manage: "Manage your subscription in Google Play",
+  },
+  buy: {
+    button: "Get Premium",
+    buying: "Opening Google Play…",
+    year: "{price} a year",
+    month: "{price} a month",
+    renews: "It renews by itself until you cancel in Google Play. When you cancel, you keep Premium until the end of the time you paid for.",
+    terms: "Payment and refund terms",
+    looking: "Looking up the price…",
+    inApp: "You can buy Premium in the Packstork app for Android. It then works everywhere you sign in.",
+    failed: "The purchase didn't go through. Please try again.",
+    unconfirmed: "We couldn't confirm your purchase yet. Open this page again in a few minutes, and don't buy it twice.",
+    otherAccount: "This Google Play subscription belongs to another Packstork account. Sign in with that one to use it.",
+  },
   left: {
     places: {
       one: "You can plan {count} more place this month.",
