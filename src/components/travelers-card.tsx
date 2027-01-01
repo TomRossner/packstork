@@ -12,7 +12,7 @@ import { ShareJoinLinkButton } from "@/components/share-trip";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { getT } from "@/i18n/server";
-import { createInvite, leaveTrip, makeAdmin, removeAdmin, removeMember } from "@/lib/actions/trips";
+import { createInvite, leaveTrip, makeAdmin, removeAdmin, removeMember, resetJoinLink } from "@/lib/actions/trips";
 import { canManageGuest } from "@/lib/guests";
 import { tripJoinUrl } from "@/lib/join-url";
 import type { acceptedMembers } from "@/lib/trip-access";
@@ -96,7 +96,7 @@ export async function TravelersCard({
       </ul>
       {invites ? (
         <div className="mt-auto grid gap-2 sm:grid-cols-2">
-          <ShareJoinLinkButton name={trip.name} url={tripJoinUrl(trip.joinToken)} label={t("overview.shareJoinLink")} />
+          <ShareJoinLinkButton name={trip.name} url={tripJoinUrl(trip.joinToken)} reset={isAdmin ? resetJoinLink.bind(null, tripId) : undefined} label={t("overview.shareJoinLink")} />
           {isAdmin ? (
             <FormDialog
               title={t("overview.inviteTitle")}

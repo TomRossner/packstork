@@ -32,6 +32,8 @@ const trips: Translation<Messages["trips"]> = {
     description: "כל מי שיש לו חשבון Packstork יכול להצטרף דרך הקישור הזה.",
     copyLink: "העתקת קישור",
     whatsappText: "הצטרפו ל{name} ב-Packstork: {url}",
+    reset: "קישור חדש",
+    resetHint: "קישור חדש מבטל את הקודם.",
   },
   welcome: {
     title: "ברוכים הבאים ל-Packstork",
@@ -135,7 +137,7 @@ const trips: Translation<Messages["trips"]> = {
     leave: "יציאה מהטיול",
     leaveTitle: "לצאת מהטיול הזה?",
     leaveBody: "הטיול לא יופיע אצלכם יותר, ודרכונים או תעודות שצירפתם לא ישותפו עוד. כל שאר מה שהוספתם נשאר. כדי לחזור תצטרכו הזמנה או את קישור ההצטרפות.",
-    confirmRemove: "להסיר את {name} מהטיול?",
+    confirmRemove: "להסיר את {name} מהטיול? גם קישור ההצטרפות יתחלף, והקודם יפסיק לעבוד.",
   },
   invitePage: {
     unavailableTitle: "ההזמנה אינה זמינה",
@@ -223,6 +225,7 @@ const trips: Translation<Messages["trips"]> = {
     guestLimit: "בטיול יכולים להיות עד {max} מטיילים בלי חשבון.",
     guestAccount: "בחרו מטייל שנמצא בטיול.",
     adminRemove: "רק מנהל יכול להסיר מטיילים.",
+    adminJoinLink: "רק מנהל יכול לשנות את קישור ההצטרפות.",
     ownerStays: "אי אפשר להסיר את מי שיצר את הטיול.",
     adminDemote: "רק מנהל יכול לעשות את זה.",
     ownerAdmin: "מי שיצר את הטיול הוא תמיד מנהל.",

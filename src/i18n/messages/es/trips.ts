@@ -32,6 +32,8 @@ const trips: Translation<Messages["trips"]> = {
     description: "Cualquiera con una cuenta de Packstork puede unirse con este enlace.",
     copyLink: "Copiar enlace",
     whatsappText: "Únete a {name} en Packstork: {url}",
+    reset: "Enlace nuevo",
+    resetHint: "Al crear un enlace nuevo, el anterior deja de funcionar.",
   },
   welcome: {
     title: "Te damos la bienvenida a Packstork",
@@ -135,7 +137,7 @@ const trips: Translation<Messages["trips"]> = {
     leave: "Salir del viaje",
     leaveTitle: "¿Salir de este viaje?",
     leaveBody: "Dejarás de verlo, y los pasaportes o documentos de identidad que adjuntaste dejarán de compartirse. Todo lo demás se queda. Para volver necesitarás una invitación o el enlace.",
-    confirmRemove: "¿Seguro que quieres quitar a {name} de este viaje?",
+    confirmRemove: "¿Seguro que quieres quitar a {name} de este viaje? El enlace para unirse también cambia y el anterior deja de funcionar.",
   },
   invitePage: {
     unavailableTitle: "Invitación no disponible",
@@ -222,6 +224,7 @@ const trips: Translation<Messages["trips"]> = {
     guestLimit: "Un viaje puede tener hasta {max} viajeros sin cuenta.",
     guestAccount: "Elige a un viajero que esté en este viaje.",
     adminRemove: "Solo un admin puede quitar viajeros.",
+    adminJoinLink: "Solo un admin puede cambiar el enlace para unirse.",
     ownerStays: "No se puede quitar a quien creó el viaje.",
     adminDemote: "Solo un admin puede hacer esto.",
     ownerAdmin: "Quien creó el viaje siempre es admin.",

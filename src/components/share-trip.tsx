@@ -19,7 +19,7 @@ export type FamilyLink = {
   turnOff: () => Promise<Result>;
 };
 
-export function ShareTrip({ tripId, name, url, family }: { tripId: string; name: string; url: string; family?: FamilyLink }) {
+export function ShareTrip({ tripId, name, url, reset, family }: { tripId: string; name: string; url: string; reset?: () => Promise<Result>; family?: FamilyLink }) {
   const t = useT("trips");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -32,13 +32,13 @@ export function ShareTrip({ tripId, name, url, family }: { tripId: string; name:
         <Share2 />
         <span className="sr-only sm:not-sr-only">{t("header.share")}</span>
       </Button>
-      <ShareTripDialog open={open} onOpenChange={setOpen} name={name} url={url} family={family} />
+      <ShareTripDialog open={open} onOpenChange={setOpen} name={name} url={url} reset={reset} family={family} />
     </>
   );
 }
 
 /** Opens the same dialog as the header's Share button, from anywhere on the page. */
-export function ShareJoinLinkButton({ name, url, label }: { name: string; url: string; label: string }) {
+export function ShareJoinLinkButton({ name, url, reset, label }: { name: string; url: string; reset?: () => Promise<Result>; label: string }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -47,7 +47,7 @@ export function ShareJoinLinkButton({ name, url, label }: { name: string; url: s
         <Link2 />
         {label}
       </Button>
-      <ShareTripDialog open={open} onOpenChange={setOpen} name={name} url={url} />
+      <ShareTripDialog open={open} onOpenChange={setOpen} name={name} url={url} reset={reset} />
     </>
   );
 }
@@ -57,17 +57,22 @@ function ShareTripDialog({
   onOpenChange,
   name,
   url,
+  reset,
   family,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   name: string;
   url: string;
+  /** Gives the join link a new address. Only admins get it. */
+  reset?: () => Promise<Result>;
   family?: FamilyLink;
 }) {
   const t = useT("trips");
   const tCommon = useT("common");
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(t("share.whatsappText", { name, url }))}`;
 
   return (
@@ -121,7 +126,25 @@ function ShareTripDialog({
                     <img src="/whatsapp.png" alt="" className="size-5 rounded-full" />
                     WhatsApp
                   </Button>
+                  {reset ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={pending}
+                      onClick={() =>
+                        startTransition(async () => {
+                          const result = await reset();
+                          setError(result.error ?? null);
+                        })
+                      }
+                    >
+                      <RefreshCw />
+                      {t("share.reset")}
+                    </Button>
+                  ) : null}
                 </div>
+                {reset ? <p className="text-xs text-muted-foreground">{t("share.resetHint")}</p> : null}
+                {error ? <p className="text-sm text-destructive">{error}</p> : null}
               </div>
             </div>
             {family && (family.url || family.canManage) ? <FamilyLinkSection family={family} /> : null}
