@@ -4,8 +4,6 @@ import type { Translation } from "@/i18n/translate";
 const profile: Translation<Messages["profile"]> = {
   title: "Профиль",
   intro: "Участники ваших поездок видят ваше имя, фото, страны паспортов, платёжные данные и указанные вами аллергии. Остальные данные остаются в вашем аккаунте.",
-  signInPassword: "Почта и пароль",
-  signInGoogle: "Google",
   joined: "С нами с {date}",
   notSet: "Не указано",
   gender: "Пол",

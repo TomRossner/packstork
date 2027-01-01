@@ -1,8 +1,6 @@
 const profile = {
   title: "Profile",
   intro: "The people on your trips see your name, photo, passport countries, payment details and any allergies you add. The other details stay on your account.",
-  signInPassword: "Email and password",
-  signInGoogle: "Google",
   joined: "Joined {date}",
   notSet: "Not set",
   gender: "Gender",
