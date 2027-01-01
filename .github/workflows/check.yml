@@ -94,7 +94,11 @@ jobs:
   deploy-premium:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/premium'
-    runs-on: ubuntu-latest
+    # Not Linux, for the same reason as the deploy job above.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 30
     environment:
       name: premium
@@ -113,7 +117,7 @@ jobs:
             echo "::notice::premium.packstork.com isn't set up yet (deploy/premium/README.md), so nothing was deployed."
             exit 0
           fi
-          install -m 700 -d ~/.ssh
+          mkdir -p ~/.ssh
           (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           for try in 1 2 3 4 5 6; do
