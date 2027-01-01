@@ -244,6 +244,8 @@ model User {
   assistantRequests   AssistantRequest[]
   events              AppEvent[]
   problemReports      ProblemReport[]
+  premium             Premium?
+  monthlyUse          MonthlyUse[]
   pollsCreated        TripPoll[]
   pollVotes           PollVote[]
   comments            TripComment[]
@@ -1334,4 +1336,29 @@ model TripComment {
 
   @@index([tripId, createdAt])
   @@index([userId])
+}
+
+/// Who has Premium. No row means the free plan (src/lib/premium.ts).
+model Premium {
+  userId    String    @id
+  /// Where it came from. "test" is the switch on the Premium page of a trial copy.
+  source    String
+  startedAt DateTime  @default(now())
+  /// Null while it has no end.
+  endsAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// How much of a month's allowance a person has used: places planned, questions asked, files read.
+model MonthlyUse {
+  userId String
+  /// A UseKind (src/lib/premium.ts).
+  kind   String
+  /// The month it counts, "2027-01", in UTC.
+  period String
+  count  Int    @default(0)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind, period])
+  @@index([period])
 }

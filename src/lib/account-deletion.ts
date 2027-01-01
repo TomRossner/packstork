@@ -126,6 +126,8 @@ async function wipePrivateRows(tx: Prisma.TransactionClient, userId: string) {
   await tx.planRun.deleteMany({ where: { userId } });
   await tx.authToken.deleteMany({ where: { userId } });
   await tx.appEvent.deleteMany({ where: { userId } });
+  await tx.premium.deleteMany({ where: { userId } });
+  await tx.monthlyUse.deleteMany({ where: { userId } });
   await tx.problemReport.deleteMany({ where: { userId } });
 }
 

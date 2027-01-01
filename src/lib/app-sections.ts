@@ -1,6 +1,6 @@
 /** The parts of the app whose visits are counted. Which trip was open is not recorded. */
 export const APP_SECTIONS = [
-  "trips", "newTrip", "planner", "plan", "closet", "documents", "profile", "guide",
+  "trips", "newTrip", "planner", "plan", "closet", "documents", "profile", "guide", "premium",
   "trip", "trip:schedule", "trip:map", "trip:stays", "trip:assistant", "trip:weather", "trip:packing",
   "trip:todos", "trip:money", "trip:documents", "trip:insurance", "trip:votes", "trip:emergency",
 ] as const;

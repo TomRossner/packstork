@@ -9,4 +9,4 @@ if ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
-COMMIT="$commit" exec /srv/duffle/deploy.sh
+COMMIT="$commit" exec "$(dirname "$0")/deploy.sh"

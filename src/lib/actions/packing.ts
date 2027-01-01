@@ -3,7 +3,7 @@
 import type { ClothingSlot, PackingStatus } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { getLocale, getT } from "@/i18n/server";
-import { takeAiRead } from "@/lib/allowances";
+import { takeFileRead } from "@/lib/allowances";
 import { eachDate, formatDate } from "@/lib/dates";
 import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
@@ -83,7 +83,7 @@ export async function collectPackingSuggestions(
   let suggestions = rules;
   recordEvent("clothesSuggested", { userId: user.id, tripId }, {});
   // Past the day's limit, the scored list stands.
-  if (packingAgentConfigured() && takeAiRead(user.id)) {
+  if (packingAgentConfigured() && (await takeFileRead(user.id))) {
     await onStep?.("choose");
     suggestions = (await suggestPackingWithAgent(closet, days, rules, await getLocale(), fahrenheit)) ?? rules;
   }

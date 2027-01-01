@@ -9,6 +9,8 @@ import { runLimit } from "@/lib/allowances";
 import { CURRENCIES } from "@/lib/constants";
 import { parseDate, parseDateTime } from "@/lib/dates";
 import { recordEvent } from "@/lib/events";
+import { resetText, takeUse } from "@/lib/monthly-use";
+import { placesIn } from "@/lib/premium";
 import { cleanWants } from "@/lib/plan-wants";
 import { convertToBase } from "@/lib/fx";
 import { geocodeAddress } from "@/lib/places";
@@ -29,12 +31,21 @@ import { prisma } from "@/lib/prisma";
 import { planVoteNotices } from "@/lib/vote-notices";
 import { requireUser } from "@/lib/trip-access";
 
-/** Why this person can't start a plan now, in their language, or null when they can. */
-async function limitError(userId: string) {
+/**
+ * Why this person can't start a plan now, in their language, or null when they can. Then its places are taken
+ * from their month, and finishPlanRun gives back the ones that get no plans.
+ */
+async function limitError(userId: string, brief: TripBrief) {
   const limit = await runLimit(userId);
-  if (!limit) return null;
-  const t = await getT("planner");
-  return { error: limit.reason === "person" ? t("errors.limit", { count: limit.count }) : t("errors.busyDay") };
+  if (limit) {
+    const t = await getT("planner");
+    return { error: limit.reason === "person" ? t("errors.limit", { count: limit.count }) : t("errors.busyDay") };
+  }
+  const places = placesIn(brief);
+  const taken = await takeUse(userId, "places", places);
+  if (taken.ok) return null;
+  const t = await getT("premium");
+  return { error: taken.left > 0 ? t("errors.fewerPlaces", { count: taken.left, asked: places }) : t("errors.places", { date: resetText(t.locale) }) };
 }
 
 /** What's counted about a plan being started. */
@@ -125,7 +136,7 @@ export async function startPlan(_: unknown, formData: FormData) {
   const children = Number(text(formData, "children") || 0);
   if (!Number.isInteger(children) || children < 0 || children > 10) return { error: t("errors.childAges") };
   if (parsed.data.childAges.length !== children) return { error: t("errors.childAgesCount", { count: String(children) }) };
-  const limited = await limitError(user.id);
+  const limited = await limitError(user.id, parsed.data);
   if (limited) return limited;
 
   const plan = await prisma.tripPlan.create({ data: { ownerId: user.id, brief: parsed.data, locale } });
@@ -144,7 +155,7 @@ export async function retryPlan(planId: string) {
   if (plan.tripId) return { error: t("errors.used") };
   const brief = TripBrief.safeParse(plan.brief);
   if (!brief.success) return { error: t("errors.generic") };
-  const limited = await limitError(user.id);
+  const limited = await limitError(user.id, brief.data);
   if (limited) return limited;
   // The votes were for the plans being replaced, so they go with them.
   const [, , , run] = await prisma.$transaction([

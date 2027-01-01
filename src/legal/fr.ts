@@ -28,6 +28,7 @@ const fr: LegalText = {
             "<b>Les voyageurs que vous ajoutez sans compte,</b> comme des enfants : le nom que vous leur donnez, qui paie pour eux, les allergies que vous indiquez, et leur part dans les dépenses, les sièges et les bagages du voyage.",
             "<b>Les fichiers que vous importez :</b> passeports, pièces d’identité, visas et autres documents, contrats d’assurance, reçus et photos de la garde-robe, avec des informations comme les numéros de document et les dates d’expiration.",
             "<b>Ce que vous demandez à Storbert,</b> notre planificateur et assistant de voyage par IA, et ses réponses.",
+            "<b>Votre formule et vos quotas :</b> si vous avez Premium, et ce que vous avez utilisé chaque mois de votre quota d’IA.",
             "<b>Votes sur les plans partagés :</b> le nom que vous indiquez, les plans que vous choisissez et votre commentaire. Voter ne demande pas de compte.",
             "<b>Votre utilisation de l’application :</b> les parties que vous ouvrez et ce que vous y faites, comme lancer un plan ou ajouter une dépense, avec des détails simples comme le type de voyage ou le nombre de voyageurs. Ce relevé ne contient jamais ce que vous avez saisi.",
             "<b>Erreurs et problèmes signalés :</b> quand quelque chose ne fonctionne pas, ce qui a échoué et sur quel type de page, sans indiquer à qui c’est arrivé. Si vous signalez un problème, nous conservons votre message, le type de page où vous étiez, votre navigateur et votre langue, ainsi que votre compte si vous êtes connecté.",
@@ -154,7 +155,7 @@ const fr: LegalText = {
       {
         title: "Ce qu’est Packstork",
         body: [
-          "Packstork aide les groupes à organiser leurs voyages ensemble : lieux, réservations, dépenses, documents et bagages. Son utilisation est gratuite. Ce n’est ni une agence de voyages, ni un assureur, ni une banque. Packstork ne réserve pas de voyages, ne vend pas d’assurance et ne transfère pas d’argent.",
+          "Packstork aide les groupes à organiser leurs voyages ensemble : lieux, réservations, dépenses, documents et bagages. Son utilisation est gratuite. Les plans de Storbert, les questions que vous lui posez et la lecture de fichiers par l’IA ont des quotas mensuels, que Premium augmente. Ce n’est ni une agence de voyages, ni un assureur, ni une banque. Packstork ne réserve pas de voyages, ne vend pas d’assurance et ne transfère pas d’argent.",
         ],
       },
       {

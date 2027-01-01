@@ -250,6 +250,12 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Füge deine Pässe für die Einreiseregeln jeder Reise hinzu und dein PayPal.me, Bit oder PayBox, damit andere dir Geld zurückzahlen können.",
         p3: "Etwas funktioniert nicht? Öffne das Menü unter deinem Foto und tippe auf Problem melden.",
       },
+      premium: {
+        title: "Premium",
+        body: "Was dir diesen Monat noch bleibt und was Premium dazugibt.",
+        p1: "Reisen, Geld, Dokumente, Packen und alles andere sind für alle kostenlos. Für Storberts Pläne und Antworten und das Lesen von Dateien durch KI gilt ein Monatskontingent, das Premium erhöht.",
+        p2: "Nur wer fragt, nutzt sein Kontingent. Ein Premium-Mitglied reicht also für eine Gruppe.",
+      },
     },
     readingTitle: "Dateien werden für dich gelesen.",
     readingBody: "Wo immer du ein Dokument, eine Police, einen Beleg, eine Buchungsbestätigung, ein Kleidungsfoto oder eine Excel-Tabelle hochlädst, füllt Packstork das Formular für dich aus. Prüfe es vor dem Speichern.",

@@ -10,6 +10,7 @@ REPO="${REPO:-https://github.com/TomRossner/packstork.git}"
 BRANCH="${BRANCH:-master}"
 COMMIT="${COMMIT:-}"
 PORT="${PORT:-3000}"
+SERVICE="${SERVICE:-duffle}"
 KEEP="${KEEP:-5}"
 
 # One deploy at a time, whoever starts it.
@@ -60,7 +61,7 @@ NODE_ENV=production npm run build
 echo "==> Switching to the new release"
 ln -sfn "$release" "$APP_DIR/current.tmp"
 mv -Tf "$APP_DIR/current.tmp" "$APP_DIR/current"
-sudo /usr/bin/systemctl restart duffle
+sudo /usr/bin/systemctl restart "$SERVICE"
 
 echo "==> Waiting for /api/health"
 for _ in $(seq 1 30); do
@@ -78,7 +79,7 @@ if [ -n "$previous" ] && [ -d "$previous" ]; then
   echo "!! Rolling back to $(basename "$previous"). Database migrations are not reverted." >&2
   ln -sfn "$previous" "$APP_DIR/current.tmp"
   mv -Tf "$APP_DIR/current.tmp" "$APP_DIR/current"
-  sudo /usr/bin/systemctl restart duffle
+  sudo /usr/bin/systemctl restart "$SERVICE"
 fi
-echo "!! Logs: journalctl -u duffle -n 100" >&2
+echo "!! Logs: journalctl -u $SERVICE -n 100" >&2
 exit 1

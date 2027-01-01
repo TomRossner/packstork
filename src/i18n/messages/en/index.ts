@@ -14,6 +14,7 @@ import nav from "./nav";
 import noticePrefs from "./noticePrefs";
 import notifications from "./notifications";
 import packing from "./packing";
+import premium from "./premium";
 import profile from "./profile";
 import schedule from "./schedule";
 import trips from "./trips";
@@ -84,6 +85,7 @@ export const messages = {
   noticePrefs,
   notifications,
   packing,
+  premium,
   profile,
   schedule,
   todos,

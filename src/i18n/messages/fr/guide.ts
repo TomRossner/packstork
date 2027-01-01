@@ -250,6 +250,12 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Ajoutez vos passeports pour les règles d'entrée de chaque voyage, et votre PayPal.me, Bit ou PayBox pour qu'on vous rembourse.",
         p3: "Quelque chose ne marche pas ? Ouvrez le menu sous votre photo et touchez Signaler un problème.",
       },
+      premium: {
+        title: "Premium",
+        body: "Ce qu'il vous reste ce mois-ci, et ce que Premium ajoute.",
+        p1: "Les voyages, l'argent, les documents, les bagages et le reste sont gratuits pour tous. Les plans et réponses de Storbert et la lecture de fichiers par l'IA ont un quota mensuel, que Premium augmente.",
+        p2: "Seule la personne qui demande utilise son quota : un seul membre Premium suffit pour un groupe.",
+      },
     },
     readingTitle: "Vos fichiers lus pour vous.",
     readingBody: "Partout où vous importez un document, une police, un reçu, une confirmation de réservation, une photo de vêtement ou une feuille Excel, Packstork remplit le formulaire pour vous. Vérifiez avant d'enregistrer.",

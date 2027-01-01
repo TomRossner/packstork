@@ -247,6 +247,12 @@ const guide = {
         p2: "Add your passports for each trip's entry rules, and your PayPal.me, Bit or PayBox so others can pay you back.",
         p3: "Something not working? Open the menu under your photo and tap Report a problem.",
       },
+      premium: {
+        title: "Premium",
+        body: "What you have left this month, and what Premium adds.",
+        p1: "Trips, money, documents, packing and the rest are free for everyone. Storbert's plans and answers and AI file reading have a monthly limit, and Premium raises it.",
+        p2: "Only the person asking uses their allowance, so one Premium member is enough for a group.",
+      },
     },
     readingTitle: "Reading files for you.",
     readingBody: "Wherever you upload a document, policy, receipt, booking confirmation, closet photo or Excel sheet, Packstork fills in the form for you. Check what it read before you save.",

@@ -3,6 +3,8 @@ name: Check
 on:
   push:
   pull_request:
+  # Started by premium.yml after it has merged master into premium.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -81,3 +83,42 @@ jobs:
           exit 255
       - name: Check the live site
         run: curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://packstork.com/api/health
+
+  # Puts the premium branch on premium.packstork.com, a trial copy with its own database (deploy/premium).
+  # Does nothing until the "premium" environment has its key.
+  deploy-premium:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/premium'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: premium
+      url: https://premium.packstork.com
+    permissions: {}
+    concurrency:
+      group: deploy-premium
+      cancel-in-progress: false
+    steps:
+      - name: Deploy on the VPS
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$SSH_KEY" ]; then
+            echo "::notice::premium.packstork.com isn't set up yet (deploy/premium/README.md), so nothing was deployed."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          for try in 1 2 3 4 5 6; do
+            code=0
+            ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+              packstork-premium@packstork.com "$GITHUB_SHA" || code=$?
+            [ "$code" -eq 255 ] || break
+            echo "Could not reach the VPS (try $try of 6)."
+            sleep 20
+          done
+          [ "$code" -eq 0 ] || exit "$code"
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://premium.packstork.com/api/health

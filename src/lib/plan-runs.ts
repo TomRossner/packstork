@@ -2,6 +2,8 @@ import { Prisma } from "@/generated/prisma/client";
 import type { Locale } from "@/i18n/config";
 import { searchBudgetFor } from "@/lib/allowances";
 import { SavedOperation, savedOperations, type TripSnapshot } from "@/lib/assistant";
+import { giveBack } from "@/lib/monthly-use";
+import { placesIn, placesWithoutPlans } from "@/lib/premium";
 import { insuranceCover } from "@/lib/insurance-cover";
 import { missingBeds, nightsBetween } from "@/lib/overlaps";
 import { idsOf } from "@/lib/who-goes";
@@ -76,6 +78,7 @@ export async function finishPlanRun({ planId, runId, userId, brief, locale }: Pl
   const options = result.options.length > 0 ? result.options : linksOnlyOptions(brief, locale);
   await prisma.tripPlan.update({ where: { id: planId }, data: { options } });
   await prisma.planRun.update({ where: { id: runId }, data: finished(result, budget, started) });
+  await giveBack(userId, "places", placesWithoutPlans(brief, result.options), started);
   recordEvent("planFinished", { userId }, {
     purpose: brief.purpose,
     plans: result.options.length,
@@ -133,6 +136,7 @@ export async function finishAssistantRun({ requestId, runId, userId, tripId, req
         : { status: "FAILED", summary: null },
     }),
   ]);
+  if (!result.proposal) await giveBack(userId, "questions", 1, started);
   recordEvent("assistantAnswered", { userId, tripId }, {
     changes: result.proposal?.operations.length ?? 0,
     seconds: seconds(started),
@@ -182,7 +186,9 @@ export async function resumeRuns() {
       if (count === 1) void job().catch((error) => reportError("runs", error, "A restarted run failed"));
       continue;
     }
-    await prisma.planRun.updateMany({ where: { id: run.id, ms: 0 }, data: { ms: 1, error: "Cut off by a server restart", progress: Prisma.DbNull } });
+    const closed = await prisma.planRun.updateMany({ where: { id: run.id, ms: 0 }, data: { ms: 1, error: "Cut off by a server restart", progress: Prisma.DbNull } });
+    if (closed.count === 1 && run.request) await giveBack(run.userId, "questions", 1, run.createdAt.getTime());
+    else if (closed.count === 1 && brief) await giveBack(run.userId, "places", placesIn(brief), run.createdAt.getTime());
     if (run.request?.status === "RUNNING") await prisma.assistantRequest.update({ where: { id: run.request.id }, data: { status: "FAILED" } });
     if (run.planId && brief && Array.isArray(run.plan?.options) && run.plan.options.length === 0) {
       await prisma.tripPlan.update({ where: { id: run.planId }, data: { options: linksOnlyOptions(brief, run.plan.locale) } });

@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header";
 import { StorbertIcon } from "@/components/storbert";
 import { StorbertSays } from "@/components/storbert-says";
 import { AskAssistantForm, AssistantPoller, PrefillButton } from "@/components/trip-assistant";
+import { UseLeft } from "@/components/use-left";
 import { getT } from "@/i18n/server";
 import { tripGaps } from "@/lib/assistant";
 import { followedQuestions } from "@/lib/follow-ups";
@@ -19,7 +20,7 @@ export const generateMetadata = () => navTitle("assistant");
 /** Ask Storbert: what's missing, a question about the whole trip, and every section's questions and answers. */
 export default async function AssistantPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
-  await requireTrip(tripId);
+  const { user } = await requireTrip(tripId);
   const t = await getT("assistant");
   const tStorbert = await getT("storbert");
   const tNav = await getT("nav");
@@ -74,6 +75,7 @@ export default async function AssistantPage({ params }: { params: Promise<{ trip
 
       <section className="rounded-xl border bg-card p-4 shadow-xs">
         {configured ? null : <p className="mb-3 text-sm text-muted-foreground">{t("ask.notConfigured")}</p>}
+        {configured ? <UseLeft userId={user.id} kind="questions" className="mb-3" /> : null}
         <AskAssistantForm tripId={tripId} disabled={!configured} examples={[t("ask.example1"), t("ask.example2"), t("ask.example3"), t("ask.example4")]} />
       </section>
 

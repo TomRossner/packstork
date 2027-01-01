@@ -1,7 +1,7 @@
 "use server";
 
 import { getT } from "@/i18n/server";
-import { takeAiRead } from "@/lib/allowances";
+import { takeFileRead } from "@/lib/allowances";
 import { formatDate } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { recordEvent } from "@/lib/events";
@@ -21,7 +21,7 @@ export async function sortFile(tripId: string, formData: FormData): Promise<({ s
   if (checked.status === "empty") return { status: "error", error: t("errors.chooseFile") };
   if (checked.status === "invalid") return { status: "error", error: await uploadErrorText(checked.error) };
   if (!documentReaderConfigured()) return { status: "unavailable" };
-  if (!takeAiRead(user.id)) {
+  if (!(await takeFileRead(user.id))) {
     recordEvent("fileRead", { userId: user.id }, { kind: "sort", outcome: "limit" });
     return { status: "error", error: (await getT("common"))("aiLimit") };
   }

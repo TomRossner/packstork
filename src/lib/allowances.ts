@@ -1,10 +1,11 @@
+import { takeUse } from "@/lib/monthly-use";
 import { prisma } from "@/lib/prisma";
 import { takeRateLimit } from "@/lib/rate-limit";
 import { searchBudget, type SearchBudget } from "@/lib/search-budget";
 
 /*
- * How much AI and web search one person, and everyone together, may use. Everyone has the same allowance for
- * now; a paid plan would get its own numbers here, since each check already knows who is asking.
+ * How much AI and web search one person, and everyone together, may use in a day. These only stop runaway use
+ * and are the same for everyone. What the free plan and Premium include each month is in src/lib/premium.ts.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -87,9 +88,10 @@ export async function searchBudgetFor(userId: string): Promise<SearchBudget> {
 }
 
 /**
- * Whether a person may have one more file read by AI today. Counted in memory, like the sign-in limits: a
- * restart clears it, which is fine for a limit that only stops runaway use.
+ * Whether a person may have one more file read by AI: within today's limit, and within their month's, which it
+ * takes one from. Today's is counted in memory, like the sign-in limits: a restart clears it, which is fine for
+ * a limit that only stops runaway use.
  */
-export function takeAiRead(userId: string) {
-  return takeRateLimit(`ai-read:${userId}`, limits.reads(), DAY_MS).ok;
+export async function takeFileRead(userId: string) {
+  return takeRateLimit(`ai-read:${userId}`, limits.reads(), DAY_MS).ok && (await takeUse(userId, "reads")).ok;
 }

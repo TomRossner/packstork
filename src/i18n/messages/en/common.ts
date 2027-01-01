@@ -18,7 +18,7 @@ const common = {
   back: "Back",
   tryAgain: "Try again",
   goHome: "Go home",
-  aiLimit: "You've had a lot of files read by AI today. Fill this in yourself, or try again tomorrow.",
+  aiLimit: "You've reached your limit for files read by AI. Fill this in yourself, and see what's left under Premium in your account menu.",
   gotIt: "Got it",
   notAdded: "Not added",
   copy: "Copy",

@@ -14,7 +14,7 @@ import { notifyTrip } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
-import { takeAiRead } from "@/lib/allowances";
+import { takeFileRead } from "@/lib/allowances";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { readPolicyFacts } from "@/lib/policy-reader";
 
@@ -56,7 +56,7 @@ export async function scanPolicy(
   if (checked.status === "empty") return { status: "error", error: t("errors.chooseFile") };
   if (checked.status === "invalid") return { status: "error", error: await uploadErrorText(checked.error) };
   if (!documentReaderConfigured()) return { status: "unavailable" };
-  if (!takeAiRead(user.id)) {
+  if (!(await takeFileRead(user.id))) {
     recordEvent("fileRead", { userId: user.id }, { kind: "policy", outcome: "limit" });
     return { status: "error", error: (await getT("common"))("aiLimit") };
   }

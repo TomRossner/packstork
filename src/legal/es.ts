@@ -28,6 +28,7 @@ const es: LegalText = {
             "<b>Viajeros que añades sin cuenta,</b> como los niños: el nombre que les das, quién paga por ellos, las alergias que indiques y su parte en los gastos, los asientos y el equipaje del viaje.",
             "<b>Los archivos que subes:</b> pasaportes, documentos de identidad, visados y otros documentos, pólizas de seguro, recibos y fotos del armario, junto con datos como números de documento y fechas de caducidad.",
             "<b>Lo que preguntas a Storbert,</b> nuestro planificador y asistente de viaje con IA, y lo que responde.",
+            "<b>Tu plan y tus límites:</b> si tienes Premium y cuánto has usado cada mes de tu límite de IA.",
             "<b>Votos en planes compartidos:</b> el nombre que escribes, los planes que eliges y tu comentario. No hace falta cuenta para votar.",
             "<b>Cómo usas la app:</b> qué partes abres y qué haces en ellas, como empezar un plan o añadir un gasto, con detalles sencillos como el tipo de viaje o el número de viajeros. Este registro nunca contiene nada que hayas escrito.",
             "<b>Errores y avisos de problemas:</b> cuando algo falla, qué ha fallado y en qué tipo de página, sin indicar a quién le pasó. Si informas de un problema, guardamos tu mensaje, el tipo de página en la que estabas, tu navegador y tu idioma, y tu cuenta si has iniciado sesión.",
@@ -154,7 +155,7 @@ const es: LegalText = {
       {
         title: "Qué es Packstork",
         body: [
-          "Packstork ayuda a los grupos a planificar viajes juntos: lugares, reservas, gastos, documentos y equipaje. Es gratis. No es una agencia de viajes, una aseguradora ni un banco. No reserva viajes, no vende seguros y no mueve dinero.",
+          "Packstork ayuda a los grupos a planificar viajes juntos: lugares, reservas, gastos, documentos y equipaje. Es gratis. Planificar con Storbert, hacerle preguntas y la lectura de archivos con IA tienen límites mensuales, que Premium aumenta. No es una agencia de viajes, una aseguradora ni un banco. No reserva viajes, no vende seguros y no mueve dinero.",
         ],
       },
       {

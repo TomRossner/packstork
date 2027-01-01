@@ -1,3 +1,4 @@
+import { monthOf } from "@/lib/premium";
 import { prisma } from "@/lib/prisma";
 import { takeRateLimit } from "@/lib/rate-limit";
 
@@ -13,6 +14,7 @@ export async function deleteOldRecords(now = Date.now()) {
   await prisma.$transaction([
     prisma.appEvent.deleteMany({ where: { createdAt: before(KEEP.events) } }),
     prisma.problemReport.deleteMany({ where: { createdAt: before(KEEP.reports) } }),
+    prisma.monthlyUse.deleteMany({ where: { period: { lt: monthOf(now - KEEP.events * DAY_MS) } } }),
     prisma.appError.deleteMany({ where: { lastSeenAt: before(KEEP.errors) } }),
   ]);
 }

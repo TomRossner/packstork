@@ -93,6 +93,12 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 Some features need optional API keys, listed under [Run it locally](#-run-it-locally). Airport and airline suggestions use OurAirports and OpenFlights data, and entry rules use the MIT-licensed [Passport Index dataset](https://github.com/ilyankou/passport-index-dataset). Emergency numbers come from Android's emergency number table and [libphonenumber](https://github.com/google/libphonenumber) (both Apache 2.0), checked against Wikipedia's [list of emergency telephone numbers](https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers) (CC BY-SA 4.0). Numbers the sources disagree on are left out. The Google Calendar, Outlook and Waze icons are from [selfh.st/icons](https://selfh.st/icons) (CC BY 4.0).
 
+## 👑 Premium
+
+Everything for planning and traveling together is free. What costs money to run has a monthly limit for each person, and Premium raises it: the places Storbert plans, the questions he answers, and the files AI reads. The numbers are in `src/lib/premium.ts`. `/premium` shows them with what's left this month.
+
+Premium can't be bought yet. It lives on the `premium` branch, which runs at premium.packstork.com with its own database ([`deploy/premium/README.md`](deploy/premium/README.md)).
+
 ## 🛠️ Stack
 
 - [Next.js](https://nextjs.org) 16 and React 19
@@ -150,6 +156,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `PLANNER_DAILY_SEARCHES`, `SEARCH_MONTHLY_LIMIT` | Optional. Web searches one person's plans and questions may make in a day, and everyone's in a calendar month. Default to 150 and 1,000. Past them, plans use estimates |
 | `AI_DAILY_READS` | Optional. Files, closet photos, Excel imports and clothing suggestions AI handles for one person in a day. Defaults to 60 |
 | `ADMIN_EMAILS` | Optional. Who may open the private dashboard: the emails of their Packstork accounts, split by commas. Nobody can when it’s empty |
+| `PREMIUM_TEST_SWITCH` | Optional. `true` puts a switch on the Premium page that gives anyone signed in Premium for free. Only for trying it out, never on the live site |
 | `REPORTS_EMAIL` | Optional. Where problem reports are sent. Defaults to the contact email in `src/lib/legal.ts` |
 | `TAVILY_API_KEY` | Optional. Lets the trip planner search the web for booking pages and prices, read from fare comparison and booking sites ([tavily.com](https://tavily.com), free plan of 1,000 searches a month). Each price is marked as found, typical (for other dates) or an estimate. Without a key, all are the model's estimates |
 
@@ -170,7 +177,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Usage records and errors
 
-The app keeps its own records, with no outside service. `AppEvent` counts actions listed in `src/lib/events.ts`, with fixed details and never text someone typed. `AppError` counts each kind of error once, with emails, links and codes taken out. Both are deleted after a while (`src/lib/record-cleanup.ts`), by the same cron job that sends to-do reminders. All limits on AI and web searches are in `src/lib/allowances.ts`.
+The app keeps its own records, with no outside service. `AppEvent` counts actions listed in `src/lib/events.ts`, with fixed details and never text someone typed. `AppError` counts each kind of error once, with emails, links and codes taken out. Both are deleted after a while (`src/lib/record-cleanup.ts`), by the same cron job that sends to-do reminders. The daily limits on AI and web searches are in `src/lib/allowances.ts`, and the monthly ones in `src/lib/premium.ts`.
 
 `/dashboard` shows these records to the accounts in `ADMIN_EMAILS`, with a link in their account menu: active people, plans, questions, AI use, web searches, problem reports and errors. It shows counts, never who did what. Everyone else gets the "not found" page. `scripts/activity-report.mjs` prints much the same in a terminal.
 

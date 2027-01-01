@@ -250,6 +250,12 @@ const guide: Translation<Messages["guide"]> = {
         p2: "Añade tus pasaportes para las normas de entrada de cada viaje, y tu PayPal.me, Bit o PayBox para que te devuelvan el dinero.",
         p3: "¿Algo no funciona? Abre el menú de tu foto y toca Informar de un problema.",
       },
+      premium: {
+        title: "Premium",
+        body: "Lo que te queda este mes y lo que añade Premium.",
+        p1: "Los viajes, el dinero, los documentos, el equipaje y lo demás son gratis para todos. Los planes y respuestas de Storbert y la lectura de archivos con IA tienen un límite mensual, y Premium lo aumenta.",
+        p2: "Solo gasta su límite quien pregunta, así que basta con una persona con Premium en el grupo.",
+      },
     },
     readingTitle: "Leemos los archivos por ti.",
     readingBody: "Allí donde subas un documento, una póliza, un recibo, una confirmación de reserva, una foto de ropa o una hoja de Excel, Packstork rellena el formulario por ti. Revisa lo que leyó antes de guardar.",

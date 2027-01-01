@@ -11,6 +11,7 @@ import { parseDate, parseDateTime } from "@/lib/dates";
 import { reportError } from "@/lib/errors";
 import { recordEvent } from "@/lib/events";
 import { convertToBase } from "@/lib/fx";
+import { resetText, takeUse } from "@/lib/monthly-use";
 import { notifyTrip } from "@/lib/notify";
 import { finishAssistantRun } from "@/lib/plan-runs";
 import { geocodeAddress } from "@/lib/places";
@@ -39,6 +40,11 @@ export async function askAssistant(tripId: string, _: unknown, formData: FormDat
   if (limit) return { error: limit.reason === "person" ? t("errors.limit", { count: limit.count }) : t("errors.busyDay") };
   if (await prisma.assistantRequest.findFirst({ where: { tripId, status: "RUNNING", createdAt: { gte: new Date(Date.now() - 10 * 60_000) } } })) {
     return { error: t("errors.busy") };
+  }
+  const taken = await takeUse(user.id, "questions");
+  if (!taken.ok) {
+    const tPremium = await getT("premium");
+    return { error: tPremium("errors.questions", { date: resetText(tPremium.locale) }) };
   }
   const run = await prisma.planRun.create({ data: { userId: user.id, kind: "assistant", model: plannerModel() } });
   const saved = await prisma.assistantRequest.create({ data: { tripId, userId: user.id, runId: run.id, request, section, locale, followsId } });

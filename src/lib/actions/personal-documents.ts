@@ -12,7 +12,7 @@ import { misfit, type FileKind } from "@/lib/file-kinds";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
 import { requireTrip, requireUser } from "@/lib/trip-access";
-import { takeAiRead } from "@/lib/allowances";
+import { takeFileRead } from "@/lib/allowances";
 import { documentReaderConfigured, readDocumentFacts } from "@/lib/document-reader";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
 
@@ -61,7 +61,7 @@ export async function scanPersonalDocument(
   if (checked.status === "empty") return { status: "error", error: t("errors.chooseFile") };
   if (checked.status === "invalid") return { status: "error", error: await uploadErrorText(checked.error) };
   if (!documentReaderConfigured()) return { status: "unavailable" };
-  if (!takeAiRead(user.id)) {
+  if (!(await takeFileRead(user.id))) {
     recordEvent("fileRead", { userId: user.id }, { kind: "document", outcome: "limit" });
     return { status: "error", error: (await getT("common"))("aiLimit") };
   }

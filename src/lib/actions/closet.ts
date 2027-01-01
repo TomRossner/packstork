@@ -12,7 +12,7 @@ import { recordEvent } from "@/lib/events";
 import { prisma } from "@/lib/prisma";
 import { deleteFiles } from "@/lib/storage";
 import { requireUser } from "@/lib/trip-access";
-import { takeAiRead } from "@/lib/allowances";
+import { takeFileRead } from "@/lib/allowances";
 import type { ClosetFacts, FoundClothing } from "@/lib/closet-facts";
 import { closetReaderConfigured, readClosetGroup, readClosetItem } from "@/lib/closet-reader";
 import { checkUpload, storeImage, uploadErrorText } from "@/lib/uploads";
@@ -79,7 +79,7 @@ export async function scanClosetItem(
   if (checked.status === "empty") return { status: "error", error: t("errors.chooseImage") };
   if (checked.status === "invalid") return { status: "error", error: await uploadErrorText(checked.error) };
   if (!closetReaderConfigured()) return { status: "unavailable" };
-  if (!takeAiRead(user.id)) {
+  if (!(await takeFileRead(user.id))) {
     recordEvent("fileRead", { userId: user.id }, { kind: "clothing", outcome: "limit" });
     return { status: "error", error: (await getT("common"))("aiLimit") };
   }
@@ -105,7 +105,7 @@ export async function scanClosetGroup(formData: FormData): Promise<{ items: Foun
   if (checked.status === "empty") return { error: t("errors.chooseImage") };
   if (checked.status === "invalid") return { error: await uploadErrorText(checked.error) };
   if (!closetReaderConfigured()) return { error: t("errors.groupFailed") };
-  if (!takeAiRead(user.id)) {
+  if (!(await takeFileRead(user.id))) {
     recordEvent("fileRead", { userId: user.id }, { kind: "clothing", outcome: "limit" });
     return { error: (await getT("common"))("aiLimit") };
   }

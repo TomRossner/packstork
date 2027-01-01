@@ -2,6 +2,7 @@ import { Info, Sparkles } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { PlanBriefFields } from "@/components/plan-brief-fields";
 import { StorbertSays } from "@/components/storbert-says";
+import { UseLeft } from "@/components/use-left";
 import { getT } from "@/i18n/server";
 import { startPlan } from "@/lib/actions/planner";
 import { TripBrief } from "@/lib/planner";
@@ -38,6 +39,7 @@ export async function PlanBrief({ fromPlanId }: { fromPlanId?: string }) {
           {notice}
         </p>
       ) : null}
+      <UseLeft userId={user.id} kind="places" />
       <ActionForm action={startPlan} submitLabel={t("form.submit")} submitIcon={<Sparkles />} submitVariant="cta" className="grid gap-4">
         <PlanBriefFields defaultCurrency={latest?.baseCurrency ?? "USD"} brief={brief} />
       </ActionForm>

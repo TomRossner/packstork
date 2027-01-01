@@ -2,7 +2,7 @@
 
 import { getT } from "@/i18n/server";
 import { airportInfo } from "@/lib/airports";
-import { takeAiRead } from "@/lib/allowances";
+import { takeFileRead } from "@/lib/allowances";
 import { cleanBookings, matchBookings, MAX_PASTE, travelersOn, type BookingMatch, type ImportedBooking, type TripBooking, type SavedBooking } from "@/lib/booking-import";
 import { readBookingFacts } from "@/lib/booking-reader";
 import { CURRENCIES } from "@/lib/constants";
@@ -35,7 +35,7 @@ async function readConfirmation(userId: string, formData: FormData, days: Parame
   const pasted = String(formData.get("text") ?? "").trim().slice(0, MAX_PASTE);
   if (checked.status === "empty" && !pasted) return { error: t("errors.empty") };
   if (!documentReaderConfigured()) return { error: t("errors.failed") };
-  if (!takeAiRead(userId)) {
+  if (!(await takeFileRead(userId))) {
     recordEvent("fileRead", { userId }, { kind: "booking", outcome: "limit" });
     return { error: (await getT("common"))("aiLimit") };
   }

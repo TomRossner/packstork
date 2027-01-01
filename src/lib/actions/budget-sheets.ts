@@ -9,7 +9,7 @@ import {
 } from "@/lib/budget-sheet";
 import { readWorkbook, type CheckedSplit, type CheckedTable, type ImportSheet } from "@/lib/budget-import";
 import { checkSplit, effectiveSplit, splitRow, storedSplit, type BudgetSplit, type SplitProblem } from "@/lib/budget-split";
-import { takeAiRead } from "@/lib/allowances";
+import { takeFileRead } from "@/lib/allowances";
 import { importBudgetWithAgent } from "@/lib/budget-import-agent";
 import { isCurrency } from "@/lib/currencies";
 import { formatDate, parseDate } from "@/lib/dates";
@@ -349,7 +349,7 @@ export async function importBudgetWorkbook(tripId: string, _: unknown, formData:
 
   // The agent reads the workbook first; the box reader covers a gateway that is off or fails, and a day's limit.
   const members = await acceptedMembers(tripId);
-  const allowed = takeAiRead(user.id);
+  const allowed = await takeFileRead(user.id);
   const fromAgent = allowed
     ? await importBudgetWithAgent(matrices, {
         baseCurrency: trip.baseCurrency,

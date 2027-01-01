@@ -24,6 +24,7 @@ import {
 } from "@/components/icons/filled";
 import {
   ChevronDown,
+  Crown,
   Plus,
   ScanLine,
   Sparkles,
@@ -83,6 +84,7 @@ const accountSections: Feature[] = [
   { id: "notifications", icon: BellFill, points: 2, tone: "tone-sky" },
   { id: "app", icon: Smartphone, points: 3, tone: "tone-teal" },
   { id: "profile", icon: PersonFill, points: 3, tone: "tone-emerald" },
+  { id: "premium", icon: Crown, points: 2, tone: "tone-amber" },
 ];
 
 function FeatureCard({

@@ -28,6 +28,7 @@ const de: LegalText = {
             "<b>Mitreisende, die du ohne Konto hinzufügst,</b> etwa Kinder: der Name, den du angibst, wer für sie zahlt, Allergien, die du für sie einträgst, und ihr Anteil an Kosten, Sitzplätzen und Gepäck der Reise.",
             "<b>Dateien, die du hochlädst:</b> Reisepässe, Ausweise, Visa und andere Dokumente, Versicherungspolicen, Belege und Fotos aus dem Kleiderschrank, dazu Angaben wie Dokumentnummern und Ablaufdaten.",
             "<b>Was du Storbert fragst,</b> unseren KI-Reiseplaner und Assistenten, und was er antwortet.",
+            "<b>Dein Tarif und deine Kontingente:</b> ob du Premium hast und wie viel du jeden Monat von deinem KI-Kontingent genutzt hast.",
             "<b>Stimmen zu geteilten Plänen:</b> der Name, den du angibst, die Pläne, die du auswählst, und dein Kommentar. Zum Abstimmen brauchst du kein Konto.",
             "<b>Wie du die App nutzt:</b> welche Bereiche du öffnest und was du dort tust, etwa einen Plan starten oder Kosten hinzufügen, mit einfachen Angaben wie der Art der Reise oder der Zahl der Reisenden. Was du eintippst, steht nie in diesen Aufzeichnungen.",
             "<b>Fehler und gemeldete Probleme:</b> wenn etwas nicht funktioniert, was fehlgeschlagen ist und auf welcher Art von Seite, ohne festzuhalten, bei wem. Wenn du ein Problem meldest, speichern wir deine Nachricht, die Art der Seite, auf der du warst, deinen Browser und deine Sprache, und dein Konto, wenn du angemeldet bist.",
@@ -154,7 +155,7 @@ const de: LegalText = {
       {
         title: "Was Packstork ist",
         body: [
-          "Packstork hilft Gruppen, gemeinsam Reisen zu planen: Orte, Buchungen, Kosten, Dokumente und Packen. Die Nutzung ist kostenlos. Packstork ist weder Reisebüro noch Versicherung oder Bank. Es bucht keine Reisen, verkauft keine Versicherungen und überweist kein Geld.",
+          "Packstork hilft Gruppen, gemeinsam Reisen zu planen: Orte, Buchungen, Kosten, Dokumente und Packen. Die Nutzung ist kostenlos. Für das Planen mit Storbert, Fragen an ihn und das Lesen von Dateien durch KI gelten Monatskontingente, die Premium erhöht. Packstork ist weder Reisebüro noch Versicherung oder Bank. Es bucht keine Reisen, verkauft keine Versicherungen und überweist kein Geld.",
         ],
       },
       {

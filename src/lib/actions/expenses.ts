@@ -12,7 +12,7 @@ import { loadSettlers } from "@/lib/settle-up";
 import { acceptedMembers, requireTrip } from "@/lib/trip-access";
 import { CURRENCIES } from "@/lib/constants";
 import { convertToBase } from "@/lib/fx";
-import { takeAiRead } from "@/lib/allowances";
+import { takeFileRead } from "@/lib/allowances";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { readReceiptFacts } from "@/lib/receipt-reader";
 import { deleteObject } from "@/lib/storage";
@@ -26,7 +26,7 @@ export async function scanReceipt(tripId: string, formData: FormData) {
   if (checked.status === "empty") return { status: "error" as const, error: t("errors.chooseFile") };
   if (checked.status === "invalid") return { status: "error" as const, error: await uploadErrorText(checked.error) };
   if (!documentReaderConfigured()) return { status: "unavailable" as const };
-  if (!takeAiRead(user.id)) {
+  if (!(await takeFileRead(user.id))) {
     recordEvent("fileRead", { userId: user.id }, { kind: "receipt", outcome: "limit" });
     return { status: "error" as const, error: (await getT("common"))("aiLimit") };
   }

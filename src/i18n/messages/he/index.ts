@@ -16,6 +16,7 @@ import nav from "./nav";
 import noticePrefs from "./noticePrefs";
 import notifications from "./notifications";
 import packing from "./packing";
+import premium from "./premium";
 import profile from "./profile";
 import schedule from "./schedule";
 import todos from "./todos";
@@ -86,6 +87,7 @@ export const messages: Translation<Messages> = {
   noticePrefs,
   notifications,
   packing,
+  premium,
   profile,
   schedule,
   todos,

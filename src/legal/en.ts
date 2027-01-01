@@ -34,6 +34,7 @@ const en: LegalText = {
             "<b>Travelers you add without an account,</b> such as children: the name you give them, who pays for them, any allergies you add for them, and their part in the trip’s costs, seats and packing.",
             "<b>Files you upload:</b> passports, IDs, visas and other documents, insurance policies, receipts and closet photos, along with details such as document numbers and expiry dates.",
             "<b>What you ask Storbert,</b> our AI trip planner and assistant, and what he answers.",
+            "<b>Your plan and limits:</b> whether you have Premium, and how much of each month’s AI allowance you’ve used.",
             "<b>Votes on shared plans:</b> the name you enter, the plans you pick and your comment. Voting doesn’t need an account.",
             "<b>How you use the app:</b> which parts you open and what you do there, such as starting a plan or adding a cost, with simple details like the kind of trip or the number of travelers. This record never holds anything you typed.",
             "<b>Errors and problem reports:</b> when something breaks, what failed and on which kind of page, without who it happened to. If you report a problem, we keep your message, the kind of page you were on, your browser and language, and your account if you’re signed in.",
@@ -160,7 +161,7 @@ const en: LegalText = {
       {
         title: "What Packstork is",
         body: [
-          "Packstork helps groups plan trips together: places, bookings, costs, documents and packing. It’s free to use. It isn’t a travel agency, insurer or bank. It doesn’t book travel, sell insurance or move money.",
+          "Packstork helps groups plan trips together: places, bookings, costs, documents and packing. It’s free to use. Planning with Storbert, asking him questions and AI file reading have monthly limits, which Premium raises. It isn’t a travel agency, insurer or bank. It doesn’t book travel, sell insurance or move money.",
         ],
       },
       {

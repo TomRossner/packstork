@@ -8,4 +8,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+The `premium` branch is Tom's trial of Premium memberships, at premium.packstork.com. Never merge it into master, or push its changes there, until Tom asks for that. Changes go the other way: every change to master is merged into `premium`. On that branch, commit and push to `premium` only. Anything new that uses AI there has to take from the person's monthly allowance (`src/lib/monthly-use.ts`).
+
 Before each commit, update the README.md, Privacy and How-it-works page if necessary. Commit and push to main and merge if these new changes are on a branch that is not main. Pushing to master deploys to my VPS by itself: GitHub Actions runs the checks, then deploys (`.github/workflows/check.yml`), and skips pushes that only change docs or deploy files. Don't deploy by hand. After pushing app changes, check that the run's deploy job passed.

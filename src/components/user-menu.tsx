@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
-import { ChartColumn, ChevronRight, CircleHelp, Flag, LogOut, UserRound, type LucideIcon } from "lucide-react";
+import { ChartColumn, ChevronRight, CircleHelp, Crown, Flag, LogOut, UserRound, type LucideIcon } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { ReportProblemDialog } from "@/components/report-problem";
 import { useT } from "@/i18n/client";
@@ -52,6 +52,7 @@ export function UserMenu({ user, admin = false }: { user: User; /** Shows the pr
 
 function AccountDropdown({ user, admin, onReport }: { user: User; admin: boolean; onReport: () => void }) {
   const tr = useT("report");
+  const tPremium = useT("premium");
   const t = useT("nav");
   const tc = useT("common");
   return (
@@ -70,6 +71,10 @@ function AccountDropdown({ user, admin, onReport }: { user: User; admin: boolean
             <Menu.Item className="menu-item" render={<Link href="/profile" />}>
               <UserRound />
               {t("profile")}
+            </Menu.Item>
+            <Menu.Item className="menu-item" render={<Link href="/premium" />}>
+              <Crown />
+              {tPremium("title")}
             </Menu.Item>
             <Menu.Item className="menu-item" render={<Link href="/how-it-works" />}>
               <CircleHelp />
@@ -101,12 +106,14 @@ function AccountDropdown({ user, admin, onReport }: { user: User; admin: boolean
 
 function AccountSheet({ user, admin, onReport }: { user: User; admin: boolean; onReport: () => void }) {
   const tr = useT("report");
+  const tPremium = useT("premium");
   const t = useT("nav");
   const tc = useT("common");
   const [open, setOpen] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
   const links: { href: string; label: string; icon: LucideIcon; tone: string }[] = [
     { href: "/profile", label: t("profile"), icon: UserRound, tone: "tone-emerald" },
+    { href: "/premium", label: tPremium("title"), icon: Crown, tone: "tone-amber" },
     { href: "/how-it-works", label: t("howItWorks"), icon: CircleHelp, tone: "tone-sky" },
     ...(admin ? [{ href: "/dashboard", label: t("dashboard"), icon: ChartColumn, tone: "tone-violet" }] : []),
   ];
