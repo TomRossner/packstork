@@ -32,6 +32,8 @@ const trips: Translation<Messages["trips"]> = {
     description: "Alle mit einem Packstork-Konto können über diesen Link beitreten.",
     copyLink: "Link kopieren",
     whatsappText: "Komm mit auf {name} bei Packstork: {url}",
+    reset: "Neuer Link",
+    resetHint: "Ein neuer Link macht den alten ungültig.",
   },
   welcome: {
     title: "Willkommen bei Packstork",
@@ -135,7 +137,7 @@ const trips: Translation<Messages["trips"]> = {
     leave: "Reise verlassen",
     leaveTitle: "Diese Reise verlassen?",
     leaveBody: "Du siehst sie dann nicht mehr, und Pässe oder Ausweise, die du angehängt hast, werden nicht mehr geteilt. Alles andere bleibt. Zum Zurückkommen brauchst du eine Einladung oder den Beitrittslink.",
-    confirmRemove: "{name} wirklich von dieser Reise entfernen?",
+    confirmRemove: "{name} wirklich von dieser Reise entfernen? Der Beitrittslink ändert sich dabei, der alte funktioniert dann nicht mehr.",
   },
   invitePage: {
     unavailableTitle: "Einladung nicht verfügbar",
@@ -222,6 +224,7 @@ const trips: Translation<Messages["trips"]> = {
     guestLimit: "Eine Reise kann bis zu {max} Personen ohne Konto haben.",
     guestAccount: "Wähle eine Person, die auf dieser Reise ist.",
     adminRemove: "Nur ein Admin kann Reisende entfernen.",
+    adminJoinLink: "Nur ein Admin kann den Beitrittslink ändern.",
     ownerStays: "Wer die Reise erstellt hat, kann nicht entfernt werden.",
     adminDemote: "Das kann nur ein Admin.",
     ownerAdmin: "Wer die Reise erstellt hat, bleibt immer Admin.",

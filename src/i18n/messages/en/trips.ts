@@ -29,6 +29,8 @@ const trips = {
     description: "Anyone with a Packstork account can join from this link.",
     copyLink: "Copy link",
     whatsappText: "Join {name} on Packstork: {url}",
+    reset: "New link",
+    resetHint: "A new link stops the old one from working.",
   },
   welcome: {
     title: "Welcome to Packstork",
@@ -132,7 +134,7 @@ const trips = {
     leave: "Leave trip",
     leaveTitle: "Leave this trip?",
     leaveBody: "You won't see it any more, and passports or IDs you attached stop being shared. Everything else you added stays. To come back, you need an invite or the join link.",
-    confirmRemove: "Are you sure you want to remove {name} from this trip?",
+    confirmRemove: "Are you sure you want to remove {name} from this trip? The join link changes too, so the old one stops working.",
   },
   invitePage: {
     unavailableTitle: "Invite unavailable",
@@ -219,6 +221,7 @@ const trips = {
     guestLimit: "A trip can have up to {max} travelers without an account.",
     guestAccount: "Choose a traveler who is on this trip.",
     adminRemove: "Only an admin can remove travelers.",
+    adminJoinLink: "Only an admin can change the join link.",
     ownerStays: "The person who created the trip can't be removed from it.",
     adminDemote: "Only an admin can do this.",
     ownerAdmin: "The person who created the trip is always an admin.",
