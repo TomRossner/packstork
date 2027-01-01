@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Eye, MapPin } from "lucide-react";
+import { Eye } from "lucide-react";
+import { CalendarFill, PinFill } from "@/components/icons/filled";
 import { Plane } from "@/components/icons/planes";
 import { CountryFlag } from "@/components/country-flag";
 import { KindIcon } from "@/components/kind-icon";
@@ -11,6 +12,7 @@ import { Wordmark } from "@/components/wordmark";
 import { getT } from "@/i18n/server";
 import { airportInfo } from "@/lib/airports";
 import { dateKey, eachDate, formatDateLong, formatDateRange, formatTime } from "@/lib/dates";
+import { planColor } from "@/lib/constants";
 import { activityLook } from "@/lib/tag-meta";
 import { prisma } from "@/lib/prisma";
 import { tripSeason } from "@/lib/season";
@@ -21,7 +23,12 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, ref
 
 const TOKEN = /^[A-Za-z0-9_-]{20,}$/;
 
-type Entry = { key: string; at: Date | null; title: string; icon: string; detail?: string };
+type Entry = { key: string; at: Date | null; title: string; icon: string; /** An activity's color; the other kinds have their own. */ tone?: string; detail?: string };
+
+/** A row's icon in the color its kind has in the rest of the app. */
+function RowIcon({ kind, tone }: { kind: string; tone?: string }) {
+  return <KindIcon kind={kind} className={cn("mt-0.5 size-4 shrink-0", tone ?? planColor(kind) ?? "tone-slate", "bg-transparent text-[var(--tone-icon)]")} />;
+}
 
 /**
  * The read-only page a trip's admins share with family at home: where the travelers are, how they get there
@@ -108,7 +115,8 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
   for (const destination of trip.destinations) {
     for (const activity of destination.activities) {
       if (!activity.startAt) continue;
-      add(activity.startAt, { key: `a-${activity.id}`, at: activity.allDay ? null : activity.startAt, icon: activityLook(activity.tags).kind, title: activity.title });
+      const look = activityLook(activity.tags);
+      add(activity.startAt, { key: `a-${activity.id}`, at: activity.allDay ? null : activity.startAt, icon: look.kind, tone: look.tone, title: activity.title });
     }
   }
   // Flights and stays in the order they happen. On the same day a flight comes first: you land, then check in.
@@ -162,7 +170,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
         {trip.destinations.length > 0 ? (
           <section className="grid gap-3 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05]">
             <h2 className="flex items-center gap-2 font-heading font-semibold">
-              <MapPin className="size-4 text-primary" aria-hidden />
+              <PinFill className="size-4 text-primary" aria-hidden />
               {t("route")}
             </h2>
             <ol className="grid gap-2">
@@ -193,7 +201,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
                   const flight = booking.flight;
                   return (
                     <li key={flight.id} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
-                      <KindIcon kind="FLIGHT" className="mt-0.5 size-4 shrink-0 text-sky-600" />
+                      <RowIcon kind="FLIGHT" />
                       <span className="grid gap-0.5">
                         <span className="font-medium">{t("day.flight", { from: place(flight.fromAirport), to: place(flight.toAirport) })}</span>
                         <span className="text-xs text-muted-foreground">
@@ -207,7 +215,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
                 const stay = booking.stay;
                 return (
                   <li key={stay.id} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
-                    <KindIcon kind="STAY" className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                    <RowIcon kind="STAY" />
                     <span className="grid gap-0.5">
                       <span className="font-medium">
                         <bdi>{stay.name}</bdi>
@@ -224,7 +232,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
 
         <section className="grid gap-3 rounded-3xl bg-card p-5 shadow-soft ring-1 ring-foreground/[0.05]">
           <h2 className="flex items-center gap-2 font-heading font-semibold">
-            <CalendarDays className="size-4 text-primary" aria-hidden />
+            <CalendarFill className="size-4 text-primary" aria-hidden />
             {t("days")}
           </h2>
           <ol className="grid gap-3">
@@ -241,7 +249,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
                     {entries.map((entry) => (
                       <li key={entry.key} className="flex items-start gap-2">
                         <span className="w-12 shrink-0 pt-px text-xs tabular-nums text-muted-foreground">{entry.at ? formatTime(entry.at) : ""}</span>
-                        <KindIcon kind={entry.icon} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                        <RowIcon kind={entry.icon} tone={entry.tone} />
                         <span className="grid">
                           <span><bdi>{entry.title}</bdi></span>
                           {entry.detail ? <span className="text-xs text-muted-foreground">{entry.detail}</span> : null}
