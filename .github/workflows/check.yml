@@ -50,7 +50,12 @@ jobs:
   deploy:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
+    # Not Linux: GitHub runs some Linux jobs on AWS, which mostly can't reach the VPS. Windows jobs aren't
+    # part of that (github.blog/changelog/2026-10-28-github-actions-adds-multi-cloud-compute-to-improve-reliability).
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 30
     environment:
       name: production
@@ -66,7 +71,7 @@ jobs:
           SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.VPS_KNOWN_HOSTS }}
         run: |
-          install -m 700 -d ~/.ssh
+          mkdir -p ~/.ssh
           (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           # Connections from GitHub sometimes time out. 255 means SSH itself failed, and trying again is safe:
@@ -89,7 +94,11 @@ jobs:
   deploy-premium:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/premium'
-    runs-on: ubuntu-latest
+    # Not Linux, for the same reason as the deploy job above.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 30
     environment:
       name: premium
@@ -108,7 +117,7 @@ jobs:
             echo "::notice::premium.packstork.com isn't set up yet (deploy/premium/README.md), so nothing was deployed."
             exit 0
           fi
-          install -m 700 -d ~/.ssh
+          mkdir -p ~/.ssh
           (umask 077 && printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           for try in 1 2 3 4 5 6; do
