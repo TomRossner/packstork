@@ -71,7 +71,8 @@ const fr: LegalText = {
         body: [
           "Nous n’envoyons à chacun que ce dont il a besoin :",
           [
-            "<b>Hostinger</b> héberge en France le serveur, la base de données, les fichiers importés et les sauvegardes.",
+            "<b>Hostinger</b> héberge en France le serveur, la base de données et les sauvegardes.",
+            "<b>Cloudflare</b> conserve les fichiers que vous importez, chiffrés, dans l’Union européenne.",
             "<b>Resend</b> envoie nos e-mails : ceux liés à votre compte, comme le lien qui confirme votre adresse, les problèmes que vous nous signalez et les invitations à un voyage. Une invitation part à l’adresse que vous saisissez, avec votre nom, ainsi que le nom et les dates du voyage.",
             "<b>Neon</b> nous relie à des modèles d’IA de Google et d’Anthropic, décrits dans la partie suivante.",
             "<b>Google</b> fournit la connexion, les cartes, la recherche de lieux et les logos des compagnies aériennes. Votre navigateur charge directement les cartes et les logos : Google reçoit donc votre adresse IP. Les <googlePrivacy>règles de confidentialité de Google</googlePrivacy> s’y appliquent.",

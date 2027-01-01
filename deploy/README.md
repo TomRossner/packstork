@@ -124,8 +124,29 @@ Restore:
 
 ```bash
 pg_restore --clean --no-owner --dbname="$DATABASE_URL" /srv/duffle/backups/db-<stamp>.dump
+# Uploads, while they're on the disk:
 tar -xzf /srv/duffle/backups/uploads-<stamp>.tar.gz -C /srv/duffle/shared
+# Uploads, once they're in R2. Puts back what the bucket is missing:
+cd /srv/duffle/current && sudo -u duffle env UPLOADS_DIR=/srv/duffle/backups/uploads/current node --env-file=/srv/duffle/shared/.env scripts/uploads-r2.mjs copy
 ```
+
+## 9. Uploads in Cloudflare R2
+
+Without `S3_*`, uploads are on the VPS disk. To move them to R2:
+
+1. In Cloudflare, create the bucket `packstork-uploads` in the European Union jurisdiction, with public access off, and an API token with Object Read & Write on that bucket only.
+2. On the VPS, as root, run `install -o duffle -g duffle -m 600 /dev/null /srv/duffle/shared/r2.env` and then `nano /srv/duffle/shared/r2.env`, and fill in:
+
+   ```bash
+   S3_ENDPOINT="https://<account id>.eu.r2.cloudflarestorage.com"
+   S3_BUCKET="packstork-uploads"
+   S3_ACCESS_KEY_ID="..."
+   S3_SECRET_ACCESS_KEY="..."
+   ```
+
+3. Run `bash /srv/duffle/current/deploy/switch-to-r2.sh`. It copies and checks every file, stops the app for the last of them, switches it over, and goes back to the disk if anything fails.
+
+Don't put the keys in `.env` yourself: the app would look in the bucket before the files are there. The nightly backup then keeps a copy of the bucket in `/srv/duffle/backups/uploads`, with deleted files for two weeks. Once you're sure of it, delete the old files in `/srv/duffle/shared/uploads`: files people delete from the app are no longer deleted there.
 
 ## Deploying updates
 

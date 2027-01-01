@@ -16,7 +16,12 @@ set +a
 
 mkdir -p "$dest"
 pg_dump --format=custom --no-owner --dbname="$DATABASE_URL" --file="$dest/db-$stamp.dump"
-tar -czf "$dest/uploads-$stamp.tar.gz" -C "$(dirname "$UPLOADS_DIR")" "$(basename "$UPLOADS_DIR")"
+if [ -n "${S3_BUCKET:-}" ]; then
+  # Uploads are in a bucket: keep a copy here, with deleted files for $DAYS days.
+  (cd "$APP_DIR/current" && node scripts/uploads-r2.mjs backup "$dest/uploads" "$DAYS")
+else
+  tar -czf "$dest/uploads-$stamp.tar.gz" -C "$(dirname "$UPLOADS_DIR")" "$(basename "$UPLOADS_DIR")"
+fi
 
 find "$dest" -name 'db-*.dump' -mtime +"$DAYS" -delete
 find "$dest" -name 'uploads-*.tar.gz' -mtime +"$DAYS" -delete

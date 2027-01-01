@@ -1,4 +1,4 @@
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { mkdir, readFile, rm, writeFile } from "fs/promises";
 import path from "path";
 
@@ -88,11 +88,13 @@ export async function readObject(key: string) {
   const safeKey = assertSafeKey(key);
   const remote = s3Config();
   if (remote) {
-    const result = await remote.client.send(
-      new GetObjectCommand({ Bucket: remote.bucket, Key: safeKey }),
-    );
-    const bytes = await result.Body?.transformToByteArray();
-    if (!bytes) return null;
+    const result = await remote.client.send(new GetObjectCommand({ Bucket: remote.bucket, Key: safeKey })).catch((error) => {
+      // The same answer as for a file that isn't on the disk.
+      if (error instanceof NoSuchKey) return null;
+      throw error;
+    });
+    const bytes = await result?.Body?.transformToByteArray();
+    if (!result || !bytes) return null;
     return {
       body: Buffer.from(bytes),
       contentType: result.ContentType ?? "application/octet-stream",
