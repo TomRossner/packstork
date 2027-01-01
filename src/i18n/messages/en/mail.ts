@@ -20,6 +20,15 @@ const mail = {
     resetPassword: "Reset password",
     note: "If you didn't ask for this, you can ignore this email.",
   },
+  invite: {
+    subject: "{name} invited you to {trip}",
+    /** When the trip's name can't be shown. */
+    subjectPlain: "{name} invited you on a trip",
+    someone: "A traveler",
+    body: "Trip dates: {dates}. Join to see the plans and add your own.",
+    action: "See the invitation",
+    note: "Sign in or create an account with {email} to join. The invitation is open for 14 days. If you weren't expecting it, you can ignore this email.",
+  },
   reset: {
     subject: "Reset your Packstork password",
     heading: "Reset your password",
