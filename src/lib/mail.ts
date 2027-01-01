@@ -17,6 +17,7 @@ export function mailConfigured() {
 
 type MailLink = { label: string; url: string };
 
+/** An email with one button: about an account, or an invitation to a trip. */
 export type AuthMail = {
   to: string;
   subject: string;

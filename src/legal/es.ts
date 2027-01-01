@@ -73,7 +73,7 @@ const es: LegalText = {
           "A cada uno le enviamos solo lo que necesita:",
           [
             "<b>Hostinger</b> aloja en Francia el servidor, la base de datos, los archivos subidos y las copias de seguridad.",
-            "<b>Resend</b> envía los correos de tu cuenta, como el enlace para confirmar tu dirección, y los avisos de problemas que nos mandas.",
+            "<b>Resend</b> envía nuestros correos: los de tu cuenta, como el enlace para confirmar tu dirección, los avisos de problemas que nos mandas y las invitaciones a viajes. Una invitación llega a la dirección que escribes, con tu nombre y el nombre y las fechas del viaje.",
             "<b>Neon</b> nos conecta con modelos de IA de Google y Anthropic, que explicamos en el apartado siguiente.",
             "<b>Google</b> ofrece el inicio de sesión, los mapas, la búsqueda de lugares y los logotipos de aerolíneas. Tu navegador carga los mapas y logotipos directamente, por lo que Google recibe tu dirección IP. Se les aplica la <googlePrivacy>Política de privacidad de Google</googlePrivacy>.",
             "<b>Tavily</b> recibe las búsquedas web que hace Storbert.",

@@ -28,7 +28,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### 👥 Travel together
 
-- **Invites.** Admins invite people by email or with a join link.
+- **Invites.** Admins invite people by email, or share a join link. The email carries a personal link that is open for 14 days.
 - **Admins.** Admins manage travelers, other admins and the family link. Only the trip’s creator can delete it, and anyone else can leave once they’re settled up.
 - **Travelers without an account.** Add a child, or a friend who won’t sign up. They count in costs, seats and packing, you choose who pays for them, and they can be linked to an account later.
 - **Votes.** Ask the group which restaurant, stay or day suits them. Everyone ticks what works and can suggest more, and the option you pick goes to the schedule or the stays.
@@ -139,7 +139,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `GOOGLE_MAPS_MAP_ID` | Optional. Map ID for the trip map, which Google's advanced markers require. Create one under Map Management in Google Cloud. Unset, the map uses Google's `DEMO_MAP_ID` |
 | `GOOGLE_MAPS_SERVER_KEY` | Optional. Place search and address lookup from the server (Places API (New), Geocoding API). In production, restrict it by server IP, since a key restricted to websites is rejected on the server |
 | `AERODATABOX_API_KEY` | Optional. RapidAPI key for AeroDataBox, used by the flight form's Look up button. Lookups are cached for 6 hours and limited to 30 per traveler per hour. The same key checks saved flights in the next 60 days for schedule changes, at most 4 per page view, and the 15-minute job checks those leaving within 3 days, at most 20 per run and each at most every 3 hours. The planner and Ask Storbert look up flights with it as well, and stop when 100 of the month's units are left. Unset, flights are filled in by hand and never rechecked |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Confirmation and password-reset email. Unset locally, the link is printed in the server log |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Confirmation, password-reset and trip invitation email. Unset locally, the link is printed in the server log |
 | `UPLOADS_DIR` | Upload directory when `S3_*` is unset. On a server, put this outside the app directory |
 | `S3_*` | Optional object storage. Unset values keep files in `UPLOADS_DIR` or `./uploads` |
 | `VAPID_*` | Optional web push. Generate keys with `npx web-push generate-vapid-keys`. The in-app bell works without them |
@@ -187,7 +187,7 @@ A plan or question that a restart cuts off starts again when the server is back.
 
 A single VPS can run `npm run build` and `npm run start` behind HTTPS. Set `AUTH_URL` to that public `https` origin and `AUTH_SECRET` to a long random string.
 
-Password sign-up and password reset send email, so set the `SMTP_*` variables before opening registration. Google sign-in does not need SMTP.
+Password sign-up and password reset send email, so set the `SMTP_*` variables before opening registration. Google sign-in does not need SMTP. Trip invitations are emailed too, up to 60 a day for the whole app, 20 per person and 3 per address (`src/lib/invite-mail.ts`), so they can't use up the mail provider's daily limit. Past that, or without SMTP, the admin gets the link to send.
 
 Leave `S3_*` unset to store files on disk. Set `UPLOADS_DIR` to a folder outside the release directory, and back it up with the database. Bind Postgres to localhost and use a password other than the local Compose default. The Compose file publishes `5432` on `127.0.0.1` only. Point the reverse proxy at the app and send `X-Real-IP` so sign-in rate limits see the visitor address. `GET /api/health` checks the database.
 
