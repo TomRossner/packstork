@@ -35,6 +35,8 @@ Open Premium in your account menu. The test switch turns Premium on or off for y
 
 `.github/workflows/premium.yml`, on `master`, merges every push to `master` into `premium`. When the two changed the same lines it stops, changes nothing, and the run fails: merge `master` into `premium` by hand.
 
+Anything new from `master` that uses AI also has to take from the person's monthly allowance (`src/lib/monthly-use.ts`). A new file reader that still calls `takeAiRead` doesn't compile here, on purpose: use `takeFileRead`.
+
 ## Taking it away
 
 ```bash
