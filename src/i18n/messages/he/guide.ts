@@ -61,7 +61,7 @@ const guide: Translation<Messages["guide"]> = {
     },
     closingTitle: "לאן עכשיו?",
     closingBody: "הטיול הבא שלך במרחק כמה נגיעות.",
-    footer: "נבנה לאלו שמטיילים יחד.",
+    footer: "נבנה בשביל אלו שמטיילים יחד.",
   },
   how: {
     metaTitle: "איך זה עובד",
