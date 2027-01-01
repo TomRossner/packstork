@@ -3,6 +3,8 @@ name: Check
 on:
   push:
   pull_request:
+  # Started by premium.yml after it has merged master into premium.
+  workflow_dispatch:
 
 permissions:
   contents: read
