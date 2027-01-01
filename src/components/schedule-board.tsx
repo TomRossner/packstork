@@ -18,6 +18,7 @@ import { WeatherMark } from "@/components/weather-mark";
 import type { Locale } from "@/i18n/config";
 import { useLocale, useT } from "@/i18n/client";
 import { dayOfWeek, formatMonthYear, weekdayNames } from "@/lib/dates";
+import { SCHEDULE_LAYOUT_COOKIE } from "@/lib/constants";
 import { SHOW_PARAM } from "@/lib/found";
 import { cn } from "@/lib/utils";
 
@@ -194,10 +195,8 @@ export function ScheduleItem({
 
 type Layout = "list" | "calendar";
 
-const LAYOUT_COOKIE = "duffle-schedule-layout";
-
 function writeLayout(layout: Layout) {
-  document.cookie = `${LAYOUT_COOKIE}=${layout}; path=/; max-age=31536000; samesite=lax`;
+  document.cookie = `${SCHEDULE_LAYOUT_COOKIE}=${layout}; path=/; max-age=31536000; samesite=lax`;
 }
 
 function monthHeading(days: ScheduleDay[], locale: Locale) {

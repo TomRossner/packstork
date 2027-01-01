@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Heebo, Rubik } from "next/font/google";
 import { CookieNotice } from "@/components/cookie-notice";
+import { CookieRename } from "@/components/cookie-rename";
 import { ErrorListener } from "@/components/error-listener";
 import { ServiceWorker } from "@/components/service-worker";
 import { OfflineCopyGuard } from "@/components/offline-saver";
@@ -9,6 +10,7 @@ import { SheetDrag } from "@/components/sheet-drag";
 import { dirOf } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
+import { savedCookie } from "@/lib/renamed-cookies";
 import { isTheme, THEME_COLORS, THEME_COOKIE, themeAttribute, type Theme } from "@/lib/theme";
 import "./globals.css";
 
@@ -42,7 +44,7 @@ const rubik = Rubik({
 
 /** The theme chosen on the profile page, or "system" to follow the device. */
 async function getTheme(): Promise<Theme> {
-  const saved = (await cookies()).get(THEME_COOKIE)?.value;
+  const saved = savedCookie(await cookies(), THEME_COOKIE);
   return isTheme(saved) ? saved : "system";
 }
 
@@ -92,6 +94,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <I18nProvider locale={locale}>
           {children}
           <CookieNotice />
+          <CookieRename />
           <ErrorListener />
           <SheetDrag />
           <ServiceWorker />

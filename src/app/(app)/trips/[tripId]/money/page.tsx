@@ -25,6 +25,7 @@ import { getT } from "@/i18n/server";
 import { formatDate, formatDateLong } from "@/lib/dates";
 import { documentReaderConfigured } from "@/lib/document-reader";
 import { MONEY_TAB_COOKIE } from "@/lib/constants";
+import { savedCookie } from "@/lib/renamed-cookies";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/expense-categories";
 import { storedSplit } from "@/lib/budget-split";
 import { BUDGET_TABLE_CATEGORY } from "@/lib/budget-sheet";
@@ -45,7 +46,7 @@ export const generateMetadata = () => navTitle("money");
 export default async function MoneyPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = await params;
   // Opens on the tab used last; Spent otherwise.
-  const openTab = (await cookies()).get(MONEY_TAB_COOKIE)?.value === "planned" ? "planned" : "actual";
+  const openTab = savedCookie(await cookies(), MONEY_TAB_COOKIE) === "planned" ? "planned" : "actual";
   const { trip, user, membership } = await requireTrip(tripId);
   const t = await getT("money");
   const tCommon = await getT("common");
