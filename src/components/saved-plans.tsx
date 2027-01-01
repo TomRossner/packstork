@@ -65,7 +65,7 @@ export async function SavedPlans({ userId }: { userId: string }) {
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />
               </Link>
-              <InlineAction action={deletePlan.bind(null, plan.id)} label={t("saved.remove")} confirmMessage={t("saved.removeConfirm")} />
+              <InlineAction action={deletePlan.bind(null, plan.id)} label={t("saved.remove")} confirmMessage={t("saved.removeConfirm")} iconOnly />
             </li>
           );
         })}
