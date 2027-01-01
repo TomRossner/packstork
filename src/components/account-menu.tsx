@@ -35,16 +35,21 @@ export function AccountMenu({ hasPassword }: { hasPassword: boolean }) {
         <Menu.Portal>
           <Menu.Positioner className="z-50 outline-none" sideOffset={4} align="end">
             <Menu.Popup className="menu-popup min-w-56 sm:min-w-44">
-              {hasPassword ? (
-                <Menu.Item className={menuItemClass} onClick={() => setChangingPassword(true)}>
-                  <KeyRound className="size-3.5" />
-                  {t("changePassword")}
+              <Menu.Group>
+                <Menu.GroupLabel className="max-w-64 px-3 py-2 text-xs text-muted-foreground sm:px-2.5 sm:py-1.5">
+                  {hasPassword ? t("signInPassword") : t("signInGoogle")}
+                </Menu.GroupLabel>
+                {hasPassword ? (
+                  <Menu.Item className={menuItemClass} onClick={() => setChangingPassword(true)}>
+                    <KeyRound className="size-3.5" />
+                    {t("changePassword")}
+                  </Menu.Item>
+                ) : null}
+                <Menu.Item className={`${menuItemClass} text-destructive`} onClick={() => setConfirmingDelete(true)}>
+                  <Trash2 className="size-3.5" />
+                  {t("deleteAccount")}
                 </Menu.Item>
-              ) : null}
-              <Menu.Item className={`${menuItemClass} text-destructive`} onClick={() => setConfirmingDelete(true)}>
-                <Trash2 className="size-3.5" />
-                {t("deleteAccount")}
-              </Menu.Item>
+              </Menu.Group>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>

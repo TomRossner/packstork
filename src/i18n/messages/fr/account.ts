@@ -3,6 +3,8 @@ import type { Translation } from "@/i18n/translate";
 
 const account: Translation<Messages["account"]> = {
   actions: "Actions du compte",
+  signInGoogle: "Vous vous connectez avec Google",
+  signInPassword: "Vous vous connectez avec votre e-mail et votre mot de passe",
   changePassword: "Changer le mot de passe",
   changePasswordHint: "Saisissez votre mot de passe actuel, puis choisissez-en un nouveau.",
   updatePassword: "Mettre à jour",

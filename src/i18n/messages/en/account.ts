@@ -1,5 +1,7 @@
 const account = {
   actions: "Account actions",
+  signInGoogle: "You sign in with Google",
+  signInPassword: "You sign in with email and password",
   changePassword: "Change password",
   changePasswordHint: "Use your current password, then choose a new one.",
   updatePassword: "Update password",
