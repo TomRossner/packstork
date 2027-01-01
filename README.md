@@ -29,6 +29,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 ### 👥 Travel together
 
 - **Invites.** Admins invite people by email or with a join link.
+- **First trip by invite.** Someone whose first trip is one they were invited to sees where to start on Trip home, until they close it.
 - **Admins.** Admins manage travelers, other admins and the family link. Only the trip’s creator can delete it, and anyone else can leave once they’re settled up.
 - **Travelers without an account.** Add a child, or a friend who won’t sign up. They count in costs, seats and packing, you choose who pays for them, and they can be linked to an account later.
 - **Votes.** Ask the group which restaurant, stay or day suits them. Everyone ticks what works and can suggest more, and the option you pick goes to the schedule or the stays.

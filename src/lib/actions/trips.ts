@@ -236,6 +236,19 @@ export async function createInvite(tripId: string, _: unknown, formData: FormDat
   return { token: invite.token };
 }
 
+/** Whether someone joining this trip is new to trips, so Trip home can say where to start. */
+async function isFirstTrip(userId: string, tripId: string) {
+  const other = await prisma.tripMember.findFirst({ where: { userId, status: "ACCEPTED", tripId: { not: tripId } }, select: { id: true } });
+  return !other;
+}
+
+/** Hides the "where to start" card for good, on every device. */
+export async function closeJoinHint(tripId: string) {
+  const { membership } = await requireTrip(tripId);
+  await prisma.tripMember.update({ where: { id: membership.id }, data: { joinHint: false } });
+  revalidatePath(`/trips/${tripId}`);
+}
+
 export async function acceptInvite(token: string) {
   const t = await getT("trips");
   const user = await requireVerifiedUser();
@@ -247,12 +260,13 @@ export async function acceptInvite(token: string) {
     return { error: t("errors.wrongEmail", { email: invite.email }) };
   }
 
+  const joinHint = await isFirstTrip(user.id, invite.tripId);
   await prisma.$transaction(async (tx) => {
     await tx.tripInvite.update({ where: { id: invite.id }, data: { status: "ACCEPTED" } });
     await tx.tripMember.upsert({
       where: { tripId_userId: { tripId: invite.tripId, userId: user.id } },
-      update: { status: "ACCEPTED" },
-      create: { tripId: invite.tripId, userId: user.id, role: "MEMBER", status: "ACCEPTED" },
+      update: { status: "ACCEPTED", joinHint },
+      create: { tripId: invite.tripId, userId: user.id, role: "MEMBER", status: "ACCEPTED", joinHint },
     });
   });
 
@@ -281,10 +295,11 @@ export async function acceptJoin(token: string) {
   });
   if (existing?.status === "ACCEPTED") redirect(`/trips/${trip.id}`);
 
+  const joinHint = await isFirstTrip(user.id, trip.id);
   await prisma.tripMember.upsert({
     where: { tripId_userId: { tripId: trip.id, userId: user.id } },
-    update: { status: "ACCEPTED" },
-    create: { tripId: trip.id, userId: user.id, role: "MEMBER", status: "ACCEPTED" },
+    update: { status: "ACCEPTED", joinHint },
+    create: { tripId: trip.id, userId: user.id, role: "MEMBER", status: "ACCEPTED", joinHint },
   });
 
   await notifyTrip(trip.id, user.id, {
