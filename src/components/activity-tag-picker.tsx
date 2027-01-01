@@ -59,7 +59,7 @@ export function ActivityTagPicker({ tags = [] }: { tags?: string[] }) {
                   <label
                     key={kind}
                     className={cn(
-                      "cursor-pointer rounded-full px-3 py-2 text-sm transition-[background-color,box-shadow,transform] select-none active:scale-[0.97] has-focus-visible:ring-3 has-focus-visible:ring-ring/50 sm:py-1.5",
+                      "flex cursor-pointer items-center rounded-full px-3 py-2 text-sm transition-[background-color,box-shadow,transform] select-none active:scale-[0.97] has-focus-visible:ring-3 has-focus-visible:ring-ring/50 sm:py-1.5",
                       kind === chosen ? cn(ACTIVITY_COLORS[tag], "ring-2 ring-current/35") : "bg-card ring-1 ring-foreground/10",
                     )}
                   >
