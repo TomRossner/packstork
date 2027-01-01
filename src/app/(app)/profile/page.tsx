@@ -18,7 +18,6 @@ import { ProfileEditor } from "@/components/profile-editor";
 import { SignOutButton } from "@/components/sign-out-button";
 import { PageHeader } from "@/components/page-header";
 import { TripRow } from "@/components/trip-card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getT } from "@/i18n/server";
@@ -155,10 +154,7 @@ export default async function ProfilePage() {
               <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
                 <span dir="ltr">{user.email}</span>
               </p>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">{user.passwordHash ? t("signInPassword") : t("signInGoogle")}</Badge>
-                <span className="text-xs text-muted-foreground">{t("joined", { date: joined })}</span>
-              </div>
+              <p className="text-xs text-muted-foreground">{t("joined", { date: joined })}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <ProfileEditor
