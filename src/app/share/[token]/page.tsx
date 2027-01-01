@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BedDouble, CalendarDays, Eye, MapPin } from "lucide-react";
+import { CalendarDays, Eye, MapPin } from "lucide-react";
 import { Plane } from "@/components/icons/planes";
 import { CountryFlag } from "@/components/country-flag";
 import { KindIcon } from "@/components/kind-icon";
@@ -207,7 +207,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ tok
                 const stay = booking.stay;
                 return (
                   <li key={stay.id} className="flex items-start gap-3 rounded-2xl bg-surface p-3">
-                    <BedDouble className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
+                    <KindIcon kind="STAY" className="mt-0.5 size-4 shrink-0 text-amber-600" />
                     <span className="grid gap-0.5">
                       <span className="font-medium">
                         <bdi>{stay.name}</bdi>
