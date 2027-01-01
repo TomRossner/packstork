@@ -249,4 +249,7 @@ export type ActivityTag = (typeof ACTIVITY_TAGS)[number] | ClosetActivityTag;
 export type ConditionTag = (typeof CONDITION_TAGS)[number];
 
 /** Which Money tab was open last, so a reload opens it again. */
-export const MONEY_TAB_COOKIE = "duffle-money-tab";
+export const MONEY_TAB_COOKIE = "packstork-money-tab";
+
+/** Whether the schedule was last shown as a list or a calendar. */
+export const SCHEDULE_LAYOUT_COOKIE = "packstork-schedule-layout";

@@ -10,6 +10,7 @@ import { CalendarFeed } from "@/components/calendar-feed";
 import { LanguagePicker } from "@/components/language-picker";
 import { ThemePicker } from "@/components/theme-picker";
 import { cookies } from "next/headers";
+import { savedCookie } from "@/lib/renamed-cookies";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
 import { Avatar } from "@/components/avatar";
 import { CountryFlag } from "@/components/country-flag";
@@ -117,7 +118,7 @@ export default async function ProfilePage() {
 
   const joined = formatMonthYear(user.createdAt, locale);
   const notSet = t("notSet");
-  const savedTheme = (await cookies()).get(THEME_COOKIE)?.value;
+  const savedTheme = savedCookie(await cookies(), THEME_COOKIE);
   const tCalendar = await getT("calendar");
   const tPayments = await getT("payments");
   const tEntry = await getT("entry");

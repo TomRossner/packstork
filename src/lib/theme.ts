@@ -2,7 +2,7 @@
 export const THEMES = ["system", "light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
-export const THEME_COOKIE = "duffle-theme";
+export const THEME_COOKIE = "packstork-theme";
 
 /** The browser bar colour for each look; matches --background in globals.css. */
 export const THEME_COLORS = { light: "#f5faf7", dark: "#0f1c19" } as const;

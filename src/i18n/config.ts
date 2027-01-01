@@ -5,7 +5,7 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
 /** Holds the chosen language. Read on the server for every render, so it lives in a cookie, not the URL. */
-export const LOCALE_COOKIE = "duffle-locale";
+export const LOCALE_COOKIE = "packstork-locale";
 
 /** Each language's name in itself, for the language picker. */
 export const LOCALE_NAMES: Record<Locale, string> = {
