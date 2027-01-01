@@ -5,7 +5,7 @@ import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 
-const NOTICE_COOKIE = "duffle-cookie-notice";
+const NOTICE_COOKIE = "packstork-cookie-notice";
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -14,7 +14,9 @@ function subscribe(listener: () => void) {
 }
 
 function isDismissed() {
-  return document.cookie.split("; ").some((entry) => entry.startsWith(`${NOTICE_COOKIE}=`));
+  const names = document.cookie.split("; ").map((entry) => entry.split("=")[0]);
+  // The old name too: this is asked before cookie-rename.tsx has moved it.
+  return names.includes(NOTICE_COOKIE) || names.includes("duffle-cookie-notice");
 }
 
 function dismiss() {

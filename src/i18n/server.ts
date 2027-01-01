@@ -8,12 +8,13 @@ import { messages as fr } from "@/i18n/messages/fr";
 import { messages as he } from "@/i18n/messages/he";
 import { messages as ru } from "@/i18n/messages/ru";
 import { createTranslator, type Namespace } from "@/i18n/translate";
+import { savedCookie } from "@/lib/renamed-cookies";
 
 const ALL = { en, he, es, fr, de, ru };
 
 /** The request's language: the saved choice, or else the browser's preference. */
 export const getLocale = cache(async (): Promise<Locale> => {
-  const saved = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const saved = savedCookie(await cookies(), LOCALE_COOKIE);
   if (isLocale(saved)) return saved;
   return matchLocale((await headers()).get("accept-language"));
 });

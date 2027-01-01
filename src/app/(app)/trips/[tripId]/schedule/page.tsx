@@ -50,6 +50,7 @@ import {
   deleteTransport,
 } from "@/lib/actions/schedule";
 import { isolateName } from "@/lib/bidi";
+import { SCHEDULE_LAYOUT_COOKIE } from "@/lib/constants";
 import { dateKey, eachDate, formatDateLong, formatDayRange, formatTime } from "@/lib/dates";
 import { orderDay, stayMoment, type DayPlan } from "@/lib/day-order";
 import { flightPlan, itemPlan, stayPlan, stayTimeLabel, transportPlan } from "@/lib/day-plans";
@@ -68,6 +69,7 @@ import { startTripEarlier } from "@/lib/actions/trips";
 import { WhoLine } from "@/components/trip-people";
 import { leavesNightBefore, planOverlaps, type TimedPlan } from "@/lib/overlaps";
 import { prisma } from "@/lib/prisma";
+import { savedCookie } from "@/lib/renamed-cookies";
 import { formatDegreeRange } from "@/lib/temperature";
 import { readsFahrenheit } from "@/lib/temperature-unit";
 import { activityLook } from "@/lib/tag-meta";
@@ -89,7 +91,7 @@ export default async function SchedulePage({
 }) {
   const { tripId } = await params;
   const fahrenheit = await readsFahrenheit();
-  const layoutCookie = (await cookies()).get("duffle-schedule-layout")?.value;
+  const layoutCookie = savedCookie(await cookies(), SCHEDULE_LAYOUT_COOKIE);
   const initialLayout = layoutCookie === "calendar" ? "calendar" : "list";
   const { trip, membership } = await requireTrip(tripId);
   const t = await getT("schedule");
