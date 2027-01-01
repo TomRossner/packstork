@@ -71,6 +71,7 @@ Packstork is a shared trip planner. Create a trip, invite the people who are goi
 
 ### 🧳 Documents and packing
 
+- **First trip by invite.** Someone whose first trip is one they were invited to sees where to start on Trip home, until they close it.
 - **After the trip.** Trip home switches from planning to settling up: who owes whom, the trip in numbers, what happened each day, and a button to copy the trip to new dates.
 - **Tickets on flight day.** From the day before a flight, its card tops the trip home with the seats, terminal and confirmation number. A tap shows each ticket full screen, ready to scan.
 - **Documents.** Keep passports on your account and attach them to the trips that need them. Share trip files and insurance policies with the group.

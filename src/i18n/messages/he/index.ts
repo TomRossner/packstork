@@ -46,6 +46,7 @@ import comments from "./comments";
 import households from "./households";
 import emergency from "./emergency";
 import files from "./files";
+import joinHint from "./joinHint";
 
 export const messages: Translation<Messages> = {
   assistant,
@@ -58,6 +59,7 @@ export const messages: Translation<Messages> = {
   households,
   emergency,
   files,
+  joinHint,
   booking,
   bookingImport,
   planner,
