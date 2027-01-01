@@ -23,6 +23,14 @@ const mail: Translation<Messages["mail"]> = {
     resetPassword: "Passwort zurücksetzen",
     note: "Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.",
   },
+  invite: {
+    subject: "{name} hat dich zu {trip} eingeladen",
+    subjectPlain: "{name} hat dich zu einer Reise eingeladen",
+    someone: "Jemand",
+    body: "Reisedaten: {dates}. Tritt bei, um die Pläne zu sehen und eigene hinzuzufügen.",
+    action: "Einladung ansehen",
+    note: "Melde dich mit {email} an oder erstelle damit ein Konto, um beizutreten. Die Einladung gilt 14 Tage. Wenn du sie nicht erwartet hast, kannst du diese E-Mail ignorieren.",
+  },
   reset: {
     subject: "Setze dein Packstork-Passwort zurück",
     heading: "Passwort zurücksetzen",

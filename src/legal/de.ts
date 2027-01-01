@@ -72,7 +72,7 @@ const de: LegalText = {
           "Jeder Dienst erhält nur, was er braucht:",
           [
             "<b>Hostinger</b> betreibt den Server mit Datenbank, hochgeladenen Dateien und Backups in Frankreich.",
-            "<b>Resend</b> verschickt E-Mails zu deinem Konto, etwa den Link zur Bestätigung deiner Adresse, und die Probleme, die du uns meldest.",
+            "<b>Resend</b> verschickt unsere E-Mails: die zu deinem Konto, etwa den Link zur Bestätigung deiner Adresse, die Probleme, die du uns meldest, und Einladungen zu Reisen. Eine Einladung geht an die Adresse, die du eingibst, mit deinem Namen sowie Name und Daten der Reise.",
             "<b>Neon</b> verbindet uns mit KI-Modellen von Google und Anthropic. Mehr dazu im nächsten Abschnitt.",
             "<b>Google</b> liefert Anmeldung, Karten, Ortssuche und Airline-Logos. Karten und Logos lädt dein Browser direkt, deshalb erhält Google deine IP-Adresse. Dafür gilt die <googlePrivacy>Datenschutzerklärung von Google</googlePrivacy>.",
             "<b>Tavily</b> erhält die Websuchen, die Storbert ausführt.",

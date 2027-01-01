@@ -4,7 +4,7 @@ import type { Translation } from "@/i18n/translate";
 const ui: Translation<Messages["ui"]> = {
   openEmailLink: "Открыть ссылку из письма",
   smtpNote: " (показано, потому что SMTP не настроен)",
-  inviteLinkHint: "Отправьте эту ссылку участнику. Она привязана к указанной почте.",
+  inviteLinkHint: "Эта личная ссылка работает только для указанной почты. Вы можете поделиться ею и сами.",
   confirmTitle: "Вы уверены?",
   confirmGeneric: "Выполнить это действие?",
   costOptional: "Стоимость (необязательно)",

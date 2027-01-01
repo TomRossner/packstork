@@ -17,6 +17,7 @@ import { isSeason } from "@/lib/season";
 import { reportError } from "@/lib/errors";
 import { z } from "zod";
 import { deleteTripRecords } from "@/lib/guest-records";
+import { sendInviteMail } from "@/lib/invite-mail";
 import { claimPendingInvites } from "@/lib/invites";
 import { notifyTrip, notifyUsers } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
@@ -204,11 +205,11 @@ export async function deleteTrip(tripId: string) {
 
 export async function createInvite(tripId: string, _: unknown, formData: FormData) {
   const t = await getT("trips");
-  const { user, membership } = await requireTrip(tripId);
+  const { user, membership, trip } = await requireTrip(tripId);
   if (membership.role !== "ADMIN") return { error: t("errors.adminInvite") };
 
   const email = String(formData.get("email") ?? "").toLowerCase().trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: t("errors.email") };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.endsWith("@users.invalid")) return { error: t("errors.email") };
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
@@ -232,8 +233,19 @@ export async function createInvite(tripId: string, _: unknown, formData: FormDat
   if (existingUser) await claimPendingInvites(existingUser.id);
   recordEvent("inviteSent", { userId: user.id, tripId }, {});
 
+  const sent = await sendInviteMail({
+    to: email,
+    token: invite.token,
+    inviter: { id: user.id, name: user.name },
+    trip,
+    savedLocale: existingUser?.locale,
+  });
+
   revalidatePath(`/trips/${tripId}`);
-  return { token: invite.token };
+  // The link works either way, so the admin gets it even when the email didn't go out.
+  if ("error" in sent) return { token: invite.token, message: t("overview.inviteNotEmailed", { email }) };
+  if ("devLink" in sent) return { token: invite.token, devLink: sent.devLink };
+  return { token: invite.token, message: t("overview.inviteEmailed", { email }) };
 }
 
 export async function acceptInvite(token: string) {
