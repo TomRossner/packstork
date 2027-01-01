@@ -23,7 +23,7 @@ import { notifyTrip, notifyUsers } from "@/lib/notify";
 import { deleteFiles } from "@/lib/storage";
 import { requireTrip, requireUser, requireVerifiedUser } from "@/lib/trip-access";
 import { balanceOnLeaving } from "@/lib/settle-up";
-import { departTrip } from "@/lib/trip-departure";
+import { closeWaysBack, departTrip, newJoinToken } from "@/lib/trip-departure";
 import { tripFileKeys } from "@/lib/trip-files";
 import { formatMoney } from "@/lib/utils";
 import { deleteStaleWeather } from "@/lib/weather-cleanup";
@@ -82,7 +82,7 @@ export async function createTrip(_: unknown, formData: FormData) {
       countries,
       coverNote,
       ownerId: user.id,
-      joinToken: randomBytes(24).toString("hex"),
+      joinToken: newJoinToken(),
       members: {
         create: { userId: user.id, role: "ADMIN", status: "ACCEPTED" },
       },
@@ -324,6 +324,16 @@ export async function acceptJoin(token: string) {
   redirect(`/trips/${trip.id}`);
 }
 
+/** Gives the join link a new address, so the old one stops working. Admins only. */
+export async function resetJoinLink(tripId: string) {
+  const t = await getT("trips");
+  const { membership } = await requireTrip(tripId);
+  if (membership.role !== "ADMIN") return { error: t("errors.adminJoinLink") };
+  await prisma.trip.update({ where: { id: tripId }, data: { joinToken: newJoinToken() } });
+  revalidatePath(`/trips/${tripId}`, "layout");
+  return { ok: true };
+}
+
 export async function declineInvite(token: string) {
   const t = await getT("trips");
   const user = await requireVerifiedUser();
@@ -388,8 +398,11 @@ export async function removeMember(tripId: string, userId: string) {
   // A traveler without an account has records of their own to clear.
   if (await prisma.user.findFirst({ where: { id: userId, guestTripId: tripId }, select: { id: true } })) return removeGuest(tripId, userId);
 
-  await prisma.$transaction((tx) => departTrip(tx, tripId, userId));
-  revalidatePath(`/trips/${tripId}`);
+  await prisma.$transaction(async (tx) => {
+    await departTrip(tx, tripId, userId);
+    await closeWaysBack(tx, tripId, userId);
+  });
+  revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true };
 }
 

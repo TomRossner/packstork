@@ -4,6 +4,7 @@ import { FileSorterProvider } from "@/components/file-sorter";
 import { FlagStack } from "@/components/country-flag";
 import { CopyTripDialog } from "@/components/copy-trip-dialog";
 import { resetShareLink, turnOffShareLink } from "@/lib/actions/share-link";
+import { resetJoinLink } from "@/lib/actions/trips";
 import { EditTripDialog } from "@/components/edit-trip-dialog";
 import { ShareTrip } from "@/components/share-trip";
 import { ShowFound } from "@/components/show-found";
@@ -102,6 +103,7 @@ export default async function TripLayout({
                 tripId={tripId}
                 name={trip.name}
                 url={tripJoinUrl(trip.joinToken)}
+                reset={membership.role === "ADMIN" ? resetJoinLink.bind(null, tripId) : undefined}
                 family={{
                   url: trip.shareToken ? tripShareUrl(trip.shareToken) : null,
                   canManage: membership.role === "ADMIN",
